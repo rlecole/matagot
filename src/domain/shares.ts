@@ -32,9 +32,10 @@ export const removePellets = (cat: Cat, foodId: string): Cat => ({
 export const stepShare = (cat: Cat, foodId: string, direction: 'up' | 'down'): Cat => {
     const beforeLast = cat.pellets.slice(0, -1);
     const room = WHOLE - totalOf(beforeLast.filter((pellets) => pellets.foodId !== foodId));
-    const step = direction === 'up' ? STEP : -STEP;
+    const onGrid = (share: number): number =>
+        direction === 'up' ? (Math.floor(share / STEP) + 1) * STEP : (Math.ceil(share / STEP) - 1) * STEP;
     const stepped = cat.pellets.map((pellets) =>
-        pellets.foodId === foodId ? { ...pellets, share: Math.min(room, Math.max(0, pellets.share + step)) } : pellets,
+        pellets.foodId === foodId ? { ...pellets, share: Math.min(room, Math.max(0, onGrid(pellets.share))) } : pellets,
     );
     return { ...cat, pellets: lastTakesTheRest(stepped) };
 };
