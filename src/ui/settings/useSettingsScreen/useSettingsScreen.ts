@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { stepCans } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import { activityLevelsOffered, foodsOfferedToAdd, referenceWeightsOffered } from '@/domain/choicesOffered';
 import { activityLevelOf, byActivityLevel, offeredOrNone, withCurrent } from '@/domain/choicesShown';
@@ -7,8 +8,10 @@ import type { FoodCatalog } from '@/domain/foodCatalog';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
 import { type MorningShareEnds, morningShareEnds, morningShareOf } from '@/domain/morningShare';
 import { stepPortionSize } from '@/domain/portionSize';
+import type { Meal } from '@/domain/servedAt';
 import { addOfferedPellets, type PelletsShown, pelletsShown, removePellets, stepShare } from '@/domain/shares';
 import type { StepDirection } from '@/domain/stepDirection';
+import { addOfferedWetFood, chooseColumn, removeWetFood, type WetFoodShown, wetFoodsShown } from '@/domain/wetFoods';
 
 export interface SettingsScreenValues {
     // Never empty, so the screen always has a title.
@@ -19,6 +22,8 @@ export interface SettingsScreenValues {
     pellets: readonly PelletsShown[];
     pelletsToAdd: readonly Food[];
     morningShareEnds: MorningShareEnds;
+    wetFoods: readonly WetFoodShown[];
+    wetFoodsToAdd: readonly Food[];
     handleStepPortionSize: (direction: StepDirection) => void;
     handleRename: (name: string) => void;
     // Each takes the value of the list it comes from.
@@ -28,7 +33,18 @@ export interface SettingsScreenValues {
     handleRemovePellets: (foodId: string) => void;
     handleStepShare: (foodId: string, direction: StepDirection) => void;
     handleSetMorningShare: (value: string) => void;
+    handleAddWetFood: (value: string) => void;
+    handleRemoveWetFood: (foodId: string) => void;
+    handleChooseColumn: (foodId: string, value: string) => void;
+    handleStepCans: (foodId: string, meal: Meal, direction: StepDirection) => void;
 }
+
+// A change the rule refuses (a food not offered, a column the guide does not name) leaves the Cat as it is.
+const changeUnlessRefused = (onChange: (cat: Cat) => void, changed: Cat | undefined): void => {
+    if (changed !== undefined) {
+        onChange(changed);
+    }
+};
 
 export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat: Cat) => void): SettingsScreenValues {
     // The home screen may be scrolled down to the Cat's card; its settings start at the top.
@@ -52,6 +68,8 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
         pellets: pelletsShown(cat, catalog),
         pelletsToAdd: foodsOfferedToAdd(cat, catalog, 'pellets'),
         morningShareEnds: morningShareEnds(cat),
+        wetFoods: wetFoodsShown(cat, catalog),
+        wetFoodsToAdd: foodsOfferedToAdd(cat, catalog, 'wet'),
         handleStepPortionSize: (direction) => onChange(stepPortionSize(cat, direction)),
         handleRename: (name) => onChange({ ...cat, name }),
         handleChooseReferenceWeight: (value) => onChange({ ...cat, referenceWeightLb: Number(value) }),
@@ -61,12 +79,7 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
                 onChange({ ...cat, activityLevel: level });
             }
         },
-        handleAddPellets: (value) => {
-            const added = addOfferedPellets(cat, catalog, value);
-            if (added !== undefined) {
-                onChange(added);
-            }
-        },
+        handleAddPellets: (value) => changeUnlessRefused(onChange, addOfferedPellets(cat, catalog, value)),
         handleRemovePellets: (foodId) => onChange(removePellets(cat, foodId)),
         handleStepShare: (foodId, direction) => onChange(stepShare(cat, foodId, direction)),
         handleSetMorningShare: (value) => {
@@ -75,5 +88,9 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
                 onChange({ ...cat, morningShare });
             }
         },
+        handleAddWetFood: (value) => changeUnlessRefused(onChange, addOfferedWetFood(cat, catalog, value)),
+        handleRemoveWetFood: (foodId) => onChange(removeWetFood(cat, foodId)),
+        handleChooseColumn: (foodId, value) => changeUnlessRefused(onChange, chooseColumn(cat, catalog, foodId, value)),
+        handleStepCans: (foodId, meal, direction) => onChange(stepCans(cat, foodId, meal, direction)),
     };
 }

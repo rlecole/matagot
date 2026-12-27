@@ -18,7 +18,7 @@ const CATS = [
 ];
 
 // Stand-ins for the two screens: home lists the Portion sizes and evening Cans, opens a Cat and steps its Cans;
-// settings raises its Portion size.
+// settings shows the evening Cans and raises its Portion size.
 const renderScreens = (store: SettingsStore = memorySettingsStore()) =>
     render(
         <Screens
@@ -46,6 +46,9 @@ const renderScreens = (store: SettingsStore = memorySettingsStore()) =>
             )}
             settings={({ cat, change, back }) => (
                 <main aria-label={`Settings of ${cat.name}`}>
+                    {cat.wetFoods.map((wetFood) => (
+                        <p key={wetFood.foodId}>{wetFood.eveningQuarterCans} quarter-Cans in the evening</p>
+                    ))}
                     <button type="button" onClick={() => change({ ...cat, portionSize: cat.portionSize + 1 })}>
                         Raise
                     </button>
@@ -80,6 +83,17 @@ describe('Screens', () => {
 
         expect(screen.getByRole('main', { name: 'Settings of Cat B' })).toBeDefined();
         expect(screen.queryByRole('main', { name: 'Home' })).toBeNull();
+    });
+
+    it('opens the settings on the Cans stepped on the home screen', async () => {
+        renderScreens();
+        await userEvent.click(screen.getByRole('button', { name: 'Cat A eats 1 quarter-Cans in the evening' }));
+
+        await userEvent.click(screen.getByRole('button', { name: /Edit Cat A/ }));
+
+        expect(screen.getByRole('main', { name: 'Settings of Cat A' }).textContent).toContain(
+            '2 quarter-Cans in the evening',
+        );
     });
 
     it('comes back home with the Try-out kept and the bar still shown', async () => {

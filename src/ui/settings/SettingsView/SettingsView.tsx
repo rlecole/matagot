@@ -5,6 +5,7 @@ import { PelletsGroup } from '../PelletsGroup/PelletsGroup';
 import { SettingsGroup } from '../SettingsGroup/SettingsGroup';
 import { Stepper } from '../Stepper/Stepper';
 import type { SettingsScreenValues } from '../useSettingsScreen/useSettingsScreen';
+import { WetFoodGroup } from '../WetFoodGroup/WetFoodGroup';
 import styles from './SettingsView.module.css';
 
 interface Props {
@@ -30,6 +31,12 @@ export function SettingsView({ cat, settings, onBack }: Props) {
         handleRemovePellets,
         handleStepShare,
         handleSetMorningShare,
+        wetFoods,
+        wetFoodsToAdd,
+        handleAddWetFood,
+        handleRemoveWetFood,
+        handleChooseColumn,
+        handleStepCans,
     } = settings;
     const hintId = useId();
     const nameId = useId();
@@ -84,6 +91,14 @@ export function SettingsView({ cat, settings, onBack }: Props) {
                 onRemovePellets={handleRemovePellets}
                 onStepShare={handleStepShare}
                 onSetMorningShare={handleSetMorningShare}
+            />
+            <WetFoodGroup
+                wetFoods={wetFoods}
+                wetFoodsToAdd={wetFoodsToAdd}
+                onAddWetFood={handleAddWetFood}
+                onRemoveWetFood={handleRemoveWetFood}
+                onChooseColumn={handleChooseColumn}
+                onStepCans={handleStepCans}
             />
             <SettingsGroup title="The cat">
                 <div>

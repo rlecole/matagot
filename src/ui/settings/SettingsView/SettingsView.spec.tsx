@@ -27,6 +27,12 @@ const settingsGiven = (fields: Partial<SettingsScreenValues> = {}): SettingsScre
     handleRemovePellets: vi.fn(),
     handleStepShare: vi.fn(),
     handleSetMorningShare: vi.fn(),
+    wetFoods: [],
+    wetFoodsToAdd: [],
+    handleAddWetFood: vi.fn(),
+    handleRemoveWetFood: vi.fn(),
+    handleChooseColumn: vi.fn(),
+    handleStepCans: vi.fn(),
     ...fields,
 });
 
@@ -108,12 +114,13 @@ describe('SettingsView', () => {
         expect(screen.getByRole('group', { name: 'Portion size', description: /Royal Canin/ })).toBeDefined();
     });
 
-    it('draws the Whole day, Pellets and The cat groups in that order', () => {
+    it('draws the Whole day, Pellets, Wet food and The cat groups in that order', () => {
         renderView(settingsGiven());
 
         expect(screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)).toEqual([
             'Whole day',
             'Pellets',
+            'Wet food',
             'The cat',
         ]);
     });
@@ -138,5 +145,35 @@ describe('SettingsView', () => {
         expect(settings.handleRemovePellets).toHaveBeenCalledWith('pellets-2');
         expect(settings.handleStepShare).toHaveBeenCalledWith('pellets-1', 'up');
         expect(settings.handleAddPellets).toHaveBeenCalledWith('other');
+    });
+
+    it('passes the Wet food group the Wet foods and foods to add given, and the matching handlers', async () => {
+        const settings = settingsGiven({
+            wetFoods: [
+                {
+                    foodId: 'wet-1',
+                    name: 'Wet 1',
+                    column: 'Weight Loss',
+                    columns: ['Weight Loss', 'Post Weight-loss Maintenance'],
+                    morningQuarterCans: 0,
+                    eveningQuarterCans: 2,
+                },
+            ],
+            wetFoodsToAdd: [aFood({ id: 'other-wet', name: 'Other Wet' })],
+        });
+        renderView(settings);
+
+        await userEvent.click(screen.getByRole('button', { name: 'Remove Wet 1' }));
+        await userEvent.click(screen.getByRole('button', { name: 'More in the evening' }));
+        await userEvent.selectOptions(
+            screen.getByRole('combobox', { name: 'Guide column' }),
+            'Post Weight-loss Maintenance',
+        );
+        await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Add wet food' }), 'Other Wet');
+
+        expect(settings.handleRemoveWetFood).toHaveBeenCalledWith('wet-1');
+        expect(settings.handleStepCans).toHaveBeenCalledWith('wet-1', 'evening', 'up');
+        expect(settings.handleChooseColumn).toHaveBeenCalledWith('wet-1', 'Post Weight-loss Maintenance');
+        expect(settings.handleAddWetFood).toHaveBeenCalledWith('other-wet');
     });
 });

@@ -19,13 +19,26 @@ const CATALOG = [
     }),
     aFood({ id: 'other-pellets', name: 'Other Pellets' }),
     aFood({ id: 'heavy-pellets', guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 60 } }] } }),
-    aFood({ id: 'wet', kind: 'wet' }),
+    aFood({ id: 'wet', name: 'Some Wet Food', kind: 'wet' }),
+    aFood({
+        id: 'named-wet',
+        name: 'Named Wet Food',
+        kind: 'wet',
+        guide: {
+            columns: ['Weight Loss', 'Post Weight-loss Maintenance'],
+            rows: [{ lb: 11, grams: { 'Weight Loss': 215, 'Post Weight-loss Maintenance': 225 } }],
+        },
+    }),
+    aFood({ id: 'heavy-wet', kind: 'wet', guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 200 } }] } }),
 ];
 const PELLETS = [{ foodId: 'pellets', share: 100 }];
 const TWO_PELLETS = [
     { foodId: 'pellets', share: 70 },
     { foodId: 'other-pellets', share: 30 },
 ];
+
+const WET = { foodId: 'wet', morningQuarterCans: 1, eveningQuarterCans: 2 };
+const NAMED_WET = { foodId: 'named-wet', column: 'Weight Loss', morningQuarterCans: 0, eveningQuarterCans: 4 };
 
 const settingsOf = (cat: Cat, onChange: (cat: Cat) => void = vi.fn()) =>
     renderHook(() => useSettingsScreen(cat, CATALOG, onChange)).result.current;
@@ -185,5 +198,70 @@ describe('useSettingsScreen', () => {
         settingsOf(aCat({ pellets: PELLETS }), onChange).handleSetMorningShare('33');
 
         expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it("lists the Cat's Wet foods, each by name with its Cans and the guide's columns when not by activity", () => {
+        expect(settingsOf(aCat({ wetFoods: [WET, NAMED_WET] })).wetFoods).toEqual([
+            { ...WET, name: 'Some Wet Food' },
+            { ...NAMED_WET, name: 'Named Wet Food', columns: ['Weight Loss', 'Post Weight-loss Maintenance'] },
+        ]);
+    });
+
+    it('offers to add only the Wet foods with a Program for this Cat that it does not eat yet', () => {
+        const { wetFoodsToAdd } = settingsOf(aCat({ referenceWeightLb: 11, wetFoods: [WET] }));
+
+        expect(wetFoodsToAdd.map(({ id }) => id)).toEqual(['named-wet']);
+    });
+
+    it('adds the Wet food picked at no Can, with a column, and changes nothing when it is not offered', () => {
+        const cat = aCat({ referenceWeightLb: 11, wetFoods: [WET] });
+        const onChange = vi.fn();
+        const settings = settingsOf(cat, onChange);
+
+        settings.handleAddWetFood('heavy-wet');
+        settings.handleAddWetFood('named-wet');
+
+        expect(onChange.mock.calls).toEqual([
+            [
+                {
+                    ...cat,
+                    wetFoods: [
+                        WET,
+                        { foodId: 'named-wet', column: 'Weight Loss', morningQuarterCans: 0, eveningQuarterCans: 0 },
+                    ],
+                },
+            ],
+        ]);
+    });
+
+    it('removes the Wet food asked', () => {
+        const cat = aCat({ wetFoods: [WET, NAMED_WET] });
+        const onChange = vi.fn();
+
+        settingsOf(cat, onChange).handleRemoveWetFood('wet');
+
+        expect(onChange.mock.calls).toEqual([[{ ...cat, wetFoods: [NAMED_WET] }]]);
+    });
+
+    it("sets the column picked, and changes nothing when it is not one of the guide's", () => {
+        const cat = aCat({ wetFoods: [NAMED_WET] });
+        const onChange = vi.fn();
+        const settings = settingsOf(cat, onChange);
+
+        settings.handleChooseColumn('named-wet', 'Growth');
+        settings.handleChooseColumn('named-wet', 'Post Weight-loss Maintenance');
+
+        expect(onChange.mock.calls).toEqual([
+            [{ ...cat, wetFoods: [{ ...NAMED_WET, column: 'Post Weight-loss Maintenance' }] }],
+        ]);
+    });
+
+    it('steps the Cans of the Wet food asked at the Meal asked', () => {
+        const cat = aCat({ wetFoods: [WET, NAMED_WET] });
+        const onChange = vi.fn();
+
+        settingsOf(cat, onChange).handleStepCans('named-wet', 'morning', 'up');
+
+        expect(onChange.mock.calls).toEqual([[{ ...cat, wetFoods: [WET, { ...NAMED_WET, morningQuarterCans: 1 }] }]]);
     });
 });

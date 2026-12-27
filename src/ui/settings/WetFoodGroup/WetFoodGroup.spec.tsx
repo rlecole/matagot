@@ -1,0 +1,92 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { aFood } from '@/domain/mocks/aFood';
+import type { WetFoodShown } from '@/domain/wetFoods';
+import { WetFoodGroup } from './WetFoodGroup';
+
+// The hook's spec owns which Wet foods, columns and foods to add show; this spec checks that the group draws them.
+
+const BY_ACTIVITY = { foodId: 'by-activity', name: 'By Activity', morningQuarterCans: 1, eveningQuarterCans: 6 };
+const NAMED_COLUMNS = {
+    foodId: 'named-columns',
+    name: 'Named Columns',
+    column: 'Weight Loss',
+    columns: ['Weight Loss', 'Post Weight-loss Maintenance'],
+    morningQuarterCans: 0,
+    eveningQuarterCans: 4,
+};
+
+const handlers = () => ({
+    onAddWetFood: vi.fn(),
+    onRemoveWetFood: vi.fn(),
+    onChooseColumn: vi.fn(),
+    onStepCans: vi.fn(),
+});
+
+const renderGroup = (wetFoods: readonly WetFoodShown[], on = handlers(), wetFoodsToAdd = [aFood()]) =>
+    render(<WetFoodGroup wetFoods={wetFoods} wetFoodsToAdd={wetFoodsToAdd} {...on} />);
+
+describe('WetFoodGroup', () => {
+    it('lists each Wet food with a remove button', async () => {
+        const on = handlers();
+        renderGroup([BY_ACTIVITY, NAMED_COLUMNS], on);
+
+        await userEvent.click(screen.getByRole('button', { name: 'Remove Named Columns' }));
+
+        expect(screen.getAllByRole('button', { name: /^Remove / })).toHaveLength(2);
+        expect(on.onRemoveWetFood.mock.calls).toEqual([['named-columns']]);
+    });
+
+    it('gives each Wet food a morning and an evening Can stepper, passing on a step of its own food', async () => {
+        const on = handlers();
+        renderGroup([BY_ACTIVITY, NAMED_COLUMNS], on);
+
+        const food = screen.getByRole('group', { name: 'By Activity' });
+        expect(within(food).getByRole('group', { name: 'Morning' }).textContent).toContain('¼');
+        expect(within(food).getByRole('group', { name: 'Evening' }).textContent).toContain('1½');
+        await userEvent.click(within(food).getByRole('button', { name: 'More in the morning' }));
+        const other = screen.getByRole('group', { name: 'Named Columns' });
+        await userEvent.click(within(other).getByRole('button', { name: 'Less in the evening' }));
+
+        expect(on.onStepCans.mock.calls).toEqual([
+            ['by-activity', 'morning', 'up'],
+            ['named-columns', 'evening', 'down'],
+        ]);
+    });
+
+    it("shows a guide column picker with the guide's own columns only for a food that gives them", async () => {
+        const on = handlers();
+        renderGroup([BY_ACTIVITY, NAMED_COLUMNS], on);
+
+        const picker = within(screen.getByRole('group', { name: 'Named Columns' })).getByRole('combobox', {
+            name: 'Guide column',
+        });
+        expect(
+            within(picker)
+                .getAllByRole('option')
+                .map(({ textContent }) => textContent),
+        ).toEqual(['Weight Loss', 'Post Weight-loss Maintenance']);
+        expect(within(picker).getByRole('option', { selected: true }).textContent).toBe('Weight Loss');
+        expect(within(screen.getByRole('group', { name: 'By Activity' })).queryByRole('combobox')).toBeNull();
+
+        await userEvent.selectOptions(picker, 'Post Weight-loss Maintenance');
+
+        expect(on.onChooseColumn.mock.calls).toEqual([['named-columns', 'Post Weight-loss Maintenance']]);
+    });
+
+    it('offers to add the Wet foods it is given and reports the one picked', async () => {
+        const on = handlers();
+        renderGroup([], on, [aFood({ id: 'one', name: 'One' }), aFood({ id: 'more', name: 'More' })]);
+
+        const add = screen.getByRole('combobox', { name: 'Add wet food' });
+        await userEvent.selectOptions(add, 'More');
+
+        expect(
+            within(add)
+                .getAllByRole('option')
+                .map(({ textContent }) => textContent),
+        ).toEqual(['+ Add wet food', 'One', 'More']);
+        expect(on.onAddWetFood.mock.calls).toEqual([['more']]);
+    });
+});
