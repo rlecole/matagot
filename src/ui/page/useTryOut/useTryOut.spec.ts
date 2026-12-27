@@ -1,57 +1,149 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import type { Cat } from '@/domain/cat';
 import { aCat } from '@/domain/mocks/aCat';
+import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
+import { memorySettingsStore } from '@/infrastructure/memory/memorySettingsStore';
 import { useTryOut } from './useTryOut';
 
-const CAT_A = aCat({ id: 'cat-a', name: 'Cat A', portionSize: 80 });
-const CAT_B = aCat({ id: 'cat-b', name: 'Cat B', portionSize: 108 });
+const eatingCans = (id: string, eveningQuarterCans: number): Cat =>
+    aCat({ id, wetFoods: [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans }] });
+const SAVED = aSettingsFile({ cats: [eatingCans('cat-a', 2), eatingCans('cat-b', 2)] });
 
-const tryOut = () => renderHook(() => useTryOut([CAT_A, CAT_B]));
+const renderTryOut = (store = memorySettingsStore()) =>
+    renderHook(() => useTryOut(store, { settingsFile: SAVED, revision: undefined }));
 
 describe('useTryOut', () => {
-    it('starts on the saved Settings, with nothing unsaved', () => {
-        const { result } = tryOut();
+    it("shows a step of one Cat's Cans at once, on that Cat only", () => {
+        const { result } = renderTryOut();
 
-        expect(result.current.cats).toEqual([CAT_A, CAT_B]);
-        expect(result.current.isUnsaved).toBe(false);
+        act(() => result.current.handleStepCans('cat-b', 'wet-food', 'evening', 'up'));
+
+        expect(result.current.settingsFile).toEqual(
+            aSettingsFile({ cats: [eatingCans('cat-a', 2), eatingCans('cat-b', 3)] }),
+        );
     });
 
-    it('replaces the changed Cat in place, and something is unsaved', () => {
-        const { result } = tryOut();
+    it('shows a Cat changed on its settings screen at once, in its place', () => {
+        const { result } = renderTryOut();
 
-        act(() => result.current.change({ ...CAT_A, portionSize: 81 }));
+        act(() => result.current.handleChange({ ...eatingCans('cat-b', 2), portionSize: 81 }));
 
-        expect(result.current.cats).toEqual([{ ...CAT_A, portionSize: 81 }, CAT_B]);
-        expect(result.current.isUnsaved).toBe(true);
+        expect(result.current.settingsFile).toEqual(
+            aSettingsFile({ cats: [eatingCans('cat-a', 2), { ...eatingCans('cat-b', 2), portionSize: 81 }] }),
+        );
+        expect(result.current.isTryOut).toBe(true);
     });
 
-    it('has nothing unsaved once a change is undone by hand', () => {
-        const { result } = tryOut();
+    it('holds a try-out once a Can amount differs from the saved Settings, and none once they match again', () => {
+        const { result } = renderTryOut();
+        expect(result.current.isTryOut).toBe(false);
 
-        act(() => result.current.change({ ...CAT_A, portionSize: 81 }));
-        act(() => result.current.change({ ...CAT_A, portionSize: 80 }));
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
+        expect(result.current.isTryOut).toBe(true);
 
-        expect(result.current.isUnsaved).toBe(false);
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'down'));
+        expect(result.current.isTryOut).toBe(false);
     });
 
-    it('brings back the saved Settings on cancel', () => {
-        const { result } = tryOut();
+    it('brings back the saved Settings on Cancel', () => {
+        const { result } = renderTryOut();
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
 
-        act(() => result.current.change({ ...CAT_B, name: 'Renamed' }));
-        act(() => result.current.cancel());
+        act(() => result.current.handleCancel());
 
-        expect(result.current.cats).toEqual([CAT_A, CAT_B]);
-        expect(result.current.isUnsaved).toBe(false);
+        expect(result.current.settingsFile).toEqual(SAVED);
+        expect(result.current.isTryOut).toBe(false);
     });
 
-    it('keeps the try-out as the saved Settings on save', () => {
-        const { result } = tryOut();
+    it('stores the try-out on Save, then holds no try-out', async () => {
+        const store = memorySettingsStore();
+        const { result } = renderTryOut(store);
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
 
-        act(() => result.current.change({ ...CAT_B, name: 'Renamed' }));
-        act(() => result.current.save());
-        act(() => result.current.cancel());
+        act(() => result.current.handleSave());
 
-        expect(result.current.cats).toEqual([CAT_A, { ...CAT_B, name: 'Renamed' }]);
-        expect(result.current.isUnsaved).toBe(false);
+        await waitFor(() => expect(result.current.isTryOut).toBe(false));
+        await expect(store.load()).resolves.toMatchObject({
+            settingsFile: aSettingsFile({ cats: [eatingCans('cat-a', 3), eatingCans('cat-b', 2)] }),
+        });
+    });
+
+    it('saves a later try-out over the Settings it saved before', async () => {
+        const store = memorySettingsStore();
+        const { result } = renderTryOut(store);
+        for (const catId of ['cat-a', 'cat-b']) {
+            act(() => result.current.handleStepCans(catId, 'wet-food', 'evening', 'up'));
+            act(() => result.current.handleSave());
+            await waitFor(() => expect(result.current.isTryOut).toBe(false));
+        }
+
+        await expect(store.load()).resolves.toMatchObject({
+            settingsFile: aSettingsFile({ cats: [eatingCans('cat-a', 3), eatingCans('cat-b', 3)] }),
+        });
+    });
+
+    it('keeps the try-out on screen when the Save fails', async () => {
+        const store = memorySettingsStore({ failure: 'upstream', failingCall: 'save' });
+        const { result } = renderTryOut(store);
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
+
+        // The result does not change when a Save fails: a macrotask lets every step of the failed Save settle first.
+        await act(async () => {
+            result.current.handleSave();
+            await new Promise((resolve) => setTimeout(resolve, 0));
+        });
+
+        expect(result.current.isTryOut).toBe(true);
+        await expect(store.load()).resolves.toEqual({ kind: 'none' });
+    });
+
+    it('brings back the newly saved Settings on Cancel after a Save', async () => {
+        const { result } = renderTryOut();
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
+        act(() => result.current.handleSave());
+        await waitFor(() => expect(result.current.isTryOut).toBe(false));
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
+
+        act(() => result.current.handleCancel());
+
+        expect(result.current.settingsFile).toEqual(
+            aSettingsFile({ cats: [eatingCans('cat-a', 3), eatingCans('cat-b', 2)] }),
+        );
+    });
+
+    it('keeps a step made while a Save is under way as a try-out once the Save is done', async () => {
+        const store = memorySettingsStore();
+        const { result } = renderTryOut(store);
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
+
+        act(() => {
+            result.current.handleSave();
+            result.current.handleStepCans('cat-b', 'wet-food', 'evening', 'up');
+        });
+        await waitFor(async () => expect(await store.load()).toHaveProperty('kind', 'found'));
+        // The store holds the Save; a macrotask lets the hook take its result in.
+        await act(async () => {
+            await new Promise((resolve) => setTimeout(resolve, 0));
+        });
+
+        expect(result.current.isTryOut).toBe(true);
+        expect(result.current.settingsFile).toEqual(
+            aSettingsFile({ cats: [eatingCans('cat-a', 3), eatingCans('cat-b', 3)] }),
+        );
+    });
+
+    it.each([
+        { case: 'is done', store: () => memorySettingsStore() },
+        { case: 'fails', store: () => memorySettingsStore({ failure: 'upstream', failingCall: 'save' }) },
+    ])('is saving from Save until the Save $case', async ({ store }) => {
+        const { result } = renderTryOut(store());
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
+        expect(result.current.isSaving).toBe(false);
+
+        act(() => result.current.handleSave());
+        expect(result.current.isSaving).toBe(true);
+
+        await waitFor(() => expect(result.current.isSaving).toBe(false));
     });
 });

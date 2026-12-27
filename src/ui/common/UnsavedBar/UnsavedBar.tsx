@@ -1,20 +1,21 @@
 import styles from './UnsavedBar.module.css';
 
 interface Props {
-    onSave: () => void;
+    isSaving: boolean;
     onCancel: () => void;
+    onSave: () => void;
 }
 
-export function UnsavedBar({ onSave, onCancel }: Props) {
+export function UnsavedBar({ isSaving, onCancel, onSave }: Props) {
     return (
-        <aside className={styles.bar} aria-label="Unsaved changes">
-            <span className={styles.label}>Unsaved changes</span>
-            <button type="button" className={styles.cancel} onClick={onCancel}>
+        <section className={styles.bar} aria-label="Unsaved changes">
+            <span className={styles.title}>Unsaved changes</span>
+            <button type="button" className={styles.button} onClick={onCancel} disabled={isSaving}>
                 Cancel
             </button>
-            <button type="button" className={styles.save} onClick={onSave}>
+            <button type="button" className={`${styles.button} ${styles.save}`} onClick={onSave} disabled={isSaving}>
                 Save
             </button>
-        </aside>
+        </section>
     );
 }

@@ -1,26 +1,56 @@
 import { useState } from 'react';
+import { stepCans } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
+import type { Meal } from '@/domain/servedAt';
+import { changeCat, type SettingsFile } from '@/domain/settingsFile';
+import { isTryOut } from '@/domain/tryOut';
+import { saveSettings } from '@/use-cases/settings/saveSettings';
+import type { SettingsStore } from '@/use-cases/settings/settingsStore';
+import type { StepDirection } from '@/domain/stepDirection';
 
-interface TryOut {
-    cats: readonly Cat[];
-    isUnsaved: boolean;
-    change: (cat: Cat) => void;
-    save: () => void;
-    cancel: () => void;
+export interface SavedSettings {
+    readonly settingsFile: SettingsFile;
+    // None until the Settings file is first saved.
+    readonly revision: string | undefined;
 }
 
-// Compared by value: a change stepped back by hand leaves nothing to save.
-const isSame = (one: readonly Cat[], other: readonly Cat[]): boolean => JSON.stringify(one) === JSON.stringify(other);
+// What the Owner changes is a try-out: shown at once, kept apart from the saved Settings until Save.
+export const useTryOut = (store: SettingsStore, opened: SavedSettings) => {
+    const [saved, setSaved] = useState(opened);
+    const [tryOut, setTryOut] = useState(opened.settingsFile);
+    const [isSaving, setIsSaving] = useState(false);
 
-export function useTryOut(initial: readonly Cat[]): TryOut {
-    const [saved, setSaved] = useState(initial);
-    const [cats, setCats] = useState(initial);
+    const handleStepCans = (catId: string, foodId: string, meal: Meal, direction: StepDirection) => {
+        setTryOut((shown) => changeCat(shown, catId, (cat) => stepCans(cat, foodId, meal, direction)));
+    };
+
+    const handleChange = (changed: Cat) => {
+        setTryOut((shown) => changeCat(shown, changed.id, () => changed));
+    };
+
+    const handleCancel = () => {
+        setTryOut(saved.settingsFile);
+    };
+
+    const handleSave = () => {
+        const settingsFile = tryOut;
+        setIsSaving(true);
+        saveSettings(store, settingsFile, saved.revision)
+            .then(
+                (revision) => setSaved({ settingsFile, revision }),
+                // TODO: tell the Owner why the Save failed, and load the latest Settings on a conflict (#36)
+                () => undefined,
+            )
+            .finally(() => setIsSaving(false));
+    };
 
     return {
-        cats,
-        isUnsaved: !isSame(cats, saved),
-        change: (changed) => setCats((current) => current.map((cat) => (cat.id === changed.id ? changed : cat))),
-        save: () => setSaved(cats),
-        cancel: () => setCats(saved),
+        settingsFile: tryOut,
+        isTryOut: isTryOut(tryOut, saved.settingsFile),
+        isSaving,
+        handleStepCans,
+        handleChange,
+        handleCancel,
+        handleSave,
     };
-}
+};

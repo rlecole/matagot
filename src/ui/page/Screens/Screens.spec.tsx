@@ -1,16 +1,20 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { aCat } from '@/domain/mocks/aCat';
+import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
+import { memorySettingsStore } from '@/infrastructure/memory/memorySettingsStore';
+import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 import { Screens } from './Screens';
 
 const CATS = [aCat({ id: 'cat-a', name: 'Cat A', portionSize: 80 }), aCat({ id: 'cat-b', name: 'Cat B' })];
 
 // Stand-ins for the two screens: home lists the Portion sizes and opens a Cat, settings raises its Portion size.
-const renderScreens = () =>
+const renderScreens = (store: SettingsStore = memorySettingsStore()) =>
     render(
         <Screens
-            savedCats={CATS}
+            store={store}
+            opened={{ settingsFile: aSettingsFile({ cats: CATS }), revision: undefined }}
             home={({ cats, openSettings }) => (
                 <main aria-label="Home">
                     {cats.map((cat) => (
@@ -33,7 +37,12 @@ const renderScreens = () =>
         />,
     );
 
-const save = () => screen.queryByRole('button', { name: 'Save' });
+const bar = () => screen.queryByRole('region', { name: 'Unsaved changes' });
+
+const raiseCatA = async () => {
+    await userEvent.click(screen.getByRole('button', { name: /Edit Cat A/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Raise' }));
+};
 
 describe('Screens', () => {
     it('opens the settings of the Cat chosen on the home screen', async () => {
@@ -45,48 +54,61 @@ describe('Screens', () => {
         expect(screen.queryByRole('main', { name: 'Home' })).toBeNull();
     });
 
-    it('comes back home with the try-out kept', async () => {
+    it('comes back home with the Try-out kept and the bar still shown', async () => {
         renderScreens();
+        await raiseCatA();
 
-        await userEvent.click(screen.getByRole('button', { name: /Edit Cat A/ }));
-        await userEvent.click(screen.getByRole('button', { name: 'Raise' }));
         await userEvent.click(screen.getByRole('button', { name: 'Back' }));
 
         expect(screen.getByRole('button', { name: 'Edit Cat A at 81%' })).toBeDefined();
-        expect(save()).not.toBeNull();
+        expect(bar()).not.toBeNull();
     });
 
-    it('shows the unsaved bar on the settings screen only once something changed', async () => {
+    it('shows the unsaved bar on the settings screen once something changed', async () => {
         renderScreens();
         await userEvent.click(screen.getByRole('button', { name: /Edit Cat A/ }));
-        expect(save()).toBeNull();
+        expect(bar()).toBeNull();
 
         await userEvent.click(screen.getByRole('button', { name: 'Raise' }));
 
-        expect(save()).not.toBeNull();
+        expect(bar()).not.toBeNull();
     });
 
-    it('drops the try-out on cancel, staying on the settings screen', async () => {
+    it('brings back the saved values on Cancel, staying on the settings screen', async () => {
         renderScreens();
-        await userEvent.click(screen.getByRole('button', { name: /Edit Cat A/ }));
-        await userEvent.click(screen.getByRole('button', { name: 'Raise' }));
+        await raiseCatA();
 
         await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(screen.getByRole('main', { name: 'Settings of Cat A' })).toBeDefined();
         await userEvent.click(screen.getByRole('button', { name: 'Back' }));
 
         expect(screen.getByRole('button', { name: 'Edit Cat A at 80%' })).toBeDefined();
-        expect(save()).toBeNull();
+        expect(bar()).toBeNull();
     });
 
-    it('keeps the try-out on save, and the bar goes', async () => {
-        renderScreens();
-        await userEvent.click(screen.getByRole('button', { name: /Edit Cat A/ }));
-        await userEvent.click(screen.getByRole('button', { name: 'Raise' }));
+    it('keeps the new value and hides the bar once Save is done, its buttons disabled until then', async () => {
+        const memory = memorySettingsStore();
+        let finishSave = () => {};
+        const saveFinished = new Promise<void>((resolve) => {
+            finishSave = resolve;
+        });
+        const slowStore: SettingsStore = {
+            load: () => memory.load(),
+            save: async (settingsFile, revision) => {
+                await saveFinished;
+                return memory.save(settingsFile, revision);
+            },
+        };
+        renderScreens(slowStore);
+        await raiseCatA();
 
         await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-        await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+        const buttons = within(screen.getByRole('region', { name: 'Unsaved changes' })).getAllByRole('button');
+        expect(buttons.map((button) => button.matches(':disabled'))).toEqual([true, true]);
+        finishSave();
 
+        await waitFor(() => expect(bar()).toBeNull());
+        await userEvent.click(screen.getByRole('button', { name: 'Back' }));
         expect(screen.getByRole('button', { name: 'Edit Cat A at 81%' })).toBeDefined();
-        expect(save()).toBeNull();
     });
 });

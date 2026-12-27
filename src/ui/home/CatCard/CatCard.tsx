@@ -16,6 +16,7 @@ interface Props {
     cat: Cat;
     position: number;
     catalog: FoodCatalog;
+    onEdit: () => void;
     onStepCans: (foodId: string, meal: Meal, direction: StepDirection) => void;
 }
 
@@ -71,7 +72,7 @@ function Notice({ notice, portionSize }: NoticeProps) {
     }
 }
 
-function Body({ cat, catalog, onStepCans }: Omit<Props, 'position'>) {
+function Body({ cat, catalog, onStepCans }: Omit<Props, 'position' | 'onEdit'>) {
     const ration = readRation(cat, catalog);
     const notice = rationNotice(ration);
     return (
@@ -94,7 +95,7 @@ function Body({ cat, catalog, onStepCans }: Omit<Props, 'position'>) {
     );
 }
 
-export function CatCard({ cat, position, catalog, onStepCans }: Props) {
+export function CatCard({ cat, position, catalog, onEdit, onStepCans }: Props) {
     const nameId = useId();
 
     return (
@@ -116,6 +117,9 @@ export function CatCard({ cat, position, catalog, onStepCans }: Props) {
                         {cat.portionSize}% portion · {cat.referenceWeightLb} lb · {cat.activityLevel} activity
                     </p>
                 </div>
+                <button type="button" className={styles.edit} onClick={onEdit}>
+                    Edit
+                </button>
             </header>
             <Body cat={cat} catalog={catalog} onStepCans={onStepCans} />
         </article>

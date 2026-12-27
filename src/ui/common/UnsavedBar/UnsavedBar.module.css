@@ -1,7 +1,7 @@
 .bar {
   position: fixed;
-  left: 50%;
   bottom: 14px;
+  left: 50%;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -11,17 +11,17 @@
   border-radius: 999px;
   background: rgba(28, 24, 19, 0.92);
   backdrop-filter: blur(10px);
-  color: #fff;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  color: #fff;
   transform: translateX(-50%);
 }
 
-.label {
+.title {
   flex: 1;
   font-weight: 600;
 }
 
-.cancel {
+.button {
   background: rgba(255, 255, 255, 0.14);
   color: #fff;
 }
@@ -29,4 +29,9 @@
 .save {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+.button:disabled {
+  cursor: default;
+  opacity: 0.5;
 }

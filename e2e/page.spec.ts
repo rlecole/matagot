@@ -67,12 +67,12 @@ test("the owner opens a Cat's settings, tries a change and comes back home with 
     const before = await morning.textContent();
     await page.getByRole('button', { name: 'Raise the Portion size' }).click();
     await expect(morning).not.toHaveText(before ?? '');
-    await expect(page.getByRole('complementary', { name: 'Unsaved changes' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Unsaved changes' })).toBeVisible();
 
     await page.getByRole('button', { name: '‹ Back' }).click();
 
     await expect(card.getByTestId('basis')).toContainText('81%');
-    await expect(page.getByRole('complementary', { name: 'Unsaved changes' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Unsaved changes' })).toBeVisible();
 });
 
 test('the owner tries a Can amount on a card and saves it', async ({ page }) => {

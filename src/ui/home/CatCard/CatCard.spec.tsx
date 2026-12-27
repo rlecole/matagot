@@ -25,7 +25,7 @@ const wetFood = (foodId: string, eveningQuarterCans: number): Cat['wetFoods'][nu
 });
 
 const renderCard = (cat: Cat, onStepCans = vi.fn()) =>
-    render(<CatCard cat={cat} position={0} catalog={CATALOG} onStepCans={onStepCans} />);
+    render(<CatCard cat={cat} position={0} catalog={CATALOG} onEdit={vi.fn()} onStepCans={onStepCans} />);
 
 const amountsAt = (meal: 'Morning' | 'Evening') =>
     within(screen.getByRole('region', { name: meal }))
@@ -82,15 +82,15 @@ describe('CatCard', () => {
         ]);
     });
 
-    it("offers no button on the card but the Can steppers'", () => {
+    it("offers no button on the card but Edit and the Can steppers'", () => {
         renderCard(aCat({ pellets: PELLETS, wetFoods: [wetFood('wet-food', 2)] }));
 
         const card = screen.getByRole('article');
         expect(
             within(card)
                 .getAllByRole('button')
-                .map((button) => button.getAttribute('aria-label')),
-        ).toEqual(['Less in the morning', 'More in the morning', 'Less in the evening', 'More in the evening']);
+                .map((button) => button.getAttribute('aria-label') ?? button.textContent),
+        ).toEqual(['Edit', 'Less in the morning', 'More in the morning', 'Less in the evening', 'More in the evening']);
         expect(within(card).queryByRole('textbox')).toBeNull();
         expect(within(card).queryByRole('slider')).toBeNull();
         expect(within(card).queryByRole('combobox')).toBeNull();
@@ -106,7 +106,7 @@ describe('CatCard', () => {
         renderCard(cat);
 
         expect(screen.queryByRole('group')).toBeNull();
-        expect(screen.queryByRole('button')).toBeNull();
+        expect(screen.getAllByRole('button').map(({ textContent }) => textContent)).toEqual(['Edit']);
     });
 
     it("draws the Over target warning with the Day's percentage against the Portion size", () => {
@@ -166,7 +166,15 @@ describe('CatCard', () => {
             throw new Error(`No sample Cat named ${name}.`);
         }
 
-        render(<CatCard cat={cat} position={0} catalog={parseFoodCatalog(shippedCatalog)} onStepCans={vi.fn()} />);
+        render(
+            <CatCard
+                cat={cat}
+                position={0}
+                catalog={parseFoodCatalog(shippedCatalog)}
+                onEdit={vi.fn()}
+                onStepCans={vi.fn()}
+            />,
+        );
 
         expect(amountsAt('Morning')).toEqual(morning);
         expect(amountsAt('Evening')).toEqual(evening);
