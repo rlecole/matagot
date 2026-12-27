@@ -27,13 +27,20 @@ export interface StoreSetup {
 interface MemorySetup extends StoreSetup {
     // Limits the failure to saves, as when the network drops during a save and is back for the next load.
     readonly failingCall?: 'save';
+    // Limits the failure to the first calls it applies to, as when the connection or the Sign-in comes back.
+    readonly failures?: number;
 }
 
 // Stands for a settings file created elsewhere, by another device.
 export type AddFile = (file: StoredFile) => void;
 
 // Keeps the Settings file in the page's memory only, so a reload starts again without one.
-export const memorySettingsStore = ({ files = [], failure, failingCall }: MemorySetup = {}): SettingsStore & {
+export const memorySettingsStore = ({
+    files = [],
+    failure,
+    failingCall,
+    failures = Infinity,
+}: MemorySetup = {}): SettingsStore & {
     readonly addFile: AddFile;
 } => {
     let revisions = 0;
@@ -42,13 +49,15 @@ export const memorySettingsStore = ({ files = [], failure, failingCall }: Memory
         return String(revisions);
     };
     const held: HeldFile[] = [];
+    let failed = 0;
     const addFile: AddFile = (file) => {
         held.push({ ...file, revision: nextRevision() });
     };
     files.forEach(addFile);
     const latest = (): HeldFile | undefined => settingsFileInUse(held);
     const checkReachable = (call: 'load' | 'save'): void => {
-        if (failure !== undefined && (failingCall === undefined || failingCall === call)) {
+        if (failure !== undefined && (failingCall === undefined || failingCall === call) && failed < failures) {
+            failed += 1;
             throw new DomainError(failure, `The store fails as ${failure}`);
         }
     };
