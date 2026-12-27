@@ -124,6 +124,13 @@ describe('changeTriedCat', () => {
         expect(shownAfter(eating('Weight Loss', 2), tryOut)?.referenceWeightLb).toBe(13);
     });
 
+    it('keeps the Reference weight of a weighed new Cat its foods offer none for', () => {
+        const weighed = (fields: Partial<Cat>) => fed({ measuredWeightLb: 11.6, referenceWeightLb: 13, ...fields });
+
+        expect(shownAfter(weighed({ activityLevel: 'normal' }))?.referenceWeightLb).toBe(13);
+        expect(shownAfter(weighed({ pellets: [{ foodId: 'gone-food', share: 100 }] }))?.referenceWeightLb).toBe(13);
+    });
+
     it("keeps a new Cat's Reference weight and Portion size as set while its weight, activity and foods stay", () => {
         const weighed = aSettingsFile({ cats: [SAVED_CAT, fed({ measuredWeightLb: 11.6, referenceWeightLb: 11 })] });
 
