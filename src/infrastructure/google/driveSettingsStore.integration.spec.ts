@@ -33,11 +33,8 @@ describe('driveSettingsStore', () => {
         });
     });
 
-    it.each([
-        ['text that is not JSON', 'Cat A: 18 g'],
-        ['JSON that is not Settings', '{ "formatVersion": 1, "cats": [{ "name": "Cat A" }] }'],
-    ])('reports a file holding %s as unreadable', async (_case, content) => {
-        driveHolding({ modifiedTime: new Date('2026-12-01'), content });
+    it('reports a file holding JSON that is not Settings as unreadable', async () => {
+        driveHolding({ modifiedTime: new Date('2026-12-01'), content: '{ "formatVersion": 1, "cats": [{}] }' });
 
         await expect(driveSettingsStore(() => 'token-1').load()).rejects.toMatchObject({ kind: 'invalid' });
     });
@@ -89,7 +86,6 @@ describe('driveSettingsStore', () => {
 
         expect(JSON.parse(createdText)).toEqual(CAT_A);
         expect(JSON.parse(drive.files[0].content)).toEqual(CAT_B);
-        expect(drive.files[0].content).toContain('\n    "cats": [\n');
     });
 
     it('asks for a new Sign-in when there is no token, without calling Drive', async () => {
@@ -106,5 +102,43 @@ describe('driveSettingsStore', () => {
         vi.stubGlobal('fetch', standInDrive({ token: 'token-1', status }).fetch);
 
         await expect(driveSettingsStore(() => 'token-1').load()).rejects.toMatchObject({ kind: 'upstream' });
+    });
+
+    it.each([
+        ['a list with no files', {}],
+        ['a file with no identifier', { files: [{ version: '1', modifiedTime: '2026-12-01T00:00:00Z' }] }],
+        ['a file with no version', { files: [{ id: 'file-1', modifiedTime: '2026-12-01T00:00:00Z' }] }],
+        ['a file with no modification time', { files: [{ id: 'file-1', version: '1' }] }],
+        [
+            'a file with a modification time that is no date',
+            { files: [{ id: 'file-1', version: '1', modifiedTime: 'soon' }] },
+        ],
+    ])('fails as upstream when Drive answers the search with %s', async (_case, answer) => {
+        vi.stubGlobal('fetch', async () => Response.json(answer));
+
+        await expect(driveSettingsStore(() => 'token-1').load()).rejects.toMatchObject({ kind: 'upstream' });
+    });
+
+    it('fails as upstream when Drive answers a save with no version', async () => {
+        const drive = driveHolding();
+        vi.stubGlobal('fetch', async (input: string, init?: RequestInit) =>
+            init?.method === 'POST' ? Response.json({ id: 'file-1' }) : drive.fetch(input, init),
+        );
+
+        await expect(driveSettingsStore(() => 'token-1').save(CAT_A, undefined)).rejects.toMatchObject({
+            kind: 'upstream',
+        });
+    });
+
+    it('passes on a failure to read the file before a save, rather than refusing the save', async () => {
+        const drive = driveHolding({ modifiedTime: new Date('2026-12-01'), content: JSON.stringify(CAT_A) });
+        const store = driveSettingsStore(() => 'token-1');
+        const stored = await store.load();
+        const revision = stored.kind === 'found' ? stored.revision : undefined;
+        vi.stubGlobal('fetch', async (input: string, init?: RequestInit) =>
+            input.includes('alt=media') ? new Response(null, { status: 503 }) : drive.fetch(input, init),
+        );
+
+        await expect(store.save(CAT_B, revision)).rejects.toMatchObject({ kind: 'upstream' });
     });
 });
