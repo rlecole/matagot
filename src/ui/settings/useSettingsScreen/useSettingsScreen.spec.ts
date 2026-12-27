@@ -65,12 +65,22 @@ describe('useSettingsScreen', () => {
         });
     });
 
-    it('opens at the top of the page', () => {
+    it('opens at the top of the page when a Cat opens, not when the open Cat changes', () => {
         const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+        const catA = aCat({ id: 'cat-a', portionSize: 80, pellets: PELLETS });
+        const { rerender } = renderHook(({ cat }) => useSettingsScreen(cat, CATALOG, vi.fn()), {
+            initialProps: { cat: catA },
+        });
+        expect(scrollTo.mock.calls).toEqual([[0, 0]]);
 
-        settingsOf(aCat({ pellets: PELLETS }));
+        rerender({ cat: { ...catA, portionSize: 81 } });
+        expect(scrollTo).toHaveBeenCalledOnce();
 
-        expect(scrollTo).toHaveBeenCalledWith(0, 0);
+        rerender({ cat: aCat({ id: 'cat-b', pellets: PELLETS }) });
+        expect(scrollTo.mock.calls).toEqual([
+            [0, 0],
+            [0, 0],
+        ]);
     });
 
     it("heads the screen with the Cat's name, or Unnamed when the name is empty", () => {
