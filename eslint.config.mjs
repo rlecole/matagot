@@ -9,6 +9,7 @@ import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+import { fakes } from './eslint.config.fakes.mjs';
 import { restricted, SKIPPED_TEST_MESSAGE, SKIPPING_PROPERTIES, SPECS } from './eslint.config.restricted.mjs';
 import { uiTests } from './eslint.config.uiTests.mjs';
 
@@ -201,4 +202,5 @@ export default defineConfig(
     // What each layer may not write. These entries come last: each replaces the lists of the ones above.
     ...restricted,
     ...uiTests,
+    ...fakes,
 );
