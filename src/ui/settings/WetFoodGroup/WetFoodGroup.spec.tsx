@@ -87,6 +87,19 @@ describe('WetFoodGroup', () => {
         expect(on.onChooseColumn.mock.calls).toEqual([['named-columns', column]]);
     });
 
+    it('shows a column the guide no longer names as selected but not pickable, any column offered', async () => {
+        const on = handlers();
+        const { column, ...noColumn } = NAMED_COLUMNS;
+        renderGroup([{ ...noColumn, columnNoLongerNamed: 'Senior' }], on);
+
+        const picker = screen.getByRole('combobox', { name: 'Guide column' });
+        const held = within(picker).getByRole('option', { selected: true });
+        expect(held).toMatchObject({ textContent: 'Senior', disabled: true });
+        await userEvent.selectOptions(picker, column);
+
+        expect(on.onChooseColumn.mock.calls).toEqual([['named-columns', column]]);
+    });
+
     it('offers to add the Wet foods it is given and reports the one picked', async () => {
         const on = handlers();
         renderGroup([], on, [aFood({ id: 'one', name: 'One' }), aFood({ id: 'more', name: 'More' })]);

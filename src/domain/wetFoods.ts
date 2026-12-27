@@ -44,19 +44,27 @@ export interface WetFoodShown extends WetFood {
     readonly name: string;
     // The guide's own column names, given only when its guide is not organised by Activity level.
     readonly columns?: readonly string[];
+    // A column held that the guide no longer names, after a change to the Food catalog: shown, not chosen.
+    readonly columnNoLongerNamed?: string;
 }
 
-// A food that left the Food catalog goes by its identifier and offers no column. A column is shown as chosen only
-// when the guide names it: a Settings file may hold none, and a catalog change may drop the one held.
+const columnShown = (
+    columns: readonly string[],
+    column: string | undefined,
+): Pick<WetFoodShown, 'column' | 'columnNoLongerNamed'> => {
+    if (column === undefined) {
+        return {};
+    }
+    return columns.includes(column) ? { column } : { columnNoLongerNamed: column };
+};
+
+// A food that left the Food catalog goes by its identifier and offers no column.
 export const wetFoodsShown = ({ wetFoods }: Cat, catalog: FoodCatalog): readonly WetFoodShown[] =>
     wetFoods.map(({ column, ...wetFood }) => {
         const columns = namedColumnsOf(catalog, wetFood.foodId);
         return {
             ...wetFood,
             name: foodNameIn(catalog, wetFood.foodId),
-            ...(columns !== undefined && {
-                columns,
-                ...(column !== undefined && columns.includes(column) && { column }),
-            }),
+            ...(columns !== undefined && { columns, ...columnShown(columns, column) }),
         };
     });

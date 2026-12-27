@@ -115,16 +115,17 @@ describe('wetFoodsShown', () => {
         ]);
     });
 
-    it('shows no column chosen when the Wet food has none, or one its guide does not name', () => {
-        const cat = aCat({
-            wetFoods: [
-                { ...EATEN, foodId: 'named-columns' },
-                { ...EATEN, foodId: 'named-columns', column: 'Senior' },
-            ],
-        });
-        for (const shown of wetFoodsShown(cat, CATALOG)) {
-            expect(shown).not.toHaveProperty('column');
-        }
+    it('shows no column chosen when the Wet food has none', () => {
+        const [shown] = wetFoodsShown(aCat({ wetFoods: [{ ...EATEN, foodId: 'named-columns' }] }), CATALOG);
+        expect(shown).not.toHaveProperty('column');
+        expect(shown).not.toHaveProperty('columnNoLongerNamed');
+    });
+
+    it('shows a column its guide no longer names apart from a column chosen', () => {
+        const cat = aCat({ wetFoods: [{ ...EATEN, foodId: 'named-columns', column: 'Senior' }] });
+        const [shown] = wetFoodsShown(cat, CATALOG);
+        expect(shown).not.toHaveProperty('column');
+        expect(shown).toHaveProperty('columnNoLongerNamed', 'Senior');
     });
 
     it('shows a food that left the Food catalog by its identifier, with no columns', () => {
