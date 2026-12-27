@@ -84,7 +84,7 @@ const parsePellets = (value: unknown, cat: string): Cat['pellets'] => {
         const food = fieldsOf(raw, `one of ${cat}'s Pellets`);
         return {
             foodId: textOf(food.foodId, `a food identifier of ${cat}`),
-            share: wholeOf(food.share, `a Share of ${cat}`),
+            share: wholeOf(food.share, `a Share of ${cat}`, 0, 100),
         };
     });
     const total = pellets.reduce((sum, { share }) => sum + share, 0);

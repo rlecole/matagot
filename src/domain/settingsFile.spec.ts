@@ -95,6 +95,15 @@ describe('parseSettingsFile', () => {
             'Cans that are not whole quarter-Cans',
             fileWithCat({ wetFoods: [{ ...RAW_WET_FOOD, morningQuarterCans: 1.5 }] }),
         ],
+        [
+            'a Share outside 0% to 100%, even when the Shares add up to 100%',
+            fileWithCat({
+                pellets: [
+                    { ...RAW_PELLETS, share: 150 },
+                    { foodId: 'satiety-support', share: -50 },
+                ],
+            }),
+        ],
         ['fewer than no morning Cans', fileWithCat({ wetFoods: [{ ...RAW_WET_FOOD, morningQuarterCans: -1 }] })],
         ['fewer than no evening Cans', fileWithCat({ wetFoods: [{ ...RAW_WET_FOOD, eveningQuarterCans: -1 }] })],
     ])('refuses %s as unreadable', (_case, raw) => {
