@@ -3,6 +3,8 @@ import { DomainError } from './domainError';
 import { ACTIVITY_LEVELS } from './food';
 import { isRecord } from './isRecord';
 import { isMeasuredWeight } from './measuredWeight';
+import { totalOf } from './shares';
+import { WHOLE_PERCENT } from './wholePercent';
 
 export interface SettingsFile {
     // The version of the file's format, raised when its shape changes.
@@ -135,8 +137,8 @@ const parsePellets = (value: unknown, cat: string): Cat['pellets'] => {
             share: wholeOf(food.share, `a Share of ${cat}`, 0),
         };
     });
-    const total = pellets.reduce((sum, { share }) => sum + share, 0);
-    if (pellets.length > 0 && total !== 100) {
+    const total = totalOf(pellets);
+    if (pellets.length > 0 && total !== WHOLE_PERCENT) {
         throw invalid(`the Shares of ${cat} add up to ${total}%, not 100%.`);
     }
     return pellets;

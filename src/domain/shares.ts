@@ -8,7 +8,7 @@ type Pellets = Cat['pellets'];
 
 const STEP = 5;
 
-const totalOf = (pellets: Pellets): number => pellets.reduce((sum, { share }) => sum + share, 0);
+export const totalOf = (pellets: Pellets): number => pellets.reduce((sum, { share }) => sum + share, 0);
 
 // The last pellet food takes whatever the others leave, so the Shares always add up to 100%.
 const lastTakesTheRest = (pellets: Pellets): Pellets => {
