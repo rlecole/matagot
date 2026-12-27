@@ -2,10 +2,14 @@ import { expect, type Page, test } from '@playwright/test';
 import { standInDrive } from '../src/infrastructure/google/mocks/standInDrive';
 
 // Stands in for Google's sign-in script, so no journey reaches Google: its token client gives a token at once,
-// as when the Owner agrees in Google's window.
-const STAND_IN_GOOGLE = `window.google = { accounts: { oauth2: {
+// as when the Owner agrees in Google's window, and a new one at each Sign-in: token-1, then token-2.
+const STAND_IN_GOOGLE = `let tokens = 0;
+window.google = { accounts: { oauth2: {
     initTokenClient: (config) => ({
-        requestAccessToken: () => config.callback({ access_token: 'token-1', expires_in: 3599, scope: config.scope }),
+        requestAccessToken: () => {
+            tokens += 1;
+            config.callback({ access_token: 'token-' + tokens, expires_in: 3599, scope: config.scope });
+        },
     }),
     hasGrantedAllScopes: (response, ...scopes) => scopes.every((scope) => response.scope.split(' ').includes(scope)),
 } } };`;
@@ -145,6 +149,24 @@ test('the owner tries a Can amount on a card and saves it to Drive', async ({ pa
 
     await expect(bar).toBeHidden();
     await expect(morningCans.getByText('¼', { exact: true })).toBeVisible();
+    expect(JSON.parse(drive.files[0].content)).toMatchObject({ cats: [{ wetFoods: [{ morningQuarterCans: 1 }] }] });
+});
+
+test('the token runs out before a Save: the owner signs in again and the try-out is saved', async ({ page }) => {
+    const drive = await driveHolding(page, { formatVersion: 1, cats: [CAT_A] });
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Sign in with Google' }).click();
+    const bar = page.getByRole('region', { name: 'Unsaved changes' });
+    const catA = page.getByRole('article', { name: 'Cat A' });
+    await catA.getByRole('button', { name: 'More in the morning' }).click();
+    drive.acceptOnly('token-2');
+
+    await bar.getByRole('button', { name: 'Save' }).click();
+    await expect(bar.getByRole('alert')).toBeVisible();
+    await bar.getByRole('button', { name: 'Sign in and try again' }).click();
+
+    await expect(bar).toBeHidden();
+    await expect(catA.getByRole('group', { name: 'Morning' }).getByText('¼', { exact: true })).toBeVisible();
     expect(JSON.parse(drive.files[0].content)).toMatchObject({ cats: [{ wetFoods: [{ morningQuarterCans: 1 }] }] });
 });
 
