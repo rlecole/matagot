@@ -2,7 +2,7 @@ export const QUARTERS_PER_CAN = 4;
 
 const FRACTIONS = ['', 'a quarter', 'a half', 'three quarters'] as const;
 
-// Below one Can the amount reads as the ticket writes it: half a can, a quarter of a can.
+// Below one Can the fraction leads and the Can follows (half a can), as people say it.
 const BELOW_ONE_CAN = ['', 'a quarter of', 'half', 'three quarters of'] as const;
 
 const WHOLE_CANS = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'] as const;

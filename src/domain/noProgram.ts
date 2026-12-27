@@ -1,6 +1,6 @@
 import { DomainError } from './domainError';
 
-// A food of a Cat that has no Program for it: the spec refuses the whole Ration and names the food.
+// One food with no Program makes the whole Ration meaningless, so it is refused and the food is named.
 export class NoProgram extends DomainError {
     readonly foodName: string;
 
