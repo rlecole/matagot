@@ -7,7 +7,6 @@ interface StandInFile {
     readonly id: string;
     readonly name: string;
     readonly mimeType: string;
-    // 'appDataFolder' for the hidden app folder, 'drive' for the Owner's visible Drive.
     readonly space: 'drive' | 'appDataFolder';
     readonly trashed: boolean;
     readonly version: number;
