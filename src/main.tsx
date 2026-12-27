@@ -3,7 +3,10 @@ import { createRoot } from 'react-dom/client';
 import { DomainError } from '@/domain/domainError';
 import { parseFoodCatalog, type FoodCatalog } from '@/domain/foodCatalog';
 import foodCatalogFile from '@/domain/foodCatalogFile.json';
+import '@/ui/common/theme.css';
+import { HomeScreen } from '@/ui/home/HomeScreen/HomeScreen';
 import { Page } from '@/ui/page/Page/Page';
+import { SignInGate } from '@/ui/signIn/SignInGate/SignInGate';
 
 const readCatalog = (): FoodCatalog | DomainError => {
     try {
@@ -22,6 +25,6 @@ if (!root) {
 }
 createRoot(root).render(
     <StrictMode>
-        <Page catalog={readCatalog()} app={<h1>Matagot</h1>} />
+        <Page catalog={readCatalog()} app={<SignInGate home={<HomeScreen today={new Date()} />} />} />
     </StrictMode>,
 );

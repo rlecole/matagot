@@ -1,0 +1,74 @@
+/* The Matagot colours, for every screen. */
+:root {
+  color-scheme: light dark;
+  --bg: #f5f0e6;
+  --card: #fffdf8;
+  --ink: #1f1a14;
+  --dim: #8a8073;
+  --line: #ece4d6;
+  --soft: #f3ede1;
+  --accent: #e2b033;
+  --accent-ink: #8a6200;
+  --on-accent: #1f1a14;
+  --am: #ffe7b0;
+  --am-ink: #4b3300;
+  --pm: #232a52;
+  --pm-ink: #eef0ff;
+  --warn: #fff0cf;
+  --warn-ink: #5c3d00;
+  --err: #fde0dc;
+  --err-ink: #6b1a12;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14120e;
+    --card: #201d18;
+    --ink: #f4eee4;
+    --dim: #a1968a;
+    --line: #342f28;
+    --soft: #2a2620;
+    --accent-ink: #e2b033;
+    --am: #59431a;
+    --am-ink: #ffeec9;
+    --pm: #1a2046;
+    --pm-ink: #e6e9ff;
+    --warn: #4a3a14;
+    --warn-ink: #ffe9b5;
+    --err: #4d201b;
+    --err-ink: #ffd9d4;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  font:
+    16px/1.4 ui-rounded,
+    'SF Pro Rounded',
+    -apple-system,
+    system-ui,
+    sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--soft);
+  transition: transform 0.08s;
+}
+
+button:active {
+  transform: scale(0.94);
+}

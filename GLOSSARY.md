@@ -4,6 +4,14 @@ Working out how much pellets and wet food each cat gets per day, using Royal Can
 
 ## Language
 
+**Owner**:
+The one person who feeds the **Cats** and uses the page. Only the **Owner** sees anything past **Sign-in**.
+_Avoid_: User, admin
+
+**Sign-in**:
+The **Owner** proving who they are with their Google account before the page shows anything about the **Cats**.
+_Avoid_: Login, log in
+
 **Cat**:
 One animal being fed, with its own **Reference weight**, **Activity level**, **Portion size** and **Morning share**, eating any number of kinds of **Pellets** and any number of kinds of **Wet food**. A **Cat** may eat no **Pellets** at all (wet food only, after a dental surgery for example).
 
