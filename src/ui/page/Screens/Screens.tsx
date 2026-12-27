@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import type { ReactNode } from 'react';
 import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import type { FoodCatalog } from '@/domain/foodCatalog';
@@ -7,7 +7,7 @@ import type { SavedSettings } from '@/domain/settingsFile';
 import { Notice } from '../Notice/Notice';
 import { UnreadableNotice } from '../UnreadableNotice/UnreadableNotice';
 import { UnsavedBar } from '../UnsavedBar/UnsavedBar';
-import { useTryOut } from '../useTryOut/useTryOut';
+import { useScreens } from '../useScreens/useScreens';
 
 interface HomeProps {
     cats: readonly Cat[];
@@ -32,7 +32,6 @@ interface Props {
     settings: (props: SettingsProps) => ReactNode;
 }
 
-// Both screens draw the same Try-out, so leaving one for the other keeps what is not saved yet.
 export function Screens({ store, opened, signInAgain, catalog, home, settings }: Props) {
     const {
         settingsFile,
@@ -41,26 +40,17 @@ export function Screens({ store, opened, signInAgain, catalog, home, settings }:
         problem,
         isChangedElsewhere,
         isUnreadable,
+        openedCat,
         handleStepCans,
         handleChange,
-        handleAddCat,
-        handleRemoveCat,
+        handleOpen,
+        handleBack,
+        handleAddAndOpenCat,
+        handleRemoveAndShowHome,
         handleCancel,
         handleSave,
         handleSignInAndSave,
-    } = useTryOut(store, opened, catalog, signInAgain);
-    const [openedId, setOpenedId] = useState<string>();
-    const openedCat = settingsFile.cats.find(({ id }) => id === openedId);
-
-    const addAndOpenCat = () => {
-        setOpenedId(handleAddCat().id);
-    };
-
-    // Home is shown once the Cat is gone, and stays shown if Cancel brings the Cat back.
-    const removeAndShowHome = (catId: string) => {
-        handleRemoveCat(catId);
-        setOpenedId(undefined);
-    };
+    } = useScreens(store, opened, catalog, signInAgain);
 
     if (isUnreadable) {
         return <UnreadableNotice />;
@@ -79,15 +69,15 @@ export function Screens({ store, opened, signInAgain, catalog, home, settings }:
             {openedCat === undefined
                 ? home({
                       cats: settingsFile.cats,
-                      openSettings: setOpenedId,
+                      openSettings: handleOpen,
                       stepCans: handleStepCans,
-                      addCat: addAndOpenCat,
+                      addCat: handleAddAndOpenCat,
                   })
                 : settings({
                       cat: openedCat,
                       change: handleChange,
-                      back: () => setOpenedId(undefined),
-                      remove: () => removeAndShowHome(openedCat.id),
+                      back: handleBack,
+                      remove: () => handleRemoveAndShowHome(openedCat.id),
                   })}
             {isTryOut && (
                 <UnsavedBar
