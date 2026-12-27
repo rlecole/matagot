@@ -32,7 +32,7 @@ export interface ServedRation {
     readonly nearestCanCount?: NearestCanCount;
 }
 
-type Ration = { readonly kind: 'no-food' } | ServedRation;
+export type Ration = { readonly kind: 'no-food' } | ServedRation;
 
 const QUARTERS_PER_CAN = 4;
 
