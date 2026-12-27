@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import type { Food } from '@/domain/food';
-import type { MorningShareEnds } from '@/domain/morningShare';
+import { MORNING_SHARE_STEP, type MorningShareEnds } from '@/domain/morningShare';
 import type { PelletsShown } from '@/domain/shares';
 import type { StepDirection } from '@/domain/stepDirection';
 import { MEALS } from '@/ui/common/meals';
@@ -79,7 +79,7 @@ export function PelletsGroup({
                         aria-describedby={endsId}
                         min={0}
                         max={100}
-                        step={5}
+                        step={MORNING_SHARE_STEP}
                         value={morningShare}
                         onChange={(event) => onSetMorningShare(event.target.value)}
                     />
