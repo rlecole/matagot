@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { DomainError } from '@/domain/domainError';
 import type { GoogleAccount } from '@/use-cases/signIn/googleAccount';
-import { signIn, type SignIn } from '@/use-cases/signIn/signIn';
+import type { SignIn } from '@/domain/signIn';
+import { signIn } from '@/use-cases/signIn/signIn';
 
 const UNEXPECTED = 'The sign-in failed. Try again.';
 

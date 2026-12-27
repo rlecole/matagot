@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { GoogleAccount } from '@/use-cases/signIn/googleAccount';
-import type { SignIn } from '@/use-cases/signIn/signIn';
+import type { SignIn } from '@/domain/signIn';
 import { SignInScreen } from '../SignInScreen/SignInScreen';
 import { useSignIn } from '../useSignIn/useSignIn';
 

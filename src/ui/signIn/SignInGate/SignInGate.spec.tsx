@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { fakeGoogleAccount } from '@/use-cases/signIn/mocks/fakeGoogleAccount';
-import type { SignIn } from '@/use-cases/signIn/signIn';
+import type { SignIn } from '@/domain/signIn';
 import { SignInGate } from './SignInGate';
 
 const home = ({ accessToken }: SignIn) => <p>What only the owner sees, with {accessToken}</p>;
