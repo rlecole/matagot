@@ -1,0 +1,188 @@
+import { describe, expect, it } from 'vitest';
+import type { Cat } from './cat';
+import { DomainError } from './domainError';
+import type { Food } from './food';
+import { parseFoodCatalog } from './foodCatalog';
+import shippedCatalog from './foodCatalogFile.json';
+import { aCat } from './mocks/aCat';
+import { ration } from './ration';
+
+const CATALOG = parseFoodCatalog(shippedCatalog);
+const PROGRAM_60: Food = {
+    id: 'program-60',
+    name: 'Program 60',
+    kind: 'pellets',
+    guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 60 } }] },
+};
+
+const WET_85: Food = {
+    id: 'wet-85',
+    name: 'Wet 85',
+    kind: 'wet',
+    canGrams: 85,
+    guide: { columns: 'activity', rows: [{ lb: 11, grams: { low: 85 } }] },
+};
+
+const catA = (fields: Partial<Cat> = {}): Cat =>
+    aCat({
+        portionSize: 80,
+        activityLevel: 'low',
+        referenceWeightLb: 11,
+        morningShare: 60,
+        pellets: [{ foodId: 'digestive-care', share: 100 }],
+        wetFoods: [{ foodId: 'digestive-care-loaf', morningQuarterCans: 0, eveningQuarterCans: 2 }],
+        ...fields,
+    });
+
+const catB = (fields: Partial<Cat> = {}): Cat =>
+    aCat({
+        portionSize: 108,
+        activityLevel: 'low',
+        referenceWeightLb: 13,
+        morningShare: 60,
+        pellets: [{ foodId: 'appetite-control-care', share: 100 }],
+        wetFoods: [
+            {
+                foodId: 'satiety-support',
+                column: 'Post Weight-loss Maintenance',
+                morningQuarterCans: 4,
+                eveningQuarterCans: 0,
+            },
+        ],
+        ...fields,
+    });
+
+const failureOf = (cat: Cat): unknown => {
+    try {
+        ration(cat, CATALOG);
+    } catch (error: unknown) {
+        return error;
+    }
+    return undefined;
+};
+
+describe('ration', () => {
+    it('gives Cat A 30 g of Pellets, 18 g in the morning and 12 g in the evening', () => {
+        expect(ration(catA(), CATALOG)).toMatchObject({
+            pellets: [{ food: { id: 'digestive-care' }, dailyGrams: 30, morningGrams: 18, eveningGrams: 12 }],
+        });
+    });
+
+    it('gives Cat B 52 g of Pellets, 31 g in the morning and 21 g in the evening', () => {
+        expect(ration(catB(), CATALOG)).toMatchObject({
+            pellets: [{ food: { id: 'appetite-control-care' }, dailyGrams: 52, morningGrams: 31, eveningGrams: 21 }],
+        });
+    });
+
+    it('gives Cat A 10 g of Pellets, 6 g and 4 g, with one and a half Cans', () => {
+        const wetFoods = [{ foodId: 'digestive-care-loaf', morningQuarterCans: 2, eveningQuarterCans: 4 }];
+
+        expect(ration(catA({ wetFoods }), CATALOG)).toMatchObject({
+            pellets: [{ dailyGrams: 10, morningGrams: 6, eveningGrams: 4 }],
+        });
+    });
+
+    it('rounds each pellet food on its own, from its own Program and Share', () => {
+        const pellets = [
+            { foodId: 'appetite-control-care', share: 50 },
+            { foodId: 'program-60', share: 50 },
+        ];
+
+        expect(ration(catB({ pellets }), [...CATALOG, PROGRAM_60])).toMatchObject({
+            pellets: [{ dailyGrams: 26 }, { dailyGrams: 24 }],
+        });
+    });
+
+    it("gives 0 g of Pellets, flagged over target with the day's percentage, when the Wet food alone is above", () => {
+        const wetFoods = [{ foodId: 'digestive-care-loaf', morningQuarterCans: 8, eveningQuarterCans: 12 }];
+
+        expect(ration(catA({ wetFoods }), CATALOG)).toMatchObject({
+            pellets: [{ dailyGrams: 0, morningGrams: 0, eveningGrams: 0 }],
+            dayPercent: 198,
+            isOverTarget: true,
+        });
+    });
+
+    it('is not over target, and makes the Portion size, while the Wet food leaves room for Pellets', () => {
+        expect(ration(catA(), CATALOG)).toMatchObject({ dayPercent: 80, isOverTarget: false });
+    });
+
+    it('rounds a half gram up in the morning, so that the two Meals add up to the daily grams', () => {
+        expect(ration(catA({ portionSize: 50, morningShare: 50, wetFoods: [] }), CATALOG)).toMatchObject({
+            pellets: [{ dailyGrams: 25, morningGrams: 13, eveningGrams: 12 }],
+        });
+    });
+
+    it('leaves the Pellets unchanged when Cans move between morning and evening', () => {
+        const wetFoods = [{ foodId: 'digestive-care-loaf', morningQuarterCans: 2, eveningQuarterCans: 0 }];
+
+        expect(ration(catA({ wetFoods }), CATALOG)).toMatchObject({
+            pellets: [{ dailyGrams: 30, morningGrams: 18, eveningGrams: 12 }],
+        });
+    });
+
+    it('is not over target when the Wet food alone makes exactly the Portion size', () => {
+        const wetFoods = [{ foodId: 'wet-85', morningQuarterCans: 4, eveningQuarterCans: 0 }];
+
+        expect(ration(catA({ portionSize: 100, wetFoods }), [...CATALOG, WET_85])).toMatchObject({
+            pellets: [{ dailyGrams: 0 }],
+            dayPercent: 100,
+            isOverTarget: false,
+        });
+    });
+
+    it('gives each Wet food with its quarter-Cans at each Meal', () => {
+        expect(ration(catA(), CATALOG)).toMatchObject({
+            wetFoods: [{ food: { id: 'digestive-care-loaf' }, morningQuarterCans: 0, eveningQuarterCans: 2 }],
+        });
+    });
+
+    it("gives a Cat with no Pellets the day's percentage of the Wet food alone, against its Portion size", () => {
+        expect(ration(catA({ pellets: [] }), CATALOG)).toMatchObject({ dayPercent: 20, isOverTarget: false });
+    });
+
+    it('gives a Cat with no Pellets and one Wet food the quarter-Can count nearest its Portion size', () => {
+        expect(ration(catA({ pellets: [] }), CATALOG)).toMatchObject({ nearest: { quarterCans: 8, dayPercent: 79 } });
+    });
+
+    it('gives no nearest count to a Cat that eats Pellets, or several Wet foods', () => {
+        const loaf = { foodId: 'digestive-care-loaf', morningQuarterCans: 0, eveningQuarterCans: 2 };
+        const twoWetFoods = catA({ pellets: [], wetFoods: [loaf, loaf] });
+
+        expect(ration(catA(), CATALOG)).not.toHaveProperty('nearest');
+        expect(ration(twoWetFoods, CATALOG)).not.toHaveProperty('nearest');
+    });
+
+    it('reports a Cat with no food', () => {
+        expect(ration(aCat({ pellets: [], wetFoods: [] }), CATALOG)).toEqual({ kind: 'no-food' });
+    });
+
+    it('refuses, naming the food, a food with no row at the Reference weight', () => {
+        const failure = failureOf(catA({ referenceWeightLb: 12, wetFoods: [] }));
+
+        expect(failure).toBeInstanceOf(DomainError);
+        expect(failure).toHaveProperty('kind', 'invalid');
+        expect(String(failure)).toMatch(/: Digestive Care has no Program at 12 lb/);
+    });
+
+    it('refuses, naming the food, a food with no column for the Cat', () => {
+        const wetFoods = [{ foodId: 'satiety-support', morningQuarterCans: 4, eveningQuarterCans: 0 }];
+        const failure = failureOf(catB({ wetFoods }));
+
+        expect(failure).toBeInstanceOf(DomainError);
+        expect(failure).toHaveProperty('kind', 'invalid');
+        expect(String(failure)).toMatch(/Satiety Support[^"]* has no Program in the "low" column/);
+    });
+
+    it('refuses, naming the food, a food the Food catalog does not hold or holds as another kind', () => {
+        const unknown = failureOf(catA({ pellets: [{ foodId: 'gone', share: 100 }] }));
+        const pelletsAsWet = failureOf(
+            catA({ wetFoods: [{ foodId: 'digestive-care', morningQuarterCans: 2, eveningQuarterCans: 0 }] }),
+        );
+
+        expect(unknown).toBeInstanceOf(DomainError);
+        expect(unknown).toHaveProperty('kind', 'invalid');
+        expect(String(unknown)).toMatch(/gone is not a Pellets food of the Food catalog/);
+        expect(String(pelletsAsWet)).toMatch(/digestive-care is not a Wet food of the Food catalog/);
+    });
+});

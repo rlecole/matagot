@@ -48,6 +48,9 @@ _Avoid_: Stats, food list
 **Settings**:
 Everything chosen for a **Cat**: its **Reference weight**, **Measured weight** (if recorded), **Activity level**, **Portion size**, **Morning share**, its foods with their **Shares**, and for each **Wet food** the number of **Cans** at each **Meal**. Kept apart from the **Food catalog**.
 
+**Ration**:
+What a **Cat** is served in a day, worked out from its **Settings** and the **Food catalog**: the grams of each **Pellets** at each **Meal**, and the **Cans** of each **Wet food** at each **Meal**.
+
 **Program**:
 The daily amount one food's **Feeding guide** prescribes for one **Cat**: the reference every ration is expressed against. A **Cat** has one **Program** per food it eats.
 
