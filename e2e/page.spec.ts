@@ -90,3 +90,17 @@ test('the owner tries a Can amount on a card and saves it', async ({ page }) => 
     await expect(bar).toBeHidden();
     await expect(morningCans.getByText('¼', { exact: true })).toBeVisible();
 });
+
+// The component tests cannot drag a slider: only a real browser moves it.
+test('the owner moves the Morning share slider and the morning tile follows it', async ({ page }) => {
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Sign in with Google' }).click();
+    await page.getByRole('article', { name: 'Cat A' }).getByRole('button', { name: 'Edit' }).click();
+    const morning = page.getByRole('region', { name: 'Morning' });
+    const before = await morning.textContent();
+
+    await page.getByRole('slider', { name: 'Morning share' }).fill('100');
+
+    await expect(morning).not.toHaveText(before ?? '');
+    await expect(page.getByRole('region', { name: 'Unsaved changes' })).toBeVisible();
+});
