@@ -56,21 +56,25 @@ describe('HomeScreen', () => {
         expect(first).not.toBe(second);
     });
 
-    it("redraws a Cat's tiles and line at once when one of its Cans is stepped", async () => {
-        renderHome([
+    it("redraws the stepped Cat's tiles and line at once, and leaves the other Cat as it was", async () => {
+        const eatingOneQuarter = (id: string, name: string) =>
             aCat({
-                id: 'stepped',
-                name: 'Stepped',
+                id,
+                name,
                 portionSize: 80,
                 wetFoods: [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans: 1 }],
-            }),
-        ]);
+            });
+        renderHome([eatingOneQuarter('cat-a', 'Cat A'), eatingOneQuarter('cat-b', 'Cat B')]);
+        const catA = screen.getByRole('article', { name: 'Cat A' });
+        const catB = screen.getByRole('article', { name: 'Cat B' });
 
-        await userEvent.click(screen.getByRole('button', { name: 'More in the morning' }));
+        await userEvent.click(within(catB).getByRole('button', { name: 'More in the morning' }));
 
-        const morning = within(screen.getByRole('region', { name: 'Morning' })).getByRole('listitem');
-        expect(morning.textContent).toContain('a quarter of a can');
-        expect(screen.getByRole('status').textContent).toMatch(/50%.*80%/);
+        const morningOf = (card: HTMLElement) => within(card).getByRole('region', { name: 'Morning' }).textContent;
+        expect(morningOf(catB)).toContain('a quarter of a can');
+        expect(within(catB).getByRole('status').textContent).toMatch(/50%.*80%/);
+        expect(morningOf(catA)).toContain('Nothing');
+        expect(within(catA).getByRole('status').textContent).toMatch(/25%.*80%/);
     });
 
     it('shows the unsaved changes bar once there is a try-out', async () => {
