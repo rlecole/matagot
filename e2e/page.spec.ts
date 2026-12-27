@@ -23,8 +23,5 @@ test('the built page loads its files from the /matagot/ path', async ({ page }) 
     await page.goto('./');
     await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
 
-    // While the page declares no icon, the browser asks for one at the site root on its own: only that request
-    // is left out.
-    const pagePaths = paths.filter((path) => path !== '/favicon.ico');
-    expect(pagePaths.filter((path) => !path.startsWith('/matagot/'))).toEqual([]);
+    expect(paths.filter((path) => !path.startsWith('/matagot/'))).toEqual([]);
 });
