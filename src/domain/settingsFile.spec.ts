@@ -56,6 +56,7 @@ describe('parseSettingsFile', () => {
         ['Cats that are not a list', { formatVersion: 1, cats: {} }],
         ['a Cat that is not an object', { formatVersion: 1, cats: ['Cat A'] }],
         ["a list holding a Cat's fields as a Cat", { formatVersion: 1, cats: [Object.assign([], CAT_A)] }],
+        ['two Cats with the same identifier', { formatVersion: 1, cats: [CAT_A, { ...CAT_B, id: CAT_A.id }] }],
         ['a Cat with no identifier', fileWithCat({ id: undefined })],
         ['a name that is not text', fileWithCat({ name: 7 })],
         ['a Reference weight that is not a number', fileWithCat({ referenceWeightLb: '11' })],

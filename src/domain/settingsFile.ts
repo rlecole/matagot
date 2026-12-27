@@ -131,5 +131,11 @@ export const parseSettingsFile = (raw: unknown): SettingsFile => {
     if (fields.formatVersion !== 1) {
         throw invalid('the format version is not 1.');
     }
-    return { formatVersion: 1, cats: listOf(fields.cats, 'the Cats').map(parseCat) };
+    const cats = listOf(fields.cats, 'the Cats').map(parseCat);
+    const ids = cats.map(({ id }) => id);
+    const repeated = ids.find((id, index) => ids.indexOf(id) !== index);
+    if (repeated !== undefined) {
+        throw invalid(`${repeated} is the identifier of two Cats.`);
+    }
+    return { formatVersion: 1, cats };
 };
