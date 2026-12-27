@@ -1,12 +1,10 @@
 import { DomainError } from './domainError';
+import { isRecord } from './isRecord';
 import { ACTIVITY_LEVELS, type FeedingGuide, type Food, type GuideRow } from './food';
 
 export type FoodCatalog = readonly Food[];
 
 const invalid = (message: string): DomainError => new DomainError('invalid', `Food catalog: ${message}`);
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const parseColumns = (id: string, columns: unknown): FeedingGuide['columns'] => {
     if (columns === 'activity') {
