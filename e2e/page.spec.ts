@@ -62,12 +62,12 @@ test('the owner tries a Can amount on a card and saves it', async ({ page }) => 
     const bar = page.getByRole('region', { name: 'Unsaved changes' });
     const catA = page.getByRole('article', { name: 'Cat A' });
     const morningCans = catA.getByRole('group', { name: 'Morning' });
-    await expect(morningCans).toHaveText(/0/);
+    await expect(morningCans.getByText('0', { exact: true })).toBeVisible();
 
     await catA.getByRole('button', { name: 'More in the morning' }).click();
     await expect(bar).toBeVisible();
     await bar.getByRole('button', { name: 'Save' }).click();
 
     await expect(bar).toBeHidden();
-    await expect(morningCans).toHaveText(/¼/);
+    await expect(morningCans.getByText('¼', { exact: true })).toBeVisible();
 });
