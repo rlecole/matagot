@@ -11,6 +11,8 @@ const MEALS = {
 interface Props {
     meal: Meal;
     served: ServedAtMeal;
+    // The settings screen draws the tiles smaller, above its groups.
+    isSmall?: boolean;
 }
 
 interface AmountProps {
@@ -34,12 +36,12 @@ function Amount({ isInWords, count, unit, label, name }: AmountProps) {
     );
 }
 
-export function MealTile({ meal, served }: Props) {
+export function MealTile({ meal, served, isSmall = false }: Props) {
     const titleId = useId();
     const isEmpty = served.pellets.length === 0 && served.wetFoods.length === 0;
 
     return (
-        <section className={`${styles.tile} ${styles[meal]}`} aria-labelledby={titleId}>
+        <section className={`${styles.tile} ${styles[meal]} ${isSmall ? styles.small : ''}`} aria-labelledby={titleId}>
             <h3 className={styles.title}>
                 <span aria-hidden="true">{MEALS[meal].icon} </span>
                 <span id={titleId}>{MEALS[meal].name}</span>

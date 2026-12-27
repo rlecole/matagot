@@ -14,8 +14,9 @@ interface SettingsScreen {
     activityLevels: readonly Cat['activityLevel'][];
     handleStepPortionSize: (direction: 'up' | 'down') => void;
     handleRename: (name: string) => void;
-    handleChooseReferenceWeight: (lb: number) => void;
-    handleChooseActivityLevel: (level: Cat['activityLevel']) => void;
+    // Each takes the value of the list it comes from.
+    handleChooseReferenceWeight: (value: string) => void;
+    handleChooseActivityLevel: (value: string) => void;
 }
 
 // A Cat whose food left the Food catalog is offered nothing new: its card already shows the error.
@@ -49,7 +50,12 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
         ),
         handleStepPortionSize: (direction) => onChange(stepPortionSize(cat, direction)),
         handleRename: (name) => onChange({ ...cat, name }),
-        handleChooseReferenceWeight: (lb) => onChange({ ...cat, referenceWeightLb: lb }),
-        handleChooseActivityLevel: (level) => onChange({ ...cat, activityLevel: level }),
+        handleChooseReferenceWeight: (value) => onChange({ ...cat, referenceWeightLb: Number(value) }),
+        handleChooseActivityLevel: (value) => {
+            const level = ACTIVITY_LEVELS.find((one) => one === value);
+            if (level !== undefined) {
+                onChange({ ...cat, activityLevel: level });
+            }
+        },
     };
 }

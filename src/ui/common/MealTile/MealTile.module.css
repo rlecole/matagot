@@ -72,3 +72,15 @@
   font-size: 14px;
   opacity: 0.45;
 }
+
+.small .amount {
+  font-size: 28px;
+}
+
+.small .amountInWords {
+  font-size: 20px;
+}
+
+.small .food {
+  margin-bottom: 8px;
+}

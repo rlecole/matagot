@@ -55,7 +55,7 @@ describe('useSettingsScreen', () => {
 
         settings.handleStepPortionSize('up');
         settings.handleRename('Renamed');
-        settings.handleChooseReferenceWeight(13);
+        settings.handleChooseReferenceWeight('13');
         settings.handleChooseActivityLevel('normal');
 
         expect(onChange.mock.calls).toEqual([
