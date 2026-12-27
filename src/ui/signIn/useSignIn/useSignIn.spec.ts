@@ -4,7 +4,6 @@ import type { GoogleAccount } from '@/use-cases/signIn/googleAccount';
 import { fakeGoogleAccount } from '@/use-cases/signIn/mocks/fakeGoogleAccount';
 import { useSignIn } from './useSignIn';
 
-// No user action drives the hook here, so the sign-in is started and awaited inside act().
 const signInWith = async (account: GoogleAccount) => {
     const { result } = renderHook(() => useSignIn(account));
     await act(async () => {
