@@ -1,13 +1,35 @@
 import type { Cat } from './cat';
 import { referenceWeightsOffered } from './choicesOffered';
+import { offeredOrNone } from './choicesShown';
 import type { FoodCatalog } from './foodCatalog';
-import { type SettingsFile, unusedCatId } from './settingsFile';
+import { changeCat, type SettingsFile, unusedCatId } from './settingsFile';
+import { suggestedPortionSizeOf } from './suggestedPortionSize';
 
 interface NewCatFields {
     readonly id: string;
     readonly name: string;
-    readonly measuredWeightLb?: number;
 }
+
+// With no Measured weight yet, a new Cat starts at the lightest Reference weight offered.
+export const newCat = ({ id, name }: NewCatFields, catalog: FoodCatalog): Cat => {
+    const unfed: Cat = {
+        id,
+        name,
+        referenceWeightLb: 0,
+        activityLevel: 'low',
+        portionSize: 100,
+        morningShare: 50,
+        pellets: [],
+        wetFoods: [],
+    };
+    const [lightest = 0] = referenceWeightsOffered(unfed, catalog);
+    return { ...unfed, referenceWeightLb: lightest };
+};
+
+const NEW_CAT_NAME = 'New cat';
+
+export const catToAdd = (settingsFile: SettingsFile, catalog: FoodCatalog): Cat =>
+    newCat({ id: unusedCatId(settingsFile), name: NEW_CAT_NAME }, catalog);
 
 // Offered weights come lightest first, so at equal distance the heavier one wins, as a half rounds up.
 const nearest = (lightest: number, heavier: readonly number[], measuredWeightLb: number): number =>
@@ -16,24 +38,37 @@ const nearest = (lightest: number, heavier: readonly number[], measuredWeightLb:
         lightest,
     );
 
-export const newCat = ({ id, name, measuredWeightLb }: NewCatFields, catalog: FoodCatalog): Cat => {
-    const unfed: Cat = {
-        id,
-        name,
-        referenceWeightLb: 0,
+// What a new Cat's first ration is read from: the Suggested portion size depends on all of it.
+const basisOf = ({ measuredWeightLb, activityLevel, pellets, wetFoods }: Cat): string =>
+    JSON.stringify([
         measuredWeightLb,
-        activityLevel: 'low',
-        portionSize: 100,
-        morningShare: 50,
-        pellets: [],
-        wetFoods: [],
-    };
-    const [lightest = 0, ...heavier] = referenceWeightsOffered(unfed, catalog);
-    const referenceWeightLb = measuredWeightLb === undefined ? lightest : nearest(lightest, heavier, measuredWeightLb);
-    return { ...unfed, referenceWeightLb };
+        activityLevel,
+        pellets.map(({ foodId }) => foodId),
+        wetFoods.map(({ foodId, column }) => [foodId, column]),
+    ]);
+
+const startedFromMeasuredWeight = (cat: Cat, catalog: FoodCatalog): Cat => {
+    const [lightest, ...heavier] = offeredOrNone(() => referenceWeightsOffered(cat, catalog));
+    if (cat.measuredWeightLb === undefined || lightest === undefined) {
+        return cat;
+    }
+    const placed = { ...cat, referenceWeightLb: nearest(lightest, heavier, cat.measuredWeightLb) };
+    const suggestion = suggestedPortionSizeOf(placed, catalog);
+    return suggestion.status === 'suggested' ? { ...placed, portionSize: suggestion.percent } : placed;
 };
 
-const NEW_CAT_NAME = 'New cat';
-
-export const catToAdd = (settingsFile: SettingsFile, catalog: FoodCatalog): Cat =>
-    newCat({ id: unusedCatId(settingsFile), name: NEW_CAT_NAME }, catalog);
+// Until its first Save, a Cat is new: when its Measured weight, Activity level or foods change, it moves to the
+// Reference weight nearest its Measured weight and to the Suggested portion size, so its first ration is sensible.
+// A Reference weight or Portion size the Owner sets stays until one of those changes again. Once saved, only "Use"
+// changes the Portion size.
+export const changeTriedCat = (
+    tryOut: SettingsFile,
+    saved: SettingsFile,
+    changed: Cat,
+    catalog: FoodCatalog,
+): SettingsFile => {
+    const isSaved = saved.cats.some(({ id }) => id === changed.id);
+    return changeCat(tryOut, changed.id, (shown) =>
+        isSaved || basisOf(shown) === basisOf(changed) ? changed : startedFromMeasuredWeight(changed, catalog),
+    );
+};

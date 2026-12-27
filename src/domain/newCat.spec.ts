@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aSettingsFile } from './mocks/aSettingsFile';
-import { catToAdd, newCat } from './newCat';
+import type { Cat } from './cat';
+import { catToAdd, changeTriedCat, newCat } from './newCat';
 
 const CATALOG = [
     aFood({
@@ -33,19 +34,6 @@ describe('newCat', () => {
     it('starts at the lightest Reference weight offered when no Measured weight is recorded', () => {
         expect(newCat({ id: 'cat-c', name: 'Cat C' }, CATALOG).referenceWeightLb).toBe(7);
     });
-
-    it('preselects the offered Reference weight nearest its Measured weight, the heavier one at equal distance', () => {
-        const referenceWeightFor = (measuredWeightLb: number): number =>
-            newCat({ id: 'cat-c', name: 'Cat C', measuredWeightLb }, CATALOG).referenceWeightLb;
-        expect(referenceWeightFor(10.2)).toBe(11);
-        expect(referenceWeightFor(8.9)).toBe(7);
-        expect(referenceWeightFor(12)).toBe(13);
-        expect(referenceWeightFor(25)).toBe(13);
-    });
-
-    it('records its Measured weight', () => {
-        expect(newCat({ id: 'cat-c', name: 'Cat C', measuredWeightLb: 10.2 }, CATALOG).measuredWeightLb).toBe(10.2);
-    });
 });
 
 describe('catToAdd', () => {
@@ -62,5 +50,67 @@ describe('catToAdd', () => {
             pellets: [],
             wetFoods: [],
         });
+    });
+});
+
+describe('changeTriedCat', () => {
+    const NEW_CAT = newCat({ id: 'cat-c', name: 'Cat C' }, CATALOG);
+    const SAVED_CAT = aCat({ id: 'cat-a', referenceWeightLb: 11, pellets: [{ foodId: 'a-food', share: 100 }] });
+    const SAVED = aSettingsFile({ cats: [SAVED_CAT] });
+    const TRY_OUT = aSettingsFile({ cats: [SAVED_CAT, NEW_CAT] });
+
+    const shownAfter = (change: Cat, tryOut = TRY_OUT): Cat | undefined =>
+        changeTriedCat(tryOut, SAVED, change, CATALOG).cats.find(({ id }) => id === change.id);
+    const fed = (fields: Partial<Cat>): Cat => ({ ...NEW_CAT, pellets: [{ foodId: 'a-food', share: 100 }], ...fields });
+
+    it('moves a new Cat with a Measured weight and a food to the nearest Reference weight and the suggestion', () => {
+        // Halfway between 50 g at 11 lb and 60 g at 13 lb, 11.6 lb reads 53 g: 106% of the 50 g Program at 11 lb.
+        expect(shownAfter(fed({ measuredWeightLb: 11.6 }))).toMatchObject({ referenceWeightLb: 11, portionSize: 106 });
+    });
+
+    it('moves a new Cat to the Reference weight nearest its Measured weight, the heavier one at equal distance', () => {
+        const referenceWeightFor = (measuredWeightLb: number) =>
+            shownAfter({ ...NEW_CAT, measuredWeightLb })?.referenceWeightLb;
+        expect(referenceWeightFor(10.2)).toBe(11);
+        expect(referenceWeightFor(8.9)).toBe(7);
+        expect(referenceWeightFor(12)).toBe(13);
+        expect(referenceWeightFor(25)).toBe(13);
+    });
+
+    it('keeps the Portion size of a new Cat it has no suggestion for', () => {
+        expect(shownAfter(fed({ measuredWeightLb: 25, portionSize: 90 }))).toMatchObject({
+            referenceWeightLb: 13,
+            portionSize: 90,
+        });
+        expect(shownAfter({ ...NEW_CAT, measuredWeightLb: 11.6, portionSize: 90 })?.portionSize).toBe(90);
+    });
+
+    it('moves a new Cat again when its food or Activity level changes', () => {
+        const setByHand = { ...NEW_CAT, measuredWeightLb: 11.6, referenceWeightLb: 13 };
+        const tryOut = aSettingsFile({ cats: [SAVED_CAT, setByHand] });
+
+        expect(shownAfter(fed({ measuredWeightLb: 11.6, referenceWeightLb: 13 }), tryOut)).toMatchObject({
+            referenceWeightLb: 11,
+            portionSize: 106,
+        });
+        expect(shownAfter({ ...setByHand, activityLevel: 'normal' }, tryOut)?.referenceWeightLb).toBe(11);
+    });
+
+    it("keeps a new Cat's Reference weight and Portion size as set while its weight, activity and foods stay", () => {
+        const weighed = aSettingsFile({ cats: [SAVED_CAT, fed({ measuredWeightLb: 11.6, referenceWeightLb: 11 })] });
+
+        expect(
+            shownAfter(fed({ measuredWeightLb: 11.6, referenceWeightLb: 13, portionSize: 80 }), weighed),
+        ).toMatchObject({ referenceWeightLb: 13, portionSize: 80 });
+    });
+
+    it('keeps a new Cat with no Measured weight as changed', () => {
+        expect(shownAfter(fed({ referenceWeightLb: 13 }))).toEqual(fed({ referenceWeightLb: 13 }));
+    });
+
+    it('keeps a saved Cat as changed: only Use changes its Portion size', () => {
+        const weighed = { ...SAVED_CAT, measuredWeightLb: 11.6 };
+
+        expect(shownAfter(weighed)).toEqual(weighed);
     });
 });

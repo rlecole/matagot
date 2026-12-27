@@ -3,7 +3,7 @@ import { type CanStep, stepCans } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { problemToShow } from '@/domain/domainError';
-import { catToAdd } from '@/domain/newCat';
+import { catToAdd, changeTriedCat } from '@/domain/newCat';
 import { addCat, changeCat, removeCat, type SavedSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
 import { isTryOut } from '@/domain/tryOut';
 import { SettingsConflict, saveSettings } from '@/use-cases/settings/saveSettings';
@@ -30,7 +30,7 @@ export const useTryOut = (
     };
 
     const handleChange = (changed: Cat) => {
-        setTryOut((shown) => changeCat(shown, changed.id, () => changed));
+        setTryOut((shown) => changeTriedCat(shown, saved.settingsFile, changed, catalog));
     };
 
     const handleAddCat = (): Cat => {

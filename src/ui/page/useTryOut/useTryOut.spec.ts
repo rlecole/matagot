@@ -13,7 +13,17 @@ const eatingCans = (id: string, eveningQuarterCans: number, fields: Partial<Cat>
     aCat({ id, wetFoods: [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans }], ...fields });
 const SAVED = aSettingsFile({ cats: [eatingCans('cat-a', 2), eatingCans('cat-b', 2)] });
 
-const CATALOG = [aFood({ guide: { columns: 'activity', rows: [{ lb: 9, grams: { low: 40 } }] } })];
+const CATALOG = [
+    aFood({
+        guide: {
+            columns: 'activity',
+            rows: [
+                { lb: 9, grams: { low: 40 } },
+                { lb: 13, grams: { low: 60 } },
+            ],
+        },
+    }),
+];
 
 const EVENING_UP: CanStep = { foodId: 'wet-food', meal: 'evening', direction: 'up' };
 
@@ -59,6 +69,29 @@ describe('useTryOut', () => {
         expect(result.current.settingsFile.cats.map(({ id }) => id)).toEqual(['cat-a', 'cat-b', 'cat-1']);
         expect(result.current.settingsFile.cats[2]).toBe(added);
         expect(result.current.isTryOut).toBe(true);
+    });
+
+    it('moves a new Cat given a Measured weight to the Suggested portion size until its first Save only', async () => {
+        const { result } = renderTryOut();
+        let added = aCat();
+        act(() => {
+            added = result.current.handleAddCat();
+        });
+        const weighed = (measuredWeightLb: number, portionSize = 100): Cat => ({
+            ...added,
+            measuredWeightLb,
+            portionSize,
+            pellets: [{ foodId: 'a-food', share: 100 }],
+        });
+
+        // 10.2 lb reads 46 g between the 9 lb and 13 lb rows: 115% of the 40 g Program at 9 lb.
+        act(() => result.current.handleChange(weighed(10.2)));
+        expect(result.current.settingsFile.cats[2]).toMatchObject({ referenceWeightLb: 9, portionSize: 115 });
+        act(() => result.current.handleSave());
+        await waitFor(() => expect(result.current.isTryOut).toBe(false));
+
+        act(() => result.current.handleChange(weighed(12.6, 115)));
+        expect(result.current.settingsFile.cats[2]).toMatchObject({ referenceWeightLb: 9, portionSize: 115 });
     });
 
     it('gives each Cat added in one try-out its own id', () => {
