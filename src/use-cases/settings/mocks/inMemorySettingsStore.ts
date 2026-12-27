@@ -15,7 +15,7 @@ export const inMemorySettingsStore = ({ files = [], failure }: StoreSetup = {}):
         versions += 1;
         return String(versions);
     };
-    const held: HeldFile[] = files.map((file) => ({ ...file, version: nextVersion() }));
+    const held: HeldFile[] = files.map((file) => ({ ...file, version: file.version ?? nextVersion() }));
     const latest = (): HeldFile | undefined =>
         held.reduce<HeldFile | undefined>(
             (newest, file) => (newest === undefined || file.modifiedAt > newest.modifiedAt ? file : newest),
@@ -48,7 +48,7 @@ export const inMemorySettingsStore = ({ files = [], failure }: StoreSetup = {}):
         save: async (settingsFile, loadedVersion): Promise<string> => {
             checkReachable();
             const file = latest();
-            if (file?.version !== loadedVersion) {
+            if (file?.content === 'unreadable' || file?.version !== loadedVersion) {
                 throw new DomainError('conflict', 'The settings file changed since it was loaded');
             }
             const version = nextVersion();

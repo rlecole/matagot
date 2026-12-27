@@ -8,6 +8,8 @@ import type { SettingsStore, StoredSettings } from '../settingsStore';
 interface StoredFile {
     readonly modifiedAt: Date;
     readonly content: SettingsFile | 'unreadable';
+    // The version the store gives the file; left to the store when not set.
+    readonly version?: string;
 }
 
 export interface StoreSetup {
@@ -75,10 +77,13 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
             await expectFailure(store.load(), 'invalid');
         });
 
-        it('never writes over a settings file that cannot be read', async () => {
-            const store = makeStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable' }] });
+        it('never writes over a settings file that cannot be read, even at its own version', async () => {
+            const store = makeStore({
+                files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable', version: 'unreadable-version' }],
+            });
 
             await expectFailure(store.save(CAT_A, undefined), 'conflict');
+            await expectFailure(store.save(CAT_A, 'unreadable-version'), 'conflict');
             await expectFailure(store.load(), 'invalid');
         });
 
