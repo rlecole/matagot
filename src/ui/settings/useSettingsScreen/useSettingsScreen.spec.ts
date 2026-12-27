@@ -140,6 +140,28 @@ describe('useSettingsScreen', () => {
         expect(onChange.mock.calls).toEqual([[{ ...cat, measuredWeightLb: 12.5 }]]);
     });
 
+    it('suggests a Portion size from the Measured weight, and Use copies it into the Portion size', () => {
+        // Halfway between the 11 lb and 13 lb rows: 52.5 g of a 50 g Program.
+        const cat = aCat({ referenceWeightLb: 11, measuredWeightLb: 12, portionSize: 80, pellets: PELLETS });
+        const onChange = vi.fn();
+        const settings = settingsOf(cat, onChange);
+
+        settings.handleUseSuggestion();
+
+        expect(settings.suggestion).toEqual({ status: 'suggested', percent: 105 });
+        expect(onChange.mock.calls).toEqual([[{ ...cat, portionSize: 105 }]]);
+    });
+
+    it('changes nothing on Use when the Measured weight is beyond the guide', () => {
+        const onChange = vi.fn();
+        const settings = settingsOf(aCat({ referenceWeightLb: 11, measuredWeightLb: 14, pellets: PELLETS }), onChange);
+
+        settings.handleUseSuggestion();
+
+        expect(settings.suggestion).toEqual({ status: 'beyond-guide' });
+        expect(onChange).not.toHaveBeenCalled();
+    });
+
     it("lists the Cat's pellet foods, each by name with what its Share shows", () => {
         expect(settingsOf(aCat({ pellets: PELLETS })).pellets).toEqual([
             { foodId: 'pellets', name: 'Some Pellets', share: 100, shown: 'none' },

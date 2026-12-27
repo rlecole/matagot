@@ -17,7 +17,9 @@ const settingsGiven = (fields: Partial<SettingsScreenValues> = {}): SettingsScre
     meals: { kind: 'served', ration: { kind: 'no-food' }, morning: NOTHING_SERVED, evening: NOTHING_SERVED },
     referenceWeights: [11],
     activityLevels: ['low'],
+    suggestion: { status: 'none' },
     handleStepPortionSize: vi.fn(),
+    handleUseSuggestion: vi.fn(),
     handleSetMeasuredWeight: vi.fn(),
     handleRename: vi.fn(),
     handleChooseReferenceWeight: vi.fn(),
@@ -115,6 +117,29 @@ describe('SettingsView', () => {
 
         expect(screen.getByRole('button', { name: 'Back' })).toBeDefined();
         expect(screen.getByRole('group', { name: 'Portion size', description: /Royal Canin/ })).toBeDefined();
+    });
+
+    it('draws the Suggested portion size with a Use button it reports', async () => {
+        const settings = settingsGiven({ suggestion: { status: 'suggested', percent: 107 } });
+        renderView(settings);
+
+        await userEvent.click(screen.getByRole('button', { name: 'Use' }));
+
+        expect(screen.getByRole('note').textContent).toContain('107%');
+        expect(settings.handleUseSuggestion).toHaveBeenCalledOnce();
+    });
+
+    it('draws a note and no Use button for a Measured weight beyond the guide', () => {
+        renderView(settingsGiven({ suggestion: { status: 'beyond-guide' } }));
+
+        expect(screen.getByRole('note')).toBeDefined();
+        expect(screen.queryByRole('button', { name: 'Use' })).toBeNull();
+    });
+
+    it('draws no suggestion line when there is none', () => {
+        renderView(settingsGiven({ suggestion: { status: 'none' } }));
+
+        expect(screen.queryByRole('note')).toBeNull();
     });
 
     it("shows the Cat's Measured weight and reports what is typed in it", async () => {

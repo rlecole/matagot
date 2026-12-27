@@ -12,12 +12,14 @@ import { stepPortionSize } from '@/domain/portionSize';
 import type { Meal } from '@/domain/servedAt';
 import { addOfferedPellets, type PelletsShown, pelletsShown, removePellets, stepShare } from '@/domain/shares';
 import type { StepDirection } from '@/domain/stepDirection';
+import { type SuggestedPortionSize, suggestedPortionSizeOf } from '@/domain/suggestedPortionSize';
 import { addOfferedWetFood, chooseColumn, removeWetFood, type WetFoodShown, wetFoodsShown } from '@/domain/wetFoods';
 
 export interface SettingsScreenValues {
     // Never empty, so the screen always has a title.
     heading: string;
     meals: MealsServed;
+    suggestion: SuggestedPortionSize;
     referenceWeights: readonly number[];
     activityLevels: readonly Cat['activityLevel'][];
     pellets: readonly PelletsShown[];
@@ -26,6 +28,8 @@ export interface SettingsScreenValues {
     wetFoods: readonly WetFoodShown[];
     wetFoodsToAdd: readonly Food[];
     handleStepPortionSize: (direction: StepDirection) => void;
+    // Copies the suggestion into the Portion size as a Try-out.
+    handleUseSuggestion: () => void;
     handleSetMeasuredWeight: (text: string) => void;
     handleRename: (name: string) => void;
     // Each takes the value of the list it comes from.
@@ -54,9 +58,12 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
         window.scrollTo(0, 0);
     }, [cat.id]);
 
+    const suggestion = suggestedPortionSizeOf(cat, catalog);
+
     return {
         heading: cat.name.trim() === '' ? 'Unnamed' : cat.name,
         meals: mealsServed(cat, catalog),
+        suggestion,
         referenceWeights: withCurrent(
             offeredOrNone(() => referenceWeightsOffered(cat, catalog)),
             cat.referenceWeightLb,
@@ -73,6 +80,11 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
         wetFoods: wetFoodsShown(cat, catalog),
         wetFoodsToAdd: foodsOfferedToAdd(cat, catalog, 'wet'),
         handleStepPortionSize: (direction) => onChange(stepPortionSize(cat, direction)),
+        handleUseSuggestion: () => {
+            if (suggestion.status === 'suggested') {
+                onChange({ ...cat, portionSize: suggestion.percent });
+            }
+        },
         handleSetMeasuredWeight: (text) => changeUnlessRefused(onChange, changeMeasuredWeight(cat, text)),
         handleRename: (name) => onChange({ ...cat, name }),
         handleChooseReferenceWeight: (value) => onChange({ ...cat, referenceWeightLb: Number(value) }),

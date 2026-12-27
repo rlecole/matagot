@@ -11,7 +11,7 @@ interface SuggestionCat {
     readonly foods: readonly { readonly id: string; readonly column: string }[];
 }
 
-type SuggestedPortionSize =
+export type SuggestedPortionSize =
     | { readonly status: 'suggested'; readonly percent: number }
     | { readonly status: 'beyond-guide' }
     | { readonly status: 'none' };

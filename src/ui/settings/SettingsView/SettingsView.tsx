@@ -21,7 +21,9 @@ export function SettingsView({ cat, settings, onBack }: Props) {
         meals,
         referenceWeights,
         activityLevels,
+        suggestion,
         handleStepPortionSize,
+        handleUseSuggestion,
         handleSetMeasuredWeight,
         handleRename,
         handleChooseReferenceWeight,
@@ -83,6 +85,19 @@ export function SettingsView({ cat, settings, onBack }: Props) {
                         onStep={handleStepPortionSize}
                     />
                 </div>
+                {suggestion.status === 'suggested' && (
+                    <p role="note" className={styles.suggestion}>
+                        <span>Royal Canin suggests {suggestion.percent}% for the Measured weight</span>
+                        <button type="button" className={styles.use} onClick={handleUseSuggestion}>
+                            Use
+                        </button>
+                    </p>
+                )}
+                {suggestion.status === 'beyond-guide' && (
+                    <p role="note" className={styles.suggestion}>
+                        The Measured weight is beyond Royal Canin&apos;s guide: no suggestion.
+                    </p>
+                )}
             </SettingsGroup>
             <PelletsGroup
                 pellets={pellets}
