@@ -37,6 +37,19 @@ describe('parseFoodCatalog', () => {
         );
     });
 
+    it('ships the four foods in use under their identifiers, since Settings refer to a food by it', () => {
+        const ids = parseFoodCatalog(shippedCatalog).map(({ id }) => id);
+
+        expect(ids).toEqual(
+            expect.arrayContaining([
+                'appetite-control-care',
+                'digestive-care',
+                'digestive-care-loaf',
+                'satiety-support',
+            ]),
+        );
+    });
+
     it('ships Satiety Support with its two named columns and 14 rows', () => {
         const satiety = parseFoodCatalog(shippedCatalog).find(({ name }) => name.startsWith('Satiety Support'));
 
