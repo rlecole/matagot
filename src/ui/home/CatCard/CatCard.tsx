@@ -7,7 +7,6 @@ import { rationNotice, type RationNotice } from '@/domain/rationNotice';
 import type { Meal } from '@/domain/servedAt';
 import type { StepDirection } from '@/domain/stepDirection';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
-import { NoRation } from '@/ui/common/NoRation/NoRation';
 import { CanSteppers } from '../CanSteppers/CanSteppers';
 import { circleColour } from './circleColour';
 import styles from './CatCard.module.css';
@@ -30,7 +29,12 @@ function Notice({ notice, portionSize }: NoticeProps) {
         `${percentage}% of Royal Canin's recommendation; the target is ${portionSize}%.`;
     switch (notice.kind) {
         case 'no-program':
-            return <NoRation foodName={notice.foodName} />;
+            return (
+                <p role="alert" className={`${styles.line} ${styles.err}`}>
+                    <b>No ration.</b> &quot;{notice.foodName}&quot; no longer fits the food catalog for this cat. Edit
+                    the cat to fix it.
+                </p>
+            );
         case 'no-food':
             return (
                 <p role="status" className={`${styles.line} ${styles.warn}`}>

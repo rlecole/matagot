@@ -78,3 +78,9 @@
   background: var(--warn);
   color: var(--warn-ink);
 }
+
+.err {
+  margin-top: 14px;
+  background: var(--err);
+  color: var(--err-ink);
+}

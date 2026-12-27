@@ -26,6 +26,15 @@
   gap: 8px;
 }
 
+.err {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--err);
+  color: var(--err-ink);
+  font-size: 14px;
+}
+
 .group {
   margin: 22px 8px 6px;
   color: var(--dim);
