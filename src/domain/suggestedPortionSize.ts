@@ -4,8 +4,8 @@ import { foodIn, type FoodCatalog } from './foodCatalog';
 import { programOf } from './program';
 
 interface SuggestionCat {
-    readonly referenceLb: number;
-    readonly measuredLb?: number;
+    readonly referenceWeightLb: number;
+    readonly measuredWeightLb?: number;
     // The column is the Cat's Activity level, or the one chosen for a guide not organised by activity.
     readonly foods: readonly { readonly id: string; readonly column: string }[];
 }
@@ -35,17 +35,17 @@ const gramsAt = (id: string, guide: FeedingGuide, column: string, lb: number): n
 };
 
 export const suggestedPortionSize = (cat: SuggestionCat, catalog: FoodCatalog): SuggestedPortionSize => {
-    const { measuredLb } = cat;
-    if (measuredLb === undefined || cat.foods.length === 0) {
+    const { measuredWeightLb } = cat;
+    if (measuredWeightLb === undefined || cat.foods.length === 0) {
         return { status: 'none' };
     }
     const programs = cat.foods.map(({ id, column }) => {
         const food = foodIn(catalog, id);
-        return { id, guide: food.guide, column, program: programOf(food, cat.referenceLb, column) };
+        return { id, guide: food.guide, column, program: programOf(food, cat.referenceWeightLb, column) };
     });
     const fractionsOfProgram: number[] = [];
     for (const { id, guide, column, program } of programs) {
-        const measuredGrams = gramsAt(id, guide, column, measuredLb);
+        const measuredGrams = gramsAt(id, guide, column, measuredWeightLb);
         if (measuredGrams === undefined) {
             return { status: 'beyond-guide' };
         }
