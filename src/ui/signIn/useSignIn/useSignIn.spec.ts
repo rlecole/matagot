@@ -36,4 +36,23 @@ describe('useSignIn', () => {
         expect(current).toBeUndefined();
         expect(problem).toBeTypeOf('string');
     });
+
+    it("asks Google within the tap's handler, before any await, so Google may open its window", async () => {
+        let isAskedWithinTheTap = false;
+        const account = fakeGoogleAccount({ agrees: true, token: 'token-1' });
+        const { result } = renderHook(() =>
+            useSignIn({
+                requestAccess: () => {
+                    isAskedWithinTheTap = true;
+                    return account.requestAccess();
+                },
+            }),
+        );
+
+        await act(async () => {
+            result.current.handleSignIn();
+            expect(isAskedWithinTheTap).toBe(true);
+            await Promise.resolve();
+        });
+    });
 });
