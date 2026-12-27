@@ -24,4 +24,19 @@ describe('signIn', () => {
             message: 'The window was closed.',
         });
     });
+
+    it("asks Google before any await, since Google opens its window only within the Owner's tap", async () => {
+        let isAsked = false;
+        const account = {
+            requestAccess: () => {
+                isAsked = true;
+                return Promise.resolve('token-1');
+            },
+        };
+
+        const signingIn = signIn(account, NOW);
+
+        expect(isAsked).toBe(true);
+        await signingIn;
+    });
 });
