@@ -88,7 +88,11 @@ describe('foodsOfferedToAdd', () => {
     const lowAtEleven = (id: string, kind: Food['kind']): Food =>
         aFood({ id, kind, guide: { columns: 'activity', rows: [{ lb: 11, grams: { low: 50 } }] } });
     const namedAtEleven = (id: string, kind: Food['kind']): Food =>
-        aFood({ id, kind, guide: { columns: ['Weight Loss'], rows: [{ lb: 11, grams: { 'Weight Loss': 200 } }] } });
+        aFood({
+            id,
+            kind,
+            guide: { columns: ['Weight Loss', 'Maintenance'], rows: [{ lb: 11, grams: { 'Weight Loss': 200 } }] },
+        });
     const catalog = [
         lowAtEleven('pellets-eaten', 'pellets'),
         lowAtEleven('pellets-to-add', 'pellets'),

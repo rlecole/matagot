@@ -9,7 +9,7 @@ interface FoodEaten {
 }
 
 const hasProgramAt = ({ food, column }: FoodEaten, lb: number): boolean =>
-    food.guide.rows.some((row) => row.lb === lb && column !== undefined && Object.hasOwn(row.grams, column));
+    food.guide.rows.some((row) => row.lb === lb && Object.keys(row.grams).some((name) => name === column));
 
 const foodsEaten = (cat: Cat, catalog: FoodCatalog): readonly FoodEaten[] =>
     [...cat.pellets, ...cat.wetFoods].map((eaten) => {
