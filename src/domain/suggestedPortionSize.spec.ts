@@ -108,12 +108,6 @@ describe('suggestedPortionSize', () => {
         expect(suggestedPortionSize(unfed, CATALOG)).toEqual({ status: 'none' });
     });
 
-    it('fails, naming the food, when a food is not in the Food catalog', () => {
-        const cat = { referenceLb: 10, measuredLb: 11, foods: [{ id: 'another-food', column: 'first' }] };
-
-        expectRefusalNaming(/another-food/, () => suggestedPortionSize(cat, [aFood()]));
-    });
-
     it('fails, naming the food, when a row around the Measured weight lacks the column the Cat uses', () => {
         const suggestionFor = (rows: readonly GuideRow[], referenceLb: number) => () =>
             suggestedPortionSize({ referenceLb, measuredLb: 11, foods: [{ id: 'a-food', column: 'first' }] }, [

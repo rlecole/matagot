@@ -1,7 +1,7 @@
 import type { Cat } from './cat';
 import { DomainError } from './domainError';
 import type { Food } from './food';
-import type { FoodCatalog } from './foodCatalog';
+import { foodIn, type FoodCatalog } from './foodCatalog';
 import { programOf } from './program';
 
 interface RationPellets {
@@ -46,9 +46,9 @@ const foodOf = <Kind extends Food['kind']>(
     foodId: string,
     kind: Kind,
 ): Extract<Food, { kind: Kind }> => {
-    const food = catalog.find(({ id }) => id === foodId);
-    if (food === undefined || !isOfKind(food, kind)) {
-        throw new DomainError('invalid', `${food?.name ?? foodId} is not ${KIND_NAMES[kind]} in the Food catalog.`);
+    const food = foodIn(catalog, foodId);
+    if (!isOfKind(food, kind)) {
+        throw new DomainError('invalid', `${food.name} is not ${KIND_NAMES[kind]} in the Food catalog.`);
     }
     return food;
 };

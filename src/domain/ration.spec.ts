@@ -175,13 +175,11 @@ describe('ration', () => {
         expect(ration(aCat({ pellets: [], wetFoods: [] }), CATALOG)).toEqual({ kind: 'no-food' });
     });
 
-    it('refuses, naming the food, a food the Food catalog does not hold or holds as another kind', () => {
-        const unknown = catA({ pellets: [{ foodId: 'gone', share: 100 }] });
+    it('refuses, naming the food, a food the Food catalog holds as another kind', () => {
         const pelletsAsWet = catA({
             wetFoods: [{ foodId: 'digestive-care', morningQuarterCans: 2, eveningQuarterCans: 0 }],
         });
 
-        expectRefusalNaming(/gone/, () => ration(unknown, CATALOG));
         expectRefusalNaming(/Digestive Care/, () => ration(pelletsAsWet, CATALOG));
     });
 });

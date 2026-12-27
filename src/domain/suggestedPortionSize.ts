@@ -1,6 +1,6 @@
 import { DomainError } from './domainError';
 import type { FeedingGuide } from './food';
-import type { FoodCatalog } from './foodCatalog';
+import { foodIn, type FoodCatalog } from './foodCatalog';
 import { programOf } from './program';
 
 interface SuggestionCat {
@@ -14,8 +14,6 @@ type SuggestedPortionSize =
     | { readonly status: 'suggested'; readonly percent: number }
     | { readonly status: 'beyond-guide' }
     | { readonly status: 'none' };
-
-const noProgram = (id: string): DomainError => new DomainError('invalid', `${id} has no Program for this Cat.`);
 
 // Undefined outside the guide's rows: the page never extrapolates.
 const gramsAt = (id: string, guide: FeedingGuide, column: string, lb: number): number | undefined => {
@@ -42,10 +40,7 @@ export const suggestedPortionSize = (cat: SuggestionCat, catalog: FoodCatalog): 
         return { status: 'none' };
     }
     const programs = cat.foods.map(({ id, column }) => {
-        const food = catalog.find((candidate) => candidate.id === id);
-        if (food === undefined) {
-            throw noProgram(id);
-        }
+        const food = foodIn(catalog, id);
         return { id, guide: food.guide, column, program: programOf(food, cat.referenceLb, column) };
     });
     const fractionsOfProgram: number[] = [];
