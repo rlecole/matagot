@@ -2,6 +2,7 @@ import type { Cat } from './cat';
 import { DomainError } from './domainError';
 import { ACTIVITY_LEVELS } from './food';
 import { isRecord } from './isRecord';
+import { isMeasuredWeight } from './measuredWeight';
 
 export interface SettingsFile {
     // The version of the file's format, raised when its shape changes.
@@ -68,10 +69,10 @@ const wholeOf = (value: unknown, what: string, least = -Infinity, most = Infinit
     return whole;
 };
 
-const oneDecimalOf = (value: unknown, what: string): number => {
+const measuredWeightOf = (value: unknown, what: string): number => {
     const lb = numberOf(value, what);
-    if (Number(lb.toFixed(1)) !== lb) {
-        throw invalid(`${what} has more than one decimal.`);
+    if (!isMeasuredWeight(lb)) {
+        throw invalid(`${what} is not above 0 lb with at most one decimal.`);
     }
     return lb;
 };
@@ -127,7 +128,7 @@ const parseCat = (raw: unknown): Cat => {
     };
     return fields.measuredWeightLb === undefined
         ? cat
-        : { ...cat, measuredWeightLb: oneDecimalOf(fields.measuredWeightLb, `the Measured weight of ${id}`) };
+        : { ...cat, measuredWeightLb: measuredWeightOf(fields.measuredWeightLb, `the Measured weight of ${id}`) };
 };
 
 // The file comes from the Owner's Drive, where anything may have changed it: it is checked whole.

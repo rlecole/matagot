@@ -32,6 +32,14 @@ describe('MeasuredWeightField', () => {
         expect(field()).toHaveProperty('value', '10.');
     });
 
+    it('takes a decimal typed with a comma, key by key', async () => {
+        render(<Recording />);
+
+        await userEvent.type(field(), '10,4');
+
+        expect(field()).toHaveProperty('value', '10,4');
+    });
+
     it('keeps the weight recorded when what is typed is refused', async () => {
         render(<Recording initial={10.4} />);
 

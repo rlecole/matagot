@@ -5,6 +5,7 @@ import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { aWetFoodShown } from '@/domain/mocks/aWetFoodShown';
 import { NoProgram } from '@/domain/noProgram';
+import { NO_SUGGESTION_REASONS, type NoSuggestionReason } from '@/domain/suggestedPortionSize';
 import type { SettingsScreenValues } from '../useSettingsScreen/useSettingsScreen';
 import { SettingsView } from './SettingsView';
 
@@ -134,6 +135,32 @@ describe('SettingsView', () => {
 
         expect(screen.getByRole('note').textContent).not.toBe('');
         expect(screen.queryByRole('button', { name: 'Use' })).toBeNull();
+    });
+
+    const CAUSES: Record<NoSuggestionReason, RegExp> = {
+        'no-food': /has a food/,
+        'no-program': /does not fit/,
+        'no-column': /column is chosen/,
+        'no-figure': /figure/,
+    };
+
+    it.each(NO_SUGGESTION_REASONS)('draws a note naming its cause, and no Use button, for %s', (reason) => {
+        renderView(settingsGiven({ suggestion: { status: 'unavailable', reason } }));
+
+        expect(screen.getByRole('note').textContent).toMatch(CAUSES[reason]);
+        expect(screen.queryByRole('button', { name: 'Use' })).toBeNull();
+    });
+
+    it('draws a non-empty note, distinct from the others, for every reason', () => {
+        const notes = NO_SUGGESTION_REASONS.map((reason) => {
+            const { unmount } = renderView(settingsGiven({ suggestion: { status: 'unavailable', reason } }));
+            const note = screen.getByRole('note').textContent;
+            unmount();
+            return note;
+        });
+
+        expect(notes.every((note) => note !== null && note !== '')).toBe(true);
+        expect(new Set(notes).size).toBe(NO_SUGGESTION_REASONS.length);
     });
 
     it('draws no suggestion line when there is none', () => {

@@ -86,6 +86,8 @@ describe('parseSettingsFile', () => {
 
     it.each([
         ['a Measured weight with more than one decimal', fileWithCat({ measuredWeightLb: 10.45 })],
+        ['a Measured weight of 0', fileWithCat({ measuredWeightLb: 0 })],
+        ['a Measured weight below 0', fileWithCat({ measuredWeightLb: -10.4 })],
         ['a Portion size that is not a whole percent', fileWithCat({ portionSize: 90.5 })],
         ['a Morning share that is not a whole percent', fileWithCat({ morningShare: 37.5 })],
         ['a Morning share below 0%', fileWithCat({ morningShare: -5 })],
