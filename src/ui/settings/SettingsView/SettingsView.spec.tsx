@@ -33,7 +33,13 @@ const settingsGiven = (fields: Partial<SettingsScreenValues> = {}): SettingsScre
 const renderView = (settings: SettingsScreenValues, onBack = vi.fn()) =>
     render(
         <SettingsView
-            cat={aCat({ name: 'Cat A', portionSize: 80, referenceWeightLb: 13, activityLevel: 'normal' })}
+            cat={aCat({
+                name: 'Cat A',
+                portionSize: 80,
+                referenceWeightLb: 13,
+                activityLevel: 'normal',
+                morningShare: 35,
+            })}
             settings={settings}
             onBack={onBack}
         />,
@@ -112,13 +118,14 @@ describe('SettingsView', () => {
         ]);
     });
 
-    it("passes the Pellets group's Remove, Share stepper and Add to the matching handlers", async () => {
+    it("passes the Pellets group the Cat's Morning share, the ends given and the matching handlers", async () => {
         const settings = settingsGiven({
             pellets: [
                 { foodId: 'pellets-1', name: 'Pellets 1', share: 60, shown: 'stepper' },
                 { foodId: 'pellets-2', name: 'Pellets 2', share: 40, shown: 'rest' },
             ],
             pelletsToAdd: [aFood({ id: 'other', name: 'Other Pellets' })],
+            morningShareEnds: { morning: 'morning end', evening: 'evening end' },
         });
         renderView(settings);
 
@@ -126,6 +133,8 @@ describe('SettingsView', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Raise the Share of Pellets 1' }));
         await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Add pellets' }), 'Other Pellets');
 
+        const slider = screen.getByRole('slider', { name: 'Morning share', description: /morning end.*evening end/ });
+        expect(slider).toHaveProperty('value', '35');
         expect(settings.handleRemovePellets).toHaveBeenCalledWith('pellets-2');
         expect(settings.handleStepShare).toHaveBeenCalledWith('pellets-1', 'up');
         expect(settings.handleAddPellets).toHaveBeenCalledWith('other');
