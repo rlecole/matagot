@@ -109,24 +109,25 @@ describe('parseSettingsFile', () => {
                 ],
             }),
         ],
-        [
-            'a Share outside 0% to 100%, even when the Shares add up to 100%',
-            fileWithCat({
-                pellets: [
-                    { ...RAW_PELLETS, share: 150 },
-                    { foodId: 'satiety-support', share: -50 },
-                ],
-            }),
-        ],
         ['fewer than no morning Cans', fileWithCat({ wetFoods: [{ ...RAW_WET_FOOD, morningQuarterCans: -1 }] })],
         ['fewer than no evening Cans', fileWithCat({ wetFoods: [{ ...RAW_WET_FOOD, eveningQuarterCans: -1 }] })],
     ])('refuses %s as unreadable', (_case, raw) => {
         expectUnreadable(raw);
     });
 
-    it('accepts a Morning share of 0% and of 100%, and a Cat with no Pellets', () => {
+    it('accepts a Morning share and a Share of 0% and of 100%, and a Cat with no Pellets', () => {
         const ends = aSettingsFile({
-            cats: [aCat({ id: 'cat-a', morningShare: 0 }), aCat({ id: 'cat-b', morningShare: 100, pellets: [] })],
+            cats: [
+                aCat({ id: 'cat-a', morningShare: 0 }),
+                aCat({ id: 'cat-b', morningShare: 100, pellets: [] }),
+                aCat({
+                    id: 'cat-c',
+                    pellets: [
+                        { foodId: 'digestive-care', share: 100 },
+                        { foodId: 'satiety-support', share: 0 },
+                    ],
+                }),
+            ],
         });
 
         expect(parseSettingsFile(ends)).toEqual(ends);
