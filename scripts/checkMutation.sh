@@ -3,6 +3,13 @@
 # commits of the branch, and what is not committed yet, so `pnpm verify` judges a session before its first commit.
 # A changed spec counts as a change to the file it covers, so a weakened test is caught too.
 # Usage: checkMutation.sh [base ref], run from the app's folder. `pnpm test:mutation` runs every file instead.
+# checkMutation.sh --base [base ref] runs nothing: it prints the commit the work is compared with, or nothing
+# when every file would run. checkAll.sh asks, as the same files judged from another commit are another run.
+ONLY_BASE=''
+if [ "$1" = --base ]; then
+  ONLY_BASE=yes
+  shift
+fi
 BASE="$1"
 
 if [ -n "$BASE" ]; then
@@ -21,6 +28,10 @@ else
   done
 fi
 
+if [ -n "$ONLY_BASE" ]; then
+  [ -z "$BASE" ] || git merge-base "$BASE" HEAD
+  exit
+fi
 if [ -z "$BASE" ]; then
   # Nothing to compare with, as in a repository with no commit yet: every file runs, so nothing is skipped.
   echo 'Mutation tests: no base branch found (origin/main, main), so every file runs.'
