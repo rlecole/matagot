@@ -27,6 +27,8 @@ export default defineConfig(
             '**/test-results/',
             '**/reports/',
             '**/.stryker-tmp/',
+            // Each agent worktree is a full checkout with its own checks.
+            '.claude/worktrees/',
         ],
     },
     {
