@@ -136,6 +136,20 @@ describe('SettingsView', () => {
         expect(screen.queryByRole('button', { name: 'Use' })).toBeNull();
     });
 
+    it('draws a note saying why, and no Use button, when no suggestion is possible', () => {
+        const reasons = ['no-food', 'no-program', 'no-column'] as const;
+        const notes = reasons.map((reason) => {
+            const { unmount } = renderView(settingsGiven({ suggestion: { status: 'unavailable', reason } }));
+            const note = screen.getByRole('note').textContent;
+            expect(screen.queryByRole('button', { name: 'Use' })).toBeNull();
+            unmount();
+            return note;
+        });
+
+        expect(notes).not.toContain('');
+        expect(new Set(notes).size).toBe(reasons.length);
+    });
+
     it('draws no suggestion line when there is none', () => {
         renderView(settingsGiven({ suggestion: { status: 'none' } }));
 

@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import type { Cat } from '@/domain/cat';
+import type { NoSuggestionReason } from '@/domain/suggestedPortionSize';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
 import { MeasuredWeightField } from '../MeasuredWeightField/MeasuredWeightField';
 import { PelletsGroup } from '../PelletsGroup/PelletsGroup';
@@ -8,6 +9,12 @@ import { Stepper } from '../Stepper/Stepper';
 import type { SettingsScreenValues } from '../useSettingsScreen/useSettingsScreen';
 import { WetFoodGroup } from '../WetFoodGroup/WetFoodGroup';
 import styles from './SettingsView.module.css';
+
+const WHY_NO_SUGGESTION: Record<NoSuggestionReason, string> = {
+    'no-food': 'No suggestion until the cat has a food.',
+    'no-program': 'No suggestion: one of its foods does not fit this cat.',
+    'no-column': 'No suggestion until a guide column is chosen for each wet food.',
+};
 
 interface Props {
     cat: Cat;
@@ -96,6 +103,11 @@ export function SettingsView({ cat, settings, onBack }: Props) {
                 {suggestion.status === 'beyond-guide' && (
                     <p role="note" className={styles.suggestion}>
                         The Measured weight is beyond Royal Canin&apos;s guide: no suggestion.
+                    </p>
+                )}
+                {suggestion.status === 'unavailable' && (
+                    <p role="note" className={styles.suggestion}>
+                        {WHY_NO_SUGGESTION[suggestion.reason]}
                     </p>
                 )}
             </SettingsGroup>
