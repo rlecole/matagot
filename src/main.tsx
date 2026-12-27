@@ -22,6 +22,6 @@ if (!root) {
 }
 createRoot(root).render(
     <StrictMode>
-        <Page catalog={readCatalog()} />
+        <Page catalog={readCatalog()} app={<h1>Matagot</h1>} />
     </StrictMode>,
 );
