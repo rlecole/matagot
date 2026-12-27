@@ -1,6 +1,7 @@
 import { canFigure } from '@/domain/canFigure';
+import { QUARTER_CANS_FIELD } from '@/domain/cans';
 import type { ServedRation } from '@/domain/ration';
-import type { Meal } from '@/domain/servedAt';
+import { type Meal, MEALS_OF_THE_DAY } from '@/domain/servedAt';
 import type { StepDirection } from '@/domain/stepDirection';
 import { MEALS } from '../meals';
 import styles from './CanSteppers.module.css';
@@ -12,7 +13,6 @@ interface Props {
 
 export function CanSteppers({ wetFood, onStepCans }: Props) {
     const { food } = wetFood;
-    const quarterCans = { morning: wetFood.morningQuarterCans, evening: wetFood.eveningQuarterCans };
 
     return (
         <div role="group" aria-label={food.name} className={styles.block}>
@@ -20,7 +20,7 @@ export function CanSteppers({ wetFood, onStepCans }: Props) {
                 <b className={styles.label}>Wet food</b> {food.name}
             </p>
             <div className={styles.meals}>
-                {(['morning', 'evening'] as const).map((meal) => (
+                {MEALS_OF_THE_DAY.map((meal) => (
                     <div key={meal} role="group" aria-label={MEALS[meal].name} className={styles.stepper}>
                         <span className={styles.icon} aria-hidden="true">
                             {MEALS[meal].icon}
@@ -33,7 +33,7 @@ export function CanSteppers({ wetFood, onStepCans }: Props) {
                         >
                             −
                         </button>
-                        <b className={styles.figure}>{canFigure(quarterCans[meal])}</b>
+                        <b className={styles.figure}>{canFigure(wetFood[QUARTER_CANS_FIELD[meal]])}</b>
                         <button
                             type="button"
                             className={styles.round}
