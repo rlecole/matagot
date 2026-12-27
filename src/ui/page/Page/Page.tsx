@@ -1,23 +1,11 @@
 import { DomainError } from '@/domain/domainError';
-import { parseFoodCatalog, type FoodCatalog } from '@/domain/foodCatalog';
+import type { FoodCatalog } from '@/domain/foodCatalog';
 
 interface Props {
-    catalogFile: unknown;
+    catalog: FoodCatalog | DomainError;
 }
 
-const readCatalog = (catalogFile: unknown): FoodCatalog | DomainError => {
-    try {
-        return parseFoodCatalog(catalogFile);
-    } catch (error: unknown) {
-        if (error instanceof DomainError) {
-            return error;
-        }
-        throw error;
-    }
-};
-
-export function Page({ catalogFile }: Props) {
-    const catalog = readCatalog(catalogFile);
+export function Page({ catalog }: Props) {
     if (catalog instanceof DomainError) {
         // No ration may be drawn from an invalid catalog, so the page stops here and says why.
         return <p role="alert">{catalog.message}</p>;
