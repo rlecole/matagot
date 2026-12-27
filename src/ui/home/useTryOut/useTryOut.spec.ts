@@ -24,6 +24,17 @@ describe('useTryOut', () => {
         );
     });
 
+    it('shows a Cat changed on its settings screen at once, in its place', () => {
+        const { result } = renderTryOut();
+
+        act(() => result.current.handleChange({ ...eatingCans('cat-b', 2), portionSize: 81 }));
+
+        expect(result.current.settingsFile).toEqual(
+            aSettingsFile({ cats: [eatingCans('cat-a', 2), { ...eatingCans('cat-b', 2), portionSize: 81 }] }),
+        );
+        expect(result.current.isTryOut).toBe(true);
+    });
+
     it('holds a try-out once a Can amount differs from the saved Settings, and none once they match again', () => {
         const { result } = renderTryOut();
         expect(result.current.isTryOut).toBe(false);

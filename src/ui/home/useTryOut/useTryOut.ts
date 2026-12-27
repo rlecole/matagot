@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { stepCans } from '@/domain/cans';
+import type { Cat } from '@/domain/cat';
 import type { Meal } from '@/domain/servedAt';
 import { changeCat, type SettingsFile } from '@/domain/settingsFile';
 import { isTryOut } from '@/domain/tryOut';
@@ -23,6 +24,10 @@ export const useTryOut = (store: SettingsStore, opened: SavedSettings) => {
         setTryOut((shown) => changeCat(shown, catId, (cat) => stepCans(cat, foodId, meal, direction)));
     };
 
+    const handleChange = (changed: Cat) => {
+        setTryOut((shown) => changeCat(shown, changed.id, () => changed));
+    };
+
     const handleCancel = () => {
         setTryOut(saved.settingsFile);
     };
@@ -44,6 +49,7 @@ export const useTryOut = (store: SettingsStore, opened: SavedSettings) => {
         isTryOut: isTryOut(tryOut, saved.settingsFile),
         isSaving,
         handleStepCans,
+        handleChange,
         handleCancel,
         handleSave,
     };
