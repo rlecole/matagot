@@ -176,4 +176,12 @@ describe('useSettingsScreen', () => {
         expect(settings.morningShareEnds).toEqual({ morning: '60%', evening: '40%' });
         expect(onChange.mock.calls).toEqual([[{ ...cat, morningShare: 25 }]]);
     });
+
+    it('leaves the Cat as it is when the slider gives a value that is not a Morning share', () => {
+        const onChange = vi.fn();
+
+        settingsOf(aCat({ pellets: PELLETS }), onChange).handleSetMorningShare('33');
+
+        expect(onChange).not.toHaveBeenCalled();
+    });
 });

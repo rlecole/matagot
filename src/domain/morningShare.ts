@@ -14,3 +14,11 @@ export const morningShareEnds = ({ morningShare }: Cat): { morning: string; even
     morning: partLabel(morningShare),
     evening: partLabel(WHOLE - morningShare),
 });
+
+const STEP = 5;
+
+// The slider gives its value as text; only a whole percentage on its 5% grid is a Morning share.
+export const morningShareOf = (value: string): number | undefined => {
+    const share = Number(value);
+    return /^\d+$/.test(value) && share <= WHOLE && share % STEP === 0 ? share : undefined;
+};

@@ -5,7 +5,7 @@ import { activityLevelOf, byActivityLevel, offeredOrNone, withCurrent } from '@/
 import type { Food } from '@/domain/food';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
-import { morningShareEnds } from '@/domain/morningShare';
+import { morningShareEnds, morningShareOf } from '@/domain/morningShare';
 import { stepPortionSize } from '@/domain/portionSize';
 import { addOfferedPellets, type PelletsShown, pelletsShown, removePellets, stepShare } from '@/domain/shares';
 import type { StepDirection } from '@/domain/stepDirection';
@@ -69,6 +69,11 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
         },
         handleRemovePellets: (foodId) => onChange(removePellets(cat, foodId)),
         handleStepShare: (foodId, direction) => onChange(stepShare(cat, foodId, direction)),
-        handleSetMorningShare: (value) => onChange({ ...cat, morningShare: Number(value) }),
+        handleSetMorningShare: (value) => {
+            const morningShare = morningShareOf(value);
+            if (morningShare !== undefined) {
+                onChange({ ...cat, morningShare });
+            }
+        },
     };
 }
