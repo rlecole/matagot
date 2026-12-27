@@ -70,4 +70,22 @@ describe('HomeScreen', () => {
         expect(morning.textContent).toContain('a quarter of a can');
         expect(screen.getByRole('status').textContent).toMatch(/50%.*80%/);
     });
+
+    it('shows the unsaved changes bar once there is a try-out', async () => {
+        renderHome([aCat({ wetFoods: [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans: 1 }] })]);
+        expect(screen.queryByRole('region', { name: 'Unsaved changes' })).toBeNull();
+
+        await userEvent.click(screen.getByRole('button', { name: 'More in the morning' }));
+        expect(screen.getByRole('region', { name: 'Unsaved changes' })).toBeDefined();
+    });
+
+    it('draws the saved Settings again on Cancel', async () => {
+        renderHome([aCat({ wetFoods: [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans: 1 }] })]);
+        await userEvent.click(screen.getByRole('button', { name: 'More in the morning' }));
+
+        await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+        expect(within(screen.getByRole('region', { name: 'Morning' })).getByText('Nothing')).toBeDefined();
+        expect(screen.queryByRole('region', { name: 'Unsaved changes' })).toBeNull();
+    });
 });

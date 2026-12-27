@@ -21,4 +21,25 @@ describe('useTryOut', () => {
             aSettingsFile({ cats: [eatingCans('cat-a', 2), eatingCans('cat-b', 3)] }),
         );
     });
+
+    it('holds a try-out once a Can amount differs from the saved Settings, and none once they match again', () => {
+        const { result } = renderTryOut();
+        expect(result.current.isTryOut).toBe(false);
+
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
+        expect(result.current.isTryOut).toBe(true);
+
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'down'));
+        expect(result.current.isTryOut).toBe(false);
+    });
+
+    it('brings back the saved Settings on Cancel', () => {
+        const { result } = renderTryOut();
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
+
+        act(() => result.current.handleCancel());
+
+        expect(result.current.settingsFile).toEqual(SAVED);
+        expect(result.current.isTryOut).toBe(false);
+    });
 });

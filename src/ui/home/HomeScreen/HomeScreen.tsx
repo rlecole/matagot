@@ -1,6 +1,7 @@
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import markUrl from '@/ui/common/mark.svg';
 import { CatCard } from '../CatCard/CatCard';
+import { UnsavedBar } from '../UnsavedBar/UnsavedBar';
 import { type SavedSettings, useTryOut } from '../useTryOut/useTryOut';
 import { formatDay } from './formatDay';
 import { formatLongDate } from './formatLongDate';
@@ -14,7 +15,7 @@ interface Props {
 }
 
 export function HomeScreen({ today, signInBy, opened, catalog }: Props) {
-    const { settingsFile, handleStepCans } = useTryOut(opened);
+    const { settingsFile, isTryOut, handleStepCans, handleCancel } = useTryOut(opened);
 
     return (
         <main className={styles.screen}>
@@ -35,6 +36,7 @@ export function HomeScreen({ today, signInBy, opened, catalog }: Props) {
                 />
             ))}
             <p className={styles.foot}>Sign in again before {formatLongDate(signInBy)} to keep the page working.</p>
+            {isTryOut && <UnsavedBar onCancel={handleCancel} />}
         </main>
     );
 }

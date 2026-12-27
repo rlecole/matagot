@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest';
+import { aCat } from './mocks/aCat';
+import { aSettingsFile } from './mocks/aSettingsFile';
+import { isTryOut } from './tryOut';
+
+const withCans = (eveningQuarterCans: number, column?: string) =>
+    aSettingsFile({
+        cats: [aCat({ wetFoods: [{ foodId: 'wet-food', column, morningQuarterCans: 0, eveningQuarterCans }] })],
+    });
+
+describe('isTryOut', () => {
+    it('is not a try-out when the shown Settings hold the same values as the saved ones', () => {
+        expect(isTryOut(withCans(2), withCans(2))).toBe(false);
+    });
+
+    it('is a try-out when one value somewhere differs', () => {
+        expect(isTryOut(withCans(3), withCans(2))).toBe(true);
+        expect(isTryOut(withCans(2, 'Some column'), withCans(2, 'Other column'))).toBe(true);
+    });
+
+    it('is a try-out when a Cat or a food is added or removed', () => {
+        const twoCats = aSettingsFile({ cats: [aCat({ id: 'cat-a' }), aCat({ id: 'cat-b' })] });
+        const oneCat = aSettingsFile({ cats: [aCat({ id: 'cat-a' })] });
+
+        expect(isTryOut(twoCats, oneCat)).toBe(true);
+        expect(isTryOut(oneCat, twoCats)).toBe(true);
+        expect(isTryOut(withCans(2), withCans(2, 'Some column'))).toBe(true);
+        expect(isTryOut(withCans(2, 'Some column'), withCans(2))).toBe(true);
+    });
+});
