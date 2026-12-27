@@ -13,6 +13,9 @@ if (!root) {
 }
 createRoot(root).render(
     <StrictMode>
-        <Page catalog={readCatalog(foodCatalogFile)} app={<SignInGate home={<HomeScreen today={new Date()} />} />} />
+        <Page
+            catalog={readCatalog(foodCatalogFile)}
+            app={() => <SignInGate home={<HomeScreen today={new Date()} />} />}
+        />
     </StrictMode>,
 );

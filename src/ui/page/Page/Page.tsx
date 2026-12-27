@@ -4,7 +4,7 @@ import type { FoodCatalog } from '@/domain/foodCatalog';
 
 interface Props {
     catalog: FoodCatalog | DomainError;
-    app: ReactNode;
+    app: (catalog: FoodCatalog) => ReactNode;
 }
 
 export function Page({ catalog, app }: Props) {
@@ -12,5 +12,5 @@ export function Page({ catalog, app }: Props) {
         // No ration may be drawn from an invalid catalog, so the page stops here and says why.
         return <p role="alert">{catalog.message}</p>;
     }
-    return app;
+    return app(catalog);
 }
