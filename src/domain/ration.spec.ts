@@ -76,6 +76,16 @@ describe('ration', () => {
         });
     });
 
+    it('counts the Cans of every Wet food in the wet part of the day', () => {
+        const wetFoods = [
+            { foodId: 'digestive-care-loaf', morningQuarterCans: 0, eveningQuarterCans: 2 },
+            { foodId: 'wet-85', morningQuarterCans: 1, eveningQuarterCans: 0 },
+        ];
+
+        // 50 x (0.80 - 42.5/215 - 21.25/85) = 17.6
+        expect(ration(catA({ wetFoods }), [...CATALOG, WET_85])).toMatchObject({ pellets: [{ dailyGrams: 18 }] });
+    });
+
     it('rounds each pellet food on its own, from its own Program and Share', () => {
         const pellets = [
             { foodId: 'appetite-control-care', share: 50 },
