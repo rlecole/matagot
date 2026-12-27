@@ -1,6 +1,6 @@
 import markUrl from '@/ui/common/mark.svg';
 import { formatDay } from './formatDay';
-import { formatSignInBy } from './formatSignInBy';
+import { formatLongDate } from './formatLongDate';
 import styles from './HomeScreen.module.css';
 
 interface Props {
@@ -18,7 +18,7 @@ export function HomeScreen({ today, signInBy }: Props) {
                 </h1>
                 <span className={styles.date}>{formatDay(today)}</span>
             </header>
-            <p className={styles.foot}>Sign in again before {formatSignInBy(signInBy)} to keep the page working.</p>
+            <p className={styles.foot}>Sign in again before {formatLongDate(signInBy)} to keep the page working.</p>
         </main>
     );
 }
