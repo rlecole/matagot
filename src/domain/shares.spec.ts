@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Cat } from './cat';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
-import { addPellets, pelletsShown, removePellets, stepShare } from './shares';
+import { addOfferedPellets, addPellets, pelletsShown, removePellets, stepShare } from './shares';
 
 const eating = (...shares: number[]): Cat =>
     aCat({ pellets: shares.map((share, index) => ({ foodId: `pellets-${index + 1}`, share })) });
@@ -20,6 +20,28 @@ describe('addPellets', () => {
 
     it('gives a third pellet food the rest, the other Shares unchanged', () => {
         expect(sharesOf(addPellets(eating(70, 30), 'added'))).toEqual([70, 30, 0]);
+    });
+});
+
+describe('addOfferedPellets', () => {
+    const CATALOG = [
+        aFood({ id: 'pellets-1' }),
+        aFood({ id: 'offered' }),
+        aFood({ id: 'heavier', guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 60 } }] } }),
+        aFood({ id: 'wet', kind: 'wet' }),
+    ];
+
+    it('adds a pellet food offered to the Cat', () => {
+        expect(addOfferedPellets(eating(100), CATALOG, 'offered')?.pellets).toEqual([
+            { foodId: 'pellets-1', share: 50 },
+            { foodId: 'offered', share: 50 },
+        ]);
+    });
+
+    it('adds nothing for a food not offered: eaten already, with no Program, a Wet food or unknown', () => {
+        for (const foodId of ['pellets-1', 'heavier', 'wet', 'gone']) {
+            expect(addOfferedPellets(eating(100), CATALOG, foodId)).toBeUndefined();
+        }
     });
 });
 

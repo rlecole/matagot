@@ -7,7 +7,7 @@ import type { FoodCatalog } from '@/domain/foodCatalog';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
 import { morningShareEnds } from '@/domain/morningShare';
 import { stepPortionSize } from '@/domain/portionSize';
-import { addPellets, type PelletsShown, pelletsShown, removePellets, stepShare } from '@/domain/shares';
+import { addOfferedPellets, type PelletsShown, pelletsShown, removePellets, stepShare } from '@/domain/shares';
 import type { StepDirection } from '@/domain/stepDirection';
 
 export interface SettingsScreenValues {
@@ -36,8 +36,6 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
         window.scrollTo(0, 0);
     }, [cat.id]);
 
-    const pelletsToAdd = foodsOfferedToAdd(cat, catalog, 'pellets');
-
     return {
         heading: cat.name.trim() === '' ? 'Unnamed' : cat.name,
         meals: mealsServed(cat, catalog),
@@ -52,7 +50,7 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
             byActivityLevel,
         ),
         pellets: pelletsShown(cat, catalog),
-        pelletsToAdd,
+        pelletsToAdd: foodsOfferedToAdd(cat, catalog, 'pellets'),
         morningShareEnds: morningShareEnds(cat),
         handleStepPortionSize: (direction) => onChange(stepPortionSize(cat, direction)),
         handleRename: (name) => onChange({ ...cat, name }),
@@ -64,8 +62,9 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
             }
         },
         handleAddPellets: (value) => {
-            if (pelletsToAdd.some(({ id }) => id === value)) {
-                onChange(addPellets(cat, value));
+            const added = addOfferedPellets(cat, catalog, value);
+            if (added !== undefined) {
+                onChange(added);
             }
         },
         handleRemovePellets: (foodId) => onChange(removePellets(cat, foodId)),

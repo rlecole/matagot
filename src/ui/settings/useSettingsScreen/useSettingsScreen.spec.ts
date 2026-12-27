@@ -127,7 +127,7 @@ describe('useSettingsScreen', () => {
         expect(pelletsToAdd.map(({ id }) => id)).toEqual(['other-pellets']);
     });
 
-    it('adds the pellet food picked among those offered, and nothing for a food it does not offer', () => {
+    it('adds the pellet food picked, and changes nothing when it is not offered', () => {
         const cat = aCat({ pellets: [] });
         const onChange = vi.fn();
         const settings = settingsOf(cat, onChange);

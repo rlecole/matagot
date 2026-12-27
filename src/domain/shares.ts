@@ -1,4 +1,5 @@
 import type { Cat } from './cat';
+import { foodsOfferedToAdd } from './choicesOffered';
 import { foodNameIn, type FoodCatalog } from './foodCatalog';
 import type { StepDirection } from './stepDirection';
 
@@ -24,6 +25,10 @@ export const addPellets = (cat: Cat, foodId: string): Cat => {
     const kept = first !== undefined && others.length === 0 ? [{ ...first, share: WHOLE / 2 }] : cat.pellets;
     return { ...cat, pellets: lastTakesTheRest([...kept, { foodId, share: 0 }]) };
 };
+
+// A food the Cat may not add (eaten already, with no Program, not Pellets) adds nothing.
+export const addOfferedPellets = (cat: Cat, catalog: FoodCatalog, foodId: string): Cat | undefined =>
+    foodsOfferedToAdd(cat, catalog, 'pellets').some(({ id }) => id === foodId) ? addPellets(cat, foodId) : undefined;
 
 export const removePellets = (cat: Cat, foodId: string): Cat => ({
     ...cat,
