@@ -1,0 +1,96 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import { aCat } from '@/domain/mocks/aCat';
+import { NoProgram } from '@/domain/noProgram';
+import type { SettingsScreenValues } from '../useSettingsScreen/useSettingsScreen';
+import { SettingsView } from './SettingsView';
+
+// The hook's spec owns what it computes; this spec checks only that the view draws it and reports the Owner's taps.
+
+const NOTHING_SERVED = { pellets: [], wetFoods: [] };
+
+const settingsGiven = (fields: Partial<SettingsScreenValues> = {}): SettingsScreenValues => ({
+    heading: 'Cat A',
+    meals: { kind: 'served', ration: { kind: 'no-food' }, morning: NOTHING_SERVED, evening: NOTHING_SERVED },
+    referenceWeights: [11],
+    activityLevels: ['low'],
+    handleStepPortionSize: vi.fn(),
+    handleRename: vi.fn(),
+    handleChooseReferenceWeight: vi.fn(),
+    handleChooseActivityLevel: vi.fn(),
+    ...fields,
+});
+
+const renderView = (settings: SettingsScreenValues, onBack = vi.fn()) =>
+    render(
+        <SettingsView
+            cat={aCat({ name: 'Cat A', portionSize: 80, referenceWeightLb: 13, activityLevel: 'normal' })}
+            settings={settings}
+            onBack={onBack}
+        />,
+    );
+
+const optionsOf = (name: string) =>
+    within(screen.getByRole('combobox', { name }))
+        .getAllByRole('option')
+        .map(({ textContent }) => textContent);
+
+describe('SettingsView', () => {
+    it('draws the heading and the two Meal tiles it is given', () => {
+        renderView(settingsGiven({ heading: 'Unnamed' }));
+
+        expect(screen.getByRole('heading', { level: 1, name: 'Unnamed' })).toBeDefined();
+        expect(screen.getAllByRole('region')).toHaveLength(2);
+        expect(screen.queryByRole('alert')).toBeNull();
+    });
+
+    it('names the food with no Program instead of drawing the tiles', () => {
+        renderView(settingsGiven({ meals: { kind: 'no-program', problem: new NoProgram('Some Pellets') } }));
+
+        expect(screen.getByRole('alert').textContent).toMatch(/Some Pellets/);
+        expect(screen.queryByRole('region')).toBeNull();
+    });
+
+    it("shows the Cat's name, Portion size, Reference weight and Activity level", () => {
+        renderView(settingsGiven({ referenceWeights: [11, 13], activityLevels: ['low', 'normal'] }));
+
+        expect(screen.getByRole('textbox', { name: 'Name' })).toHaveProperty('value', 'Cat A');
+        expect(screen.getByRole('group', { name: 'Portion size' }).textContent).toContain('80%');
+        expect(screen.getByRole('option', { name: '13 lb', selected: true })).toBeDefined();
+        expect(screen.getByRole('option', { name: 'normal', selected: true })).toBeDefined();
+    });
+
+    it('lists the Reference weights and Activity levels it is given', () => {
+        renderView(settingsGiven({ referenceWeights: [9, 11, 13], activityLevels: ['low', 'high'] }));
+
+        expect(optionsOf('Reference weight')).toEqual(['9 lb', '11 lb', '13 lb']);
+        expect(optionsOf('Activity level')).toEqual(['low', 'high']);
+    });
+
+    it('reports Lower, Raise, the name field, both lists and Back', async () => {
+        const settings = settingsGiven({ referenceWeights: [11, 13], activityLevels: ['low', 'normal'] });
+        const onBack = vi.fn();
+        renderView(settings, onBack);
+
+        await userEvent.click(screen.getByRole('button', { name: 'Lower the Portion size' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Raise the Portion size' }));
+        await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'x');
+        await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Reference weight' }), '11 lb');
+        await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Activity level' }), 'low');
+        await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+
+        expect(vi.mocked(settings.handleStepPortionSize).mock.calls).toEqual([['down'], ['up']]);
+        expect(settings.handleRename).toHaveBeenCalledWith('Cat Ax');
+        expect(settings.handleChooseReferenceWeight).toHaveBeenCalledWith('11');
+        expect(settings.handleChooseActivityLevel).toHaveBeenCalledWith('low');
+        expect(onBack).toHaveBeenCalledOnce();
+    });
+
+    it('names Back plainly and describes the Portion size stepper with its hint', () => {
+        renderView(settingsGiven());
+
+        expect(screen.getByRole('button', { name: 'Back' })).toBeDefined();
+        expect(screen.getByRole('group', { name: 'Portion size', description: /Royal Canin/ })).toBeDefined();
+    });
+});

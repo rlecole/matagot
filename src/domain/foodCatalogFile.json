@@ -1,0 +1,161 @@
+{
+    "foods": [
+        {
+            "id": "appetite-control-care",
+            "name": "Appetite Control Care",
+            "kind": "pellets",
+            "guide": {
+                "columns": "activity",
+                "rows": [
+                    {
+                        "lb": 8.8,
+                        "low": 49,
+                        "normal": 61
+                    },
+                    {
+                        "lb": 11,
+                        "low": 57,
+                        "normal": 72
+                    },
+                    {
+                        "lb": 13,
+                        "low": 65,
+                        "normal": 82
+                    }
+                ]
+            }
+        },
+        {
+            "id": "digestive-care",
+            "name": "Digestive Care",
+            "kind": "pellets",
+            "guide": {
+                "columns": "activity",
+                "rows": [
+                    {
+                        "lb": 8.8,
+                        "low": 43,
+                        "normal": 53
+                    },
+                    {
+                        "lb": 11,
+                        "low": 50,
+                        "normal": 62
+                    },
+                    {
+                        "lb": 13,
+                        "low": 57,
+                        "normal": 71
+                    }
+                ]
+            }
+        },
+        {
+            "id": "digestive-care-loaf",
+            "name": "Digestive Care Loaf in Sauce",
+            "kind": "wet",
+            "canGrams": 85,
+            "guide": {
+                "columns": "activity",
+                "rows": [
+                    {
+                        "lb": 8.8,
+                        "low": 180,
+                        "normal": 230
+                    },
+                    {
+                        "lb": 11,
+                        "low": 215,
+                        "normal": 265
+                    },
+                    {
+                        "lb": 13,
+                        "low": 245,
+                        "normal": 305
+                    }
+                ]
+            }
+        },
+        {
+            "id": "satiety-support",
+            "name": "Satiety Support Weight Management Thin Slices in Gravy",
+            "kind": "wet",
+            "canGrams": 85,
+            "guide": {
+                "columns": ["Weight Loss", "Post Weight-loss Maintenance"],
+                "rows": [
+                    {
+                        "lb": 4.4,
+                        "Weight Loss": 130,
+                        "Post Weight-loss Maintenance": 140
+                    },
+                    {
+                        "lb": 5.5,
+                        "Weight Loss": 155,
+                        "Post Weight-loss Maintenance": 160
+                    },
+                    {
+                        "lb": 6.6,
+                        "Weight Loss": 175,
+                        "Post Weight-loss Maintenance": 185
+                    },
+                    {
+                        "lb": 7.7,
+                        "Weight Loss": 195,
+                        "Post Weight-loss Maintenance": 205
+                    },
+                    {
+                        "lb": 8.8,
+                        "Weight Loss": 215,
+                        "Post Weight-loss Maintenance": 225
+                    },
+                    {
+                        "lb": 9.9,
+                        "Weight Loss": 235,
+                        "Post Weight-loss Maintenance": 245
+                    },
+                    {
+                        "lb": 11,
+                        "Weight Loss": 250,
+                        "Post Weight-loss Maintenance": 265
+                    },
+                    {
+                        "lb": 12,
+                        "Weight Loss": 270,
+                        "Post Weight-loss Maintenance": 285
+                    },
+                    {
+                        "lb": 13,
+                        "Weight Loss": 285,
+                        "Post Weight-loss Maintenance": 300
+                    },
+                    {
+                        "lb": 14,
+                        "Weight Loss": 300,
+                        "Post Weight-loss Maintenance": 320
+                    },
+                    {
+                        "lb": 15,
+                        "Weight Loss": 320,
+                        "Post Weight-loss Maintenance": 335
+                    },
+                    {
+                        "lb": 17,
+                        "Weight Loss": 335,
+                        "Post Weight-loss Maintenance": 355
+                    },
+                    {
+                        "lb": 18,
+                        "Weight Loss": 350,
+                        "Post Weight-loss Maintenance": 370
+                    },
+                    {
+                        "lb": 19,
+                        "Weight Loss": 365,
+                        "Post Weight-loss Maintenance": 385
+                    }
+                ]
+            }
+        }
+    ]
+}
