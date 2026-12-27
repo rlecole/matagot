@@ -1,16 +1,20 @@
 import { DomainError } from '@/domain/domainError';
+import { settingsFileInUse } from '@/domain/settingsFileInUse';
 import { type SettingsFile, UnreadableSettingsFile } from '@/domain/settingsFile';
 import type { SettingsStore, StoredSettings } from '@/use-cases/settings/settingsStore';
 
+// A file another program wrote: text that is not JSON, or JSON that is not Settings.
+type UnreadableContent = 'unreadable' | 'not Settings';
+
 interface HeldFile {
     modifiedAt: Date;
-    content: SettingsFile | 'unreadable';
+    content: SettingsFile | UnreadableContent;
     revision: string;
 }
 
 interface StoredFile {
     readonly modifiedAt: Date;
-    readonly content: SettingsFile | 'unreadable';
+    readonly content: SettingsFile | UnreadableContent;
 }
 
 // What any store under the contract suite can be set up with: the page starts with no file and nothing failing.
@@ -42,11 +46,7 @@ export const memorySettingsStore = ({ files = [], failure, failingCall }: Memory
         held.push({ ...file, revision: nextRevision() });
     };
     files.forEach(addFile);
-    const latest = (): HeldFile | undefined =>
-        held.reduce<HeldFile | undefined>(
-            (newest, file) => (newest === undefined || file.modifiedAt > newest.modifiedAt ? file : newest),
-            undefined,
-        );
+    const latest = (): HeldFile | undefined => settingsFileInUse(held);
     const checkReachable = (call: 'load' | 'save'): void => {
         if (failure !== undefined && (failingCall === undefined || failingCall === call)) {
             throw new DomainError(failure, `The store fails as ${failure}`);
@@ -61,7 +61,7 @@ export const memorySettingsStore = ({ files = [], failure, failingCall }: Memory
             if (file === undefined) {
                 return { kind: 'none' };
             }
-            if (file.content === 'unreadable') {
+            if (typeof file.content === 'string') {
                 throw new UnreadableSettingsFile(file.revision);
             }
             return {
@@ -75,7 +75,7 @@ export const memorySettingsStore = ({ files = [], failure, failingCall }: Memory
         save: async (settingsFile, loadedRevision): Promise<string> => {
             checkReachable('save');
             const file = latest();
-            if (file?.content === 'unreadable' || file?.revision !== loadedRevision) {
+            if (typeof file?.content === 'string' || file?.revision !== loadedRevision) {
                 throw new DomainError('conflict', 'The settings file changed since it was loaded');
             }
             const revision = nextRevision();
