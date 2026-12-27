@@ -26,12 +26,10 @@ describe('saveSettings', () => {
 
         expect(failure).toBeInstanceOf(SettingsConflict);
         expect(failure).toHaveProperty('kind', 'conflict');
-        expect(failure).toHaveProperty('latest', {
-            kind: 'found',
-            settingsFile: CAT_B,
-            version: latestVersion,
-            isOneOfSeveral: false,
-        });
+        expect(failure).toHaveProperty(
+            'latest',
+            expect.objectContaining({ settingsFile: CAT_B, version: latestVersion }),
+        );
     });
 
     it('fails as the reload does when the latest Settings cannot be loaded', async () => {

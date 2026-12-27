@@ -62,7 +62,11 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
                 ],
             });
 
-            await expect(store.load()).resolves.toMatchObject({ settingsFile: CAT_B, isOneOfSeveral: true });
+            await expect(store.load()).resolves.toMatchObject({
+                settingsFile: CAT_B,
+                isOneOfSeveral: true,
+                modifiedAt: new Date('2026-12-20'),
+            });
         });
 
         it('fails as invalid when the settings file cannot be read', async () => {
@@ -83,7 +87,7 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
 
             const version = await store.save(CAT_A, undefined);
 
-            await expect(store.load()).resolves.toEqual({
+            await expect(store.load()).resolves.toMatchObject({
                 kind: 'found',
                 settingsFile: CAT_A,
                 version,

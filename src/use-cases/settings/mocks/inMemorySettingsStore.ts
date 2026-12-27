@@ -4,7 +4,7 @@ import type { SettingsStore, StoredSettings } from '../settingsStore';
 import type { StoreSetup } from './settingsStoreContract';
 
 interface HeldFile {
-    readonly modifiedAt: Date;
+    modifiedAt: Date;
     content: SettingsFile | 'unreadable';
     version: string;
 }
@@ -47,6 +47,7 @@ export const inMemorySettingsStore = ({ files = [], failure, failingCall }: InMe
                 settingsFile: file.content,
                 version: file.version,
                 isOneOfSeveral: held.length > 1,
+                modifiedAt: file.modifiedAt,
             };
         },
         save: async (settingsFile, loadedVersion): Promise<string> => {
@@ -56,11 +57,14 @@ export const inMemorySettingsStore = ({ files = [], failure, failingCall }: InMe
                 throw new DomainError('conflict', 'The settings file changed since it was loaded');
             }
             const version = nextVersion();
+            // Stands in for the time of the save without a clock: later than every file held.
+            const modifiedAt = new Date(Math.max(0, ...held.map((held) => held.modifiedAt.getTime())) + 1);
             if (file === undefined) {
-                held.push({ modifiedAt: new Date(0), content: settingsFile, version });
+                held.push({ modifiedAt, content: settingsFile, version });
             } else {
                 file.content = settingsFile;
                 file.version = version;
+                file.modifiedAt = modifiedAt;
             }
             return version;
         },
