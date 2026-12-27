@@ -223,8 +223,20 @@ describe('Screens', () => {
 
         await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-        expect(await screen.findByRole('alert')).toBeDefined();
+        expect((await screen.findByRole('alert')).textContent).toContain('make your change again');
         expect(screen.getByRole('main', { name: 'Settings of Cat A' }).textContent).toContain('90% portion');
+        expect(bar()).toBeNull();
+    });
+
+    it('shows no Cat when Save is refused as the file was deleted elsewhere, and says to redo it', async () => {
+        renderScreens(memorySettingsStore(), 'revision-opened');
+        await raiseCatA();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+        expect((await screen.findByRole('alert')).textContent).toContain('make your change again');
+        expect(screen.queryAllByRole('button', { name: /^Edit/ })).toEqual([]);
+        expect(screen.getByRole('main', { name: 'Home' })).toBeDefined();
         expect(bar()).toBeNull();
     });
 
