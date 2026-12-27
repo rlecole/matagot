@@ -61,7 +61,13 @@ describe('CatCard', () => {
 
         const line = screen.getByRole('status').textContent;
         expect(line).toMatch(/50%.*80%/);
-        expect(line).toMatch(/75%/);
+        expect(line).toMatch(/three quarters of a can a day.*75%/);
+    });
+
+    it('says the Nearest Can count is what is set when the day already serves it', () => {
+        renderCard(aCat({ portionSize: 80, wetFoods: [wetFood('wet-food', 3)] }));
+
+        expect(screen.getByRole('status').textContent).toContain('That is what is set.');
     });
 
     it('says no food is chosen yet, and draws no Meal tiles, for a Cat with no food', () => {
