@@ -42,6 +42,21 @@ describe('driveSettingsStore', () => {
         await expect(driveSettingsStore(() => 'token-1').load()).rejects.toMatchObject({ kind: 'invalid' });
     });
 
+    it('passes on a failure that is not about the content of the file', async () => {
+        driveHolding({ modifiedTime: new Date('2026-12-01'), content: '"held"' });
+        const { parse } = JSON;
+        const outOfMemory = new RangeError('Out of memory');
+        vi.spyOn(JSON, 'parse').mockImplementation((text: string) => {
+            if (text === '"held"') {
+                throw outOfMemory;
+            }
+            const parsed: unknown = parse(text);
+            return parsed;
+        });
+
+        await expect(driveSettingsStore(() => 'token-1').load()).rejects.toBe(outOfMemory);
+    });
+
     it("creates the Settings file at the first save, visible in the Owner's Drive under its name", async () => {
         const drive = driveHolding();
 

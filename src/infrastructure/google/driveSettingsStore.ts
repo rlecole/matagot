@@ -63,8 +63,9 @@ const textOf = (settingsFile: SettingsFile): string => `${JSON.stringify(setting
 const readable = (revision: string, text: string): SettingsFile => {
     try {
         return parseSettingsFile(JSON.parse(text));
-    } catch {
-        throw new UnreadableSettingsFile(revision);
+    } catch (error: unknown) {
+        const isUnreadable = error instanceof SyntaxError || (error instanceof DomainError && error.kind === 'invalid');
+        throw isUnreadable ? new UnreadableSettingsFile(revision) : error;
     }
 };
 
