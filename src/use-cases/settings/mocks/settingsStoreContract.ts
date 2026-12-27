@@ -1,0 +1,127 @@
+import { describe, expect, it } from 'vitest';
+import { DomainError } from '@/domain/domainError';
+import { aCat } from '@/domain/mocks/aCat';
+import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
+import type { SettingsFile } from '@/domain/settingsFile';
+import type { SettingsStore } from '../settingsStore';
+
+interface StoredFile {
+    readonly modifiedAt: Date;
+    readonly content: SettingsFile | 'unreadable';
+}
+
+export interface StoreSetup {
+    readonly files?: readonly StoredFile[];
+    // Every call fails as when a new Sign-in is needed, or when the store cannot be reached.
+    readonly failure?: 'unauthenticated' | 'upstream';
+}
+
+const CAT_A = aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A' })] });
+const CAT_B = aSettingsFile({ cats: [aCat({ id: 'cat-b', name: 'Cat B' })] });
+const CATS_A_AND_B = aSettingsFile({ cats: [aCat({ id: 'cat-a' }), aCat({ id: 'cat-b' })] });
+
+const expectFailure = async (call: Promise<unknown>, kind: string): Promise<void> => {
+    const failure: unknown = await call.then(
+        () => undefined,
+        (error: unknown) => error,
+    );
+    expect(failure).toBeInstanceOf(DomainError);
+    expect(failure).toHaveProperty('kind', kind);
+};
+
+const loaded = async (store: SettingsStore): Promise<{ settingsFile: SettingsFile; version: string }> => {
+    const stored = await store.load();
+    if (stored.kind === 'none') {
+        throw new DomainError('not-found', 'No settings file');
+    }
+    return stored;
+};
+
+// Every implementation of SettingsStore runs this suite; makeStore builds one holding the given files.
+export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetup) => SettingsStore): void => {
+    describe(`${name} (SettingsStore contract)`, () => {
+        it('finds nothing when there is no settings file', async () => {
+            await expect(makeStore({}).load()).resolves.toEqual({ kind: 'none' });
+        });
+
+        it('loads the one settings file with its version', async () => {
+            const store = makeStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }] });
+
+            const stored = await store.load();
+
+            expect(stored).toMatchObject({ kind: 'found', settingsFile: CAT_A, isOneOfSeveral: false });
+            expect(stored).toHaveProperty('version');
+        });
+
+        it('loads the most recently modified of several settings files, and says there are several', async () => {
+            const store = makeStore({
+                files: [
+                    { modifiedAt: new Date('2026-11-01'), content: CAT_A },
+                    { modifiedAt: new Date('2026-12-20'), content: CAT_B },
+                    { modifiedAt: new Date('2026-12-10'), content: CATS_A_AND_B },
+                ],
+            });
+
+            await expect(store.load()).resolves.toMatchObject({ settingsFile: CAT_B, isOneOfSeveral: true });
+        });
+
+        it('fails as invalid when the settings file cannot be read', async () => {
+            const store = makeStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable' }] });
+
+            await expectFailure(store.load(), 'invalid');
+        });
+
+        it('never writes over a settings file that cannot be read', async () => {
+            const store = makeStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable' }] });
+
+            await expectFailure(store.save(CAT_A, undefined), 'conflict');
+            await expectFailure(store.load(), 'invalid');
+        });
+
+        it('creates the settings file at the first save', async () => {
+            const store = makeStore({});
+
+            const version = await store.save(CAT_A, undefined);
+
+            await expect(store.load()).resolves.toEqual({
+                kind: 'found',
+                settingsFile: CAT_A,
+                version,
+                isOneOfSeveral: false,
+            });
+        });
+
+        it('saves over the version that was loaded and returns a new version', async () => {
+            const store = makeStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }] });
+            const before = await loaded(store);
+
+            const version = await store.save(CAT_B, before.version);
+
+            expect(version).not.toBe(before.version);
+            await expect(loaded(store)).resolves.toMatchObject({ settingsFile: CAT_B, version });
+        });
+
+        it('refuses a save over a version that is no longer the latest', async () => {
+            const store = makeStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }] });
+            const before = await loaded(store);
+            await store.save(CAT_B, before.version);
+
+            await expectFailure(store.save(CATS_A_AND_B, before.version), 'conflict');
+            await expect(loaded(store)).resolves.toMatchObject({ settingsFile: CAT_B });
+        });
+
+        it('refuses a first save when a settings file already exists', async () => {
+            const store = makeStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }] });
+
+            await expectFailure(store.save(CAT_B, undefined), 'conflict');
+            await expect(loaded(store)).resolves.toMatchObject({ settingsFile: CAT_A });
+        });
+
+        it.each(['unauthenticated', 'upstream'] as const)('fails as %s on every call', async (failure) => {
+            const store = makeStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }], failure });
+
+            await expectFailure(store.load(), failure);
+            await expectFailure(store.save(CAT_B, undefined), failure);
+        });
+    });
+};
