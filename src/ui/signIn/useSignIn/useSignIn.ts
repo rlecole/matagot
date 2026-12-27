@@ -6,7 +6,7 @@ import { signIn } from '@/use-cases/signIn/signIn';
 
 const UNEXPECTED = 'The sign-in failed. Try again.';
 
-// The sign-in, token included, lives in this state only: a reload asks to sign in again.
+// The Sign-in lives in this state only, and its token in the account only: a reload asks to sign in again.
 export const useSignIn = (account: GoogleAccount) => {
     const [current, setCurrent] = useState<SignIn | undefined>();
     const [problem, setProblem] = useState<string | undefined>();
