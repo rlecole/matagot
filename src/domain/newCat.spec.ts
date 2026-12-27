@@ -16,7 +16,7 @@ const CATALOG = [
 ];
 
 describe('newCat', () => {
-    it('starts with no food, a Morning share of 50% and a Portion size of 100%', () => {
+    it('starts with no food, a Morning share of 50%, a Portion size of 100% and a low Activity level', () => {
         expect(newCat({ id: 'cat-c', name: 'Cat C' }, CATALOG)).toMatchObject({
             id: 'cat-c',
             name: 'Cat C',
@@ -24,6 +24,7 @@ describe('newCat', () => {
             wetFoods: [],
             morningShare: 50,
             portionSize: 100,
+            activityLevel: 'low',
         });
     });
 
