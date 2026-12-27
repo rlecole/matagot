@@ -63,6 +63,12 @@ describe('a Cat with a food that has no Program for it', () => {
         const cat = aCat({ pellets: [{ foodId: 'wet-food', share: 100 }] });
         expectRefusalNaming(/Wet food/, () => referenceWeightsOffered(cat, [wetFood]));
     });
+
+    it('is refused, naming the food, when Pellets are listed as a Wet food', () => {
+        const pellets = aFood({ id: 'pellets', name: 'Pellets food' });
+        const cat = aCat({ wetFoods: [{ foodId: 'pellets', morningQuarterCans: 0, eveningQuarterCans: 0 }] });
+        expectRefusalNaming(/Pellets food/, () => referenceWeightsOffered(cat, [pellets]));
+    });
 });
 
 describe('activityLevelsOffered', () => {
