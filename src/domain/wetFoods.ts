@@ -1,0 +1,54 @@
+import type { Cat } from './cat';
+import { foodsOfferedToAdd } from './choicesOffered';
+import { foodNameIn, type FoodCatalog } from './foodCatalog';
+import { hasProgram } from './program';
+
+type WetFood = Cat['wetFoods'][number];
+
+// A food whose guide is not by activity comes with the first of its columns that gives the Cat a Program.
+// A food not offered to the Cat (eaten already, with no Program, not a Wet food) adds nothing.
+export const addOfferedWetFood = (cat: Cat, catalog: FoodCatalog, foodId: string): Cat | undefined => {
+    const food = foodsOfferedToAdd(cat, catalog, 'wet').find(({ id }) => id === foodId);
+    if (food === undefined) {
+        return undefined;
+    }
+    const { columns } = food.guide;
+    const column =
+        columns === 'activity' ? undefined : columns.find((name) => hasProgram(food, cat.referenceWeightLb, name));
+    const added: WetFood = { foodId, ...(column && { column }), morningQuarterCans: 0, eveningQuarterCans: 0 };
+    return { ...cat, wetFoods: [...cat.wetFoods, added] };
+};
+
+export const removeWetFood = (cat: Cat, foodId: string): Cat => ({
+    ...cat,
+    wetFoods: cat.wetFoods.filter((wetFood) => wetFood.foodId !== foodId),
+});
+
+// Only a column the food's own guide names can be chosen; a guide by activity has none to choose.
+export const chooseColumn = (cat: Cat, catalog: FoodCatalog, foodId: string, column: string): Cat | undefined => {
+    const columns = catalog.find(({ id }) => id === foodId)?.guide.columns;
+    if (typeof columns !== 'object' || !columns.includes(column)) {
+        return undefined;
+    }
+    return {
+        ...cat,
+        wetFoods: cat.wetFoods.map((wetFood) => (wetFood.foodId === foodId ? { ...wetFood, column } : wetFood)),
+    };
+};
+
+export interface WetFoodShown extends WetFood {
+    readonly name: string;
+    // The guide's own column names, given only when its guide is not organised by Activity level.
+    readonly columns?: readonly string[];
+}
+
+// A food that left the Food catalog goes by its identifier and offers no column.
+export const wetFoodsShown = ({ wetFoods }: Cat, catalog: FoodCatalog): readonly WetFoodShown[] =>
+    wetFoods.map((wetFood) => {
+        const columns = catalog.find(({ id }) => id === wetFood.foodId)?.guide.columns;
+        return {
+            ...wetFood,
+            name: foodNameIn(catalog, wetFood.foodId),
+            ...(typeof columns === 'object' && { columns }),
+        };
+    });
