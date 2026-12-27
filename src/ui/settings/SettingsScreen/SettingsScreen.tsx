@@ -1,8 +1,6 @@
 import { useId } from 'react';
 import type { Cat } from '@/domain/cat';
 import type { FoodCatalog } from '@/domain/foodCatalog';
-import { NoProgram } from '@/domain/noProgram';
-import { servedAt } from '@/domain/servedAt';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
 import { useSettingsScreen } from '../useSettingsScreen/useSettingsScreen';
 import styles from './SettingsScreen.module.css';
@@ -16,7 +14,7 @@ interface Props {
 
 export function SettingsScreen({ cat, catalog, onChange, onBack }: Props) {
     const {
-        ration,
+        meals,
         referenceWeights,
         activityLevels,
         handleStepPortionSize,
@@ -36,15 +34,15 @@ export function SettingsScreen({ cat, catalog, onChange, onBack }: Props) {
                 </button>
             </header>
             <h1 className={styles.title}>{cat.name}</h1>
-            {ration instanceof NoProgram ? (
+            {meals.kind === 'no-program' ? (
                 <p role="alert" className={styles.err}>
-                    <b>No ration.</b> &quot;{ration.foodName}&quot; does not fit this cat. Change its weight, activity
+                    <b>No ration.</b> &quot;{meals.foodName}&quot; does not fit this cat. Change its weight, activity
                     level or foods.
                 </p>
             ) : (
                 <div className={styles.meals}>
-                    <MealTile meal="morning" served={servedAt(ration, 'morning')} isSmall />
-                    <MealTile meal="evening" served={servedAt(ration, 'evening')} isSmall />
+                    <MealTile meal="morning" served={meals.morning} isSmall />
+                    <MealTile meal="evening" served={meals.evening} isSmall />
                 </div>
             )}
             <section>

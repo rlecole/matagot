@@ -2,14 +2,18 @@ import type { Cat } from '@/domain/cat';
 import { activityLevelsOffered, referenceWeightsOffered } from '@/domain/choicesOffered';
 import { activityLevelOf, byActivityLevel, offeredOrNone, withCurrent } from '@/domain/choicesShown';
 import type { FoodCatalog } from '@/domain/foodCatalog';
-import type { NoProgram } from '@/domain/noProgram';
+import { NoProgram } from '@/domain/noProgram';
 import { stepPortionSize } from '@/domain/portionSize';
-import type { Ration } from '@/domain/ration';
 import { readRation } from '@/domain/readRation';
+import { servedAt, type ServedAtMeal } from '@/domain/servedAt';
 import type { StepDirection } from '@/domain/stepDirection';
 
+type Meals =
+    | { readonly kind: 'served'; readonly morning: ServedAtMeal; readonly evening: ServedAtMeal }
+    | { readonly kind: 'no-program'; readonly foodName: string };
+
 interface SettingsScreen {
-    ration: Ration | NoProgram;
+    meals: Meals;
     referenceWeights: readonly number[];
     activityLevels: readonly Cat['activityLevel'][];
     handleStepPortionSize: (direction: StepDirection) => void;
@@ -19,9 +23,17 @@ interface SettingsScreen {
     handleChooseActivityLevel: (value: string) => void;
 }
 
+const mealsOf = (cat: Cat, catalog: FoodCatalog): Meals => {
+    const ration = readRation(cat, catalog);
+    if (ration instanceof NoProgram) {
+        return { kind: 'no-program', foodName: ration.foodName };
+    }
+    return { kind: 'served', morning: servedAt(ration, 'morning'), evening: servedAt(ration, 'evening') };
+};
+
 export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat: Cat) => void): SettingsScreen {
     return {
-        ration: readRation(cat, catalog),
+        meals: mealsOf(cat, catalog),
         referenceWeights: withCurrent(
             offeredOrNone(() => referenceWeightsOffered(cat, catalog)),
             cat.referenceWeightLb,

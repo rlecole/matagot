@@ -65,4 +65,21 @@ describe('useSettingsScreen', () => {
             [{ ...cat, activityLevel: 'normal' }],
         ]);
     });
+
+    it('gives what each Meal serves, for the tiles', () => {
+        const { meals } = settingsOf(aCat({ portionSize: 100, morningShare: 50, pellets: PELLETS }));
+
+        expect(meals).toMatchObject({
+            kind: 'served',
+            morning: { pellets: [{ grams: 25 }] },
+            evening: { pellets: [{ grams: 25 }] },
+        });
+    });
+
+    it('names the food with no Program instead of serving the Meals', () => {
+        expect(settingsOf(aCat({ referenceWeightLb: 9, pellets: PELLETS })).meals).toEqual({
+            kind: 'no-program',
+            foodName: 'A food',
+        });
+    });
 });
