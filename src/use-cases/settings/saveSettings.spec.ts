@@ -35,10 +35,7 @@ describe('saveSettings', () => {
     });
 
     it('passes on any other failure of the save', async () => {
-        const store = {
-            ...inMemorySettingsStore(),
-            save: (): Promise<string> => Promise.reject(new DomainError('unauthenticated', 'Sign-in needed')),
-        };
+        const store = inMemorySettingsStore({ failure: 'unauthenticated', failingCall: 'save' });
 
         const failure: unknown = await saveSettings(store, CAT_A, undefined).catch((error: unknown) => error);
 
