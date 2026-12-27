@@ -3,7 +3,7 @@
 // A token comes with the scopes the Owner granted: the one the page asks for, unless the test says otherwise.
 export type GoogleAnswer = { token: string; grantedScope?: string } | { error: string } | { windowProblem: string };
 
-const DRIVE_FILES_OF_THE_PAGE = 'https://www.googleapis.com/auth/drive.file';
+export const DRIVE_FILE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
 type Options = Record<string, unknown>;
 
@@ -24,7 +24,7 @@ export const standInGoogle = (answer: GoogleAnswer) => {
         requestAccessToken: () => {
             asked.push(options);
             if ('token' in answer) {
-                const scope = answer.grantedScope ?? DRIVE_FILES_OF_THE_PAGE;
+                const scope = answer.grantedScope ?? DRIVE_FILE_SCOPE;
                 call(options, 'callback', { access_token: answer.token, scope });
             } else if ('error' in answer) {
                 call(options, 'callback', { error: answer.error });

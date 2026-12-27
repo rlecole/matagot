@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DomainError } from '@/domain/domainError';
 import { gisGoogleAccount } from './gisGoogleAccount';
-import { standInGoogle } from './mocks/standInGoogle';
+import { DRIVE_FILE_SCOPE, standInGoogle } from './mocks/standInGoogle';
 
 const CLIENT_ID = 'client-1.apps.googleusercontent.com';
 
@@ -19,7 +19,7 @@ describe('gisGoogleAccount', () => {
         expect(asked).toMatchObject([
             {
                 client_id: CLIENT_ID,
-                scope: 'https://www.googleapis.com/auth/drive.file',
+                scope: DRIVE_FILE_SCOPE,
                 include_granted_scopes: false,
             },
         ]);
