@@ -97,7 +97,8 @@ const readable = async (revision: string, download: Response): Promise<SettingsF
     }
 };
 
-const RATE_LIMITS = ['rateLimitExceeded', 'userRateLimitExceeded'];
+// The reasons of a 403 that a new Sign-in can fix: the page's access was withdrawn or no longer holds.
+const ACCESS_REASONS = ['insufficientPermissions', 'authError'];
 
 // Drive's error answer lists its reasons as `error.errors[].reason`; an answer of another shape gives none.
 const reasonsOf = (body: string): string[] => {
@@ -130,12 +131,12 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
         } catch (error: unknown) {
             throw new DomainError('upstream', UNREACHABLE, { cause: error });
         }
-        // Drive answers 401 to an expired token and 403 once the Owner withdrew the page's access: only a new
-        // Sign-in gives a token that works. A 403 for a rate limit passes with time, so it is no Sign-in matter.
-        const isRateLimit =
+        // Drive answers 401 to an expired token, and 403 for a withdrawn access or with no reason it gives: only a
+        // new Sign-in gives a token that works. Any other 403 (a rate limit, a quota) is Drive's, not the Sign-in's.
+        const isAccessRefused =
             response.status === 403 &&
-            (await bodyOf(response).then(reasonsOf)).some((reason) => RATE_LIMITS.includes(reason));
-        if (response.status === 401 || (response.status === 403 && !isRateLimit)) {
+            (await bodyOf(response).then(reasonsOf)).every((reason) => ACCESS_REASONS.includes(reason));
+        if (response.status === 401 || isAccessRefused) {
             throw new DomainError('unauthenticated', SIGN_IN_AGAIN);
         }
         if (!response.ok) {

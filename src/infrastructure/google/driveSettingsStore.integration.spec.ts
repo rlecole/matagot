@@ -114,19 +114,21 @@ describe('driveSettingsStore', () => {
         expect(fetch).not.toHaveBeenCalled();
     });
 
-    it("asks for a new Sign-in when Drive answers 403, as when the Owner withdrew the page's access", async () => {
-        vi.stubGlobal(
-            'fetch',
-            standInDrive({ token: 'token-1', status: 403, reason: 'insufficientPermissions' }).fetch,
-        );
+    it.each([[['insufficientPermissions']], [['authError']], [[]]])(
+        'asks for a new Sign-in when Drive answers 403 with the reasons %j, as when access was withdrawn',
+        async (reasons) => {
+            vi.stubGlobal('fetch', standInDrive({ token: 'token-1', status: 403, reasons }).fetch);
 
-        await expect(driveSettingsStore(() => 'token-1').load()).rejects.toMatchObject({ kind: 'unauthenticated' });
-    });
+            await expect(driveSettingsStore(() => 'token-1').load()).rejects.toMatchObject({
+                kind: 'unauthenticated',
+            });
+        },
+    );
 
-    it.each(['rateLimitExceeded', 'userRateLimitExceeded'])(
+    it.each(['rateLimitExceeded', 'userRateLimitExceeded', 'quotaExceeded'])(
         'fails as upstream, with no new Sign-in, when Drive answers 403 for %s',
         async (reason) => {
-            vi.stubGlobal('fetch', standInDrive({ token: 'token-1', status: 403, reason }).fetch);
+            vi.stubGlobal('fetch', standInDrive({ token: 'token-1', status: 403, reasons: [reason] }).fetch);
 
             await expect(driveSettingsStore(() => 'token-1').load()).rejects.toMatchObject({ kind: 'upstream' });
         },
