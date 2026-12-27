@@ -16,6 +16,17 @@ const CATALOG = [
             ],
         },
     }),
+    aFood({
+        id: 'wet-food',
+        kind: 'wet',
+        guide: {
+            columns: ['Weight Loss', 'Senior Care'],
+            rows: [
+                { lb: 11, grams: { 'Weight Loss': 200, 'Senior Care': 210 } },
+                { lb: 13, grams: { 'Weight Loss': 240, 'Senior Care': 250 } },
+            ],
+        },
+    }),
 ];
 
 describe('newCat', () => {
@@ -94,6 +105,23 @@ describe('changeTriedCat', () => {
             portionSize: 106,
         });
         expect(shownAfter({ ...setByHand, activityLevel: 'normal' }, tryOut)?.referenceWeightLb).toBe(11);
+    });
+
+    it('moves a new Cat again when a Wet food or its column changes, not when its Cans do', () => {
+        const eating = (column: string, morningQuarterCans = 0): Cat => ({
+            ...NEW_CAT,
+            measuredWeightLb: 11.6,
+            referenceWeightLb: 13,
+            wetFoods: [{ foodId: 'wet-food', column, morningQuarterCans, eveningQuarterCans: 0 }],
+        });
+        const tryOut = aSettingsFile({ cats: [SAVED_CAT, eating('Weight Loss')] });
+        const unfed = aSettingsFile({
+            cats: [SAVED_CAT, { ...NEW_CAT, measuredWeightLb: 11.6, referenceWeightLb: 13 }],
+        });
+
+        expect(shownAfter(eating('Weight Loss'), unfed)?.referenceWeightLb).toBe(11);
+        expect(shownAfter(eating('Senior Care'), tryOut)?.referenceWeightLb).toBe(11);
+        expect(shownAfter(eating('Weight Loss', 2), tryOut)?.referenceWeightLb).toBe(13);
     });
 
     it("keeps a new Cat's Reference weight and Portion size as set while its weight, activity and foods stay", () => {
