@@ -1,7 +1,7 @@
 import { DomainError } from '@/domain/domainError';
 import type { SettingsFile } from '@/domain/settingsFile';
 import type { SettingsStore, StoredSettings } from '../settingsStore';
-import type { StoreSetup } from './settingsStoreContract';
+import type { StoreSetup, StoreUnderTest } from './settingsStoreContract';
 
 interface HeldFile {
     modifiedAt: Date;
@@ -14,13 +14,18 @@ interface InMemorySetup extends StoreSetup {
     readonly failingCall?: 'save';
 }
 
-export const inMemorySettingsStore = ({ files = [], failure, failingCall }: InMemorySetup = {}): SettingsStore => {
+export const inMemorySettingsStore = ({ files = [], failure, failingCall }: InMemorySetup = {}): SettingsStore &
+    Pick<StoreUnderTest, 'addFile'> => {
     let revisions = 0;
     const nextRevision = (): string => {
         revisions += 1;
         return String(revisions);
     };
-    const held: HeldFile[] = files.map((file) => ({ ...file, revision: file.revision ?? nextRevision() }));
+    const held: HeldFile[] = [];
+    const addFile: StoreUnderTest['addFile'] = (file) => {
+        held.push({ ...file, revision: file.revision ?? nextRevision() });
+    };
+    files.forEach(addFile);
     const latest = (): HeldFile | undefined =>
         held.reduce<HeldFile | undefined>(
             (newest, file) => (newest === undefined || file.modifiedAt > newest.modifiedAt ? file : newest),
@@ -33,6 +38,7 @@ export const inMemorySettingsStore = ({ files = [], failure, failingCall }: InMe
     };
 
     return {
+        addFile,
         load: async (): Promise<StoredSettings> => {
             checkReachable('load');
             const file = latest();

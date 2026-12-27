@@ -39,15 +39,23 @@ const loaded = async (store: SettingsStore): Promise<Extract<StoredSettings, { k
     return stored;
 };
 
+export interface StoreUnderTest {
+    readonly store: SettingsStore;
+    // Stands for a settings file created elsewhere, by another device.
+    readonly addFile: (file: StoredFile) => void;
+}
+
 // Every implementation of SettingsStore runs this suite; makeStore builds one holding the given files.
-export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetup) => SettingsStore): void => {
+export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetup) => StoreUnderTest): void => {
+    const storeWith = (setup: StoreSetup): SettingsStore => makeStore(setup).store;
+
     describe(`${name} (SettingsStore contract)`, () => {
         it('finds nothing when there is no settings file', async () => {
-            await expect(makeStore({}).load()).resolves.toEqual({ kind: 'none' });
+            await expect(storeWith({}).load()).resolves.toEqual({ kind: 'none' });
         });
 
         it('loads the one settings file at the revision a save is then accepted over', async () => {
-            const store = makeStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }] });
+            const store = storeWith({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }] });
 
             const stored = await loaded(store);
 
@@ -56,7 +64,7 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
         });
 
         it('loads the most recently modified of several settings files, and says there are several', async () => {
-            const store = makeStore({
+            const store = storeWith({
                 files: [
                     { modifiedAt: new Date('2026-11-01'), content: CAT_A },
                     { modifiedAt: new Date('2026-12-20'), content: CAT_B },
@@ -72,7 +80,7 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
         });
 
         it('saves to the file that was used among several, and loads it next', async () => {
-            const store = makeStore({
+            const store = storeWith({
                 files: [
                     { modifiedAt: new Date('2026-11-01'), content: CAT_A },
                     { modifiedAt: new Date('2026-12-20'), content: CAT_B },
@@ -90,13 +98,13 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
         });
 
         it('fails as invalid when the settings file cannot be read', async () => {
-            const store = makeStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable' }] });
+            const store = storeWith({ files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable' }] });
 
             await expectFailure(store.load(), 'invalid');
         });
 
         it('never writes over a settings file that cannot be read, even at its own revision', async () => {
-            const store = makeStore({
+            const store = storeWith({
                 files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable', revision: 'unreadable-revision' }],
             });
 
@@ -106,7 +114,7 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
         });
 
         it('creates the settings file at the first save', async () => {
-            const store = makeStore({});
+            const store = storeWith({});
 
             const revision = await store.save(CAT_A, undefined);
 
@@ -119,7 +127,7 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
         });
 
         it('saves over the revision that was loaded and returns a new revision', async () => {
-            const store = makeStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }] });
+            const store = storeWith({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }] });
             const before = await loaded(store);
 
             const revision = await store.save(CAT_B, before.revision);
@@ -129,7 +137,7 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
         });
 
         it('refuses a save over a revision that is no longer the latest', async () => {
-            const store = makeStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }] });
+            const store = storeWith({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }] });
             const before = await loaded(store);
             await store.save(CAT_B, before.revision);
 
@@ -138,21 +146,30 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
         });
 
         it('refuses a save carrying a revision when there is no file, as after a deletion elsewhere', async () => {
-            const store = makeStore({});
+            const store = storeWith({});
 
             await expectFailure(store.save(CAT_A, 'deleted-revision'), 'conflict');
             await expect(store.load()).resolves.toEqual({ kind: 'none' });
         });
 
+        it('refuses a save over the revision loaded once a newer settings file appears elsewhere', async () => {
+            const { store, addFile } = makeStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }] });
+            const before = await loaded(store);
+            addFile({ modifiedAt: new Date('2026-12-20'), content: CAT_B });
+
+            await expectFailure(store.save(CATS_A_AND_B, before.revision), 'conflict');
+            await expect(loaded(store)).resolves.toMatchObject({ settingsFile: CAT_B });
+        });
+
         it('refuses a first save when a settings file already exists', async () => {
-            const store = makeStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }] });
+            const store = storeWith({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }] });
 
             await expectFailure(store.save(CAT_B, undefined), 'conflict');
             await expect(loaded(store)).resolves.toMatchObject({ settingsFile: CAT_A });
         });
 
         it.each(['unauthenticated', 'upstream'] as const)('fails as %s on every call', async (failure) => {
-            const store = makeStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }], failure });
+            const store = storeWith({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }], failure });
 
             await expectFailure(store.load(), failure);
             await expectFailure(store.save(CAT_B, undefined), failure);

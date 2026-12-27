@@ -1,4 +1,7 @@
 import { inMemorySettingsStore } from './mocks/inMemorySettingsStore';
 import { settingsStoreContract } from './mocks/settingsStoreContract';
 
-settingsStoreContract('inMemorySettingsStore', inMemorySettingsStore);
+settingsStoreContract('inMemorySettingsStore', (setup) => {
+    const store = inMemorySettingsStore(setup);
+    return { store, addFile: store.addFile };
+});
