@@ -41,7 +41,7 @@ const settingsGiven = (fields: Partial<SettingsScreenValues> = {}): SettingsScre
     ...fields,
 });
 
-const renderView = (settings: SettingsScreenValues, onBack = vi.fn()) =>
+const renderView = (settings: SettingsScreenValues, onBack = vi.fn(), onRemove = vi.fn()) =>
     render(
         <SettingsView
             cat={aCat({
@@ -54,6 +54,7 @@ const renderView = (settings: SettingsScreenValues, onBack = vi.fn()) =>
             })}
             settings={settings}
             onBack={onBack}
+            onRemove={onRemove}
         />,
     );
 
@@ -239,5 +240,17 @@ describe('SettingsView', () => {
         expect(settings.handleStepCans).toHaveBeenCalledWith('wet-1', 'evening', 'up');
         expect(settings.handleChooseColumn).toHaveBeenCalledWith('wet-1', 'Post Weight-loss Maintenance');
         expect(settings.handleAddWetFood).toHaveBeenCalledWith('other-wet');
+    });
+
+    it('ends the screen with Remove, named as the heading, and reports the removal once confirmed', async () => {
+        const onRemove = vi.fn();
+        renderView(settingsGiven({ heading: 'Unnamed' }), vi.fn(), onRemove);
+
+        const last = screen.getAllByRole('button').at(-1);
+        expect(last?.textContent).toBe('Remove Unnamed');
+        await userEvent.click(screen.getByRole('button', { name: 'Remove Unnamed' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Yes, remove' }));
+
+        expect(onRemove).toHaveBeenCalledOnce();
     });
 });

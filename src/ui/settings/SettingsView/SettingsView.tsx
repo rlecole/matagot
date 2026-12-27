@@ -4,6 +4,7 @@ import type { NoSuggestionReason } from '@/domain/suggestedPortionSize';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
 import { MeasuredWeightField } from '../MeasuredWeightField/MeasuredWeightField';
 import { PelletsGroup } from '../PelletsGroup/PelletsGroup';
+import { RemoveCat } from '../RemoveCat/RemoveCat';
 import { SettingsGroup } from '../SettingsGroup/SettingsGroup';
 import { Stepper } from '../Stepper/Stepper';
 import type { SettingsScreenValues } from '../useSettingsScreen/useSettingsScreen';
@@ -21,9 +22,10 @@ interface Props {
     cat: Cat;
     settings: SettingsScreenValues;
     onBack: () => void;
+    onRemove: () => void;
 }
 
-export function SettingsView({ cat, settings, onBack }: Props) {
+export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
     const {
         heading,
         meals,
@@ -177,6 +179,7 @@ export function SettingsView({ cat, settings, onBack }: Props) {
                     </select>
                 </div>
             </SettingsGroup>
+            <RemoveCat name={heading} onRemove={onRemove} />
         </main>
     );
 }

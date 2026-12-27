@@ -15,9 +15,10 @@ interface Props {
     catalog: FoodCatalog;
     onEdit: (catId: string) => void;
     onStepCans: (catId: string, foodId: string, meal: Meal, direction: StepDirection) => void;
+    onAddCat: () => void;
 }
 
-export function HomeScreen({ today, signInBy, cats, catalog, onEdit, onStepCans }: Props) {
+export function HomeScreen({ today, signInBy, cats, catalog, onEdit, onStepCans, onAddCat }: Props) {
     return (
         <main className={styles.screen}>
             <header className={styles.top}>
@@ -37,6 +38,9 @@ export function HomeScreen({ today, signInBy, cats, catalog, onEdit, onStepCans 
                     onStepCans={(foodId, meal, direction) => onStepCans(cat.id, foodId, meal, direction)}
                 />
             ))}
+            <button type="button" className={styles.add} onClick={onAddCat}>
+                + Add a cat
+            </button>
             <p className={styles.foot}>Sign in again before {formatLongDate(signInBy)} to keep the page working.</p>
         </main>
     );

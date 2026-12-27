@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { Cat } from '@/domain/cat';
 import { aCat } from '@/domain/mocks/aCat';
+import { aFood } from '@/domain/mocks/aFood';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { memorySettingsStore } from '@/infrastructure/memory/memorySettingsStore';
 import { useTryOut } from './useTryOut';
@@ -10,8 +11,10 @@ const eatingCans = (id: string, eveningQuarterCans: number): Cat =>
     aCat({ id, wetFoods: [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans }] });
 const SAVED = aSettingsFile({ cats: [eatingCans('cat-a', 2), eatingCans('cat-b', 2)] });
 
+const CATALOG = [aFood({ guide: { columns: 'activity', rows: [{ lb: 9, grams: { low: 40 } }] } })];
+
 const renderTryOut = (store = memorySettingsStore()) =>
-    renderHook(() => useTryOut(store, { settingsFile: SAVED, revision: undefined }));
+    renderHook(() => useTryOut(store, { settingsFile: SAVED, revision: undefined }, CATALOG));
 
 describe('useTryOut', () => {
     it("shows a step of one Cat's Cans at once, on that Cat only", () => {
@@ -32,6 +35,42 @@ describe('useTryOut', () => {
         expect(result.current.settingsFile).toEqual(
             aSettingsFile({ cats: [eatingCans('cat-a', 2), { ...eatingCans('cat-b', 2), portionSize: 81 }] }),
         );
+        expect(result.current.isTryOut).toBe(true);
+    });
+
+    it('shows an added Cat after the others, as a try-out', () => {
+        const { result } = renderTryOut();
+
+        let added: Cat | undefined;
+        act(() => {
+            added = result.current.handleAddCat();
+        });
+
+        expect(added).toMatchObject({ id: 'cat-1', name: 'New cat', referenceWeightLb: 9 });
+        expect(result.current.settingsFile.cats.map(({ id }) => id)).toEqual(['cat-a', 'cat-b', 'cat-1']);
+        expect(result.current.settingsFile.cats[2]).toBe(added);
+        expect(result.current.isTryOut).toBe(true);
+    });
+
+    it('gives each Cat added in one try-out its own id', () => {
+        const { result } = renderTryOut();
+
+        act(() => {
+            result.current.handleAddCat();
+        });
+        act(() => {
+            result.current.handleAddCat();
+        });
+
+        expect(result.current.settingsFile.cats.map(({ id }) => id)).toEqual(['cat-a', 'cat-b', 'cat-1', 'cat-2']);
+    });
+
+    it('shows the Cats without a removed one, as a try-out', () => {
+        const { result } = renderTryOut();
+
+        act(() => result.current.handleRemoveCat('cat-a'));
+
+        expect(result.current.settingsFile).toEqual(aSettingsFile({ cats: [eatingCans('cat-b', 2)] }));
         expect(result.current.isTryOut).toBe(true);
     });
 
@@ -66,6 +105,37 @@ describe('useTryOut', () => {
         await waitFor(() => expect(result.current.isTryOut).toBe(false));
         await expect(store.load()).resolves.toMatchObject({
             settingsFile: aSettingsFile({ cats: [eatingCans('cat-a', 3), eatingCans('cat-b', 2)] }),
+        });
+    });
+
+    it('stores the Settings file with an added Cat on Save', async () => {
+        const store = memorySettingsStore();
+        const { result } = renderTryOut(store);
+        act(() => {
+            result.current.handleAddCat();
+        });
+
+        act(() => result.current.handleSave());
+
+        await waitFor(() => expect(result.current.isTryOut).toBe(false));
+        const loaded = await store.load();
+        expect(loaded.kind === 'found' && loaded.settingsFile.cats.map(({ id }) => id)).toEqual([
+            'cat-a',
+            'cat-b',
+            'cat-1',
+        ]);
+    });
+
+    it('stores the Settings file without a removed Cat on Save', async () => {
+        const store = memorySettingsStore();
+        const { result } = renderTryOut(store);
+        act(() => result.current.handleRemoveCat('cat-a'));
+
+        act(() => result.current.handleSave());
+
+        await waitFor(() => expect(result.current.isTryOut).toBe(false));
+        await expect(store.load()).resolves.toMatchObject({
+            settingsFile: aSettingsFile({ cats: [eatingCans('cat-b', 2)] }),
         });
     });
 

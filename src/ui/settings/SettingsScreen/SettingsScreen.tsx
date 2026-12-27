@@ -8,8 +8,16 @@ interface Props {
     catalog: FoodCatalog;
     onChange: (cat: Cat) => void;
     onBack: () => void;
+    onRemove: () => void;
 }
 
-export function SettingsScreen({ cat, catalog, onChange, onBack }: Props) {
-    return <SettingsView cat={cat} settings={useSettingsScreen(cat, catalog, onChange)} onBack={onBack} />;
+export function SettingsScreen({ cat, catalog, onChange, onBack, onRemove }: Props) {
+    return (
+        <SettingsView
+            cat={cat}
+            settings={useSettingsScreen(cat, catalog, onChange)}
+            onBack={onBack}
+            onRemove={onRemove}
+        />
+    );
 }

@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { aCat } from '@/domain/mocks/aCat';
+import { aFood } from '@/domain/mocks/aFood';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { memorySettingsStore } from '@/infrastructure/memory/memorySettingsStore';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
@@ -17,14 +18,15 @@ const CATS = [
     aCat({ id: 'cat-b', name: 'Cat B' }),
 ];
 
-// Stand-ins for the two screens: home lists the Portion sizes and evening Cans, opens a Cat and steps its Cans;
-// settings shows the evening Cans and raises its Portion size.
+// Stand-ins for the two screens: home lists the Portion sizes and evening Cans, opens a Cat, steps its Cans and
+// adds a Cat; settings shows what the Cat eats, raises its Portion size and removes the Cat.
 const renderScreens = (store: SettingsStore = memorySettingsStore()) =>
     render(
         <Screens
             store={store}
             opened={{ settingsFile: aSettingsFile({ cats: CATS }), revision: undefined }}
-            home={({ cats, openSettings, stepCans }) => (
+            catalog={[aFood()]}
+            home={({ cats, openSettings, stepCans, addCat }) => (
                 <main aria-label="Home">
                     {cats.map((cat) => (
                         <button key={cat.id} type="button" onClick={() => openSettings(cat.id)}>
@@ -42,10 +44,17 @@ const renderScreens = (store: SettingsStore = memorySettingsStore()) =>
                             </button>
                         )),
                     )}
+                    <button type="button" onClick={addCat}>
+                        + Add a cat
+                    </button>
                 </main>
             )}
-            settings={({ cat, change, back }) => (
+            settings={({ cat, change, back, remove }) => (
                 <main aria-label={`Settings of ${cat.name}`}>
+                    <p>
+                        {cat.portionSize}% portion, {cat.morningShare}% in the morning,{' '}
+                        {cat.pellets.length + cat.wetFoods.length} foods, reference weight {cat.referenceWeightLb} lb
+                    </p>
                     {cat.wetFoods.map((wetFood) => (
                         <p key={wetFood.foodId}>{wetFood.eveningQuarterCans} quarter-Cans in the evening</p>
                     ))}
@@ -55,12 +64,17 @@ const renderScreens = (store: SettingsStore = memorySettingsStore()) =>
                     <button type="button" onClick={back}>
                         Back
                     </button>
+                    <button type="button" onClick={remove}>
+                        Remove
+                    </button>
                 </main>
             )}
         />,
     );
 
 const bar = () => screen.queryByRole('region', { name: 'Unsaved changes' });
+
+const catsListed = () => screen.getAllByRole('button', { name: /^Edit/ }).map(({ textContent }) => textContent);
 
 const raiseCatA = async () => {
     await userEvent.click(screen.getByRole('button', { name: /Edit Cat A/ }));
@@ -126,6 +140,44 @@ describe('Screens', () => {
 
         expect(screen.getByRole('button', { name: 'Edit Cat A at 80%' })).toBeDefined();
         expect(bar()).toBeNull();
+    });
+
+    it('opens a new Cat on + Add a cat: no food, 100% portion, half the Pellets in the morning', async () => {
+        renderScreens();
+
+        await userEvent.click(screen.getByRole('button', { name: '+ Add a cat' }));
+
+        expect(screen.getByRole('main', { name: 'Settings of New cat' }).textContent).toContain(
+            '100% portion, 50% in the morning, 0 foods, reference weight 11 lb',
+        );
+        expect(bar()).not.toBeNull();
+    });
+
+    it('comes back home with the added Cat after the others, and drops it on Cancel from its settings', async () => {
+        renderScreens();
+        await userEvent.click(screen.getByRole('button', { name: '+ Add a cat' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+        expect(catsListed()).toEqual(['Edit Cat A at 80%', 'Edit Cat B at 100%', 'Edit New cat at 100%']);
+
+        await userEvent.click(screen.getByRole('button', { name: /Edit New cat/ }));
+        await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+        expect(catsListed()).toEqual(['Edit Cat A at 80%', 'Edit Cat B at 100%']);
+        expect(bar()).toBeNull();
+    });
+
+    it('returns home without a removed Cat, and brings it back, still on the home screen, on Cancel', async () => {
+        renderScreens();
+        await userEvent.click(screen.getByRole('button', { name: /Edit Cat A/ }));
+
+        await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
+        expect(catsListed()).toEqual(['Edit Cat B at 100%']);
+        expect(bar()).not.toBeNull();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+        expect(screen.getByRole('main', { name: 'Home' })).toBeDefined();
+        expect(catsListed()).toEqual(['Edit Cat A at 80%', 'Edit Cat B at 100%']);
     });
 
     it('keeps the new value and hides the bar once Save is done, its buttons disabled until then', async () => {

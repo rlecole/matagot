@@ -19,6 +19,26 @@ export const changeCat = (settingsFile: SettingsFile, catId: string, change: (ca
     cats: settingsFile.cats.map((cat) => (cat.id === catId ? change(cat) : cat)),
 });
 
+export const addCat = (settingsFile: SettingsFile, cat: Cat): SettingsFile => ({
+    ...settingsFile,
+    cats: [...settingsFile.cats, cat],
+});
+
+export const removeCat = (settingsFile: SettingsFile, catId: string): SettingsFile => ({
+    ...settingsFile,
+    cats: settingsFile.cats.filter(({ id }) => id !== catId),
+});
+
+// A Cat's identifier never changes once given, so a new Cat takes one no Cat of the file has.
+export const unusedCatId = (settingsFile: SettingsFile): string => {
+    const ids = new Set(settingsFile.cats.map(({ id }) => id));
+    let number = 1;
+    while (ids.has(`cat-${number}`)) {
+        number += 1;
+    }
+    return `cat-${number}`;
+};
+
 // Reported to the Owner, never written over: the revision names the file in the store.
 export class UnreadableSettingsFile extends DomainError {
     readonly revision: string;
