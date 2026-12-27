@@ -57,7 +57,11 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
 
             const stored = await loaded(store);
 
-            expect(stored).toMatchObject({ settingsFile: CAT_A, isOneOfSeveral: false });
+            expect(stored).toMatchObject({
+                settingsFile: CAT_A,
+                isOneOfSeveral: false,
+                modifiedAt: new Date('2026-12-01'),
+            });
             await expect(store.save(CAT_B, stored.revision)).resolves.not.toBe(stored.revision);
         });
 
@@ -77,7 +81,7 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
             });
         });
 
-        it('saves to the file that was used among several, and loads it next', async () => {
+        it('saves to the file that was used among several, which stays the one used next', async () => {
             const store = storeWith({
                 files: [
                     { modifiedAt: new Date('2026-11-01'), content: CAT_A },
@@ -88,11 +92,10 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
 
             const revision = await store.save(CATS_A_AND_B, used.revision);
 
-            await expect(loaded(store)).resolves.toMatchObject({
-                settingsFile: CATS_A_AND_B,
-                revision,
-                isOneOfSeveral: true,
-            });
+            const next = await loaded(store);
+
+            expect(next).toMatchObject({ settingsFile: CATS_A_AND_B, revision, isOneOfSeveral: true });
+            expect(next.modifiedAt.getTime()).toBeGreaterThan(new Date('2026-12-20').getTime());
         });
 
         it('fails as invalid when the settings file cannot be read', async () => {
