@@ -36,6 +36,7 @@ describe('useSignIn', () => {
 
         expect(current).toBeUndefined();
         expect(problem).toBeTypeOf('string');
+        expect(problem).not.toBe('bug');
     });
 
     it("asks Google within the tap's handler, before any await, so Google may open its window", async () => {
