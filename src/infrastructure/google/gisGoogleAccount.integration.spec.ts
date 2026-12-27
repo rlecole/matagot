@@ -10,11 +10,11 @@ afterEach(() => {
 });
 
 describe('gisGoogleAccount', () => {
-    it('asks Google with the client ID for the files the page created, and nothing else', async () => {
+    it('asks Google at once, with the client ID, for the files the page created and nothing else', async () => {
         const { google, asked } = standInGoogle({ token: 'token-1' });
         vi.stubGlobal('google', google);
 
-        await gisGoogleAccount(CLIENT_ID).requestAccess();
+        const access = gisGoogleAccount(CLIENT_ID).requestAccess();
 
         expect(asked).toMatchObject([
             {
@@ -23,6 +23,7 @@ describe('gisGoogleAccount', () => {
                 include_granted_scopes: false,
             },
         ]);
+        await access;
     });
 
     it.each([
