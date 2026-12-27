@@ -72,4 +72,10 @@ describe('useSettingsScreen', () => {
 
         expect(scrollTo).toHaveBeenCalledWith(0, 0);
     });
+
+    it("heads the screen with the Cat's name, or Unnamed when the name is empty", () => {
+        expect(settingsOf(aCat({ name: 'Cat A' })).heading).toBe('Cat A');
+        expect(settingsOf(aCat({ name: '' })).heading).toBe('Unnamed');
+        expect(settingsOf(aCat({ name: '  ' })).heading).toBe('Unnamed');
+    });
 });

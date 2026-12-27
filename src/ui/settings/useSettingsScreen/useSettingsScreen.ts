@@ -14,6 +14,8 @@ type Meals =
     | { readonly kind: 'no-program'; readonly foodName: string };
 
 export interface SettingsScreenValues {
+    // Never empty, so the screen always has a title.
+    heading: string;
     meals: Meals;
     referenceWeights: readonly number[];
     activityLevels: readonly Cat['activityLevel'][];
@@ -39,6 +41,7 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
     }, [cat.id]);
 
     return {
+        heading: cat.name.trim() === '' ? 'Unnamed' : cat.name,
         meals: mealsOf(cat, catalog),
         referenceWeights: withCurrent(
             offeredOrNone(() => referenceWeightsOffered(cat, catalog)),

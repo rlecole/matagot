@@ -10,6 +10,7 @@ import { SettingsView } from './SettingsView';
 const NOTHING_SERVED = { pellets: [], wetFoods: [] };
 
 const settingsGiven = (fields: Partial<SettingsScreenValues> = {}): SettingsScreenValues => ({
+    heading: 'Cat A',
     meals: { kind: 'served', morning: NOTHING_SERVED, evening: NOTHING_SERVED },
     referenceWeights: [11],
     activityLevels: ['low'],

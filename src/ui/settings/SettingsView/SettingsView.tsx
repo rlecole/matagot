@@ -12,6 +12,7 @@ interface Props {
 
 export function SettingsView({ cat, settings, onBack }: Props) {
     const {
+        heading,
         meals,
         referenceWeights,
         activityLevels,
@@ -33,7 +34,7 @@ export function SettingsView({ cat, settings, onBack }: Props) {
                     Back
                 </button>
             </header>
-            <h1 className={styles.title}>{cat.name}</h1>
+            <h1 className={styles.title}>{heading}</h1>
             {meals.kind === 'no-program' ? (
                 <p role="alert" className={styles.err}>
                     <b>No ration.</b> &quot;{meals.foodName}&quot; does not fit this cat. Change its weight, activity
