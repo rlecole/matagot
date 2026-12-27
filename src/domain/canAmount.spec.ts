@@ -6,11 +6,11 @@ describe('canAmount', () => {
         expect(canAmount(0)).toEqual({ count: 'no', unit: 'can' });
     });
 
-    it('reads quarter-Cans below one Can as a fraction in words', () => {
+    it('reads quarter-Cans below one Can as a fraction of a Can, as in half a Can', () => {
         expect([1, 2, 3].map(canAmount)).toEqual([
-            { count: 'a quarter', unit: 'can' },
-            { count: 'a half', unit: 'can' },
-            { count: 'three quarters', unit: 'can' },
+            { count: 'a quarter of', unit: 'a can' },
+            { count: 'half', unit: 'a can' },
+            { count: 'three quarters of', unit: 'a can' },
         ]);
     });
 

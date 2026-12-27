@@ -68,7 +68,7 @@ describe('CatCard', () => {
         {
             name: 'Cat A',
             morning: ['18 g Pellets Digestive Care'],
-            evening: ['12 g Pellets Digestive Care', 'a half can Wet food Digestive Care Loaf in Sauce'],
+            evening: ['12 g Pellets Digestive Care', 'half a can Wet food Digestive Care Loaf in Sauce'],
         },
         {
             name: 'Cat B',
