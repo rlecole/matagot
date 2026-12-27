@@ -5,8 +5,10 @@ import type { FoodCatalog } from '@/domain/foodCatalog';
 import { NoProgram } from '@/domain/noProgram';
 import { rationNotice, type RationNotice } from '@/domain/rationNotice';
 import { readRation } from '@/domain/readRation';
-import { servedAt } from '@/domain/servedAt';
+import { type Meal, servedAt } from '@/domain/servedAt';
+import type { StepDirection } from '@/domain/stepDirection';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
+import { CanSteppers } from '../CanSteppers/CanSteppers';
 import { circleColour } from './circleColour';
 import styles from './CatCard.module.css';
 
@@ -14,7 +16,7 @@ interface Props {
     cat: Cat;
     position: number;
     catalog: FoodCatalog;
-    onEdit: () => void;
+    onStepCans: (foodId: string, meal: Meal, direction: StepDirection) => void;
 }
 
 interface NoticeProps {
@@ -69,7 +71,7 @@ function Notice({ notice, portionSize }: NoticeProps) {
     }
 }
 
-function Body({ cat, catalog }: Pick<Props, 'cat' | 'catalog'>) {
+function Body({ cat, catalog, onStepCans }: Omit<Props, 'position'>) {
     const ration = readRation(cat, catalog);
     const notice = rationNotice(ration);
     return (
@@ -80,12 +82,19 @@ function Body({ cat, catalog }: Pick<Props, 'cat' | 'catalog'>) {
                     <MealTile meal="evening" served={servedAt(ration, 'evening')} />
                 </div>
             )}
+            {ration.kind === 'served' && ration.wetFoods.length > 0 && (
+                <div className={styles.wetFoods}>
+                    {ration.wetFoods.map((wetFood) => (
+                        <CanSteppers key={wetFood.food.id} wetFood={wetFood} onStepCans={onStepCans} />
+                    ))}
+                </div>
+            )}
             {notice && <Notice notice={notice} portionSize={cat.portionSize} />}
         </>
     );
 }
 
-export function CatCard({ cat, position, catalog, onEdit }: Props) {
+export function CatCard({ cat, position, catalog, onStepCans }: Props) {
     const nameId = useId();
 
     return (
@@ -107,11 +116,8 @@ export function CatCard({ cat, position, catalog, onEdit }: Props) {
                         {cat.portionSize}% portion · {cat.referenceWeightLb} lb · {cat.activityLevel} activity
                     </p>
                 </div>
-                <button type="button" className={styles.edit} onClick={onEdit}>
-                    Edit
-                </button>
             </header>
-            <Body cat={cat} catalog={catalog} />
+            <Body cat={cat} catalog={catalog} onStepCans={onStepCans} />
         </article>
     );
 }

@@ -56,13 +56,12 @@ Everything chosen for a **Cat**: its **Reference weight**, **Measured weight** (
 The file in the **Owner**'s Google Drive that holds the **Settings** of every **Cat**, in the order the **Cats** are shown, with the version of its format. Kept as readable text, so it outlives the page. When several exist, the most recently modified one is used and the **Owner** is told.
 _Avoid_: Config, save file
 
+**Try-out**:
+**Settings** shown on the page that differ from the saved ones: the tiles follow them at once, the **Settings file** only at Save. Cancel or a reload brings back the saved **Settings**.
+
 **Revision**:
 The store's mark of one saved state of the **Settings file**. A save carries the **Revision** it opened, and is refused when the file is no longer at it.
 _Avoid_: Version (that is the format version of the **Settings file**)
-
-**Try-out**:
-**Settings** changed on screen and not saved yet. Every change is a **Try-out** until Save stores it; Cancel brings back the saved **Settings**.
-_Avoid_: Draft, pending changes
 
 **Ration**:
 What a **Cat** is served in a day, worked out from its **Settings** and the **Food catalog**: the grams of each **Pellets** at each **Meal**, and the **Cans** of each **Wet food** at each **Meal**.

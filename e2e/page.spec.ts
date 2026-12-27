@@ -74,3 +74,19 @@ test("the owner opens a Cat's settings, tries a change and comes back home with 
     await expect(card.getByTestId('basis')).toContainText('81%');
     await expect(page.getByRole('complementary', { name: 'Unsaved changes' })).toBeVisible();
 });
+
+test('the owner tries a Can amount on a card and saves it', async ({ page }) => {
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Sign in with Google' }).click();
+    const bar = page.getByRole('region', { name: 'Unsaved changes' });
+    const catA = page.getByRole('article', { name: 'Cat A' });
+    const morningCans = catA.getByRole('group', { name: 'Morning' });
+    await expect(morningCans.getByText('0', { exact: true })).toBeVisible();
+
+    await catA.getByRole('button', { name: 'More in the morning' }).click();
+    await expect(bar).toBeVisible();
+    await bar.getByRole('button', { name: 'Save' }).click();
+
+    await expect(bar).toBeHidden();
+    await expect(morningCans.getByText('¼', { exact: true })).toBeVisible();
+});

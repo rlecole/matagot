@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { DomainError } from '@/domain/domainError';
 import { aCat } from '@/domain/mocks/aCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
-import { inMemorySettingsStore } from './mocks/inMemorySettingsStore';
+import { memorySettingsStore } from '@/infrastructure/memory/memorySettingsStore';
 import { openSettings } from './openSettings';
 
 describe('openSettings', () => {
     it('returns the saved Settings and the revision they were loaded at', async () => {
-        const store = inMemorySettingsStore();
+        const store = memorySettingsStore();
         const settingsFile = aSettingsFile({ cats: [aCat({ name: 'Cat A' })] });
         const revision = await store.save(settingsFile, undefined);
 
@@ -20,7 +20,7 @@ describe('openSettings', () => {
     });
 
     it('gives an empty Settings file to start from when there is none, and creates nothing', async () => {
-        const store = inMemorySettingsStore();
+        const store = memorySettingsStore();
 
         await expect(openSettings(store)).resolves.toEqual({
             kind: 'none',
@@ -30,7 +30,7 @@ describe('openSettings', () => {
     });
 
     it.each(['unauthenticated', 'upstream'] as const)('passes on a %s failure of the store', async (failure) => {
-        const store = inMemorySettingsStore({ failure });
+        const store = memorySettingsStore({ failure });
 
         const error: unknown = await openSettings(store).catch((caught: unknown) => caught);
 

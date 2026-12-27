@@ -11,6 +11,11 @@ export interface SettingsFile {
 // Where the Owner starts when there is no Settings file yet.
 export const EMPTY_SETTINGS_FILE: SettingsFile = { formatVersion: 1, cats: [] };
 
+export const changeCat = (settingsFile: SettingsFile, catId: string, change: (cat: Cat) => Cat): SettingsFile => ({
+    ...settingsFile,
+    cats: settingsFile.cats.map((cat) => (cat.id === catId ? change(cat) : cat)),
+});
+
 // Reported to the Owner, never written over: the revision names the file in the store.
 export class UnreadableSettingsFile extends DomainError {
     readonly revision: string;

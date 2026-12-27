@@ -1,7 +1,6 @@
 import { DomainError } from '@/domain/domainError';
 import { type SettingsFile, UnreadableSettingsFile } from '@/domain/settingsFile';
-import type { SettingsStore, StoredSettings } from '../settingsStore';
-import type { StoreSetup, StoreUnderTest } from './settingsStoreContract';
+import type { SettingsStore, StoredSettings } from '@/use-cases/settings/settingsStore';
 
 interface HeldFile {
     modifiedAt: Date;
@@ -9,20 +8,37 @@ interface HeldFile {
     revision: string;
 }
 
-interface InMemorySetup extends StoreSetup {
+interface StoredFile {
+    readonly modifiedAt: Date;
+    readonly content: SettingsFile | 'unreadable';
+}
+
+// What any store under the contract suite can be set up with: the page starts with no file and nothing failing.
+export interface StoreSetup {
+    readonly files?: readonly StoredFile[];
+    // Every call fails as when a new Sign-in is needed, or when the store cannot be reached.
+    readonly failure?: 'unauthenticated' | 'upstream';
+}
+
+interface MemorySetup extends StoreSetup {
     // Limits the failure to saves, as when the network drops during a save and is back for the next load.
     readonly failingCall?: 'save';
 }
 
-export const inMemorySettingsStore = ({ files = [], failure, failingCall }: InMemorySetup = {}): SettingsStore &
-    Pick<StoreUnderTest, 'addFile'> => {
+// Stands for a settings file created elsewhere, by another device.
+export type AddFile = (file: StoredFile) => void;
+
+// Keeps the Settings file in the page's memory only, so a reload starts again without one.
+export const memorySettingsStore = ({ files = [], failure, failingCall }: MemorySetup = {}): SettingsStore & {
+    readonly addFile: AddFile;
+} => {
     let revisions = 0;
     const nextRevision = (): string => {
         revisions += 1;
         return String(revisions);
     };
     const held: HeldFile[] = [];
-    const addFile: StoreUnderTest['addFile'] = (file) => {
+    const addFile: AddFile = (file) => {
         held.push({ ...file, revision: nextRevision() });
     };
     files.forEach(addFile);
