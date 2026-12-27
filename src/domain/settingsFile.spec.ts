@@ -100,6 +100,16 @@ describe('parseSettingsFile', () => {
             fileWithCat({ wetFoods: [{ ...RAW_WET_FOOD, morningQuarterCans: 1.5 }] }),
         ],
         [
+            'a Share below 0%, even when the Shares add up to 100%',
+            fileWithCat({
+                pellets: [
+                    { foodId: 'digestive-care', share: -10 },
+                    { foodId: 'satiety-support', share: 60 },
+                    { foodId: 'appetite-control-care', share: 50 },
+                ],
+            }),
+        ],
+        [
             'a Share outside 0% to 100%, even when the Shares add up to 100%',
             fileWithCat({
                 pellets: [
