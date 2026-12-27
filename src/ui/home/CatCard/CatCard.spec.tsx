@@ -64,6 +64,13 @@ describe('CatCard', () => {
         expect(line).toMatch(/75%/);
     });
 
+    it('says no food is chosen yet, and draws no Meal tiles, for a Cat with no food', () => {
+        renderCard(aCat({ pellets: [], wetFoods: [] }));
+
+        expect(screen.getByRole('status').textContent).toBe('No food chosen yet.');
+        expect(screen.queryByRole('region')).toBeNull();
+    });
+
     it.each([
         {
             name: 'Cat A',
