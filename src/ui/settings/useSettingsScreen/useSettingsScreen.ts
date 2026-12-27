@@ -6,12 +6,13 @@ import type { NoProgram } from '@/domain/noProgram';
 import { stepPortionSize } from '@/domain/portionSize';
 import type { Ration } from '@/domain/ration';
 import { readRation } from '@/domain/readRation';
+import type { StepDirection } from '@/domain/stepDirection';
 
 interface SettingsScreen {
     ration: Ration | NoProgram;
     referenceWeights: readonly number[];
     activityLevels: readonly Cat['activityLevel'][];
-    handleStepPortionSize: (direction: 'up' | 'down') => void;
+    handleStepPortionSize: (direction: StepDirection) => void;
     handleRename: (name: string) => void;
     // Each takes the value of the list it comes from.
     handleChooseReferenceWeight: (value: string) => void;
