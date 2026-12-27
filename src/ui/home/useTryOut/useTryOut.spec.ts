@@ -77,9 +77,10 @@ describe('useTryOut', () => {
         const { result } = renderTryOut(store);
         act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
 
+        // The result does not change when a Save fails: a macrotask lets every step of the failed Save settle first.
         await act(async () => {
             result.current.handleSave();
-            await Promise.resolve();
+            await new Promise((resolve) => setTimeout(resolve, 0));
         });
 
         expect(result.current.isTryOut).toBe(true);
