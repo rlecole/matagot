@@ -1,4 +1,4 @@
-import type { SettingsFile } from '@/domain/settingsFile';
+import { EMPTY_SETTINGS_FILE, type SettingsFile } from '@/domain/settingsFile';
 import type { SettingsStore, StoredSettings } from './settingsStore';
 
 type OpenedSettings =
@@ -8,5 +8,5 @@ type OpenedSettings =
 
 export const openSettings = async (store: SettingsStore): Promise<OpenedSettings> => {
     const stored = await store.load();
-    return stored.kind === 'none' ? { kind: 'none', settingsFile: { formatVersion: 1, cats: [] } } : stored;
+    return stored.kind === 'none' ? { kind: 'none', settingsFile: EMPTY_SETTINGS_FILE } : stored;
 };

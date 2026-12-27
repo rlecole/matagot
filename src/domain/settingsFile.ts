@@ -6,3 +6,6 @@ export interface SettingsFile {
     // In the order the Cats are shown.
     readonly cats: readonly Cat[];
 }
+
+// Where the Owner starts when there is no Settings file yet.
+export const EMPTY_SETTINGS_FILE: SettingsFile = { formatVersion: 1, cats: [] };
