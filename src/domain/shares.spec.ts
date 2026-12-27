@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Cat } from './cat';
 import { aCat } from './mocks/aCat';
-import { addPellets, removePellets, sharesShown, stepShare } from './shares';
+import { aFood } from './mocks/aFood';
+import { addPellets, pelletsShown, removePellets, stepShare } from './shares';
 
 const eating = (...shares: number[]): Cat =>
     aCat({ pellets: shares.map((share, index) => ({ foodId: `pellets-${index + 1}`, share })) });
@@ -62,16 +63,24 @@ describe('stepShare', () => {
     });
 });
 
-describe('sharesShown', () => {
+describe('pelletsShown', () => {
+    const CATALOG = [aFood({ id: 'pellets-1', name: 'Pellets 1' }), aFood({ id: 'pellets-2', name: 'Pellets 2' })];
+
     it('shows no Share for the only pellet food, which takes the whole 100%', () => {
-        expect(sharesShown(eating(100))).toEqual([{ foodId: 'pellets-1', share: 100, shown: 'none' }]);
+        expect(pelletsShown(eating(100), CATALOG)).toEqual([
+            { foodId: 'pellets-1', name: 'Pellets 1', share: 100, shown: 'none' },
+        ]);
     });
 
     it('gives each pellet food a stepper but the last, which shows the rest it takes', () => {
-        expect(sharesShown(eating(50, 30, 20)).map(({ shown }) => shown)).toEqual(['stepper', 'stepper', 'rest']);
+        expect(pelletsShown(eating(50, 30, 20), CATALOG)).toEqual([
+            { foodId: 'pellets-1', name: 'Pellets 1', share: 50, shown: 'stepper' },
+            { foodId: 'pellets-2', name: 'Pellets 2', share: 30, shown: 'stepper' },
+            { foodId: 'pellets-3', name: 'pellets-3', share: 20, shown: 'rest' },
+        ]);
     });
 
     it('shows nothing for a Cat with no Pellets', () => {
-        expect(sharesShown(eating())).toEqual([]);
+        expect(pelletsShown(eating(), CATALOG)).toEqual([]);
     });
 });

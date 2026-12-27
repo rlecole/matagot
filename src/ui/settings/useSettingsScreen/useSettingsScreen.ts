@@ -3,11 +3,11 @@ import type { Cat } from '@/domain/cat';
 import { activityLevelsOffered, foodsOfferedToAdd, referenceWeightsOffered } from '@/domain/choicesOffered';
 import { activityLevelOf, byActivityLevel, offeredOrNone, withCurrent } from '@/domain/choicesShown';
 import type { Food } from '@/domain/food';
-import { foodNameIn, type FoodCatalog } from '@/domain/foodCatalog';
+import type { FoodCatalog } from '@/domain/foodCatalog';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
 import { morningShareEnds } from '@/domain/morningShare';
 import { stepPortionSize } from '@/domain/portionSize';
-import { addPellets, removePellets, type ShareShown, sharesShown, stepShare } from '@/domain/shares';
+import { addPellets, type PelletsShown, pelletsShown, removePellets, stepShare } from '@/domain/shares';
 import type { StepDirection } from '@/domain/stepDirection';
 
 export interface SettingsScreenValues {
@@ -16,7 +16,7 @@ export interface SettingsScreenValues {
     meals: MealsServed;
     referenceWeights: readonly number[];
     activityLevels: readonly Cat['activityLevel'][];
-    pellets: readonly (ShareShown & { name: string })[];
+    pellets: readonly PelletsShown[];
     pelletsToAdd: readonly Food[];
     morningShareEnds: ReturnType<typeof morningShareEnds>;
     handleStepPortionSize: (direction: StepDirection) => void;
@@ -51,7 +51,7 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
             cat.activityLevel,
             byActivityLevel,
         ),
-        pellets: sharesShown(cat).map((shown) => ({ ...shown, name: foodNameIn(catalog, shown.foodId) })),
+        pellets: pelletsShown(cat, catalog),
         pelletsToAdd,
         morningShareEnds: morningShareEnds(cat),
         handleStepPortionSize: (direction) => onChange(stepPortionSize(cat, direction)),

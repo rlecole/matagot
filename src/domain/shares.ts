@@ -1,4 +1,5 @@
 import type { Cat } from './cat';
+import { foodNameIn, type FoodCatalog } from './foodCatalog';
 import type { StepDirection } from './stepDirection';
 
 type Pellets = Cat['pellets'];
@@ -41,19 +42,25 @@ export const stepShare = (cat: Cat, foodId: string, direction: StepDirection): C
     return { ...cat, pellets: lastTakesTheRest(stepped) };
 };
 
-export interface ShareShown {
+export interface PelletsShown {
     readonly foodId: string;
+    readonly name: string;
     readonly share: number;
     // The only pellet food takes the whole 100%, so its Share is not shown.
     readonly shown: 'none' | 'stepper' | 'rest';
 }
 
-const shownAt = (index: number, count: number): ShareShown['shown'] => {
+const shownAt = (index: number, count: number): PelletsShown['shown'] => {
     if (count === 1) {
         return 'none';
     }
     return index === count - 1 ? 'rest' : 'stepper';
 };
 
-export const sharesShown = ({ pellets }: Cat): readonly ShareShown[] =>
-    pellets.map(({ foodId, share }, index) => ({ foodId, share, shown: shownAt(index, pellets.length) }));
+export const pelletsShown = ({ pellets }: Cat, catalog: FoodCatalog): readonly PelletsShown[] =>
+    pellets.map(({ foodId, share }, index) => ({
+        foodId,
+        name: foodNameIn(catalog, foodId),
+        share,
+        shown: shownAt(index, pellets.length),
+    }));

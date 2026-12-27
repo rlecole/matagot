@@ -115,13 +115,9 @@ describe('useSettingsScreen', () => {
         expect(onChange).not.toHaveBeenCalled();
     });
 
-    it('lists the pellet foods by name with their Shares, a food gone from the catalog by its identifier', () => {
-        const { pellets } = settingsOf(aCat({ pellets: [...TWO_PELLETS, { foodId: 'gone', share: 0 }] }));
-
-        expect(pellets).toEqual([
-            { foodId: 'pellets', name: 'Some Pellets', share: 70, shown: 'stepper' },
-            { foodId: 'other-pellets', name: 'Other Pellets', share: 30, shown: 'stepper' },
-            { foodId: 'gone', name: 'gone', share: 0, shown: 'rest' },
+    it("lists the Cat's pellet foods, each by name with what its Share shows", () => {
+        expect(settingsOf(aCat({ pellets: PELLETS })).pellets).toEqual([
+            { foodId: 'pellets', name: 'Some Pellets', share: 100, shown: 'none' },
         ]);
     });
 
