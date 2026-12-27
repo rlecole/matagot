@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { Cat } from '@/domain/cat';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
+import { MeasuredWeightField } from '../MeasuredWeightField/MeasuredWeightField';
 import { PelletsGroup } from '../PelletsGroup/PelletsGroup';
 import { SettingsGroup } from '../SettingsGroup/SettingsGroup';
 import { Stepper } from '../Stepper/Stepper';
@@ -20,7 +21,10 @@ export function SettingsView({ cat, settings, onBack }: Props) {
         meals,
         referenceWeights,
         activityLevels,
+        suggestion,
         handleStepPortionSize,
+        handleUseSuggestion,
+        handleSetMeasuredWeight,
         handleRename,
         handleChooseReferenceWeight,
         handleChooseActivityLevel,
@@ -81,6 +85,19 @@ export function SettingsView({ cat, settings, onBack }: Props) {
                         onStep={handleStepPortionSize}
                     />
                 </div>
+                {suggestion.status === 'suggested' && (
+                    <p role="note" className={styles.suggestion}>
+                        <span>Royal Canin suggests {suggestion.percent}% for the Measured weight</span>
+                        <button type="button" className={styles.use} onClick={handleUseSuggestion}>
+                            Use
+                        </button>
+                    </p>
+                )}
+                {suggestion.status === 'beyond-guide' && (
+                    <p role="note" className={styles.suggestion}>
+                        The Measured weight is beyond Royal Canin&apos;s guide: no suggestion.
+                    </p>
+                )}
             </SettingsGroup>
             <PelletsGroup
                 pellets={pellets}
@@ -126,6 +143,11 @@ export function SettingsView({ cat, settings, onBack }: Props) {
                         ))}
                     </select>
                 </div>
+                <MeasuredWeightField
+                    lb={cat.measuredWeightLb}
+                    inputClassName={styles.field}
+                    onChange={handleSetMeasuredWeight}
+                />
                 <div>
                     <label htmlFor={activityId}>Activity level</label>
                     <select

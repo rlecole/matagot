@@ -50,3 +50,14 @@
   font: inherit;
   text-align: right;
 }
+
+.suggestion {
+  margin: 0;
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.use {
+  padding: 6px 14px;
+  font-size: 13px;
+}

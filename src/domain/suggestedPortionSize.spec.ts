@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import type { Cat } from './cat';
 import type { GuideRow } from './food';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
+import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
+import { aWetFood } from './mocks/aWetFood';
 import { expectRefusalNaming } from './mocks/expectRefusalNaming';
-import { suggestedPortionSize } from './suggestedPortionSize';
+import { suggestedPortionSizeForFoods, suggestedPortionSizeOf } from './suggestedPortionSize';
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
 
@@ -12,7 +15,7 @@ const aRow = (lb: number, grams: Record<string, number>): GuideRow => ({ lb, gra
 
 const COLUMNS = ['first', 'second'];
 
-describe('suggestedPortionSize', () => {
+describe('suggestedPortionSizeForFoods', () => {
     it('averages the foods read at the Measured weight against their Programs, rounded to a whole percent', () => {
         const cat = {
             referenceWeightLb: 11,
@@ -23,7 +26,7 @@ describe('suggestedPortionSize', () => {
             ],
         };
 
-        expect(suggestedPortionSize(cat, CATALOG)).toEqual({ status: 'suggested', percent: 107 });
+        expect(suggestedPortionSizeForFoods(cat, CATALOG)).toEqual({ status: 'suggested', percent: 107 });
     });
 
     it('suggests 100% when the Measured weight is the Reference weight', () => {
@@ -36,7 +39,7 @@ describe('suggestedPortionSize', () => {
             ],
         };
 
-        expect(suggestedPortionSize(cat, CATALOG)).toEqual({ status: 'suggested', percent: 100 });
+        expect(suggestedPortionSizeForFoods(cat, CATALOG)).toEqual({ status: 'suggested', percent: 100 });
     });
 
     it('reads the amount on a straight line between the two rows around it, in the column the Cat uses', () => {
@@ -45,7 +48,7 @@ describe('suggestedPortionSize', () => {
         const cat = { referenceWeightLb: 10, measuredWeightLb: 12, foods: [{ id: 'a-food', column: 'second' }] };
 
         // Halfway between 200 g and 291 g is 245.5 g: 122.75% of 200 g.
-        expect(suggestedPortionSize(cat, catalog)).toEqual({ status: 'suggested', percent: 123 });
+        expect(suggestedPortionSizeForFoods(cat, catalog)).toEqual({ status: 'suggested', percent: 123 });
     });
 
     it('reads the straight line from the lower row when the Measured weight is off the midpoint', () => {
@@ -53,7 +56,7 @@ describe('suggestedPortionSize', () => {
         const cat = { referenceWeightLb: 10, measuredWeightLb: 11, foods: [{ id: 'a-food', column: 'first' }] };
 
         // A quarter of the way from 200 g to 296 g is 224 g: 112% of 200 g.
-        expect(suggestedPortionSize(cat, [aFood({ guide: { columns: COLUMNS, rows } })])).toEqual({
+        expect(suggestedPortionSizeForFoods(cat, [aFood({ guide: { columns: COLUMNS, rows } })])).toEqual({
             status: 'suggested',
             percent: 112,
         });
@@ -64,7 +67,7 @@ describe('suggestedPortionSize', () => {
         const cat = { referenceWeightLb: 10, measuredWeightLb: 12, foods: [{ id: 'a-food', column: 'first' }] };
 
         // Halfway between 200 g at 10 lb and 291 g at 14 lb is 245.5 g: 122.75% of 200 g.
-        expect(suggestedPortionSize(cat, [aFood({ guide: { columns: COLUMNS, rows } })])).toEqual({
+        expect(suggestedPortionSizeForFoods(cat, [aFood({ guide: { columns: COLUMNS, rows } })])).toEqual({
             status: 'suggested',
             percent: 123,
         });
@@ -81,10 +84,10 @@ describe('suggestedPortionSize', () => {
             ],
         });
 
-        expect(suggestedPortionSize(aCatWeighing(8.7), CATALOG)).toEqual({ status: 'beyond-guide' });
-        expect(suggestedPortionSize(aCatWeighing(13.1), CATALOG)).toEqual({ status: 'beyond-guide' });
-        expect(suggestedPortionSize(aCatWeighing(8.8), CATALOG)).toEqual({ status: 'suggested', percent: 85 });
-        expect(suggestedPortionSize(aCatWeighing(13), CATALOG)).toEqual({ status: 'suggested', percent: 114 });
+        expect(suggestedPortionSizeForFoods(aCatWeighing(8.7), CATALOG)).toEqual({ status: 'beyond-guide' });
+        expect(suggestedPortionSizeForFoods(aCatWeighing(13.1), CATALOG)).toEqual({ status: 'beyond-guide' });
+        expect(suggestedPortionSizeForFoods(aCatWeighing(8.8), CATALOG)).toEqual({ status: 'suggested', percent: 85 });
+        expect(suggestedPortionSizeForFoods(aCatWeighing(13), CATALOG)).toEqual({ status: 'suggested', percent: 114 });
     });
 
     it('reports beyond the guide when the food outside its rows is listed second', () => {
@@ -97,15 +100,15 @@ describe('suggestedPortionSize', () => {
             ],
         };
 
-        expect(suggestedPortionSize(cat, CATALOG)).toEqual({ status: 'beyond-guide' });
+        expect(suggestedPortionSizeForFoods(cat, CATALOG)).toEqual({ status: 'beyond-guide' });
     });
 
     it('suggests nothing for a Cat with no Measured weight or no food', () => {
         const unweighed = { referenceWeightLb: 11, foods: [{ id: 'digestive-care', column: 'low' }] };
         const unfed = { referenceWeightLb: 11, measuredWeightLb: 12, foods: [] };
 
-        expect(suggestedPortionSize(unweighed, CATALOG)).toEqual({ status: 'none' });
-        expect(suggestedPortionSize(unfed, CATALOG)).toEqual({ status: 'none' });
+        expect(suggestedPortionSizeForFoods(unweighed, CATALOG)).toEqual({ status: 'none' });
+        expect(suggestedPortionSizeForFoods(unfed, CATALOG)).toEqual({ status: 'none' });
     });
 
     it('fails, naming the food, when a food has no row at the Reference weight', () => {
@@ -113,13 +116,13 @@ describe('suggestedPortionSize', () => {
         const cat = { referenceWeightLb: 11, measuredWeightLb: 11, foods: [{ id: 'a-food', column: 'first' }] };
 
         expectRefusalNaming(/A food/, () =>
-            suggestedPortionSize(cat, [aFood({ name: 'A food', guide: { columns: COLUMNS, rows } })]),
+            suggestedPortionSizeForFoods(cat, [aFood({ name: 'A food', guide: { columns: COLUMNS, rows } })]),
         );
     });
 
     it('fails, naming the food, when a row around the Measured weight lacks the column the Cat uses', () => {
         const suggestionFor = (rows: readonly GuideRow[], referenceWeightLb: number) => () =>
-            suggestedPortionSize(
+            suggestedPortionSizeForFoods(
                 { referenceWeightLb, measuredWeightLb: 11, foods: [{ id: 'a-food', column: 'first' }] },
                 [aFood({ guide: { columns: COLUMNS, rows } })],
             );
@@ -138,6 +141,64 @@ describe('suggestedPortionSize', () => {
             ],
         };
 
-        expectRefusalNaming(/a-missing-food/, () => suggestedPortionSize(cat, CATALOG));
+        expectRefusalNaming(/a-missing-food/, () => suggestedPortionSizeForFoods(cat, CATALOG));
+    });
+});
+
+describe('suggestedPortionSizeOf', () => {
+    const catWeighing12Lb = (fields: Partial<Cat> = {}): Cat =>
+        aCat({
+            referenceWeightLb: 11,
+            measuredWeightLb: 12,
+            activityLevel: 'low',
+            pellets: [{ foodId: 'appetite-control-care', share: 100 }],
+            wetFoods: [aWetFood({ foodId: 'satiety-support', column: 'Post Weight-loss Maintenance' })],
+            ...fields,
+        });
+
+    it("reads Pellets in the Cat's Activity level and a Wet food in the column chosen for it", () => {
+        expect(suggestedPortionSizeOf(catWeighing12Lb(), CATALOG)).toEqual({ status: 'suggested', percent: 107 });
+    });
+
+    it("reads a Wet food organised by activity in the Cat's Activity level", () => {
+        const cat = catWeighing12Lb({
+            activityLevel: 'normal',
+            pellets: [],
+            wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', column: 'Weight Loss' })],
+        });
+
+        // Halfway between 265 g and 305 g, of 265 g.
+        expect(suggestedPortionSizeOf(cat, CATALOG)).toEqual({ status: 'suggested', percent: 108 });
+    });
+
+    it('suggests nothing for a Cat with a food that has no Program', () => {
+        const cat = catWeighing12Lb({ pellets: [{ foodId: 'a-missing-food', share: 100 }] });
+
+        expect(suggestedPortionSizeOf(cat, CATALOG)).toEqual({ status: 'none' });
+    });
+
+    it('suggests nothing for a Cat with Pellets whose guide is not organised by Activity level', () => {
+        const catalog = [aFood({ id: 'a-food', guide: { columns: COLUMNS, rows: [aRow(12, { first: 50 })] } })];
+        const cat = catWeighing12Lb({ pellets: [{ foodId: 'a-food', share: 100 }], wetFoods: [] });
+
+        expect(suggestedPortionSizeOf(cat, catalog)).toEqual({ status: 'none' });
+    });
+
+    it('lets an error that is not a refusal of the rules through', () => {
+        const food = aFood({ id: 'a-food' });
+        Object.defineProperty(food, 'guide', {
+            get: () => {
+                throw new RangeError('broken catalog');
+            },
+        });
+        const cat = catWeighing12Lb({ pellets: [{ foodId: 'a-food', share: 100 }], wetFoods: [] });
+
+        expect(() => suggestedPortionSizeOf(cat, [food])).toThrow(RangeError);
+    });
+
+    it('suggests nothing for a Cat with a Wet food whose guide column is not chosen yet', () => {
+        const cat = catWeighing12Lb({ wetFoods: [aWetFood({ foodId: 'satiety-support' })] });
+
+        expect(suggestedPortionSizeOf(cat, CATALOG)).toEqual({ status: 'none' });
     });
 });

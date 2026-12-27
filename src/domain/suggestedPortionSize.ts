@@ -1,7 +1,8 @@
+import type { Cat } from './cat';
 import { DomainError } from './domainError';
 import type { Food } from './food';
 import { foodIn, type FoodCatalog } from './foodCatalog';
-import { programOf } from './program';
+import { columnOf, programOf } from './program';
 
 interface SuggestionCat {
     readonly referenceWeightLb: number;
@@ -10,7 +11,7 @@ interface SuggestionCat {
     readonly foods: readonly { readonly id: string; readonly column: string }[];
 }
 
-type SuggestedPortionSize =
+export type SuggestedPortionSize =
     | { readonly status: 'suggested'; readonly percent: number }
     | { readonly status: 'beyond-guide' }
     | { readonly status: 'none' };
@@ -34,7 +35,7 @@ const gramsAt = ({ name, guide }: Food, column: string, lb: number): number | un
     return lowerGrams + ((upperGrams - lowerGrams) * (lb - lower.lb)) / (upper.lb - lower.lb);
 };
 
-export const suggestedPortionSize = (cat: SuggestionCat, catalog: FoodCatalog): SuggestedPortionSize => {
+export const suggestedPortionSizeForFoods = (cat: SuggestionCat, catalog: FoodCatalog): SuggestedPortionSize => {
     const { measuredWeightLb } = cat;
     if (measuredWeightLb === undefined || cat.foods.length === 0) {
         return { status: 'none' };
@@ -53,4 +54,33 @@ export const suggestedPortionSize = (cat: SuggestionCat, catalog: FoodCatalog): 
     }
     const average = fractionsOfProgram.reduce((sum, fraction) => sum + fraction, 0) / fractionsOfProgram.length;
     return { status: 'suggested', percent: Math.round(average * 100) };
+};
+
+// A food in a guide not organised by Activity level needs a chosen column; with none, it has no Program.
+const suggestionFoodsOf = (cat: Cat, catalog: FoodCatalog): SuggestionCat['foods'] | undefined => {
+    const foods: { id: string; column: string }[] = [];
+    for (const { foodId, column: chosenColumn } of [
+        ...cat.pellets.map(({ foodId }) => ({ foodId, column: undefined })),
+        ...cat.wetFoods,
+    ]) {
+        const column = columnOf(cat, foodIn(catalog, foodId), chosenColumn);
+        if (column === undefined) {
+            return undefined;
+        }
+        foods.push({ id: foodId, column });
+    }
+    return foods;
+};
+
+// A Cat with a food that has no Program already shows an error in place of its Ration: it gets no suggestion.
+export const suggestedPortionSizeOf = (cat: Cat, catalog: FoodCatalog): SuggestedPortionSize => {
+    try {
+        const foods = suggestionFoodsOf(cat, catalog);
+        return foods === undefined ? { status: 'none' } : suggestedPortionSizeForFoods({ ...cat, foods }, catalog);
+    } catch (error: unknown) {
+        if (error instanceof DomainError) {
+            return { status: 'none' };
+        }
+        throw error;
+    }
 };
