@@ -1,4 +1,5 @@
 import { DomainError } from '@/domain/domainError';
+import { isRecord } from '@/domain/isRecord';
 import type { GoogleAccount } from '@/use-cases/signIn/googleAccount';
 
 // The one scope that reaches only the files the page created.
@@ -15,25 +16,23 @@ interface OAuth2 {
     hasGrantedAllScopes: (response: unknown, ...scopes: string[]) => boolean;
 }
 
-const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
-
 const isOAuth2 = (value: unknown): value is OAuth2 =>
-    isObject(value) && typeof value.initTokenClient === 'function' && typeof value.hasGrantedAllScopes === 'function';
+    isRecord(value) && typeof value.initTokenClient === 'function' && typeof value.hasGrantedAllScopes === 'function';
 
 // Google's script, loaded by index.html, puts its library on the page as the `google` global.
 const oauth2OnThePage = (): OAuth2 | undefined => {
     const google: unknown = Reflect.get(globalThis, 'google');
-    const library = isObject(google) && isObject(google.accounts) ? google.accounts.oauth2 : undefined;
+    const library = isRecord(google) && isRecord(google.accounts) ? google.accounts.oauth2 : undefined;
     return isOAuth2(library) ? library : undefined;
 };
 
 const tokenIn = (response: unknown): string | undefined => {
-    const token = isObject(response) ? response.access_token : undefined;
+    const token = isRecord(response) ? response.access_token : undefined;
     return typeof token === 'string' && token !== '' ? token : undefined;
 };
 
 const windowProblemIn = (error: unknown): string => {
-    const type = isObject(error) ? error.type : undefined;
+    const type = isRecord(error) ? error.type : undefined;
     if (type === 'popup_closed') {
         return CLOSED;
     }
