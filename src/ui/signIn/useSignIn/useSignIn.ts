@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DomainError } from '@/domain/domainError';
+import { problemToShow } from '@/domain/domainError';
 import type { GoogleAccount } from '@/use-cases/signIn/googleAccount';
 import type { SignIn } from '@/domain/signIn';
 import { signIn } from '@/use-cases/signIn/signIn';
@@ -15,11 +15,12 @@ export const useSignIn = (account: GoogleAccount) => {
     const handleSignIn = () => {
         setProblem(undefined);
         signIn(account, new Date()).then(setCurrent, (error: unknown) => {
-            setProblem(error instanceof DomainError ? error.message : UNEXPECTED);
+            setProblem(problemToShow(error, UNEXPECTED));
         });
     };
 
-    // For a page already signed in, when Drive needs a new token: called from a tap, as handleSignIn is.
+    // For a page already signed in, when Drive needs a new token. Google opens its window only from a tap: a caller
+    // calls it from the tap's handler, before any await of its own.
     const signInAgain = async (): Promise<void> => {
         setCurrent(await signIn(account, new Date()));
     };

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { stepCans } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import type { FoodCatalog } from '@/domain/foodCatalog';
-import { DomainError } from '@/domain/domainError';
+import { problemToShow } from '@/domain/domainError';
 import { catToAdd } from '@/domain/newCat';
 import type { Meal } from '@/domain/servedAt';
 import { addCat, changeCat, removeCat, type SavedSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
@@ -61,7 +61,7 @@ export const useTryOut = (
             setTryOut(error.latest.settingsFile);
             setIsChangedElsewhere(true);
         } else {
-            setProblem(error instanceof DomainError ? error.message : UNEXPECTED);
+            setProblem(problemToShow(error, UNEXPECTED));
         }
     };
 
@@ -80,7 +80,6 @@ export const useTryOut = (
         save(Promise.resolve());
     };
 
-    // Google opens its window only from a tap: the sign-in starts before any await.
     const handleSignInAndSave = () => {
         save(signInAgain());
     };

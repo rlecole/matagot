@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { DomainError } from '@/domain/domainError';
+import { problemToShow } from '@/domain/domainError';
 import { type SavedSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
 import { openSettings } from '@/use-cases/settings/openSettings';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
@@ -20,7 +20,7 @@ const problemOf = (error: unknown): Opening => {
     if (error instanceof UnreadableSettingsFile) {
         return { kind: 'unreadable' };
     }
-    return { kind: 'failed', problem: error instanceof DomainError ? error.message : UNEXPECTED };
+    return { kind: 'failed', problem: problemToShow(error, UNEXPECTED) };
 };
 
 const openedFrom = async (store: SettingsStore): Promise<Opening> => {
@@ -49,7 +49,6 @@ export const useOpenSettings = (store: SettingsStore, signInAgain: () => Promise
         }
     };
 
-    // Google opens its window only from a tap: the sign-in starts before any await.
     const handleSignInAndRetry = () => {
         setOpening({ kind: 'opening' });
         void signInAgain()
