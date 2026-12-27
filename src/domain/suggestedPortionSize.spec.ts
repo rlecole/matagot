@@ -69,6 +69,19 @@ describe('suggestedPortionSize', () => {
         expect(suggestedPortionSize(aCatWeighing(13), CATALOG)).toEqual({ status: 'suggested', percent: 114 });
     });
 
+    it('reports beyond the guide when the food outside its rows is listed second', () => {
+        const cat = {
+            referenceLb: 11,
+            measuredLb: 13.1,
+            foods: [
+                { id: 'satiety-support', column: 'Post Weight-loss Maintenance' },
+                { id: 'appetite-control-care', column: 'low' },
+            ],
+        };
+
+        expect(suggestedPortionSize(cat, CATALOG)).toEqual({ status: 'beyond-guide' });
+    });
+
     it('suggests nothing for a Cat with no Measured weight or no food', () => {
         const unweighed = { referenceLb: 11, foods: [{ id: 'digestive-care', column: 'low' }] };
         const unfed = { referenceLb: 11, measuredLb: 12, foods: [] };
