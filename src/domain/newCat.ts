@@ -11,7 +11,7 @@ interface NewCatFields {
 // Offered weights come lightest first, so at equal distance the heavier one wins, as a half rounds up.
 const nearest = (lightest: number, heavier: readonly number[], measuredWeightLb: number): number =>
     heavier.reduce(
-        (best, lb) => (Math.abs(lb - measuredWeightLb) <= Math.abs(best - measuredWeightLb) ? lb : best),
+        (best, lb) => (Math.abs(best - measuredWeightLb) < Math.abs(lb - measuredWeightLb) ? best : lb),
         lightest,
     );
 
@@ -20,7 +20,7 @@ export const newCat = ({ id, name, measuredWeightLb }: NewCatFields, catalog: Fo
         id,
         name,
         referenceWeightLb: 0,
-        ...(measuredWeightLb === undefined ? {} : { measuredWeightLb }),
+        measuredWeightLb,
         activityLevel: 'low',
         portionSize: 100,
         morningShare: 50,
