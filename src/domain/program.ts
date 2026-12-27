@@ -1,3 +1,4 @@
+import type { Cat } from './cat';
 import { DomainError } from './domainError';
 import type { Food } from './food';
 
@@ -15,3 +16,6 @@ export const programOf = (food: Food, referenceWeightLb: number, column: string 
     }
     return figure[1];
 };
+
+export const columnOf = (cat: Cat, food: Food, chosenColumn?: string): string | undefined =>
+    food.guide.columns === 'activity' ? cat.activityLevel : chosenColumn;
