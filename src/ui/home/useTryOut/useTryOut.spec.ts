@@ -3,14 +3,14 @@ import { describe, expect, it } from 'vitest';
 import type { Cat } from '@/domain/cat';
 import { aCat } from '@/domain/mocks/aCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
-import { inMemorySettingsStore } from '@/use-cases/settings/mocks/inMemorySettingsStore';
+import { memorySettingsStore } from '@/infrastructure/memory/memorySettingsStore';
 import { useTryOut } from './useTryOut';
 
 const eatingCans = (id: string, eveningQuarterCans: number): Cat =>
     aCat({ id, wetFoods: [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans }] });
 const SAVED = aSettingsFile({ cats: [eatingCans('cat-a', 2), eatingCans('cat-b', 2)] });
 
-const renderTryOut = (store = inMemorySettingsStore()) =>
+const renderTryOut = (store = memorySettingsStore()) =>
     renderHook(() => useTryOut(store, { settingsFile: SAVED, revision: undefined }));
 
 describe('useTryOut', () => {
@@ -46,7 +46,7 @@ describe('useTryOut', () => {
     });
 
     it('stores the try-out on Save, then holds no try-out', async () => {
-        const store = inMemorySettingsStore();
+        const store = memorySettingsStore();
         const { result } = renderTryOut(store);
         act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
 
@@ -59,7 +59,7 @@ describe('useTryOut', () => {
     });
 
     it('saves a later try-out over the Settings it saved before', async () => {
-        const store = inMemorySettingsStore();
+        const store = memorySettingsStore();
         const { result } = renderTryOut(store);
         for (const catId of ['cat-a', 'cat-b']) {
             act(() => result.current.handleStepCans(catId, 'wet-food', 'evening', 'up'));
@@ -73,7 +73,7 @@ describe('useTryOut', () => {
     });
 
     it('keeps the try-out on screen when the Save fails', async () => {
-        const store = inMemorySettingsStore({ failure: 'upstream', failingCall: 'save' });
+        const store = memorySettingsStore({ failure: 'upstream', failingCall: 'save' });
         const { result } = renderTryOut(store);
         act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
 

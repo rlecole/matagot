@@ -5,7 +5,7 @@ import type { Cat } from '@/domain/cat';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
-import { inMemorySettingsStore } from '@/use-cases/settings/mocks/inMemorySettingsStore';
+import { memorySettingsStore } from '@/infrastructure/memory/memorySettingsStore';
 import { HomeScreen } from './HomeScreen';
 
 // One quarter-Can of the Wet food makes 25% of its Program at 11 lb, low activity.
@@ -26,7 +26,7 @@ const renderHome = (cats: readonly Cat[]) =>
         <HomeScreen
             today={new Date(2026, 0, 5)}
             signInBy={new Date(2026, 6, 5)}
-            store={inMemorySettingsStore()}
+            store={memorySettingsStore()}
             opened={{ settingsFile: aSettingsFile({ cats }), revision: undefined }}
             catalog={CATALOG}
         />,
