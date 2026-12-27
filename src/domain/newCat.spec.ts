@@ -147,7 +147,7 @@ describe('changeTriedCat', () => {
     });
 
     it('keeps a new Cat with no Measured weight as changed', () => {
-        expect(shownAfter(fed({ referenceWeightLb: 13 }))).toEqual(fed({ referenceWeightLb: 13 }));
+        expect(shownAfter(fed({ referenceWeightLb: 11 }))).toEqual(fed({ referenceWeightLb: 11 }));
     });
 
     it('keeps a saved Cat as changed: only Use changes its Portion size', () => {
