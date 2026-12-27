@@ -12,7 +12,8 @@
   background: var(--card);
 }
 
-.rows > * {
+/* No weight of its own, so a row's own class can change its layout. */
+:where(.rows) > * {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -21,6 +22,6 @@
   border-bottom: 1px solid var(--line);
 }
 
-.rows > :last-child {
+:where(.rows) > :last-child {
   border-bottom: 0;
 }

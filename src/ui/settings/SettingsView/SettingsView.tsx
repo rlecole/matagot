@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { Cat } from '@/domain/cat';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
+import { PelletsGroup } from '../PelletsGroup/PelletsGroup';
 import { SettingsGroup } from '../SettingsGroup/SettingsGroup';
 import { Stepper } from '../Stepper/Stepper';
 import type { SettingsScreenValues } from '../useSettingsScreen/useSettingsScreen';
@@ -22,6 +23,13 @@ export function SettingsView({ cat, settings, onBack }: Props) {
         handleRename,
         handleChooseReferenceWeight,
         handleChooseActivityLevel,
+        pellets,
+        pelletsToAdd,
+        morningShareEnds,
+        handleAddPellets,
+        handleRemovePellets,
+        handleStepShare,
+        handleSetMorningShare,
     } = settings;
     const hintId = useId();
     const nameId = useId();
@@ -67,6 +75,16 @@ export function SettingsView({ cat, settings, onBack }: Props) {
                     />
                 </div>
             </SettingsGroup>
+            <PelletsGroup
+                pellets={pellets}
+                pelletsToAdd={pelletsToAdd}
+                morningShare={cat.morningShare}
+                morningShareEnds={morningShareEnds}
+                onAddPellets={handleAddPellets}
+                onRemovePellets={handleRemovePellets}
+                onStepShare={handleStepShare}
+                onSetMorningShare={handleSetMorningShare}
+            />
             <SettingsGroup title="The cat">
                 <div>
                     <label htmlFor={nameId}>Name</label>

@@ -1,0 +1,58 @@
+.right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rest {
+  min-width: 52px;
+  margin-right: 44px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.remove {
+  padding: 0 4px;
+  background: none;
+  color: var(--dim);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.none {
+  margin: 0;
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.split {
+  display: block;
+  padding: 12px 0 10px;
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--dim);
+  font-size: 14px;
+}
+
+.ends b {
+  color: var(--ink);
+}
+
+.slider {
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 0;
+  accent-color: var(--accent);
+}
+
+.add {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--accent-ink);
+  font: inherit;
+  font-weight: 600;
+}
