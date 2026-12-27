@@ -14,16 +14,17 @@ interface Props {
 }
 
 interface AmountProps {
+    isInWords: boolean;
     count: string;
     unit: string;
     label: string;
     name: string;
 }
 
-function Amount({ count, unit, label, name }: AmountProps) {
+function Amount({ isInWords, count, unit, label, name }: AmountProps) {
     return (
         <li>
-            <span className={styles.amount}>
+            <span className={isInWords ? styles.amountInWords : styles.amount}>
                 {count} <small className={styles.unit}>{unit}</small>
             </span>{' '}
             <span className={styles.food}>
@@ -48,10 +49,17 @@ export function MealTile({ meal, served }: Props) {
             ) : (
                 <ul className={styles.amounts}>
                     {served.pellets.map(({ food, grams }) => (
-                        <Amount key={food.id} count={String(grams)} unit="g" label="Pellets" name={food.name} />
+                        <Amount
+                            key={food.id}
+                            isInWords={false}
+                            count={String(grams)}
+                            unit="g"
+                            label="Pellets"
+                            name={food.name}
+                        />
                     ))}
                     {served.wetFoods.map(({ food, quarterCans }) => (
-                        <Amount key={food.id} {...canAmount(quarterCans)} label="Wet food" name={food.name} />
+                        <Amount key={food.id} isInWords {...canAmount(quarterCans)} label="Wet food" name={food.name} />
                     ))}
                 </ul>
             )}

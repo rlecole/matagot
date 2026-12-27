@@ -37,6 +37,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+.amountInWords {
+  display: block;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
 .unit {
   font-size: 16px;
   font-weight: 600;
