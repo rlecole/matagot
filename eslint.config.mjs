@@ -146,7 +146,7 @@ export default defineConfig(
                 ...NAMING,
                 {
                     selector: ['objectLiteralProperty', 'objectLiteralMethod', 'typeProperty', 'typeMethod'],
-                    filter: { regex: '^(client_id|error_callback|access_token)$', match: true },
+                    filter: { regex: '^(client_id|error_callback|access_token|include_granted_scopes)$', match: true },
                     format: null,
                 },
             ],

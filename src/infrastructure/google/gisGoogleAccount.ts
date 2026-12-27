@@ -52,6 +52,8 @@ export const gisGoogleAccount = (clientId: string): GoogleAccount => ({
             const client = oauth2.initTokenClient({
                 client_id: clientId,
                 scope: DRIVE_FILES_OF_THE_PAGE,
+                // The page asks for one scope only, and never for those it was granted before.
+                include_granted_scopes: false,
                 callback: (response: unknown) => {
                     const token = tokenIn(response);
                     // The Owner may untick the scope in Google's window and still get a token.
