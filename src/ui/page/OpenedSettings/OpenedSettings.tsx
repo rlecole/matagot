@@ -20,7 +20,7 @@ export function OpenedSettings({ store, signInAgain, screens }: Props) {
             return <p role="status">Opening the Settings file…</p>;
         case 'none':
             return (
-                <Notice>
+                <Notice label="No Settings file">
                     <p>No Settings file was found in your Drive.</p>
                     <button type="button" onClick={handleStartEmpty}>
                         Start empty
@@ -31,7 +31,7 @@ export function OpenedSettings({ store, signInAgain, screens }: Props) {
             return <UnreadableNotice />;
         case 'failed':
             return (
-                <Notice>
+                <Notice label="Settings file not opened">
                     <p>{opening.problem}</p>
                     <button type="button" onClick={handleSignInAndRetry}>
                         Sign in and try again
@@ -43,7 +43,7 @@ export function OpenedSettings({ store, signInAgain, screens }: Props) {
         case 'oneOfSeveral':
             return (
                 <>
-                    <Notice>
+                    <Notice label="Several Settings files">
                         <p>
                             Several Settings files are in your Drive. The page uses the one last changed on{' '}
                             {formatLongDate(opening.modifiedAt)}: remove the others.

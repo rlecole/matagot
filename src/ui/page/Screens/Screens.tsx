@@ -70,7 +70,7 @@ export function Screens({ store, opened, signInAgain, catalog, home, settings }:
     return (
         <>
             {isChangedElsewhere && (
-                <Notice>
+                <Notice label="Settings changed elsewhere">
                     <p>
                         The Settings changed on another device since this page opened them. They are shown as they are
                         now: make your change again.

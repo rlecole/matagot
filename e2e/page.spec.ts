@@ -162,7 +162,8 @@ test('the token runs out before a Save: the owner signs in again and the try-out
     drive.acceptOnly('token-2');
 
     await bar.getByRole('button', { name: 'Save' }).click();
-    await expect(bar.getByRole('alert')).toBeVisible();
+    await expect(bar.getByRole('alert', { name: 'Save failed' })).toBeVisible();
+    expect(JSON.parse(drive.files[0].content)).toMatchObject({ cats: [{ wetFoods: [{ morningQuarterCans: 0 }] }] });
     await bar.getByRole('button', { name: 'Sign in and try again' }).click();
 
     await expect(bar).toBeHidden();

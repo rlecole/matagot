@@ -13,7 +13,7 @@ export function UnsavedBar({ isSaving, problem, onCancel, onSave, onSignInAndSav
     return (
         <section className={styles.bar} aria-label="Unsaved changes">
             {problem !== undefined && (
-                <div className={styles.problem} role="alert">
+                <div className={styles.problem} role="alert" aria-label="Save failed">
                     <p>{problem}</p>
                     <button type="button" className={styles.save} onClick={onSignInAndSave} disabled={isSaving}>
                         Sign in and try again
