@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DomainError } from './domainError';
 import { aCat } from './mocks/aCat';
 import { aSettingsFile } from './mocks/aSettingsFile';
-import { addCat, changeCat, parseSettingsFile, removeCat, unusedCatId } from './settingsFile';
+import { addCat, changeCat, parseSettingsFile, removeCat, savedSettingsOf, unusedCatId } from './settingsFile';
 
 const CAT_A = aCat({
     id: 'cat-a',
@@ -184,5 +184,28 @@ describe('unusedCatId', () => {
         expect(unusedCatId(aSettingsFile())).toBe('cat-1');
         expect(unusedCatId(aSettingsFile({ cats: [aCat({ id: 'cat-1' }), aCat({ id: 'cat-3' })] }))).toBe('cat-2');
         expect(unusedCatId(aSettingsFile({ cats: [aCat({ id: 'cat-2' }), aCat({ id: 'cat-1' })] }))).toBe('cat-3');
+    });
+});
+
+describe('savedSettingsOf', () => {
+    it('gives the Settings found with the Revision they were read at', () => {
+        const settingsFile = aSettingsFile({ cats: [CAT_A] });
+
+        expect(
+            savedSettingsOf({
+                kind: 'found',
+                settingsFile,
+                revision: 'revision-1',
+                isOneOfSeveral: true,
+                modifiedAt: new Date('2026-12-01'),
+            }),
+        ).toEqual({ settingsFile, revision: 'revision-1' });
+    });
+
+    it('starts from a Settings file with no Cat and no Revision when there is no file', () => {
+        expect(savedSettingsOf({ kind: 'none' })).toEqual({
+            settingsFile: { formatVersion: 1, cats: [] },
+            revision: undefined,
+        });
     });
 });
