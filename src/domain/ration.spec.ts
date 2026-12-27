@@ -175,6 +175,17 @@ describe('ration', () => {
         expect(ration(aCat({ pellets: [], wetFoods: [] }), CATALOG)).toEqual({ kind: 'no-food' });
     });
 
+    it('refuses, naming the food, Pellets whose guide is not organised by Activity level', () => {
+        const namedPellets = aFood({
+            id: 'named-pellets',
+            name: 'Named Pellets',
+            guide: { columns: ['Weight Loss'], rows: [{ lb: 11, grams: { 'Weight Loss': 50 } }] },
+        });
+        const cat = catA({ pellets: [{ foodId: 'named-pellets', share: 100 }] });
+
+        expectRefusalNaming(/Named Pellets/, () => ration(cat, [...CATALOG, namedPellets]));
+    });
+
     it('refuses, naming the food, a food the Food catalog holds as another kind', () => {
         const pelletsAsWet = catA({
             wetFoods: [{ foodId: 'digestive-care', morningQuarterCans: 2, eveningQuarterCans: 0 }],
