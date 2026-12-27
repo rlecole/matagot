@@ -18,5 +18,8 @@ test('the built page loads its files from its base path', async ({ page }) => {
     await page.goto('./');
     await expect(page.getByRole('heading', { name: 'Matagot' })).toBeVisible();
 
-    expect(paths.filter((path) => !path.startsWith(PAGE_BASE))).toEqual([]);
+    // While the page declares no icon, the browser asks for one at the site root on its own: only that request
+    // is left out.
+    const pagePaths = paths.filter((path) => path !== '/favicon.ico');
+    expect(pagePaths.filter((path) => !path.startsWith(PAGE_BASE))).toEqual([]);
 });
