@@ -31,3 +31,15 @@ export const activityLevelsOffered = (cat: Cat, catalog: FoodCatalog): readonly 
         byActivity.every(({ food }) => hasProgramAt({ food, column: level }, cat.referenceWeightLb)),
     );
 };
+
+// Pellets carry no chosen column, so Pellets whose guide is not by activity never have a Program.
+const hasProgramFor = (cat: Cat, food: Food): boolean => {
+    const { columns } = food.guide;
+    const candidates = columns === 'activity' || food.kind === 'pellets' ? [columnOf(cat, food)] : columns;
+    return candidates.some((column) => hasProgramAt({ food, column }, cat.referenceWeightLb));
+};
+
+export const foodsOfferedToAdd = (cat: Cat, catalog: FoodCatalog, kind: Food['kind']): readonly Food[] => {
+    const eatenIds = new Set([...cat.pellets, ...cat.wetFoods].map(({ foodId }) => foodId));
+    return catalog.filter((food) => food.kind === kind && !eatenIds.has(food.id) && hasProgramFor(cat, food));
+};

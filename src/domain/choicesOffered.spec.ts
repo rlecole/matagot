@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Cat } from './cat';
-import { activityLevelsOffered, referenceWeightsOffered } from './choicesOffered';
+import type { Food } from './food';
+import { activityLevelsOffered, foodsOfferedToAdd, referenceWeightsOffered } from './choicesOffered';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 
@@ -80,5 +81,42 @@ describe('activityLevelsOffered', () => {
             },
         });
         expect(activityLevelsOffered(cat, [lowAndNormal, normalAtEleven])).toEqual(['low', 'normal']);
+    });
+});
+
+describe('foodsOfferedToAdd', () => {
+    const lowAtEleven = (id: string, kind: Food['kind']): Food =>
+        aFood({ id, kind, guide: { columns: 'activity', rows: [{ lb: 11, grams: { low: 50 } }] } });
+    const namedAtEleven = (id: string, kind: Food['kind']): Food =>
+        aFood({ id, kind, guide: { columns: ['Weight Loss'], rows: [{ lb: 11, grams: { 'Weight Loss': 200 } }] } });
+    const catalog = [
+        lowAtEleven('pellets-eaten', 'pellets'),
+        lowAtEleven('pellets-to-add', 'pellets'),
+        namedAtEleven('pellets-with-no-column', 'pellets'),
+        lowAtEleven('wet-eaten', 'wet'),
+        lowAtEleven('wet-to-add', 'wet'),
+        namedAtEleven('wet-with-a-column', 'wet'),
+        ELEVEN_AND_THIRTEEN,
+        aFood({
+            id: 'wet-at-thirteen',
+            kind: 'wet',
+            guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 9 } }] },
+        }),
+    ];
+    const cat = aCat({
+        referenceWeightLb: 11,
+        activityLevel: 'low',
+        pellets: [{ foodId: 'pellets-eaten', share: 100 }],
+        wetFoods: [{ foodId: 'wet-eaten', morningQuarterCans: 0, eveningQuarterCans: 0 }],
+    });
+    const idsOffered = (kind: Food['kind']): readonly string[] =>
+        foodsOfferedToAdd(cat, catalog, kind).map(({ id }) => id);
+
+    it('offers the Pellets with a Program for the Cat that it does not already eat', () => {
+        expect(idsOffered('pellets')).toEqual(['pellets-to-add', 'eleven-and-thirteen']);
+    });
+
+    it('offers the Wet foods with a Program for the Cat in one of their columns that it does not already eat', () => {
+        expect(idsOffered('wet')).toEqual(['wet-to-add', 'wet-with-a-column']);
     });
 });
