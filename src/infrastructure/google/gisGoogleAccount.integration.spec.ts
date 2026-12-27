@@ -19,8 +19,12 @@ describe('gisGoogleAccount', () => {
         expect(asked).toMatchObject([{ client_id: CLIENT_ID, scope: 'https://www.googleapis.com/auth/drive.file' }]);
     });
 
-    it.each([{ error: 'access_denied' }, { token: '' }])(
-        'rejects with an upstream problem when Google gives no token: %o',
+    it.each([
+        { error: 'access_denied' },
+        { token: '' },
+        { token: 'token-1', grantedScope: 'https://www.googleapis.com/auth/drive.appdata' },
+    ])(
+        "rejects with an upstream problem when Google gives no token, or none for the page's files: %o",
         async (answer) => {
             vi.stubGlobal('google', standInGoogle(answer).google);
 

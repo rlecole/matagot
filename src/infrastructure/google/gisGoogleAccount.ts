@@ -12,11 +12,13 @@ const NO_ACCESS = 'Google gave the page no access to its files. Try again, and a
 
 interface OAuth2 {
     initTokenClient: (config: Record<string, unknown>) => { requestAccessToken: () => void };
+    hasGrantedAllScopes: (response: unknown, ...scopes: string[]) => boolean;
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
-const isOAuth2 = (value: unknown): value is OAuth2 => isObject(value) && typeof value.initTokenClient === 'function';
+const isOAuth2 = (value: unknown): value is OAuth2 =>
+    isObject(value) && typeof value.initTokenClient === 'function' && typeof value.hasGrantedAllScopes === 'function';
 
 // Google's script, loaded by index.html, puts its library on the page as the `google` global.
 const oauth2OnThePage = (): OAuth2 | undefined => {
@@ -52,7 +54,8 @@ export const gisGoogleAccount = (clientId: string): GoogleAccount => ({
                 scope: DRIVE_FILES_OF_THE_PAGE,
                 callback: (response: unknown) => {
                     const token = tokenIn(response);
-                    if (token === undefined) {
+                    // The Owner may untick the scope in Google's window and still get a token.
+                    if (token === undefined || !oauth2.hasGrantedAllScopes(response, DRIVE_FILES_OF_THE_PAGE)) {
                         reject(new DomainError('upstream', NO_ACCESS));
                     } else {
                         resolve(token);

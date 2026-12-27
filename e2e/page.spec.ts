@@ -2,9 +2,12 @@ import { expect, test } from '@playwright/test';
 
 // Stands in for Google's sign-in script, so no journey reaches Google: its token client gives a token at once,
 // as when the Owner agrees in Google's window.
-const STAND_IN_GOOGLE = `window.google = { accounts: { oauth2: { initTokenClient: (config) => ({
-    requestAccessToken: () => config.callback({ access_token: 'token-1', expires_in: 3599 }),
-}) } } };`;
+const STAND_IN_GOOGLE = `window.google = { accounts: { oauth2: {
+    initTokenClient: (config) => ({
+        requestAccessToken: () => config.callback({ access_token: 'token-1', expires_in: 3599, scope: config.scope }),
+    }),
+    hasGrantedAllScopes: (response, ...scopes) => scopes.every((scope) => response.scope.split(' ').includes(scope)),
+} } };`;
 
 test.beforeEach(async ({ page }) => {
     await page.route('https://accounts.google.com/**', (route) =>
