@@ -1,20 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { DomainError } from './domainError';
-import type { Food, GuideRow } from './food';
+import type { GuideRow } from './food';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
+import { aFood } from './mocks/aFood';
 import { suggestedPortionSize } from './suggestedPortionSize';
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
 
 const aRow = (lb: number, grams: Record<string, number>): GuideRow => ({ lb, grams });
 
-const aFood = ({ id = 'a-food', rows }: { id?: string; rows: readonly GuideRow[] }): Food => ({
-    id,
-    name: 'A food',
-    kind: 'pellets',
-    guide: { columns: ['first', 'second'], rows },
-});
+const COLUMNS = ['first', 'second'];
 
 describe('suggestedPortionSize', () => {
     it('averages the foods read at the Measured weight against their Programs, rounded to a whole percent', () => {
@@ -45,7 +41,7 @@ describe('suggestedPortionSize', () => {
 
     it('reads the amount on a straight line between the two rows around it, in the column the Cat uses', () => {
         const rows = [aRow(10, { first: 100, second: 200 }), aRow(14, { first: 110, second: 291 })];
-        const catalog = [aFood({ rows })];
+        const catalog = [aFood({ guide: { columns: COLUMNS, rows } })];
         const cat = { referenceLb: 10, measuredLb: 12, foods: [{ id: 'a-food', column: 'second' }] };
 
         // Halfway between 200 g and 291 g is 245.5 g: 122.75% of 200 g.
@@ -57,7 +53,10 @@ describe('suggestedPortionSize', () => {
         const cat = { referenceLb: 10, measuredLb: 11, foods: [{ id: 'a-food', column: 'first' }] };
 
         // A quarter of the way from 200 g to 296 g is 224 g: 112% of 200 g.
-        expect(suggestedPortionSize(cat, [aFood({ rows })])).toEqual({ status: 'suggested', percent: 112 });
+        expect(suggestedPortionSize(cat, [aFood({ guide: { columns: COLUMNS, rows } })])).toEqual({
+            status: 'suggested',
+            percent: 112,
+        });
     });
 
     it('picks the rows around the Measured weight by weight, whatever their order in the guide', () => {
@@ -65,7 +64,10 @@ describe('suggestedPortionSize', () => {
         const cat = { referenceLb: 10, measuredLb: 12, foods: [{ id: 'a-food', column: 'first' }] };
 
         // Halfway between 200 g at 10 lb and 291 g at 14 lb is 245.5 g: 122.75% of 200 g.
-        expect(suggestedPortionSize(cat, [aFood({ rows })])).toEqual({ status: 'suggested', percent: 123 });
+        expect(suggestedPortionSize(cat, [aFood({ guide: { columns: COLUMNS, rows } })])).toEqual({
+            status: 'suggested',
+            percent: 123,
+        });
     });
 
     it('reports a weight below the lowest or above the highest row of any of its foods as beyond the guide', () => {
@@ -110,7 +112,7 @@ describe('suggestedPortionSize', () => {
         const cat = { referenceLb: 10, measuredLb: 11, foods: [{ id: 'another-food', column: 'first' }] };
         let failure: unknown;
         try {
-            suggestedPortionSize(cat, [aFood({ rows: [aRow(10, { first: 100 }), aRow(12, { first: 110 })] })]);
+            suggestedPortionSize(cat, [aFood()]);
         } catch (error: unknown) {
             failure = error;
         }
@@ -124,7 +126,7 @@ describe('suggestedPortionSize', () => {
         const failureFor = (rows: readonly GuideRow[], referenceLb: number): unknown => {
             const cat = { referenceLb, measuredLb: 11, foods: [{ id: 'a-food', column: 'first' }] };
             try {
-                suggestedPortionSize(cat, [aFood({ rows })]);
+                suggestedPortionSize(cat, [aFood({ guide: { columns: COLUMNS, rows } })]);
             } catch (error: unknown) {
                 return error;
             }
