@@ -52,6 +52,19 @@ describe('useTryOut', () => {
         expect(result.current.isTryOut).toBe(true);
     });
 
+    it('gives each Cat added in one try-out its own id', () => {
+        const { result } = renderTryOut();
+
+        act(() => {
+            result.current.handleAddCat();
+        });
+        act(() => {
+            result.current.handleAddCat();
+        });
+
+        expect(result.current.settingsFile.cats.map(({ id }) => id)).toEqual(['cat-a', 'cat-b', 'cat-1', 'cat-2']);
+    });
+
     it('shows the Cats without a removed one, as a try-out', () => {
         const { result } = renderTryOut();
 

@@ -53,7 +53,7 @@ const renderScreens = (store: SettingsStore = memorySettingsStore()) =>
                 <main aria-label={`Settings of ${cat.name}`}>
                     <p>
                         {cat.portionSize}% portion, {cat.morningShare}% in the morning,{' '}
-                        {cat.pellets.length + cat.wetFoods.length} foods
+                        {cat.pellets.length + cat.wetFoods.length} foods, reference weight {cat.referenceWeightLb} lb
                     </p>
                     {cat.wetFoods.map((wetFood) => (
                         <p key={wetFood.foodId}>{wetFood.eveningQuarterCans} quarter-Cans in the evening</p>
@@ -148,7 +148,7 @@ describe('Screens', () => {
         await userEvent.click(screen.getByRole('button', { name: '+ Add a cat' }));
 
         expect(screen.getByRole('main', { name: 'Settings of New cat' }).textContent).toContain(
-            '100% portion, 50% in the morning, 0 foods',
+            '100% portion, 50% in the morning, 0 foods, reference weight 11 lb',
         );
         expect(bar()).not.toBeNull();
     });
