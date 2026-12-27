@@ -24,7 +24,7 @@ const settingsGiven = (fields: Partial<SettingsScreenValues> = {}): SettingsScre
 const renderView = (settings: SettingsScreenValues, onBack = vi.fn()) =>
     render(
         <SettingsView
-            cat={aCat({ name: 'Cat A', referenceWeightLb: 11, activityLevel: 'low' })}
+            cat={aCat({ name: '', portionSize: 80, referenceWeightLb: 13, activityLevel: 'normal' })}
             settings={settings}
             onBack={onBack}
         />,
@@ -36,10 +36,10 @@ const optionsOf = (name: string) =>
         .map(({ textContent }) => textContent);
 
 describe('SettingsView', () => {
-    it('draws the two Meal tiles it is given', () => {
-        renderView(settingsGiven());
+    it('draws the heading and the two Meal tiles it is given', () => {
+        renderView(settingsGiven({ heading: 'Unnamed' }));
 
-        expect(screen.getByRole('heading', { level: 1, name: 'Cat A' })).toBeDefined();
+        expect(screen.getByRole('heading', { level: 1, name: 'Unnamed' })).toBeDefined();
         expect(screen.getAllByRole('region')).toHaveLength(2);
         expect(screen.queryByRole('alert')).toBeNull();
     });
@@ -49,6 +49,14 @@ describe('SettingsView', () => {
 
         expect(screen.getByRole('alert').textContent).toMatch(/Some Pellets/);
         expect(screen.queryByRole('region')).toBeNull();
+    });
+
+    it("shows the Cat's Portion size, Reference weight and Activity level", () => {
+        renderView(settingsGiven({ referenceWeights: [11, 13], activityLevels: ['low', 'normal'] }));
+
+        expect(screen.getByRole('group', { name: 'Portion size' }).textContent).toContain('80%');
+        expect(screen.getByRole('option', { name: '13 lb', selected: true })).toBeDefined();
+        expect(screen.getByRole('option', { name: 'normal', selected: true })).toBeDefined();
     });
 
     it('lists the Reference weights and Activity levels it is given', () => {
@@ -66,14 +74,14 @@ describe('SettingsView', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Lower the Portion size' }));
         await userEvent.click(screen.getByRole('button', { name: 'Raise the Portion size' }));
         await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'x');
-        await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Reference weight' }), '13 lb');
-        await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Activity level' }), 'normal');
+        await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Reference weight' }), '11 lb');
+        await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Activity level' }), 'low');
         await userEvent.click(screen.getByRole('button', { name: 'Back' }));
 
         expect(vi.mocked(settings.handleStepPortionSize).mock.calls).toEqual([['down'], ['up']]);
-        expect(settings.handleRename).toHaveBeenCalledWith('Cat Ax');
-        expect(settings.handleChooseReferenceWeight).toHaveBeenCalledWith('13');
-        expect(settings.handleChooseActivityLevel).toHaveBeenCalledWith('normal');
+        expect(settings.handleRename).toHaveBeenCalledWith('x');
+        expect(settings.handleChooseReferenceWeight).toHaveBeenCalledWith('11');
+        expect(settings.handleChooseActivityLevel).toHaveBeenCalledWith('low');
         expect(onBack).toHaveBeenCalledOnce();
     });
 
