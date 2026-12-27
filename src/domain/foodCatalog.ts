@@ -47,7 +47,7 @@ const parseGuide = (id: string, guide: unknown): FeedingGuide => {
     if (!Array.isArray(guide.rows)) {
         throw invalid(`${id} has a Feeding guide with no list of rows.`);
     }
-    const allowed = columns === 'activity' ? ACTIVITY_LEVELS : columns;
+    const allowed: readonly string[] = columns === 'activity' ? ACTIVITY_LEVELS : columns;
     return { columns, rows: guide.rows.map((row: unknown) => parseRow(id, allowed, row)) };
 };
 

@@ -1,4 +1,4 @@
-export const ACTIVITY_LEVELS: readonly string[] = ['low', 'normal', 'high'];
+export const ACTIVITY_LEVELS = ['low', 'normal', 'high'] as const;
 
 export interface GuideRow {
     readonly lb: number;
