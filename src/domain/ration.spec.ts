@@ -213,6 +213,8 @@ describe('ration', () => {
         expect(unknown).toBeInstanceOf(DomainError);
         expect(unknown).toHaveProperty('kind', 'invalid');
         expect(String(unknown)).toMatch(/gone/);
+        expect(pelletsAsWet).toBeInstanceOf(DomainError);
+        expect(pelletsAsWet).toHaveProperty('kind', 'invalid');
         expect(String(pelletsAsWet)).toMatch(/digestive-care/);
     });
 });
