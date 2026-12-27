@@ -103,12 +103,16 @@ describe('suggestedPortionSizeForFoods', () => {
         expect(suggestedPortionSizeForFoods(cat, CATALOG)).toEqual({ status: 'beyond-guide' });
     });
 
-    it('suggests nothing for a Cat with no Measured weight or no food', () => {
+    it('suggests nothing for a Cat with no Measured weight', () => {
         const unweighed = { referenceWeightLb: 11, foods: [{ id: 'digestive-care', column: 'low' }] };
-        const unfed = { referenceWeightLb: 11, measuredWeightLb: 12, foods: [] };
 
         expect(suggestedPortionSizeForFoods(unweighed, CATALOG)).toEqual({ status: 'none' });
-        expect(suggestedPortionSizeForFoods(unfed, CATALOG)).toEqual({ status: 'none' });
+    });
+
+    it('gives no food yet as the reason for no suggestion to a Cat with a Measured weight', () => {
+        const unfed = { referenceWeightLb: 11, measuredWeightLb: 12, foods: [] };
+
+        expect(suggestedPortionSizeForFoods(unfed, CATALOG)).toEqual({ status: 'unavailable', reason: 'no-food' });
     });
 
     it('fails, naming the food, when a food has no row at the Reference weight', () => {
@@ -171,17 +175,17 @@ describe('suggestedPortionSizeOf', () => {
         expect(suggestedPortionSizeOf(cat, CATALOG)).toEqual({ status: 'suggested', percent: 108 });
     });
 
-    it('suggests nothing for a Cat with a food that has no Program', () => {
+    it('gives a food with no Program as the reason for no suggestion', () => {
         const cat = catWeighing12Lb({ pellets: [{ foodId: 'a-missing-food', share: 100 }] });
 
-        expect(suggestedPortionSizeOf(cat, CATALOG)).toEqual({ status: 'none' });
+        expect(suggestedPortionSizeOf(cat, CATALOG)).toEqual({ status: 'unavailable', reason: 'no-program' });
     });
 
-    it('suggests nothing for a Cat with Pellets whose guide is not organised by Activity level', () => {
+    it('gives a food with no Program as the reason for Pellets whose guide is not organised by Activity level', () => {
         const catalog = [aFood({ id: 'a-food', guide: { columns: COLUMNS, rows: [aRow(12, { first: 50 })] } })];
         const cat = catWeighing12Lb({ pellets: [{ foodId: 'a-food', share: 100 }], wetFoods: [] });
 
-        expect(suggestedPortionSizeOf(cat, catalog)).toEqual({ status: 'none' });
+        expect(suggestedPortionSizeOf(cat, catalog)).toEqual({ status: 'unavailable', reason: 'no-program' });
     });
 
     it('lets an error that is not a refusal of the rules through', () => {
@@ -196,9 +200,17 @@ describe('suggestedPortionSizeOf', () => {
         expect(() => suggestedPortionSizeOf(cat, [food])).toThrow(RangeError);
     });
 
-    it('suggests nothing for a Cat with a Wet food whose guide column is not chosen yet', () => {
+    it('gives a Wet food whose guide column is not chosen yet as the reason for no suggestion', () => {
         const cat = catWeighing12Lb({ wetFoods: [aWetFood({ foodId: 'satiety-support' })] });
 
-        expect(suggestedPortionSizeOf(cat, CATALOG)).toEqual({ status: 'none' });
+        expect(suggestedPortionSizeOf(cat, CATALOG)).toEqual({ status: 'unavailable', reason: 'no-column' });
+    });
+
+    it('gives no reason to a Cat with no Measured weight, whatever its foods', () => {
+        const unchosen = aCat({ wetFoods: [aWetFood({ foodId: 'satiety-support' })] });
+        const missing = aCat({ pellets: [{ foodId: 'a-missing-food', share: 100 }] });
+
+        expect(suggestedPortionSizeOf(unchosen, CATALOG)).toEqual({ status: 'none' });
+        expect(suggestedPortionSizeOf(missing, CATALOG)).toEqual({ status: 'none' });
     });
 });

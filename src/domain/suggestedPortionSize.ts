@@ -11,9 +11,16 @@ interface SuggestionCat {
     readonly foods: readonly { readonly id: string; readonly column: string }[];
 }
 
+// Why a Cat with a Measured weight gets no suggestion, though its weight may be within the guide.
+export type NoSuggestionReason = 'no-food' | 'no-program' | 'no-column';
+
+type Unavailable = { readonly status: 'unavailable'; readonly reason: NoSuggestionReason };
+
 export type SuggestedPortionSize =
     | { readonly status: 'suggested'; readonly percent: number }
     | { readonly status: 'beyond-guide' }
+    | Unavailable
+    // No Measured weight is recorded.
     | { readonly status: 'none' };
 
 // Undefined outside the guide's rows: the page never extrapolates.
@@ -37,8 +44,11 @@ const gramsAt = ({ name, guide }: Food, column: string, lb: number): number | un
 
 export const suggestedPortionSizeForFoods = (cat: SuggestionCat, catalog: FoodCatalog): SuggestedPortionSize => {
     const { measuredWeightLb } = cat;
-    if (measuredWeightLb === undefined || cat.foods.length === 0) {
+    if (measuredWeightLb === undefined) {
         return { status: 'none' };
+    }
+    if (cat.foods.length === 0) {
+        return { status: 'unavailable', reason: 'no-food' };
     }
     const programs = cat.foods.map(({ id, column }) => {
         const food = foodIn(catalog, id);
@@ -56,16 +66,17 @@ export const suggestedPortionSizeForFoods = (cat: SuggestionCat, catalog: FoodCa
     return { status: 'suggested', percent: Math.round(average * 100) };
 };
 
-// A food in a guide not organised by Activity level needs a chosen column; with none, it has no Program.
-const suggestionFoodsOf = (cat: Cat, catalog: FoodCatalog): SuggestionCat['foods'] | undefined => {
+// A Wet food in a guide not organised by Activity level needs a chosen column. Pellets cannot choose one: in such
+// a guide they have no Program.
+const suggestionFoodsOf = (cat: Cat, catalog: FoodCatalog): SuggestionCat['foods'] | Unavailable => {
     const foods: { id: string; column: string }[] = [];
-    for (const { foodId, column: chosenColumn } of [
-        ...cat.pellets.map(({ foodId }) => ({ foodId, column: undefined })),
-        ...cat.wetFoods,
+    for (const { foodId, column: chosenColumn, isWetFood } of [
+        ...cat.pellets.map(({ foodId }) => ({ foodId, column: undefined, isWetFood: false })),
+        ...cat.wetFoods.map(({ foodId, column }) => ({ foodId, column, isWetFood: true })),
     ]) {
         const column = columnOf(cat, foodIn(catalog, foodId), chosenColumn);
         if (column === undefined) {
-            return undefined;
+            return { status: 'unavailable', reason: isWetFood ? 'no-column' : 'no-program' };
         }
         foods.push({ id: foodId, column });
     }
@@ -74,12 +85,15 @@ const suggestionFoodsOf = (cat: Cat, catalog: FoodCatalog): SuggestionCat['foods
 
 // A Cat with a food that has no Program already shows an error in place of its Ration: it gets no suggestion.
 export const suggestedPortionSizeOf = (cat: Cat, catalog: FoodCatalog): SuggestedPortionSize => {
+    if (cat.measuredWeightLb === undefined) {
+        return { status: 'none' };
+    }
     try {
         const foods = suggestionFoodsOf(cat, catalog);
-        return foods === undefined ? { status: 'none' } : suggestedPortionSizeForFoods({ ...cat, foods }, catalog);
+        return 'status' in foods ? foods : suggestedPortionSizeForFoods({ ...cat, foods }, catalog);
     } catch (error: unknown) {
         if (error instanceof DomainError) {
-            return { status: 'none' };
+            return { status: 'unavailable', reason: 'no-program' };
         }
         throw error;
     }
