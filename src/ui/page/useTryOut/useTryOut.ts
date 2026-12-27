@@ -52,6 +52,7 @@ export const useTryOut = (
 
     const handleCancel = () => {
         setTryOut(saved.settingsFile);
+        setProblem(undefined);
     };
 
     // Refused as changed elsewhere, the latest Settings replace the try-out, so the Owner redoes the change on

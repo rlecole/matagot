@@ -172,6 +172,17 @@ describe('useTryOut', () => {
         await expect(store.load()).resolves.toEqual({ kind: 'none' });
     });
 
+    it("drops the failed Save's problem with the try-out on Cancel", async () => {
+        const { result } = renderTryOut(memorySettingsStore({ failure: 'upstream', failingCall: 'save' }));
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
+        act(() => result.current.handleSave());
+        await settle();
+
+        act(() => result.current.handleCancel());
+
+        expect(result.current.problem).toBeUndefined();
+    });
+
     it('signs in again and saves the try-out kept after a failed Save', async () => {
         const store = memorySettingsStore({ failure: 'unauthenticated', failingCall: 'save', failures: 1 });
         const signInAgain = vi.fn(signedIn);
