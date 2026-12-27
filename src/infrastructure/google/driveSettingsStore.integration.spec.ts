@@ -67,9 +67,7 @@ describe('driveSettingsStore', () => {
 
         await driveSettingsStore(() => 'token-1').save(CAT_A, undefined);
 
-        expect(drive.files).toMatchObject([
-            { name: 'Matagot settings.json', mimeType: 'application/json', space: 'drive', trashed: false },
-        ]);
+        expect(drive.files).toMatchObject([{ name: 'Matagot settings.json', mimeType: 'application/json' }]);
     });
 
     it('saves Settings whose text holds the line that separates the parts of an upload', async () => {

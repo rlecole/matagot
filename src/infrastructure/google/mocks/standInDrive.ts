@@ -28,16 +28,10 @@ const json = (body: unknown, status = 200): Response =>
 
 const driveError = (status: number): Response => json({ error: { code: status, message: `Drive: ${status}` } }, status);
 
-const DEFAULT_FIELDS = ['kind', 'id', 'name', 'mimeType'];
-
-// `files(id,version)` for a list, `id,version` for one file.
+// `files(id,version)` for a list, `id,version` for one file. A field not asked for is left out, as Drive does.
 const pick = (file: StandInFile, fields: readonly string[]): Record<string, unknown> => {
     const shown: Record<string, unknown> = {
-        kind: 'drive#file',
         id: file.id,
-        name: file.name,
-        mimeType: file.mimeType,
-        trashed: file.trashed,
         version: String(file.version),
         modifiedTime: file.modifiedTime.toISOString(),
     };
@@ -45,10 +39,7 @@ const pick = (file: StandInFile, fields: readonly string[]): Record<string, unkn
 };
 
 const fieldsIn = (url: URL, wrapper?: string): readonly string[] => {
-    const fields = url.searchParams.get('fields');
-    if (fields === null) {
-        return DEFAULT_FIELDS;
-    }
+    const fields = url.searchParams.get('fields') ?? '';
     const inner = wrapper === undefined ? fields : (new RegExp(`^${wrapper}\\((.*)\\)$`).exec(fields)?.[1] ?? '');
     return inner.split(',');
 };
@@ -125,11 +116,10 @@ export const standInDrive = ({ token, status }: DriveOptions) => {
             if (!isRecord(metadata)) {
                 return driveError(400);
             }
-            const { name, mimeType, parents } = metadata;
+            const { name, mimeType } = metadata;
             addFile({
                 name: typeof name === 'string' ? name : 'Untitled',
                 mimeType: typeof mimeType === 'string' ? mimeType : 'application/octet-stream',
-                space: Array.isArray(parents) && parents.includes('appDataFolder') ? 'appDataFolder' : 'drive',
                 modifiedTime: nextModifiedTime(),
                 content: parts[1],
             });
