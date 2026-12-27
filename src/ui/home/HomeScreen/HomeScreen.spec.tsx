@@ -14,7 +14,9 @@ describe('HomeScreen', () => {
             aCat({ id: 'no-longer-fits', name: 'No longer fits', referenceWeightLb: 13, pellets: PELLETS }),
         ];
 
-        render(<HomeScreen today={new Date(2026, 0, 5)} cats={cats} catalog={CATALOG} />);
+        render(
+            <HomeScreen today={new Date(2026, 0, 5)} signInBy={new Date(2026, 6, 5)} cats={cats} catalog={CATALOG} />,
+        );
 
         const fits = screen.getByRole('article', { name: 'Fits' });
         const noLongerFits = screen.getByRole('article', { name: 'No longer fits' });
@@ -26,7 +28,9 @@ describe('HomeScreen', () => {
     it('gives each card the circle colour of its position', () => {
         const cats = [aCat({ id: 'first', name: 'First' }), aCat({ id: 'second', name: 'Second' })];
 
-        render(<HomeScreen today={new Date(2026, 0, 5)} cats={cats} catalog={CATALOG} />);
+        render(
+            <HomeScreen today={new Date(2026, 0, 5)} signInBy={new Date(2026, 6, 5)} cats={cats} catalog={CATALOG} />,
+        );
 
         const colours = screen.getAllByTestId('initial').map(({ style }) => style.background);
         expect(colours).toEqual(['hsl(18 62% 52%)', 'hsl(155 62% 52%)']);

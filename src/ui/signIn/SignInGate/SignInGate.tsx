@@ -1,13 +1,16 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import type { GoogleAccount } from '@/use-cases/signIn/googleAccount';
+import type { SignIn } from '@/domain/signIn';
 import { SignInScreen } from '../SignInScreen/SignInScreen';
+import { useSignIn } from '../useSignIn/useSignIn';
 
 interface Props {
-    home: ReactNode;
+    account: GoogleAccount;
+    home: (signIn: SignIn) => ReactNode;
 }
 
-export function SignInGate({ home }: Props) {
-    const [isSignedIn, setIsSignedIn] = useState(false);
-    const handleSignIn = () => setIsSignedIn(true);
+export function SignInGate({ account, home }: Props) {
+    const { current, problem, handleSignIn } = useSignIn(account);
 
-    return isSignedIn ? home : <SignInScreen onSignIn={handleSignIn} />;
+    return current === undefined ? <SignInScreen problem={problem} onSignIn={handleSignIn} /> : home(current);
 }
