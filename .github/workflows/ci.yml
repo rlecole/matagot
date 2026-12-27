@@ -1,8 +1,8 @@
 name: CI
 
 # The checks of the git hooks, run again where they cannot be skipped.
-# Make the check, mutation, secrets and audit jobs required in the branch protection of the main branch,
-# or a failure does not stop a merge.
+# Make the check, mutation, journeys, secrets and audit jobs required in the branch protection of the main branch,
+# or a failure does not stop a merge. Publishing to GitHub Pages also waits for all five.
 on:
   push:
     branches: [main]
