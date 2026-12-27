@@ -22,13 +22,13 @@ export interface StoreSetup {
     readonly files?: readonly StoredFile[];
     // Every call fails as when a new Sign-in is needed, or when the store cannot be reached.
     readonly failure?: 'unauthenticated' | 'upstream';
+    // Limits the failure to the first calls it applies to, as when the connection or the Sign-in comes back.
+    readonly failures?: number;
 }
 
 interface MemorySetup extends StoreSetup {
     // Limits the failure to saves, as when the network drops during a save and is back for the next load.
     readonly failingCall?: 'save';
-    // Limits the failure to the first calls it applies to, as when the connection or the Sign-in comes back.
-    readonly failures?: number;
     // Each save waits for it, as on a slow connection.
     readonly savesWaitFor?: Promise<void>;
 }

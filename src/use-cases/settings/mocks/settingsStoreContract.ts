@@ -171,5 +171,19 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
             await expectFailure(store.load(), failure);
             await expectFailure(store.save(CAT_B, undefined), failure);
         });
+
+        it.each(['unauthenticated', 'upstream'] as const)(
+            'answers again once a %s failure is over',
+            async (failure) => {
+                const store = storeWith({
+                    files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }],
+                    failure,
+                    failures: 1,
+                });
+
+                await expectFailure(store.load(), failure);
+                await expect(loaded(store)).resolves.toMatchObject({ settingsFile: CAT_A });
+            },
+        );
     });
 };

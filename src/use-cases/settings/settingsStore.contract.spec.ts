@@ -21,7 +21,7 @@ settingsStoreContract('memorySettingsStore', (setup) => {
     return { store, addFile: store.addFile };
 });
 
-settingsStoreContract('driveSettingsStore', ({ files = [], failure }) => {
+settingsStoreContract('driveSettingsStore', ({ files = [], failure, failures = Infinity }) => {
     const drive = standInDrive({ token: 'token-1' });
     const addFile: AddFile = ({ modifiedAt, content }) => {
         drive.addFile({
@@ -30,9 +30,19 @@ settingsStoreContract('driveSettingsStore', ({ files = [], failure }) => {
         });
     };
     files.forEach(addFile);
+    let failed = 0;
+    const isFailing = (kind: typeof failure): boolean => {
+        if (failure !== kind || failed >= failures) {
+            return false;
+        }
+        failed += 1;
+        return true;
+    };
     const cutOff = (): Promise<Response> => Promise.reject(new TypeError('Failed to fetch'));
-    vi.stubGlobal('fetch', failure === 'upstream' ? cutOff : drive.fetch);
+    vi.stubGlobal('fetch', (...request: Parameters<typeof drive.fetch>) =>
+        isFailing('upstream') ? cutOff() : drive.fetch(...request),
+    );
     // Drive answers an expired token as it answers a wrong one.
-    const store = driveSettingsStore(() => (failure === 'unauthenticated' ? 'expired-token' : 'token-1'));
+    const store = driveSettingsStore(() => (isFailing('unauthenticated') ? 'expired-token' : 'token-1'));
     return { store, addFile };
 });
