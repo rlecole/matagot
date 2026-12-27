@@ -57,6 +57,15 @@ const listedFileOf = (raw: unknown): DriveFile => {
     return { id: raw.id, revision: revisionOf(raw), modifiedAt };
 };
 
+const answerOf = async (response: Response): Promise<unknown> => {
+    try {
+        const answer: unknown = await response.json();
+        return answer;
+    } catch (error: unknown) {
+        throw error instanceof SyntaxError ? unexpectedAnswer() : error;
+    }
+};
+
 const filesOf = (raw: unknown): DriveFile[] => {
     if (!isRecord(raw) || !Array.isArray(raw.files)) {
         throw unexpectedAnswer();
@@ -101,7 +110,8 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
         return response;
     };
 
-    const findFiles = async (): Promise<DriveFile[]> => filesOf(await (await call(`${FILES}?${FIND_THE_FILE}`)).json());
+    const findFiles = async (): Promise<DriveFile[]> =>
+        filesOf(await answerOf(await call(`${FILES}?${FIND_THE_FILE}`)));
 
     const download = async ({ id, revision }: DriveFile): Promise<SettingsFile> =>
         readable(revision, await (await call(`${FILES}/${encodeURIComponent(id)}?alt=media`)).text());
@@ -153,7 +163,7 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
                 throw new DomainError('conflict', CHANGED_ELSEWHERE);
             }
             if (file === undefined) {
-                return revisionOf(await (await create(settingsFile)).json());
+                return revisionOf(await answerOf(await create(settingsFile)));
             }
             // A file that cannot be read is reported to the Owner, never written over.
             try {
@@ -161,7 +171,7 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
             } catch (error: unknown) {
                 throw error instanceof UnreadableSettingsFile ? new DomainError('conflict', CHANGED_ELSEWHERE) : error;
             }
-            return revisionOf(await (await replace(file, settingsFile)).json());
+            return revisionOf(await answerOf(await replace(file, settingsFile)));
         },
     };
 };

@@ -141,4 +141,23 @@ describe('driveSettingsStore', () => {
 
         await expect(store.save(CAT_B, revision)).rejects.toMatchObject({ kind: 'upstream' });
     });
+
+    it.each([
+        ['search', 'GET'],
+        ['first save', 'POST'],
+        ['later save', 'PATCH'],
+    ])('fails as upstream when Drive answers a %s with text that is not JSON', async (_call, method) => {
+        const drive = driveHolding();
+        const store = driveSettingsStore(() => 'token-1');
+        const revision = method === 'PATCH' ? await store.save(CAT_A, undefined) : undefined;
+        vi.stubGlobal('fetch', async (input: string, init?: RequestInit) =>
+            (init?.method ?? 'GET') === method && !input.includes('alt=media')
+                ? new Response('<html>Drive</html>', { status: 200 })
+                : drive.fetch(input, init),
+        );
+
+        await expect(method === 'GET' ? store.load() : store.save(CAT_B, revision)).rejects.toMatchObject({
+            kind: 'upstream',
+        });
+    });
 });
