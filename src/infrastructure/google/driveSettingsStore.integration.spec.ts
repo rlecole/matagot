@@ -7,6 +7,16 @@ import { standInDrive } from './mocks/standInDrive';
 const CAT_A = aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A' })] });
 const CAT_B = aSettingsFile({ cats: [aCat({ id: 'cat-b', name: 'Cat B' })] });
 
+// An answer whose body breaks off while it is read, as when the connection drops mid-answer.
+const brokenOff = (failure: Error): Response =>
+    new Response(
+        new ReadableStream({
+            start: (controller) => {
+                controller.error(failure);
+            },
+        }),
+    );
+
 const driveHolding = (...files: Parameters<ReturnType<typeof standInDrive>['addFile']>[0][]) => {
     const drive = standInDrive({ token: 'token-1' });
     files.forEach(drive.addFile);
@@ -169,5 +179,12 @@ describe('driveSettingsStore', () => {
         await expect(method === 'GET' ? store.load() : store.save(CAT_B, revision)).rejects.toMatchObject({
             kind: 'upstream',
         });
+    });
+
+    it('passes on unchanged a failure to read an answer that is not about its JSON', async () => {
+        const failure = new TypeError('The connection dropped');
+        vi.stubGlobal('fetch', async () => brokenOff(failure));
+
+        await expect(driveSettingsStore(() => 'token-1').load()).rejects.toBe(failure);
     });
 });
