@@ -6,7 +6,10 @@ test('the owner signs in and reaches the home screen with the date of the day', 
 
     await expect(page).toHaveTitle('Matagot');
     const icon = await page.locator('link[rel="icon"]').getAttribute('href');
-    expect((await page.request.get(icon ?? '')).status()).toBe(200);
+    expect(icon).not.toBeNull();
+    const iconResponse = await page.request.get(icon ?? '');
+    expect(iconResponse.status()).toBe(200);
+    expect(iconResponse.headers()['content-type']).toContain('image/svg+xml');
     await expect(page.getByRole('img', { name: 'Matagot' })).toBeVisible();
     await expect(page.getByRole('heading')).toHaveCount(0);
 
