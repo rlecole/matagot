@@ -49,19 +49,14 @@ describe('driveSettingsStore', () => {
         await expect(driveSettingsStore(() => 'token-1').load()).rejects.toMatchObject({ kind: 'invalid' });
     });
 
-    it('passes on a failure that is not about the content of the file', async () => {
-        driveHolding({ modifiedTime: new Date('2026-12-01'), content: '"held"' });
-        const { parse } = JSON;
-        const outOfMemory = new RangeError('Out of memory');
-        vi.spyOn(JSON, 'parse').mockImplementation((text: string) => {
-            if (text === '"held"') {
-                throw outOfMemory;
-            }
-            const parsed: unknown = parse(text);
-            return parsed;
-        });
+    it('passes on a failure to download the file that is not about its content', async () => {
+        const drive = driveHolding({ modifiedTime: new Date('2026-12-01'), content: JSON.stringify(CAT_A) });
+        const failure = new TypeError('The connection dropped');
+        vi.stubGlobal('fetch', async (input: string, init?: RequestInit) =>
+            input.includes('alt=media') ? brokenOff(failure) : drive.fetch(input, init),
+        );
 
-        await expect(driveSettingsStore(() => 'token-1').load()).rejects.toBe(outOfMemory);
+        await expect(driveSettingsStore(() => 'token-1').load()).rejects.toBe(failure);
     });
 
     it("creates the Settings file at the first save, visible in the Owner's Drive under its name", async () => {

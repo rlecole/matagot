@@ -76,9 +76,10 @@ const filesOf = (raw: unknown): DriveFile[] => {
 // Readable as text, so the file outlives the page.
 const textOf = (settingsFile: SettingsFile): string => `${JSON.stringify(settingsFile, null, 4)}\n`;
 
-const readable = (revision: string, text: string): SettingsFile => {
+// Only what the file holds makes it unreadable; a download that breaks off keeps its own error.
+const readable = async (revision: string, download: Response): Promise<SettingsFile> => {
     try {
-        return parseSettingsFile(JSON.parse(text));
+        return parseSettingsFile(JSON.parse(await download.text()));
     } catch (error: unknown) {
         const isUnreadable = error instanceof SyntaxError || (error instanceof DomainError && error.kind === 'invalid');
         throw isUnreadable ? new UnreadableSettingsFile(revision) : error;
@@ -114,7 +115,7 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
         filesOf(await answerOf(await call(`${FILES}?${FIND_THE_FILE}`)));
 
     const download = async ({ id, revision }: DriveFile): Promise<SettingsFile> =>
-        readable(revision, await (await call(`${FILES}/${encodeURIComponent(id)}?alt=media`)).text());
+        readable(revision, await call(`${FILES}/${encodeURIComponent(id)}?alt=media`));
 
     const create = async (settingsFile: SettingsFile): Promise<Response> => {
         const metadata = JSON.stringify({ name: SETTINGS_FILE_NAME, mimeType: 'application/json' });
