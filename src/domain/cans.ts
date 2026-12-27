@@ -4,7 +4,13 @@ import type { StepDirection } from './stepDirection';
 
 export const QUARTER_CANS_FIELD = { morning: 'morningQuarterCans', evening: 'eveningQuarterCans' } as const;
 
-export const stepCans = (cat: Cat, foodId: string, meal: Meal, direction: StepDirection): Cat => {
+export interface CanStep {
+    readonly foodId: string;
+    readonly meal: Meal;
+    readonly direction: StepDirection;
+}
+
+export const stepCans = (cat: Cat, { foodId, meal, direction }: CanStep): Cat => {
     const field = QUARTER_CANS_FIELD[meal];
     const step = direction === 'up' ? 1 : -1;
     return {

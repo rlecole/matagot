@@ -1,8 +1,7 @@
 import { type ReactNode, useState } from 'react';
+import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import type { FoodCatalog } from '@/domain/foodCatalog';
-import type { Meal } from '@/domain/servedAt';
-import type { StepDirection } from '@/domain/stepDirection';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 import type { SavedSettings } from '@/domain/settingsFile';
 import { Notice } from '../Notice/Notice';
@@ -13,7 +12,7 @@ import { useTryOut } from '../useTryOut/useTryOut';
 interface HomeProps {
     cats: readonly Cat[];
     openSettings: (catId: string) => void;
-    stepCans: (catId: string, foodId: string, meal: Meal, direction: StepDirection) => void;
+    stepCans: (catId: string, step: CanStep) => void;
     addCat: () => void;
 }
 

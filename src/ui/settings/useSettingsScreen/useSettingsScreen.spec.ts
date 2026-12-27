@@ -283,7 +283,7 @@ describe('useSettingsScreen', () => {
         const cat = aCat({ wetFoods: [WET, NAMED_WET] });
         const onChange = vi.fn();
 
-        settingsOf(cat, onChange).handleStepCans('named-wet', 'morning', 'up');
+        settingsOf(cat, onChange).handleStepCans({ foodId: 'named-wet', meal: 'morning', direction: 'up' });
 
         expect(onChange.mock.calls).toEqual([[{ ...cat, wetFoods: [WET, { ...NAMED_WET, morningQuarterCans: 1 }] }]]);
     });

@@ -1,15 +1,13 @@
 import { useState } from 'react';
-import { stepCans } from '@/domain/cans';
+import { type CanStep, stepCans } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { problemToShow } from '@/domain/domainError';
 import { catToAdd } from '@/domain/newCat';
-import type { Meal } from '@/domain/servedAt';
 import { addCat, changeCat, removeCat, type SavedSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
 import { isTryOut } from '@/domain/tryOut';
 import { SettingsConflict, saveSettings } from '@/use-cases/settings/saveSettings';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
-import type { StepDirection } from '@/domain/stepDirection';
 
 const UNEXPECTED = 'The Save failed. Try again.';
 
@@ -27,8 +25,8 @@ export const useTryOut = (
     const [isChangedElsewhere, setIsChangedElsewhere] = useState(false);
     const [isUnreadable, setIsUnreadable] = useState(false);
 
-    const handleStepCans = (catId: string, foodId: string, meal: Meal, direction: StepDirection) => {
-        setTryOut((shown) => changeCat(shown, catId, (cat) => stepCans(cat, foodId, meal, direction)));
+    const handleStepCans = (catId: string, step: CanStep) => {
+        setTryOut((shown) => changeCat(shown, catId, (cat) => stepCans(cat, step)));
     };
 
     const handleChange = (changed: Cat) => {

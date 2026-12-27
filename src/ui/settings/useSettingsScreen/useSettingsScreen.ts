@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { stepCans } from '@/domain/cans';
+import { type CanStep, stepCans } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import { activityLevelsOffered, foodsOfferedToAdd, referenceWeightsOffered } from '@/domain/choicesOffered';
 import { activityLevelOf, byActivityLevel, offeredOrNone, withCurrent } from '@/domain/choicesShown';
@@ -9,7 +9,6 @@ import { mealsServed, type MealsServed } from '@/domain/mealsServed';
 import { changeMeasuredWeight } from '@/domain/measuredWeight';
 import { type MorningShareEnds, morningShareEnds, morningShareOf } from '@/domain/morningShare';
 import { setPortionSize, stepPortionSize } from '@/domain/portionSize';
-import type { Meal } from '@/domain/servedAt';
 import { addOfferedPellets, type PelletsShown, pelletsShown, removePellets, stepShare } from '@/domain/shares';
 import type { StepDirection } from '@/domain/stepDirection';
 import { type SuggestedPortionSize, suggestedPortionSizeOf } from '@/domain/suggestedPortionSize';
@@ -42,7 +41,7 @@ export interface SettingsScreenValues {
     handleAddWetFood: (value: string) => void;
     handleRemoveWetFood: (foodId: string) => void;
     handleChooseColumn: (foodId: string, value: string) => void;
-    handleStepCans: (foodId: string, meal: Meal, direction: StepDirection) => void;
+    handleStepCans: (step: CanStep) => void;
 }
 
 // A change the rule refuses (a food not offered, a column the guide does not name) leaves the Cat as it is.
@@ -106,6 +105,6 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
         handleAddWetFood: (value) => changeUnlessRefused(onChange, addOfferedWetFood(cat, catalog, value)),
         handleRemoveWetFood: (foodId) => onChange(removeWetFood(cat, foodId)),
         handleChooseColumn: (foodId, value) => changeUnlessRefused(onChange, chooseColumn(cat, catalog, foodId, value)),
-        handleStepCans: (foodId, meal, direction) => onChange(stepCans(cat, foodId, meal, direction)),
+        handleStepCans: (step) => onChange(stepCans(cat, step)),
     };
 }

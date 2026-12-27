@@ -1,11 +1,10 @@
 import { useId } from 'react';
 import { canAmount } from '@/domain/canAmount';
+import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { mealsServed } from '@/domain/mealsServed';
 import { rationNotice, type RationNotice } from '@/domain/rationNotice';
-import type { Meal } from '@/domain/servedAt';
-import type { StepDirection } from '@/domain/stepDirection';
 import { CanSteppers } from '@/ui/common/CanSteppers/CanSteppers';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
 import { circleColour } from './circleColour';
@@ -16,7 +15,7 @@ interface Props {
     position: number;
     catalog: FoodCatalog;
     onEdit: () => void;
-    onStepCans: (foodId: string, meal: Meal, direction: StepDirection) => void;
+    onStepCans: (step: CanStep) => void;
 }
 
 interface RationNoticeLineProps {
@@ -91,7 +90,7 @@ function Body({ cat, catalog, onStepCans }: Omit<Props, 'position' | 'onEdit'>) 
                             </p>
                             <CanSteppers
                                 quarterCans={wetFood}
-                                onStep={(meal, direction) => onStepCans(wetFood.food.id, meal, direction)}
+                                onStep={(meal, direction) => onStepCans({ foodId: wetFood.food.id, meal, direction })}
                             />
                         </div>
                     ))}

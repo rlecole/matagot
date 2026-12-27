@@ -50,8 +50,8 @@ describe('WetFoodGroup', () => {
         await userEvent.click(within(other).getByRole('button', { name: 'Less in the evening' }));
 
         expect(on.onStepCans.mock.calls).toEqual([
-            ['by-activity', 'morning', 'up'],
-            ['named-columns', 'evening', 'down'],
+            [{ foodId: 'by-activity', meal: 'morning', direction: 'up' }],
+            [{ foodId: 'named-columns', meal: 'evening', direction: 'down' }],
         ]);
     });
 

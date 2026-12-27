@@ -1,7 +1,6 @@
+import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import type { FoodCatalog } from '@/domain/foodCatalog';
-import type { Meal } from '@/domain/servedAt';
-import type { StepDirection } from '@/domain/stepDirection';
 import markUrl from '@/ui/common/mark.svg';
 import { formatLongDate } from '@/ui/common/formatLongDate';
 import { CatCard } from '../CatCard/CatCard';
@@ -14,7 +13,7 @@ interface Props {
     cats: readonly Cat[];
     catalog: FoodCatalog;
     onEdit: (catId: string) => void;
-    onStepCans: (catId: string, foodId: string, meal: Meal, direction: StepDirection) => void;
+    onStepCans: (catId: string, step: CanStep) => void;
     onAddCat: () => void;
 }
 
@@ -35,7 +34,7 @@ export function HomeScreen({ today, signInBy, cats, catalog, onEdit, onStepCans,
                     position={position}
                     catalog={catalog}
                     onEdit={() => onEdit(cat.id)}
-                    onStepCans={(foodId, meal, direction) => onStepCans(cat.id, foodId, meal, direction)}
+                    onStepCans={(step) => onStepCans(cat.id, step)}
                 />
             ))}
             <button type="button" className={styles.add} onClick={onAddCat}>

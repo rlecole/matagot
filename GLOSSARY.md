@@ -30,6 +30,9 @@ _Avoid_: Mou, loaf, pâté
 **Can**:
 One tin of a **Wet food**, of the size set for that food (85 g for both foods in use today). A **Cat**'s amount at each **Meal** is counted in quarter-can steps, with no upper limit (none, a quarter, a half, three quarters, one, one and a quarter...).
 
+**Can step**:
+One quarter-**Can** more or less of one **Wet food** at one **Meal**, never below none.
+
 **Activity level**:
 Royal Canin's classification of a **Cat** as low, normal or high activity, which selects a column of a **Feeding guide** that is organised by activity. "Medium" in Royal Canin's product book means normal.
 

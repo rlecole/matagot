@@ -43,7 +43,9 @@ const renderScreens = (
                             <button
                                 key={`${cat.id}-${wetFood.foodId}`}
                                 type="button"
-                                onClick={() => stepCans(cat.id, wetFood.foodId, 'evening', 'up')}
+                                onClick={() =>
+                                    stepCans(cat.id, { foodId: wetFood.foodId, meal: 'evening', direction: 'up' })
+                                }
                             >
                                 {cat.name} eats {wetFood.eveningQuarterCans} quarter-Cans in the evening
                             </button>

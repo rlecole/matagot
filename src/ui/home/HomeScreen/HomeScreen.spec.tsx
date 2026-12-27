@@ -75,7 +75,7 @@ describe('HomeScreen', () => {
         await userEvent.click(within(catB).getByRole('button', { name: 'More in the morning' }));
 
         expect(onEdit.mock.calls).toEqual([['cat-b']]);
-        expect(onStepCans.mock.calls).toEqual([['cat-b', 'wet-food', 'morning', 'up']]);
+        expect(onStepCans.mock.calls).toEqual([['cat-b', { foodId: 'wet-food', meal: 'morning', direction: 'up' }]]);
     });
 
     it('reports a tap on + Add a cat', async () => {

@@ -81,9 +81,9 @@ describe('CatCard', () => {
         await userEvent.click(within(otherBlock).getByRole('button', { name: 'More in the evening' }));
 
         expect(onStepCans.mock.calls).toEqual([
-            ['wet-food', 'evening', 'down'],
-            ['wet-food', 'morning', 'up'],
-            ['other-wet-food', 'evening', 'up'],
+            [{ foodId: 'wet-food', meal: 'evening', direction: 'down' }],
+            [{ foodId: 'wet-food', meal: 'morning', direction: 'up' }],
+            [{ foodId: 'other-wet-food', meal: 'evening', direction: 'up' }],
         ]);
     });
 

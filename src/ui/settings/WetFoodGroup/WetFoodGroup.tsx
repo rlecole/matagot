@@ -1,7 +1,6 @@
 import { useId } from 'react';
+import type { CanStep } from '@/domain/cans';
 import type { Food } from '@/domain/food';
-import type { Meal } from '@/domain/servedAt';
-import type { StepDirection } from '@/domain/stepDirection';
 import type { WetFoodShown } from '@/domain/wetFoods';
 import { CanSteppers } from '@/ui/common/CanSteppers/CanSteppers';
 import { AddFood } from '../AddFood/AddFood';
@@ -15,7 +14,7 @@ interface Props {
     onAddWetFood: (value: string) => void;
     onRemoveWetFood: (foodId: string) => void;
     onChooseColumn: (foodId: string, value: string) => void;
-    onStepCans: (foodId: string, meal: Meal, direction: StepDirection) => void;
+    onStepCans: (step: CanStep) => void;
 }
 
 interface ColumnPickerProps {
@@ -73,7 +72,7 @@ export function WetFoodGroup({
                     </div>
                     <CanSteppers
                         quarterCans={wetFood}
-                        onStep={(meal, direction) => onStepCans(wetFood.foodId, meal, direction)}
+                        onStep={(meal, direction) => onStepCans({ foodId: wetFood.foodId, meal, direction })}
                     />
                     <ColumnPicker wetFood={wetFood} onChooseColumn={onChooseColumn} />
                 </div>

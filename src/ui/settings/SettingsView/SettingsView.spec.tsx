@@ -237,7 +237,7 @@ describe('SettingsView', () => {
         await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Add wet food' }), 'Other Wet');
 
         expect(settings.handleRemoveWetFood).toHaveBeenCalledWith('wet-1');
-        expect(settings.handleStepCans).toHaveBeenCalledWith('wet-1', 'evening', 'up');
+        expect(settings.handleStepCans).toHaveBeenCalledWith({ foodId: 'wet-1', meal: 'evening', direction: 'up' });
         expect(settings.handleChooseColumn).toHaveBeenCalledWith('wet-1', 'Post Weight-loss Maintenance');
         expect(settings.handleAddWetFood).toHaveBeenCalledWith('other-wet');
     });
