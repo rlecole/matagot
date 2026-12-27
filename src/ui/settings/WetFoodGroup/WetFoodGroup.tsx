@@ -34,9 +34,14 @@ function ColumnPicker({ wetFood, columns, onChooseColumn }: ColumnPickerProps) {
             <select
                 id={columnId}
                 className={styles.field}
-                value={wetFood.column}
+                value={wetFood.column ?? ''}
                 onChange={(event) => onChooseColumn(wetFood.foodId, event.target.value)}
             >
+                {wetFood.column === undefined && (
+                    <option value="" disabled>
+                        Choose a column
+                    </option>
+                )}
                 {columns.map((column) => (
                     <option key={column} value={column}>
                         {column}

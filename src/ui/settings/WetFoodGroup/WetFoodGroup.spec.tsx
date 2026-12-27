@@ -75,6 +75,18 @@ describe('WetFoodGroup', () => {
         expect(on.onChooseColumn.mock.calls).toEqual([['named-columns', 'Post Weight-loss Maintenance']]);
     });
 
+    it('shows no column chosen when the Wet food has none, so any column can be picked', async () => {
+        const on = handlers();
+        const { column, ...noColumn } = NAMED_COLUMNS;
+        renderGroup([noColumn], on);
+
+        const picker = screen.getByRole('combobox', { name: 'Guide column' });
+        expect(within(picker).getByRole('option', { selected: true })).toHaveProperty('value', '');
+        await userEvent.selectOptions(picker, column);
+
+        expect(on.onChooseColumn.mock.calls).toEqual([['named-columns', column]]);
+    });
+
     it('offers to add the Wet foods it is given and reports the one picked', async () => {
         const on = handlers();
         renderGroup([], on, [aFood({ id: 'one', name: 'One' }), aFood({ id: 'more', name: 'More' })]);

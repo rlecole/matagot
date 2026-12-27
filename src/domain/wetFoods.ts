@@ -42,13 +42,17 @@ export interface WetFoodShown extends WetFood {
     readonly columns?: readonly string[];
 }
 
-// A food that left the Food catalog goes by its identifier and offers no column.
+// A food that left the Food catalog goes by its identifier and offers no column. A column is shown as chosen only
+// when the guide names it: a Settings file may hold none, and a catalog change may drop the one held.
 export const wetFoodsShown = ({ wetFoods }: Cat, catalog: FoodCatalog): readonly WetFoodShown[] =>
-    wetFoods.map((wetFood) => {
+    wetFoods.map(({ column, ...wetFood }) => {
         const columns = catalog.find(({ id }) => id === wetFood.foodId)?.guide.columns;
         return {
             ...wetFood,
             name: foodNameIn(catalog, wetFood.foodId),
-            ...(typeof columns === 'object' && { columns }),
+            ...(typeof columns === 'object' && {
+                columns,
+                ...(column !== undefined && columns.includes(column) && { column }),
+            }),
         };
     });
