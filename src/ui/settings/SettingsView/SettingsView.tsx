@@ -1,6 +1,8 @@
 import { useId } from 'react';
 import type { Cat } from '@/domain/cat';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
+import { SettingsGroup } from '../SettingsGroup/SettingsGroup';
+import { Stepper } from '../Stepper/Stepper';
 import type { SettingsScreenValues } from '../useSettingsScreen/useSettingsScreen';
 import styles from './SettingsView.module.css';
 
@@ -46,89 +48,67 @@ export function SettingsView({ cat, settings, onBack }: Props) {
                     <MealTile meal="evening" served={meals.evening} isSmall />
                 </div>
             )}
-            <section>
-                <h2 className={styles.group}>Whole day</h2>
-                <div className={styles.rows}>
-                    <div className={styles.row}>
-                        <span>
-                            Portion size
-                            <br />
-                            <span id={hintId} className={styles.hint}>
-                                100% = Royal Canin&apos;s recommendation
-                            </span>
+            <SettingsGroup title="Whole day">
+                <div>
+                    <span>
+                        Portion size
+                        <br />
+                        <span id={hintId} className={styles.hint}>
+                            100% = Royal Canin&apos;s recommendation
                         </span>
-                        <span
-                            role="group"
-                            aria-label="Portion size"
-                            aria-describedby={hintId}
-                            className={styles.stepper}
-                        >
-                            <button
-                                type="button"
-                                className={styles.round}
-                                aria-label="Lower the Portion size"
-                                onClick={() => handleStepPortionSize('down')}
-                            >
-                                −
-                            </button>
-                            <output className={styles.value}>{cat.portionSize}%</output>
-                            <button
-                                type="button"
-                                className={styles.round}
-                                aria-label="Raise the Portion size"
-                                onClick={() => handleStepPortionSize('up')}
-                            >
-                                +
-                            </button>
-                        </span>
-                    </div>
+                    </span>
+                    <Stepper
+                        label="Portion size"
+                        value={`${cat.portionSize}%`}
+                        lowerLabel="Lower the Portion size"
+                        raiseLabel="Raise the Portion size"
+                        describedBy={hintId}
+                        onStep={handleStepPortionSize}
+                    />
                 </div>
-            </section>
-            <section>
-                <h2 className={styles.group}>The cat</h2>
-                <div className={styles.rows}>
-                    <div className={styles.row}>
-                        <label htmlFor={nameId}>Name</label>
-                        <input
-                            id={nameId}
-                            className={styles.field}
-                            type="text"
-                            value={cat.name}
-                            onChange={(event) => handleRename(event.target.value)}
-                        />
-                    </div>
-                    <div className={styles.row}>
-                        <label htmlFor={weightId}>Reference weight</label>
-                        <select
-                            id={weightId}
-                            className={styles.field}
-                            value={cat.referenceWeightLb}
-                            onChange={(event) => handleChooseReferenceWeight(event.target.value)}
-                        >
-                            {referenceWeights.map((lb) => (
-                                <option key={lb} value={lb}>
-                                    {lb} lb
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className={styles.row}>
-                        <label htmlFor={activityId}>Activity level</label>
-                        <select
-                            id={activityId}
-                            className={styles.field}
-                            value={cat.activityLevel}
-                            onChange={(event) => handleChooseActivityLevel(event.target.value)}
-                        >
-                            {activityLevels.map((level) => (
-                                <option key={level} value={level}>
-                                    {level}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
+            </SettingsGroup>
+            <SettingsGroup title="The cat">
+                <div>
+                    <label htmlFor={nameId}>Name</label>
+                    <input
+                        id={nameId}
+                        className={styles.field}
+                        type="text"
+                        value={cat.name}
+                        onChange={(event) => handleRename(event.target.value)}
+                    />
                 </div>
-            </section>
+                <div>
+                    <label htmlFor={weightId}>Reference weight</label>
+                    <select
+                        id={weightId}
+                        className={styles.field}
+                        value={cat.referenceWeightLb}
+                        onChange={(event) => handleChooseReferenceWeight(event.target.value)}
+                    >
+                        {referenceWeights.map((lb) => (
+                            <option key={lb} value={lb}>
+                                {lb} lb
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div>
+                    <label htmlFor={activityId}>Activity level</label>
+                    <select
+                        id={activityId}
+                        className={styles.field}
+                        value={cat.activityLevel}
+                        onChange={(event) => handleChooseActivityLevel(event.target.value)}
+                    >
+                        {activityLevels.map((level) => (
+                            <option key={level} value={level}>
+                                {level}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+            </SettingsGroup>
         </main>
     );
 }
