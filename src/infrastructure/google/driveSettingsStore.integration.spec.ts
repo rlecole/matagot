@@ -115,10 +115,22 @@ describe('driveSettingsStore', () => {
     });
 
     it("asks for a new Sign-in when Drive answers 403, as when the Owner withdrew the page's access", async () => {
-        vi.stubGlobal('fetch', standInDrive({ token: 'token-1', status: 403 }).fetch);
+        vi.stubGlobal(
+            'fetch',
+            standInDrive({ token: 'token-1', status: 403, reason: 'insufficientPermissions' }).fetch,
+        );
 
         await expect(driveSettingsStore(() => 'token-1').load()).rejects.toMatchObject({ kind: 'unauthenticated' });
     });
+
+    it.each(['rateLimitExceeded', 'userRateLimitExceeded'])(
+        'fails as upstream, with no new Sign-in, when Drive answers 403 for %s',
+        async (reason) => {
+            vi.stubGlobal('fetch', standInDrive({ token: 'token-1', status: 403, reason }).fetch);
+
+            await expect(driveSettingsStore(() => 'token-1').load()).rejects.toMatchObject({ kind: 'upstream' });
+        },
+    );
 
     it('fails as upstream, keeping the failed request as the cause, when Drive cannot be reached', async () => {
         const failure = new TypeError('Failed to fetch');

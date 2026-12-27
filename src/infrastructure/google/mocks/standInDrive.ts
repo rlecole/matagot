@@ -19,14 +19,16 @@ type NewFile = Partial<StandInFile> & Pick<StandInFile, 'modifiedTime' | 'conten
 
 interface DriveOptions {
     readonly token: string;
-    // Every call gets this status, as when Drive is down or refuses the page.
+    // Every call gets this status, as when Drive is down or refuses the page, with this reason in its errors.
     readonly status?: number;
+    readonly reason?: string;
 }
 
 const json = (body: unknown, status = 200): Response =>
     new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
-const driveError = (status: number): Response => json({ error: { code: status, message: `Drive: ${status}` } }, status);
+const driveError = (status: number, reason = 'badRequest'): Response =>
+    json({ error: { code: status, message: `Drive: ${status}`, errors: [{ domain: 'global', reason }] } }, status);
 
 // `files(id,version)` for a list, `id,version` for one file. A field not asked for is left out, as Drive does.
 const pick = (file: StandInFile, fields: readonly string[]): Record<string, unknown> => {
@@ -68,7 +70,7 @@ const partsOf = (contentType: string, body: string): string[] | undefined => {
         .map((part) => part.slice(part.indexOf('\r\n\r\n') + 4).replace(/\r\n$/, ''));
 };
 
-export const standInDrive = ({ token, status }: DriveOptions) => {
+export const standInDrive = ({ token, status, reason }: DriveOptions) => {
     const files: StandInFile[] = [];
     const addFile = (file: NewFile): void => {
         files.push({
@@ -139,7 +141,7 @@ export const standInDrive = ({ token, status }: DriveOptions) => {
             return driveError(401);
         }
         if (status !== undefined) {
-            return driveError(status);
+            return driveError(status, reason);
         }
         return answer(request.method, new URL(request.url), request.headers, await request.text());
     };

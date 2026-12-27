@@ -97,6 +97,24 @@ const readable = async (revision: string, download: Response): Promise<SettingsF
     }
 };
 
+const RATE_LIMITS = ['rateLimitExceeded', 'userRateLimitExceeded'];
+
+// Drive's error answer lists its reasons as `error.errors[].reason`; an answer of another shape gives none.
+const reasonsOf = (body: string): string[] => {
+    let answer: unknown;
+    try {
+        answer = JSON.parse(body);
+    } catch {
+        return [];
+    }
+    const errors = isRecord(answer) && isRecord(answer.error) ? answer.error.errors : undefined;
+    return Array.isArray(errors)
+        ? errors.flatMap((error: unknown) =>
+              isRecord(error) && typeof error.reason === 'string' ? [error.reason] : [],
+          )
+        : [];
+};
+
 // Finds the Settings file in the Owner's Drive on the token of the current Sign-in, which lives in memory only.
 export const driveSettingsStore = (accessToken: () => string | undefined): SettingsStore => {
     const call = async (url: string, init: RequestInit = {}): Promise<Response> => {
@@ -112,9 +130,12 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
         } catch (error: unknown) {
             throw new DomainError('upstream', UNREACHABLE, { cause: error });
         }
-        // Drive answers 401 to an expired token and 403 once the Owner withdrew the page's access:
-        // only a new Sign-in gives a token that works.
-        if (response.status === 401 || response.status === 403) {
+        // Drive answers 401 to an expired token and 403 once the Owner withdrew the page's access: only a new
+        // Sign-in gives a token that works. A 403 for a rate limit passes with time, so it is no Sign-in matter.
+        const isRateLimit =
+            response.status === 403 &&
+            (await bodyOf(response).then(reasonsOf)).some((reason) => RATE_LIMITS.includes(reason));
+        if (response.status === 401 || (response.status === 403 && !isRateLimit)) {
             throw new DomainError('unauthenticated', SIGN_IN_AGAIN);
         }
         if (!response.ok) {
