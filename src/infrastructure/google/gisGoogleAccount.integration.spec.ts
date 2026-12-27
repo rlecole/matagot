@@ -19,11 +19,14 @@ describe('gisGoogleAccount', () => {
         expect(asked).toMatchObject([{ client_id: CLIENT_ID, scope: 'https://www.googleapis.com/auth/drive.file' }]);
     });
 
-    it('rejects with an upstream problem when Google gives no token', async () => {
-        vi.stubGlobal('google', standInGoogle({ error: 'access_denied' }).google);
+    it.each([{ error: 'access_denied' }, { token: '' }])(
+        'rejects with an upstream problem when Google gives no token: %o',
+        async (answer) => {
+            vi.stubGlobal('google', standInGoogle(answer).google);
 
-        await expect(gisGoogleAccount(CLIENT_ID).requestAccess()).rejects.toMatchObject({ kind: 'upstream' });
-    });
+            await expect(gisGoogleAccount(CLIENT_ID).requestAccess()).rejects.toMatchObject({ kind: 'upstream' });
+        },
+    );
 
     it("rejects with an upstream problem when Google's script has not put its library on the page", async () => {
         vi.stubGlobal('google', { accounts: {} });
@@ -34,7 +37,7 @@ describe('gisGoogleAccount', () => {
         await expect(access).rejects.toMatchObject({ kind: 'upstream' });
     });
 
-    it('tells a blocked window apart from a closed one, so the Owner knows what to do', async () => {
+    it('tells a blocked, a closed and any other window problem apart, so the Owner knows what to do', async () => {
         const problemWhen = async (windowProblem: string) => {
             vi.stubGlobal('google', standInGoogle({ windowProblem }).google);
             const problem: unknown = await gisGoogleAccount(CLIENT_ID)
@@ -45,9 +48,11 @@ describe('gisGoogleAccount', () => {
 
         const closed = await problemWhen('popup_closed');
         const blocked = await problemWhen('popup_failed_to_open');
+        const other = await problemWhen('unknown');
 
         expect(closed).toBeTypeOf('string');
         expect(blocked).toBeTypeOf('string');
-        expect(blocked).not.toBe(closed);
+        expect(other).toBeTypeOf('string');
+        expect(new Set([closed, blocked, other]).size).toBe(3);
     });
 });
