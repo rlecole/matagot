@@ -68,10 +68,14 @@ const wholeOf = (value: unknown, what: string, least = -Infinity, most = Infinit
     return whole;
 };
 
-const oneDecimalOf = (value: unknown, what: string): number => {
+// The same weights the Measured weight field takes.
+const measuredWeightOf = (value: unknown, what: string): number => {
     const lb = numberOf(value, what);
     if (Number(lb.toFixed(1)) !== lb) {
         throw invalid(`${what} has more than one decimal.`);
+    }
+    if (lb <= 0) {
+        throw invalid(`${what} is not above 0 lb.`);
     }
     return lb;
 };
@@ -127,7 +131,7 @@ const parseCat = (raw: unknown): Cat => {
     };
     return fields.measuredWeightLb === undefined
         ? cat
-        : { ...cat, measuredWeightLb: oneDecimalOf(fields.measuredWeightLb, `the Measured weight of ${id}`) };
+        : { ...cat, measuredWeightLb: measuredWeightOf(fields.measuredWeightLb, `the Measured weight of ${id}`) };
 };
 
 // The file comes from the Owner's Drive, where anything may have changed it: it is checked whole.
