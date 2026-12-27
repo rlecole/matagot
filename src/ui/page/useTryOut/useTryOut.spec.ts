@@ -8,8 +8,8 @@ import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { memorySettingsStore } from '@/use-cases/settings/mocks/memorySettingsStore';
 import { useTryOut } from './useTryOut';
 
-const eatingCans = (id: string, eveningQuarterCans: number): Cat =>
-    aCat({ id, wetFoods: [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans }] });
+const eatingCans = (id: string, eveningQuarterCans: number, fields: Partial<Cat> = {}): Cat =>
+    aCat({ id, wetFoods: [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans }], ...fields });
 const SAVED = aSettingsFile({ cats: [eatingCans('cat-a', 2), eatingCans('cat-b', 2)] });
 
 const CATALOG = [aFood({ guide: { columns: 'activity', rows: [{ lb: 9, grams: { low: 40 } }] } })];
@@ -36,10 +36,10 @@ describe('useTryOut', () => {
     it('shows a Cat changed on its settings screen at once, in its place', () => {
         const { result } = renderTryOut();
 
-        act(() => result.current.handleChange({ ...eatingCans('cat-b', 2), portionSize: 81 }));
+        act(() => result.current.handleChange(eatingCans('cat-b', 2, { portionSize: 81 })));
 
         expect(result.current.settingsFile).toEqual(
-            aSettingsFile({ cats: [eatingCans('cat-a', 2), { ...eatingCans('cat-b', 2), portionSize: 81 }] }),
+            aSettingsFile({ cats: [eatingCans('cat-a', 2), eatingCans('cat-b', 2, { portionSize: 81 })] }),
         );
         expect(result.current.isTryOut).toBe(true);
     });
