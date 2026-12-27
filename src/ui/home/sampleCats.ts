@@ -1,6 +1,5 @@
 import type { Cat } from '@/domain/cat';
 
-// Stand-ins for the Settings the page will read from Drive, set to give today's Rations.
 export const SAMPLE_CATS: readonly Cat[] = [
     {
         id: 'cat-a',
