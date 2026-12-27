@@ -53,7 +53,7 @@ _Avoid_: Stats, food list
 Everything chosen for a **Cat**: its **Reference weight**, **Measured weight** (if recorded), **Activity level**, **Portion size**, **Morning share**, its foods with their **Shares**, and for each **Wet food** the number of **Cans** at each **Meal**. Kept apart from the **Food catalog**.
 
 **Settings file**:
-The one file in the **Owner**'s Google Drive that holds the **Settings** of every **Cat**, in the order the **Cats** are shown, with the version of its format. Kept as readable text, so it outlives the page.
+The file in the **Owner**'s Google Drive that holds the **Settings** of every **Cat**, in the order the **Cats** are shown, with the version of its format. Kept as readable text, so it outlives the page. When several exist, the most recently modified one is used and the **Owner** is told.
 _Avoid_: Config, save file
 
 **Ration**:
