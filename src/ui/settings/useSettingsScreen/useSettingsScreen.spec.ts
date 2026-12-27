@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Cat } from '@/domain/cat';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
+import { aWetFood } from '@/domain/mocks/aWetFood';
 import { useSettingsScreen } from './useSettingsScreen';
 
 const CATALOG = [
@@ -37,8 +38,8 @@ const TWO_PELLETS = [
     { foodId: 'other-pellets', share: 30 },
 ];
 
-const WET = { foodId: 'wet', morningQuarterCans: 1, eveningQuarterCans: 2 };
-const NAMED_WET = { foodId: 'named-wet', column: 'Weight Loss', morningQuarterCans: 0, eveningQuarterCans: 4 };
+const WET = aWetFood({ foodId: 'wet' });
+const NAMED_WET = aWetFood({ foodId: 'named-wet', column: 'Weight Loss' });
 
 const settingsOf = (cat: Cat, onChange: (cat: Cat) => void = vi.fn()) =>
     renderHook(() => useSettingsScreen(cat, CATALOG, onChange)).result.current;

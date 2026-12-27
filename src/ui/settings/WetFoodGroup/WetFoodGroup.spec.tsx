@@ -2,20 +2,20 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { aFood } from '@/domain/mocks/aFood';
+import { aWetFoodShown } from '@/domain/mocks/aWetFoodShown';
 import type { WetFoodShown } from '@/domain/wetFoods';
 import { WetFoodGroup } from './WetFoodGroup';
 
 // The hook's spec owns which Wet foods, columns and foods to add show; this spec checks that the group draws them.
 
-const BY_ACTIVITY = { foodId: 'by-activity', name: 'By Activity', morningQuarterCans: 1, eveningQuarterCans: 6 };
-const NAMED_COLUMNS = {
-    foodId: 'named-columns',
-    name: 'Named Columns',
-    column: 'Weight Loss',
-    columns: ['Weight Loss', 'Post Weight-loss Maintenance'],
-    morningQuarterCans: 0,
-    eveningQuarterCans: 4,
-};
+const BY_ACTIVITY = aWetFoodShown({
+    foodId: 'by-activity',
+    name: 'By Activity',
+    morningQuarterCans: 1,
+    eveningQuarterCans: 6,
+});
+const COLUMNS = ['Weight Loss', 'Post Weight-loss Maintenance'];
+const NAMED_COLUMNS = aWetFoodShown({ foodId: 'named-columns', name: 'Named Columns', columns: COLUMNS });
 
 const handlers = () => ({
     onAddWetFood: vi.fn(),
@@ -57,7 +57,13 @@ describe('WetFoodGroup', () => {
 
     it("shows a guide column picker with the guide's own columns only for a food that gives them", async () => {
         const on = handlers();
-        renderGroup([BY_ACTIVITY, NAMED_COLUMNS], on);
+        const chosen = aWetFoodShown({
+            foodId: 'named-columns',
+            name: 'Named Columns',
+            columns: COLUMNS,
+            column: 'Weight Loss',
+        });
+        renderGroup([BY_ACTIVITY, chosen], on);
 
         const picker = within(screen.getByRole('group', { name: 'Named Columns' })).getByRole('combobox', {
             name: 'Guide column',
@@ -77,27 +83,25 @@ describe('WetFoodGroup', () => {
 
     it('shows no column chosen when the Wet food has none, so any column can be picked', async () => {
         const on = handlers();
-        const { column, ...noColumn } = NAMED_COLUMNS;
-        renderGroup([noColumn], on);
+        renderGroup([NAMED_COLUMNS], on);
 
         const picker = screen.getByRole('combobox', { name: 'Guide column' });
         expect(within(picker).getByRole('option', { selected: true })).toHaveProperty('value', '');
-        await userEvent.selectOptions(picker, column);
+        await userEvent.selectOptions(picker, 'Weight Loss');
 
-        expect(on.onChooseColumn.mock.calls).toEqual([['named-columns', column]]);
+        expect(on.onChooseColumn.mock.calls).toEqual([['named-columns', 'Weight Loss']]);
     });
 
     it('shows a column the guide no longer names as selected but not pickable, any column offered', async () => {
         const on = handlers();
-        const { column, ...noColumn } = NAMED_COLUMNS;
-        renderGroup([{ ...noColumn, columnNoLongerNamed: 'Senior' }], on);
+        renderGroup([aWetFoodShown({ foodId: 'named-columns', columns: COLUMNS, columnNoLongerNamed: 'Senior' })], on);
 
         const picker = screen.getByRole('combobox', { name: 'Guide column' });
         const held = within(picker).getByRole('option', { selected: true });
         expect(held).toMatchObject({ textContent: 'Senior', disabled: true });
-        await userEvent.selectOptions(picker, column);
+        await userEvent.selectOptions(picker, 'Weight Loss');
 
-        expect(on.onChooseColumn.mock.calls).toEqual([['named-columns', column]]);
+        expect(on.onChooseColumn.mock.calls).toEqual([['named-columns', 'Weight Loss']]);
     });
 
     it('offers to add the Wet foods it is given and reports the one picked', async () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
+import { aWetFood } from './mocks/aWetFood';
 import { addOfferedWetFood, chooseColumn, removeWetFood, wetFoodsShown } from './wetFoods';
 
 const BY_ACTIVITY = aFood({ id: 'by-activity', name: 'By Activity', kind: 'wet' });
@@ -23,7 +24,7 @@ const CATALOG = [
     aFood({ id: 'pellets' }),
 ];
 
-const EATEN = { foodId: 'eaten', morningQuarterCans: 1, eveningQuarterCans: 2 };
+const EATEN = aWetFood({ foodId: 'eaten', morningQuarterCans: 1, eveningQuarterCans: 2 });
 
 describe('addOfferedWetFood', () => {
     it('adds a Wet food offered to the Cat at no Can in the morning and none in the evening', () => {
@@ -52,7 +53,7 @@ describe('addOfferedWetFood', () => {
     });
 
     it('adds nothing for a food not offered: eaten already, with no Program, Pellets or unknown', () => {
-        const cat = aCat({ wetFoods: [{ ...EATEN, foodId: 'by-activity' }] });
+        const cat = aCat({ wetFoods: [aWetFood({ foodId: 'by-activity' })] });
         for (const foodId of ['by-activity', 'heavier', 'pellets', 'gone']) {
             expect(addOfferedWetFood(cat, CATALOG, foodId)).toBeUndefined();
         }
@@ -61,7 +62,7 @@ describe('addOfferedWetFood', () => {
 
 describe('removeWetFood', () => {
     it('removes one Wet food and keeps the others', () => {
-        const kept = { foodId: 'kept', morningQuarterCans: 0, eveningQuarterCans: 4 };
+        const kept = aWetFood({ foodId: 'kept' });
         expect(removeWetFood(aCat({ wetFoods: [EATEN, kept] }), 'eaten').wetFoods).toEqual([kept]);
     });
 });
@@ -70,12 +71,12 @@ describe('chooseColumn', () => {
     const eatingNamed = aCat({
         wetFoods: [
             EATEN,
-            {
+            aWetFood({
                 foodId: 'named-columns',
                 column: 'Post Weight-loss Maintenance',
                 morningQuarterCans: 1,
                 eveningQuarterCans: 3,
-            },
+            }),
         ],
     });
 
@@ -87,7 +88,7 @@ describe('chooseColumn', () => {
     });
 
     it("refuses a column the food's guide does not name, and any column for a guide by activity", () => {
-        const eatingByActivity = aCat({ wetFoods: [{ ...EATEN, foodId: 'by-activity' }] });
+        const eatingByActivity = aCat({ wetFoods: [aWetFood({ foodId: 'by-activity' })] });
         expect(chooseColumn(eatingNamed, CATALOG, 'named-columns', 'Senior')).toBeUndefined();
         expect(chooseColumn(eatingByActivity, CATALOG, 'by-activity', 'low')).toBeUndefined();
         expect(chooseColumn(eatingNamed, CATALOG, 'gone', 'Senior Care')).toBeUndefined();
@@ -98,8 +99,8 @@ describe('wetFoodsShown', () => {
     it("shows each Wet food by name with its Cans, and the guide's columns when it is not by activity", () => {
         const cat = aCat({
             wetFoods: [
-                { foodId: 'by-activity', morningQuarterCans: 2, eveningQuarterCans: 0 },
-                { foodId: 'named-columns', column: 'Senior Care', morningQuarterCans: 0, eveningQuarterCans: 1 },
+                aWetFood({ foodId: 'by-activity', morningQuarterCans: 2 }),
+                aWetFood({ foodId: 'named-columns', column: 'Senior Care', eveningQuarterCans: 1 }),
             ],
         });
         expect(wetFoodsShown(cat, CATALOG)).toEqual([
@@ -116,30 +117,30 @@ describe('wetFoodsShown', () => {
     });
 
     it('shows no column chosen when the Wet food has none', () => {
-        const [shown] = wetFoodsShown(aCat({ wetFoods: [{ ...EATEN, foodId: 'named-columns' }] }), CATALOG);
+        const [shown] = wetFoodsShown(aCat({ wetFoods: [aWetFood({ foodId: 'named-columns' })] }), CATALOG);
         expect(shown).not.toHaveProperty('column');
         expect(shown).not.toHaveProperty('columnNoLongerNamed');
     });
 
     it('shows a column its guide no longer names apart from a column chosen', () => {
-        const cat = aCat({ wetFoods: [{ ...EATEN, foodId: 'named-columns', column: 'Senior' }] });
+        const cat = aCat({ wetFoods: [aWetFood({ foodId: 'named-columns', column: 'Senior' })] });
         const [shown] = wetFoodsShown(cat, CATALOG);
         expect(shown).not.toHaveProperty('column');
         expect(shown).toHaveProperty('columnNoLongerNamed', 'Senior');
     });
 
     it('shows a food that left the Food catalog by its identifier, with no columns', () => {
-        expect(wetFoodsShown(aCat({ wetFoods: [{ ...EATEN, foodId: 'gone' }] }), CATALOG)).toEqual([
-            { foodId: 'gone', name: 'gone', morningQuarterCans: 1, eveningQuarterCans: 2 },
-        ]);
+        expect(
+            wetFoodsShown(
+                aCat({ wetFoods: [aWetFood({ foodId: 'gone', morningQuarterCans: 1, eveningQuarterCans: 2 })] }),
+                CATALOG,
+            ),
+        ).toEqual([{ foodId: 'gone', name: 'gone', morningQuarterCans: 1, eveningQuarterCans: 2 }]);
     });
 
     it('gives no columns at all for a food that left the Food catalog or whose guide is by activity', () => {
         const cat = aCat({
-            wetFoods: [
-                { ...EATEN, foodId: 'gone' },
-                { ...EATEN, foodId: 'by-activity' },
-            ],
+            wetFoods: [aWetFood({ foodId: 'gone' }), aWetFood({ foodId: 'by-activity' })],
         });
         for (const shown of wetFoodsShown(cat, CATALOG)) {
             expect(shown).not.toHaveProperty('columns');

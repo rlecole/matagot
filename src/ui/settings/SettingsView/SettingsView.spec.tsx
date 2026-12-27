@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
+import { aWetFoodShown } from '@/domain/mocks/aWetFoodShown';
 import { NoProgram } from '@/domain/noProgram';
 import type { SettingsScreenValues } from '../useSettingsScreen/useSettingsScreen';
 import { SettingsView } from './SettingsView';
@@ -150,14 +151,12 @@ describe('SettingsView', () => {
     it('passes the Wet food group the Wet foods and foods to add given, and the matching handlers', async () => {
         const settings = settingsGiven({
             wetFoods: [
-                {
+                aWetFoodShown({
                     foodId: 'wet-1',
                     name: 'Wet 1',
                     column: 'Weight Loss',
                     columns: ['Weight Loss', 'Post Weight-loss Maintenance'],
-                    morningQuarterCans: 0,
-                    eveningQuarterCans: 2,
-                },
+                }),
             ],
             wetFoodsToAdd: [aFood({ id: 'other-wet', name: 'Other Wet' })],
         });
