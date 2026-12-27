@@ -95,7 +95,8 @@ describe('parseSettingsFile', () => {
             'Cans that are not whole quarter-Cans',
             fileWithCat({ wetFoods: [{ ...RAW_WET_FOOD, morningQuarterCans: 1.5 }] }),
         ],
-        ['fewer than no Cans', fileWithCat({ wetFoods: [{ ...RAW_WET_FOOD, eveningQuarterCans: -1 }] })],
+        ['fewer than no morning Cans', fileWithCat({ wetFoods: [{ ...RAW_WET_FOOD, morningQuarterCans: -1 }] })],
+        ['fewer than no evening Cans', fileWithCat({ wetFoods: [{ ...RAW_WET_FOOD, eveningQuarterCans: -1 }] })],
     ])('refuses %s as unreadable', (_case, raw) => {
         expectUnreadable(raw);
     });
