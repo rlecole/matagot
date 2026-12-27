@@ -22,6 +22,7 @@ export function SettingsScreen({ cat, catalog, onChange, onBack }: Props) {
         handleChooseReferenceWeight,
         handleChooseActivityLevel,
     } = useSettingsScreen(cat, catalog, onChange);
+    const hintId = useId();
     const nameId = useId();
     const weightId = useId();
     const activityId = useId();
@@ -30,7 +31,8 @@ export function SettingsScreen({ cat, catalog, onChange, onBack }: Props) {
         <main className={styles.screen}>
             <header className={styles.top}>
                 <button type="button" className={styles.back} onClick={onBack}>
-                    ‹ Back
+                    <span aria-hidden="true">‹ </span>
+                    Back
                 </button>
             </header>
             <h1 className={styles.title}>{cat.name}</h1>
@@ -52,9 +54,16 @@ export function SettingsScreen({ cat, catalog, onChange, onBack }: Props) {
                         <span>
                             Portion size
                             <br />
-                            <span className={styles.hint}>100% = Royal Canin&apos;s recommendation</span>
+                            <span id={hintId} className={styles.hint}>
+                                100% = Royal Canin&apos;s recommendation
+                            </span>
                         </span>
-                        <span className={styles.stepper}>
+                        <span
+                            role="group"
+                            aria-label="Portion size"
+                            aria-describedby={hintId}
+                            className={styles.stepper}
+                        >
                             <button
                                 type="button"
                                 className={styles.round}
@@ -63,9 +72,7 @@ export function SettingsScreen({ cat, catalog, onChange, onBack }: Props) {
                             >
                                 −
                             </button>
-                            <output className={styles.value} aria-label="Portion size">
-                                {cat.portionSize}%
-                            </output>
+                            <output className={styles.value}>{cat.portionSize}%</output>
                             <button
                                 type="button"
                                 className={styles.round}

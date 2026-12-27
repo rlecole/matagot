@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import type { Cat } from '@/domain/cat';
 import { activityLevelsOffered, referenceWeightsOffered } from '@/domain/choicesOffered';
 import { activityLevelOf, byActivityLevel, offeredOrNone, withCurrent } from '@/domain/choicesShown';
@@ -32,6 +33,11 @@ const mealsOf = (cat: Cat, catalog: FoodCatalog): Meals => {
 };
 
 export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat: Cat) => void): SettingsScreen {
+    // The home screen may be scrolled down to the Cat's card; its settings start at the top.
+    useEffect(() => {
+        window.scrollTo(0, 0);
+    }, [cat.id]);
+
     return {
         meals: mealsOf(cat, catalog),
         referenceWeights: withCurrent(

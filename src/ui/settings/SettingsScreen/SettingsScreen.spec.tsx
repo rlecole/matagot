@@ -69,4 +69,11 @@ describe('SettingsScreen', () => {
             [{ ...cat, activityLevel: 'normal' }],
         ]);
     });
+
+    it('names Back plainly and describes the Portion size stepper with its hint', () => {
+        renderScreen(aCat({ pellets: PELLETS }));
+
+        expect(screen.getByRole('button', { name: 'Back' })).toBeDefined();
+        expect(screen.getByRole('group', { name: 'Portion size', description: /Royal Canin/ })).toBeDefined();
+    });
 });

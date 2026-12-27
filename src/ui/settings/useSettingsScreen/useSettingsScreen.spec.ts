@@ -64,4 +64,12 @@ describe('useSettingsScreen', () => {
             foodName: 'A food',
         });
     });
+
+    it('opens at the top of the page', () => {
+        const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+
+        settingsOf(aCat({ pellets: PELLETS }));
+
+        expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    });
 });
