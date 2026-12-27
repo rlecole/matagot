@@ -1,4 +1,4 @@
-import { Notice } from '@/ui/common/Notice/Notice';
+import { Notice } from '../Notice/Notice';
 
 // Drawn alone: a file that cannot be read is never written over, so nothing that could save is shown.
 export function UnreadableNotice() {

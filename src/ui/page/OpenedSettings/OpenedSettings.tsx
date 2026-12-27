@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 import { formatLongDate } from '@/ui/common/formatLongDate';
-import { Notice } from '@/ui/common/Notice/Notice';
 import type { SavedSettings } from '@/domain/settingsFile';
+import { Notice } from '../Notice/Notice';
 import { UnreadableNotice } from '../UnreadableNotice/UnreadableNotice';
 import { useOpenSettings } from '../useOpenSettings/useOpenSettings';
 
