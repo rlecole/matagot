@@ -1,4 +1,4 @@
-const QUARTERS_PER_CAN = 4;
+export const QUARTERS_PER_CAN = 4;
 
 const FRACTIONS = ['', '¼', '½', '¾'] as const;
 

@@ -1,3 +1,4 @@
+import { QUARTERS_PER_CAN } from './canAmount';
 import type { Cat } from './cat';
 import { DomainError } from './domainError';
 import type { Food } from './food';
@@ -33,8 +34,6 @@ export interface ServedRation {
 }
 
 export type Ration = { readonly kind: 'no-food' } | ServedRation;
-
-const QUARTERS_PER_CAN = 4;
 
 const KIND_NAMES = { pellets: 'Pellets', wet: 'a Wet food' } as const;
 
