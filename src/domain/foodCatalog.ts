@@ -91,6 +91,24 @@ export const foodIn = (catalog: FoodCatalog, foodId: string): Food => {
     return food;
 };
 
+const KIND_NAMES = { pellets: 'Pellets', wet: 'a Wet food' } as const;
+
+const isOfKind = <Kind extends Food['kind']>(food: Food, kind: Kind): food is Extract<Food, { kind: Kind }> =>
+    food.kind === kind;
+
+// A food listed under the other kind has no Program for the Cat, like one missing from the catalog.
+export const foodOf = <Kind extends Food['kind']>(
+    catalog: FoodCatalog,
+    foodId: string,
+    kind: Kind,
+): Extract<Food, { kind: Kind }> => {
+    const food = foodIn(catalog, foodId);
+    if (!isOfKind(food, kind)) {
+        throw new DomainError('invalid', `${food.name} is not ${KIND_NAMES[kind]} in the Food catalog.`);
+    }
+    return food;
+};
+
 // A food missing from the catalog has no name there, so it goes by its identifier.
 export const foodNameIn = (catalog: FoodCatalog, foodId: string): string =>
     catalog.find(({ id }) => id === foodId)?.name ?? foodId;
