@@ -22,17 +22,17 @@ interface NearestCanCount {
     readonly dayPercentage: number;
 }
 
-type Ration =
-    | { readonly kind: 'no-food' }
-    | {
-          readonly kind: 'served';
-          readonly pellets: readonly RationPellets[];
-          readonly wetFoods: readonly RationWetFood[];
-          // A whole percent, like the Portion size it is set against.
-          readonly dayPercentage: number;
-          readonly isOverTarget: boolean;
-          readonly nearestCanCount?: NearestCanCount;
-      };
+export interface ServedRation {
+    readonly kind: 'served';
+    readonly pellets: readonly RationPellets[];
+    readonly wetFoods: readonly RationWetFood[];
+    // A whole percent, like the Portion size it is set against.
+    readonly dayPercentage: number;
+    readonly isOverTarget: boolean;
+    readonly nearestCanCount?: NearestCanCount;
+}
+
+type Ration = { readonly kind: 'no-food' } | ServedRation;
 
 const QUARTERS_PER_CAN = 4;
 
