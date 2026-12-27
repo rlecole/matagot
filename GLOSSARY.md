@@ -13,7 +13,7 @@ The **Owner** proving who they are with their Google account before the page sho
 _Avoid_: Login, log in
 
 **Date to sign in by**:
-Six months after the latest **Sign-in**, shown on the home screen. Google deletes the page's access when the **Owner** goes longer than that without a **Sign-in**.
+Six months after the latest **Sign-in**, shown on the home screen. Google deletes the page's client (its registration with Google) when it goes six months unused, that is without a **Sign-in**.
 _Avoid_: Expiry date
 
 **Cat**:
