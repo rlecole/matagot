@@ -63,6 +63,14 @@ const wholeOf = (value: unknown, what: string, least = -Infinity, most = Infinit
     return whole;
 };
 
+const oneDecimalOf = (value: unknown, what: string): number => {
+    const lb = numberOf(value, what);
+    if (Number(lb.toFixed(1)) !== lb) {
+        throw invalid(`${what} has more than one decimal.`);
+    }
+    return lb;
+};
+
 const activityLevelOf = (value: unknown, what: string): Cat['activityLevel'] => {
     const level = ACTIVITY_LEVELS.find((known) => known === value);
     if (level === undefined) {
@@ -114,7 +122,7 @@ const parseCat = (raw: unknown): Cat => {
     };
     return fields.measuredWeightLb === undefined
         ? cat
-        : { ...cat, measuredWeightLb: numberOf(fields.measuredWeightLb, `the Measured weight of ${id}`) };
+        : { ...cat, measuredWeightLb: oneDecimalOf(fields.measuredWeightLb, `the Measured weight of ${id}`) };
 };
 
 // The file comes from the Owner's Drive, where anything may have changed it: it is checked whole.
