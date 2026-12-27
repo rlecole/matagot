@@ -4,6 +4,7 @@ import type { Food } from './food';
 import { activityLevelsOffered, foodsOfferedToAdd, referenceWeightsOffered } from './choicesOffered';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
+import { expectRefusalNaming } from './mocks/expectRefusalNaming';
 
 const ELEVEN_AND_THIRTEEN = aFood({
     id: 'eleven-and-thirteen',
@@ -46,6 +47,14 @@ describe('referenceWeightsOffered', () => {
     it('offers only the weights at which every one of its foods has a Program, in its column', () => {
         expect(referenceWeightsOffered(catEatingBoth('low'), CATALOG)).toEqual([11, 13]);
         expect(referenceWeightsOffered(catEatingBoth('normal'), CATALOG)).toEqual([]);
+    });
+});
+
+describe('a Cat whose food left the Food catalog', () => {
+    it('is refused, naming the food, when its Reference weights or Activity levels are offered', () => {
+        const cat = aCat({ pellets: [{ foodId: 'gone-food', share: 100 }] });
+        expectRefusalNaming(/gone-food/, () => referenceWeightsOffered(cat, CATALOG));
+        expectRefusalNaming(/gone-food/, () => activityLevelsOffered(cat, CATALOG));
     });
 });
 
