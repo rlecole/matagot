@@ -40,10 +40,6 @@ _Avoid_: Stats, food list
 **Settings**:
 Everything chosen for a **Cat**: its **Reference weight**, **Measured weight** (if recorded), **Activity level**, **Portion size**, **Morning share**, its foods with their **Shares**, and for each **Wet food** the number of **Cans** at each **Meal**. Kept apart from the **Food catalog**.
 
-**Settings file**:
-The one file in the owner's Google Drive holding the **Settings** of every **Cat**, in order, with a format version.
-_Avoid_: Config, settings (for the whole file)
-
 **Program**:
 The daily amount one food's **Feeding guide** prescribes for one **Cat**: the reference every ration is expressed against. A **Cat** has one **Program** per food it eats.
 
