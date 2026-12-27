@@ -1,4 +1,5 @@
 import markUrl from '@/ui/common/mark.svg';
+import { formatDay } from './formatDay';
 import styles from './HomeScreen.module.css';
 
 interface Props {
@@ -13,9 +14,7 @@ export function HomeScreen({ today }: Props) {
                     <img className={styles.mark} src={markUrl} alt="" />
                     Matagot
                 </h1>
-                <span className={styles.date}>
-                    {today.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' })}
-                </span>
+                <span className={styles.date}>{formatDay(today)}</span>
             </header>
         </main>
     );
