@@ -30,4 +30,17 @@ describe('newCat', () => {
     it('starts at the lightest Reference weight offered when no Measured weight is recorded', () => {
         expect(newCat({ id: 'cat-c', name: 'Cat C' }, CATALOG).referenceWeightLb).toBe(7);
     });
+
+    it('preselects the offered Reference weight nearest its Measured weight, the heavier one at equal distance', () => {
+        const referenceWeightFor = (measuredWeightLb: number): number =>
+            newCat({ id: 'cat-c', name: 'Cat C', measuredWeightLb }, CATALOG).referenceWeightLb;
+        expect(referenceWeightFor(10.2)).toBe(11);
+        expect(referenceWeightFor(8.9)).toBe(7);
+        expect(referenceWeightFor(12)).toBe(13);
+        expect(referenceWeightFor(25)).toBe(13);
+    });
+
+    it('records its Measured weight', () => {
+        expect(newCat({ id: 'cat-c', name: 'Cat C', measuredWeightLb: 10.2 }, CATALOG).measuredWeightLb).toBe(10.2);
+    });
 });
