@@ -6,6 +6,7 @@ import { activityLevelOf, byActivityLevel, offeredOrNone, withCurrent } from '@/
 import type { Food } from '@/domain/food';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
+import { changeMeasuredWeight } from '@/domain/measuredWeight';
 import { type MorningShareEnds, morningShareEnds, morningShareOf } from '@/domain/morningShare';
 import { stepPortionSize } from '@/domain/portionSize';
 import type { Meal } from '@/domain/servedAt';
@@ -25,6 +26,7 @@ export interface SettingsScreenValues {
     wetFoods: readonly WetFoodShown[];
     wetFoodsToAdd: readonly Food[];
     handleStepPortionSize: (direction: StepDirection) => void;
+    handleSetMeasuredWeight: (text: string) => void;
     handleRename: (name: string) => void;
     // Each takes the value of the list it comes from.
     handleChooseReferenceWeight: (value: string) => void;
@@ -71,6 +73,7 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
         wetFoods: wetFoodsShown(cat, catalog),
         wetFoodsToAdd: foodsOfferedToAdd(cat, catalog, 'wet'),
         handleStepPortionSize: (direction) => onChange(stepPortionSize(cat, direction)),
+        handleSetMeasuredWeight: (text) => changeUnlessRefused(onChange, changeMeasuredWeight(cat, text)),
         handleRename: (name) => onChange({ ...cat, name }),
         handleChooseReferenceWeight: (value) => onChange({ ...cat, referenceWeightLb: Number(value) }),
         handleChooseActivityLevel: (value) => {

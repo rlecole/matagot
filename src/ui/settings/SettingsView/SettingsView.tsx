@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { Cat } from '@/domain/cat';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
+import { MeasuredWeightField } from '../MeasuredWeightField/MeasuredWeightField';
 import { PelletsGroup } from '../PelletsGroup/PelletsGroup';
 import { SettingsGroup } from '../SettingsGroup/SettingsGroup';
 import { Stepper } from '../Stepper/Stepper';
@@ -21,6 +22,7 @@ export function SettingsView({ cat, settings, onBack }: Props) {
         referenceWeights,
         activityLevels,
         handleStepPortionSize,
+        handleSetMeasuredWeight,
         handleRename,
         handleChooseReferenceWeight,
         handleChooseActivityLevel,
@@ -126,6 +128,11 @@ export function SettingsView({ cat, settings, onBack }: Props) {
                         ))}
                     </select>
                 </div>
+                <MeasuredWeightField
+                    lb={cat.measuredWeightLb}
+                    inputClassName={styles.field}
+                    onChange={handleSetMeasuredWeight}
+                />
                 <div>
                     <label htmlFor={activityId}>Activity level</label>
                     <select

@@ -129,6 +129,17 @@ describe('useSettingsScreen', () => {
         expect(onChange).not.toHaveBeenCalled();
     });
 
+    it('records the Measured weight typed, and leaves the Cat as it is when the weight is refused', () => {
+        const cat = aCat({ measuredWeightLb: 12, pellets: PELLETS });
+        const onChange = vi.fn();
+        const settings = settingsOf(cat, onChange);
+
+        settings.handleSetMeasuredWeight('12.5');
+        settings.handleSetMeasuredWeight('12.55');
+
+        expect(onChange.mock.calls).toEqual([[{ ...cat, measuredWeightLb: 12.5 }]]);
+    });
+
     it("lists the Cat's pellet foods, each by name with what its Share shows", () => {
         expect(settingsOf(aCat({ pellets: PELLETS })).pellets).toEqual([
             { foodId: 'pellets', name: 'Some Pellets', share: 100, shown: 'none' },

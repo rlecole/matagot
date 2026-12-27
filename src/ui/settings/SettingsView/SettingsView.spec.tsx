@@ -18,6 +18,7 @@ const settingsGiven = (fields: Partial<SettingsScreenValues> = {}): SettingsScre
     referenceWeights: [11],
     activityLevels: ['low'],
     handleStepPortionSize: vi.fn(),
+    handleSetMeasuredWeight: vi.fn(),
     handleRename: vi.fn(),
     handleChooseReferenceWeight: vi.fn(),
     handleChooseActivityLevel: vi.fn(),
@@ -46,6 +47,7 @@ const renderView = (settings: SettingsScreenValues, onBack = vi.fn()) =>
                 referenceWeightLb: 13,
                 activityLevel: 'normal',
                 morningShare: 35,
+                measuredWeightLb: 12.4,
             })}
             settings={settings}
             onBack={onBack}
@@ -113,6 +115,17 @@ describe('SettingsView', () => {
 
         expect(screen.getByRole('button', { name: 'Back' })).toBeDefined();
         expect(screen.getByRole('group', { name: 'Portion size', description: /Royal Canin/ })).toBeDefined();
+    });
+
+    it("shows the Cat's Measured weight and reports what is typed in it", async () => {
+        const settings = settingsGiven();
+        renderView(settings);
+        const field = screen.getByRole('textbox', { name: 'Measured weight' });
+        expect(field).toHaveProperty('value', '12.4');
+
+        await userEvent.clear(field);
+
+        expect(settings.handleSetMeasuredWeight).toHaveBeenCalledWith('');
     });
 
     it('draws the Whole day, Pellets, Wet food and The cat groups in that order', () => {
