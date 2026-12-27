@@ -1,5 +1,5 @@
 import type { Cat } from './cat';
-import type { Food } from './food';
+import { ACTIVITY_LEVELS, type Food } from './food';
 import { foodIn, type FoodCatalog } from './foodCatalog';
 import { columnOf } from './program';
 
@@ -23,4 +23,11 @@ export const referenceWeightsOffered = (cat: Cat, catalog: FoodCatalog): readonl
     return [...weights]
         .filter((lb) => eaten.every((food) => hasProgramAt(food, lb)))
         .toSorted((one, other) => one - other);
+};
+
+export const activityLevelsOffered = (cat: Cat, catalog: FoodCatalog): readonly Cat['activityLevel'][] => {
+    const byActivity = foodsEaten(cat, catalog).filter(({ food }) => food.guide.columns === 'activity');
+    return ACTIVITY_LEVELS.filter((level) =>
+        byActivity.every(({ food }) => hasProgramAt({ food, column: level }, cat.referenceWeightLb)),
+    );
 };
