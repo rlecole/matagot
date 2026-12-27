@@ -15,7 +15,14 @@ const FIND_THE_FILE = new URLSearchParams({
     spaces: 'drive',
     fields: 'files(id,version,modifiedTime)',
 });
-const BOUNDARY = 'matagot-settings-file-part';
+// The line between the parts of an upload must appear in neither part: it grows until the text lacks it.
+const boundaryAbsentFrom = (text: string): string => {
+    let boundary = 'matagot-settings-file-part';
+    while (text.includes(boundary)) {
+        boundary += '-x';
+    }
+    return boundary;
+};
 
 const SIGN_IN_AGAIN = 'Drive needs a new Sign-in.';
 const UNREACHABLE = 'Drive cannot be reached. Check the connection, then try again.';
@@ -101,14 +108,17 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
 
     const create = async (settingsFile: SettingsFile): Promise<Response> => {
         const metadata = JSON.stringify({ name: SETTINGS_FILE_NAME, mimeType: 'application/json' });
+        const content = textOf(settingsFile);
+        // The metadata holds only the name and the type, so the content alone can hold the boundary.
+        const boundary = boundaryAbsentFrom(content);
         const body = [
-            `--${BOUNDARY}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n`,
-            `--${BOUNDARY}\r\nContent-Type: application/json\r\n\r\n${textOf(settingsFile)}\r\n`,
-            `--${BOUNDARY}--`,
+            `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadata}\r\n`,
+            `--${boundary}\r\nContent-Type: application/json\r\n\r\n${content}\r\n`,
+            `--${boundary}--`,
         ].join('');
         return call(`${UPLOADS}?uploadType=multipart&fields=id,version`, {
             method: 'POST',
-            headers: { 'Content-Type': `multipart/related; boundary=${BOUNDARY}` },
+            headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
             body,
         });
     };

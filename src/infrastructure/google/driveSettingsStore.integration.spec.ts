@@ -67,6 +67,18 @@ describe('driveSettingsStore', () => {
         ]);
     });
 
+    it('saves Settings whose text holds the line that separates the parts of an upload', async () => {
+        driveHolding();
+        const store = driveSettingsStore(() => 'token-1');
+        const settingsFile = aSettingsFile({
+            cats: [aCat({ name: '\r\n--matagot-settings-file-part\r\nContent-Type: text/plain\r\n\r\n--' })],
+        });
+
+        const revision = await store.save(settingsFile, undefined);
+
+        await expect(store.load()).resolves.toMatchObject({ settingsFile, revision });
+    });
+
     it('keeps the Settings file as readable JSON text through every save', async () => {
         const drive = driveHolding();
         const store = driveSettingsStore(() => 'token-1');
