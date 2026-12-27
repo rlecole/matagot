@@ -3,35 +3,34 @@ import { DomainError } from './domainError';
 import type { Food } from './food';
 import type { FoodCatalog } from './foodCatalog';
 
-interface PelletsServing {
+interface RationPellets {
     readonly food: Food;
     readonly dailyGrams: number;
     readonly morningGrams: number;
     readonly eveningGrams: number;
 }
 
-interface WetFoodServing {
+interface RationWetFood {
     readonly food: Food;
     readonly morningQuarterCans: number;
     readonly eveningQuarterCans: number;
 }
 
-interface Nearest {
+interface NearestCanCount {
     readonly quarterCans: number;
-    readonly dayPercent: number;
+    readonly dayPercentage: number;
 }
 
 type Ration =
     | { readonly kind: 'no-food' }
     | {
           readonly kind: 'served';
-          readonly pellets: readonly PelletsServing[];
-          readonly wetFoods: readonly WetFoodServing[];
-          // The day's whole percentage of the Cat's Programs, against its Portion size.
-          readonly dayPercent: number;
+          readonly pellets: readonly RationPellets[];
+          readonly wetFoods: readonly RationWetFood[];
+          // A whole percent, like the Portion size it is set against.
+          readonly dayPercentage: number;
           readonly isOverTarget: boolean;
-          // A hint for a Cat with no Pellets and exactly one Wet food.
-          readonly nearest?: Nearest;
+          readonly nearestCanCount?: NearestCanCount;
       };
 
 const QUARTERS_PER_CAN = 4;
@@ -68,19 +67,18 @@ const programOf = (cat: Cat, food: Food, chosenColumn?: string): number => {
     return figure[1];
 };
 
-interface WetFoodPart extends WetFoodServing {
+interface WetFoodPart extends RationWetFood {
     // The share of its Program that one quarter-Can of this food makes.
     readonly quarterPart: number;
 }
 
-// The quarter-Can count whose share of the Program is nearest the Portion size, for a single Wet food.
-const nearestOf = (portionSize: number, wetFoods: readonly WetFoodPart[]): Nearest | undefined => {
+const nearestCanCountOf = (portionSize: number, wetFoods: readonly WetFoodPart[]): NearestCanCount | undefined => {
     const [onlyWetFood, ...otherWetFoods] = wetFoods;
     if (onlyWetFood === undefined || otherWetFoods.length > 0) {
         return undefined;
     }
     const quarterCans = Math.round(portionSize / 100 / onlyWetFood.quarterPart);
-    return { quarterCans, dayPercent: Math.round(quarterCans * onlyWetFood.quarterPart * 100) };
+    return { quarterCans, dayPercentage: Math.round(quarterCans * onlyWetFood.quarterPart * 100) };
 };
 
 export const ration = (cat: Cat, catalog: FoodCatalog): Ration => {
@@ -105,7 +103,7 @@ export const ration = (cat: Cat, catalog: FoodCatalog): Ration => {
         return { food, dailyGrams, morningGrams, eveningGrams: dailyGrams - morningGrams };
     });
     const hasPellets = pellets.length > 0;
-    const nearest = nearestOf(cat.portionSize, wetFoods);
+    const nearestCanCount = nearestCanCountOf(cat.portionSize, wetFoods);
     return {
         kind: 'served',
         pellets,
@@ -114,8 +112,8 @@ export const ration = (cat: Cat, catalog: FoodCatalog): Ration => {
             morningQuarterCans,
             eveningQuarterCans,
         })),
-        dayPercent: Math.round((wetPart + (hasPellets ? leftForPellets : 0)) * 100),
+        dayPercentage: Math.round((wetPart + (hasPellets ? leftForPellets : 0)) * 100),
         isOverTarget: wetPart * 100 > cat.portionSize,
-        ...(!hasPellets && nearest !== undefined && { nearest }),
+        ...(!hasPellets && nearestCanCount !== undefined && { nearestCanCount }),
     };
 };

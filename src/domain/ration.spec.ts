@@ -76,7 +76,7 @@ describe('ration', () => {
         });
     });
 
-    it("reads a Wet food by the Cat's Activity level when its guide is organised by it, whatever column is stored", () => {
+    it('reads a Wet food by Activity level when its guide is organised by it, whatever column is stored', () => {
         const wetFoods = [
             { foodId: 'digestive-care-loaf', column: 'Weight Loss', morningQuarterCans: 0, eveningQuarterCans: 2 },
         ];
@@ -105,18 +105,18 @@ describe('ration', () => {
         });
     });
 
-    it("gives 0 g of Pellets, flagged over target with the day's percentage, when the Wet food alone is above", () => {
+    it("gives 0 g of Pellets, Over target with its Day's percentage, when the Wet food alone is above", () => {
         const wetFoods = [{ foodId: 'digestive-care-loaf', morningQuarterCans: 8, eveningQuarterCans: 12 }];
 
         expect(ration(catA({ wetFoods }), CATALOG)).toMatchObject({
             pellets: [{ dailyGrams: 0, morningGrams: 0, eveningGrams: 0 }],
-            dayPercent: 198,
+            dayPercentage: 198,
             isOverTarget: true,
         });
     });
 
-    it('is not over target, and makes the Portion size, while the Wet food leaves room for Pellets', () => {
-        expect(ration(catA(), CATALOG)).toMatchObject({ dayPercent: 80, isOverTarget: false });
+    it("is not Over target, and its Day's percentage is the Portion size, while Pellets have room", () => {
+        expect(ration(catA(), CATALOG)).toMatchObject({ dayPercentage: 80, isOverTarget: false });
     });
 
     it('rounds a half gram up in the morning, so that the two Meals add up to the daily grams', () => {
@@ -139,12 +139,12 @@ describe('ration', () => {
         );
     });
 
-    it('is not over target when the Wet food alone makes exactly the Portion size', () => {
+    it('is not Over target when the Wet food alone makes exactly the Portion size', () => {
         const wetFoods = [{ foodId: 'wet-85', morningQuarterCans: 4, eveningQuarterCans: 0 }];
 
         expect(ration(catA({ portionSize: 100, wetFoods }), [...CATALOG, WET_85])).toMatchObject({
             pellets: [{ dailyGrams: 0 }],
-            dayPercent: 100,
+            dayPercentage: 100,
             isOverTarget: false,
         });
     });
@@ -155,20 +155,22 @@ describe('ration', () => {
         });
     });
 
-    it("gives a Cat with no Pellets the day's percentage of the Wet food alone, against its Portion size", () => {
-        expect(ration(catA({ pellets: [] }), CATALOG)).toMatchObject({ dayPercent: 20, isOverTarget: false });
+    it("gives a Cat with no Pellets the Day's percentage of its Wet food alone", () => {
+        expect(ration(catA({ pellets: [] }), CATALOG)).toMatchObject({ dayPercentage: 20, isOverTarget: false });
     });
 
-    it('gives a Cat with no Pellets and one Wet food the quarter-Can count nearest its Portion size', () => {
-        expect(ration(catA({ pellets: [] }), CATALOG)).toMatchObject({ nearest: { quarterCans: 8, dayPercent: 79 } });
+    it('gives a Cat with no Pellets and one Wet food its Nearest Can count', () => {
+        expect(ration(catA({ pellets: [] }), CATALOG)).toMatchObject({
+            nearestCanCount: { quarterCans: 8, dayPercentage: 79 },
+        });
     });
 
-    it('gives no nearest count to a Cat that eats Pellets, or several Wet foods', () => {
+    it('gives no Nearest Can count to a Cat that eats Pellets, or several Wet foods', () => {
         const loaf = { foodId: 'digestive-care-loaf', morningQuarterCans: 0, eveningQuarterCans: 2 };
         const twoWetFoods = catA({ pellets: [], wetFoods: [loaf, loaf] });
 
-        expect(ration(catA(), CATALOG)).not.toHaveProperty('nearest');
-        expect(ration(twoWetFoods, CATALOG)).not.toHaveProperty('nearest');
+        expect(ration(catA(), CATALOG)).not.toHaveProperty('nearestCanCount');
+        expect(ration(twoWetFoods, CATALOG)).not.toHaveProperty('nearestCanCount');
     });
 
     it('reports a Cat with no food', () => {
