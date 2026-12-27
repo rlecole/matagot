@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DomainError } from '@/domain/domainError';
 import { aCat } from '@/domain/mocks/aCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { inMemorySettingsStore } from './mocks/inMemorySettingsStore';
@@ -26,5 +27,14 @@ describe('openSettings', () => {
             settingsFile: { formatVersion: 1, cats: [] },
         });
         await expect(store.load()).resolves.toEqual({ kind: 'none' });
+    });
+
+    it.each(['unauthenticated', 'upstream'] as const)('passes on a %s failure of the store', async (failure) => {
+        const store = inMemorySettingsStore({ failure });
+
+        const error: unknown = await openSettings(store).catch((caught: unknown) => caught);
+
+        expect(error).toBeInstanceOf(DomainError);
+        expect(error).toHaveProperty('kind', failure);
     });
 });
