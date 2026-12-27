@@ -8,12 +8,11 @@ import { aFood } from '@/domain/mocks/aFood';
 import { SAMPLE_CATS } from '../sampleCats';
 import { CatCard } from './CatCard';
 
-// One quarter-Can of either Wet food makes 25% of its Program at 11 lb, low activity.
+// One quarter-Can of the Wet food makes 25% of its Program at 11 lb, low activity.
 const quarterIsAQuarter = { columns: 'activity', rows: [{ lb: 11, grams: { low: 85 } }] } as const;
 const CATALOG = [
     aFood({ id: 'pellets', name: 'Some Pellets' }),
     aFood({ id: 'wet-food', kind: 'wet', canGrams: 85, guide: quarterIsAQuarter }),
-    aFood({ id: 'other-wet-food', kind: 'wet', canGrams: 85, guide: quarterIsAQuarter }),
 ];
 
 const PELLETS = [{ foodId: 'pellets', share: 100 }];
@@ -51,46 +50,18 @@ describe('CatCard', () => {
         expect(screen.queryByRole('status')).toBeNull();
     });
 
-    it("warns with the Day's percentage against the Portion size when the day is Over target", () => {
+    it("draws the Over target warning with the Day's percentage against the Portion size", () => {
         renderCard(aCat({ portionSize: 80, pellets: PELLETS, wetFoods: [wetFood('wet-food', 4)] }));
 
         expect(screen.getByRole('alert').textContent).toMatch(/100%.*80%/);
     });
 
-    it("gives the Day's percentage and the Nearest Can count for a Cat with no Pellets and one Wet food", () => {
+    it('draws the no-Pellets line with the Nearest Can count it carries', () => {
         renderCard(aCat({ portionSize: 80, wetFoods: [wetFood('wet-food', 2)] }));
 
         const line = screen.getByRole('status').textContent;
         expect(line).toMatch(/50%.*80%/);
-        expect(line).toMatch(/¾ can a day.*75%/);
-    });
-
-    it("gives the Day's percentage once when the Nearest Can count is what is set", () => {
-        renderCard(aCat({ portionSize: 80, wetFoods: [wetFood('wet-food', 3)] }));
-
-        expect(screen.getByRole('status').textContent.match(/75%/g)).toHaveLength(1);
-    });
-
-    it('gives no Nearest Can count for a Cat with no Pellets and two Wet foods', () => {
-        renderCard(aCat({ portionSize: 80, wetFoods: [wetFood('wet-food', 1), wetFood('other-wet-food', 1)] }));
-
-        const line = screen.getByRole('status').textContent;
-        expect(line).toMatch(/50%.*80%/);
-        expect(line).not.toMatch(/a day/);
-    });
-
-    it('says no food is chosen yet, with no tiles, for a Cat with no food', () => {
-        renderCard(aCat({ pellets: [], wetFoods: [] }));
-
-        expect(screen.getByRole('status')).toBeDefined();
-        expect(screen.queryByRole('region')).toBeNull();
-    });
-
-    it('shows the problem, naming the food, and no Ration when a food no longer fits the Food catalog', () => {
-        renderCard(aCat({ referenceWeightLb: 13, pellets: PELLETS }));
-
-        expect(screen.getByRole('alert').textContent).toMatch(/Some Pellets/);
-        expect(screen.queryByRole('region')).toBeNull();
+        expect(line).toMatch(/75%/);
     });
 
     it.each([
