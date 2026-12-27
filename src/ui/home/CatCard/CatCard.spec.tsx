@@ -8,11 +8,12 @@ import { aFood } from '@/domain/mocks/aFood';
 import { SAMPLE_CATS } from '../sampleCats';
 import { CatCard } from './CatCard';
 
-// One quarter-Can of the Wet food makes 25% of its Program at 11 lb, low activity.
+// One quarter-Can of either Wet food makes 25% of its Program at 11 lb, low activity.
 const quarterIsAQuarter = { columns: 'activity', rows: [{ lb: 11, grams: { low: 85 } }] } as const;
 const CATALOG = [
     aFood({ id: 'pellets', name: 'Some Pellets' }),
     aFood({ id: 'wet-food', kind: 'wet', canGrams: 85, guide: quarterIsAQuarter }),
+    aFood({ id: 'other-wet-food', kind: 'wet', canGrams: 85, guide: quarterIsAQuarter }),
 ];
 
 const PELLETS = [{ foodId: 'pellets', share: 100 }];
@@ -62,6 +63,14 @@ describe('CatCard', () => {
         const line = screen.getByRole('status').textContent;
         expect(line).toMatch(/50%.*80%/);
         expect(line).toMatch(/three quarters of a can a day.*75%/);
+    });
+
+    it('draws the no-Pellets line without a Nearest Can count when it carries none', () => {
+        renderCard(aCat({ portionSize: 80, wetFoods: [wetFood('wet-food', 1), wetFood('other-wet-food', 1)] }));
+
+        const line = screen.getByRole('status').textContent;
+        expect(line).toMatch(/50%.*80%/);
+        expect(line).not.toMatch(/a day/);
     });
 
     it('says the Nearest Can count is what is set when the day already serves it', () => {
