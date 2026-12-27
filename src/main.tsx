@@ -4,7 +4,7 @@ import foodCatalogFile from '@/domain/foodCatalogFile.json';
 import '@/ui/common/theme.css';
 import { HomeScreen } from '@/ui/home/HomeScreen/HomeScreen';
 import { Page } from '@/ui/page/Page/Page';
-import { readCatalog } from '@/ui/page/Page/readCatalog';
+import { readCatalog } from '@/domain/readCatalog';
 import { SignInGate } from '@/ui/signIn/SignInGate/SignInGate';
 
 const root = document.getElementById('root');

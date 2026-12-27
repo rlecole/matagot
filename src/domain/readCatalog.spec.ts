@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { DomainError } from '@/domain/domainError';
-import { parseFoodCatalog } from '@/domain/foodCatalog';
-import shippedCatalog from '@/domain/foodCatalogFile.json';
+import { DomainError } from './domainError';
+import { parseFoodCatalog } from './foodCatalog';
+import shippedCatalog from './foodCatalogFile.json';
 import { readCatalog } from './readCatalog';
 
 describe('readCatalog', () => {
