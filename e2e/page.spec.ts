@@ -53,6 +53,18 @@ const driveHolding = async (page: Page, settingsFile?: unknown) => {
     return drive;
 };
 
+// The Owner signed in on a Drive holding Cat A: its card, and the bar that shows while a change is unsaved.
+const signedInWithCatA = async (page: Page) => {
+    const drive = await driveHolding(page, { formatVersion: 1, cats: [CAT_A] });
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Sign in with Google' }).click();
+    return {
+        drive,
+        bar: page.getByRole('region', { name: 'Unsaved changes' }),
+        catA: page.getByRole('article', { name: 'Cat A' }),
+    };
+};
+
 test.beforeEach(async ({ page }) => {
     await page.route('https://accounts.google.com/**', (route) =>
         route.fulfill({ contentType: 'text/javascript', body: STAND_IN_GOOGLE }),
@@ -135,11 +147,7 @@ test("the owner opens a Cat's settings, tries a change and comes back home with 
 });
 
 test('the owner tries a Can amount on a card and saves it to Drive', async ({ page }) => {
-    const drive = await driveHolding(page, { formatVersion: 1, cats: [CAT_A] });
-    await page.goto('./');
-    await page.getByRole('button', { name: 'Sign in with Google' }).click();
-    const bar = page.getByRole('region', { name: 'Unsaved changes' });
-    const catA = page.getByRole('article', { name: 'Cat A' });
+    const { drive, bar, catA } = await signedInWithCatA(page);
     const morningCans = catA.getByRole('group', { name: 'Morning' });
     await expect(morningCans.getByText('0', { exact: true })).toBeVisible();
 
@@ -153,11 +161,7 @@ test('the owner tries a Can amount on a card and saves it to Drive', async ({ pa
 });
 
 test('the token runs out before a Save: the owner signs in again and the try-out is saved', async ({ page }) => {
-    const drive = await driveHolding(page, { formatVersion: 1, cats: [CAT_A] });
-    await page.goto('./');
-    await page.getByRole('button', { name: 'Sign in with Google' }).click();
-    const bar = page.getByRole('region', { name: 'Unsaved changes' });
-    const catA = page.getByRole('article', { name: 'Cat A' });
+    const { drive, bar, catA } = await signedInWithCatA(page);
     await catA.getByRole('button', { name: 'More in the morning' }).click();
     drive.acceptOnly('token-2');
 
