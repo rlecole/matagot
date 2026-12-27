@@ -124,8 +124,8 @@ describe('suggestedPortionSize', () => {
                 [aFood({ guide: { columns: COLUMNS, rows } })],
             );
 
-        expectRefusalNaming(/a-food/, suggestionFor([aRow(10, { first: 100 }), aRow(12, { second: 120 })], 10));
-        expectRefusalNaming(/a-food/, suggestionFor([aRow(10, { second: 100 }), aRow(12, { first: 120 })], 12));
+        expectRefusalNaming(/A food/, suggestionFor([aRow(10, { first: 100 }), aRow(12, { second: 120 })], 10));
+        expectRefusalNaming(/A food/, suggestionFor([aRow(10, { second: 100 }), aRow(12, { first: 120 })], 12));
     });
 
     it('fails on a food with no Program even when a food listed before it is beyond the guide', () => {

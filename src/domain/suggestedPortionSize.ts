@@ -1,5 +1,5 @@
 import { DomainError } from './domainError';
-import type { FeedingGuide } from './food';
+import type { Food } from './food';
 import { foodIn, type FoodCatalog } from './foodCatalog';
 import { programOf } from './program';
 
@@ -16,7 +16,7 @@ type SuggestedPortionSize =
     | { readonly status: 'none' };
 
 // Undefined outside the guide's rows: the page never extrapolates.
-const gramsAt = (id: string, guide: FeedingGuide, column: string, lb: number): number | undefined => {
+const gramsAt = ({ name, guide }: Food, column: string, lb: number): number | undefined => {
     const rows = guide.rows.toSorted((one, other) => one.lb - other.lb);
     const lower = rows.findLast((row) => row.lb <= lb);
     const upper = rows.find((row) => row.lb >= lb);
@@ -24,7 +24,7 @@ const gramsAt = (id: string, guide: FeedingGuide, column: string, lb: number): n
         return undefined;
     }
     if (!Object.hasOwn(lower.grams, column) || !Object.hasOwn(upper.grams, column)) {
-        throw new DomainError('invalid', `${id} has a row near the Measured weight with no "${column}" figure.`);
+        throw new DomainError('invalid', `${name} has a row near the Measured weight with no "${column}" figure.`);
     }
     const lowerGrams = lower.grams[column];
     const upperGrams = upper.grams[column];
@@ -41,11 +41,11 @@ export const suggestedPortionSize = (cat: SuggestionCat, catalog: FoodCatalog): 
     }
     const programs = cat.foods.map(({ id, column }) => {
         const food = foodIn(catalog, id);
-        return { id, guide: food.guide, column, program: programOf(food, cat.referenceWeightLb, column) };
+        return { food, column, program: programOf(food, cat.referenceWeightLb, column) };
     });
     const fractionsOfProgram: number[] = [];
-    for (const { id, guide, column, program } of programs) {
-        const measuredGrams = gramsAt(id, guide, column, measuredWeightLb);
+    for (const { food, column, program } of programs) {
+        const measuredGrams = gramsAt(food, column, measuredWeightLb);
         if (measuredGrams === undefined) {
             return { status: 'beyond-guide' };
         }
