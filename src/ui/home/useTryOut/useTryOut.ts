@@ -5,6 +5,7 @@ import { changeCat, type SettingsFile } from '@/domain/settingsFile';
 import { isTryOut } from '@/domain/tryOut';
 import { saveSettings } from '@/use-cases/settings/saveSettings';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
+import type { StepDirection } from '@/domain/stepDirection';
 
 export interface SavedSettings {
     readonly settingsFile: SettingsFile;
@@ -17,7 +18,7 @@ export const useTryOut = (store: SettingsStore, opened: SavedSettings) => {
     const [saved, setSaved] = useState(opened);
     const [tryOut, setTryOut] = useState(opened.settingsFile);
 
-    const handleStepCans = (catId: string, foodId: string, meal: Meal, direction: 'up' | 'down') => {
+    const handleStepCans = (catId: string, foodId: string, meal: Meal, direction: StepDirection) => {
         setTryOut((shown) => changeCat(shown, catId, (cat) => stepCans(cat, foodId, meal, direction)));
     };
 

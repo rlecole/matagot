@@ -1,4 +1,5 @@
 import type { Cat } from './cat';
+import type { StepDirection } from './stepDirection';
 
 type Pellets = Cat['pellets'];
 
@@ -29,7 +30,7 @@ export const removePellets = (cat: Cat, foodId: string): Cat => ({
 });
 
 // Only the foods before the last have a stepper; a step the last food cannot give up stops at what it has.
-export const stepShare = (cat: Cat, foodId: string, direction: 'up' | 'down'): Cat => {
+export const stepShare = (cat: Cat, foodId: string, direction: StepDirection): Cat => {
     const beforeLast = cat.pellets.slice(0, -1);
     const room = WHOLE - totalOf(beforeLast.filter((pellets) => pellets.foodId !== foodId));
     const onGrid = (share: number): number =>

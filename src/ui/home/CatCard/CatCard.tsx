@@ -6,6 +6,7 @@ import { NoProgram } from '@/domain/noProgram';
 import { rationNotice, type RationNotice } from '@/domain/rationNotice';
 import { readRation } from '@/domain/readRation';
 import { type Meal, servedAt } from '@/domain/servedAt';
+import type { StepDirection } from '@/domain/stepDirection';
 import { CanSteppers } from '../CanSteppers/CanSteppers';
 import { MealTile } from '../MealTile/MealTile';
 import { circleColour } from './circleColour';
@@ -15,7 +16,7 @@ interface Props {
     cat: Cat;
     position: number;
     catalog: FoodCatalog;
-    onStepCans: (foodId: string, meal: Meal, direction: 'up' | 'down') => void;
+    onStepCans: (foodId: string, meal: Meal, direction: StepDirection) => void;
 }
 
 interface NoticeProps {

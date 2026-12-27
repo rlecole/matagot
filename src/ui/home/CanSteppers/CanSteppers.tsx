@@ -1,12 +1,13 @@
 import { canFigure } from '@/domain/canFigure';
 import type { ServedRation } from '@/domain/ration';
 import type { Meal } from '@/domain/servedAt';
+import type { StepDirection } from '@/domain/stepDirection';
 import { MEALS } from '../meals';
 import styles from './CanSteppers.module.css';
 
 interface Props {
     wetFood: ServedRation['wetFoods'][number];
-    onStepCans: (foodId: string, meal: Meal, direction: 'up' | 'down') => void;
+    onStepCans: (foodId: string, meal: Meal, direction: StepDirection) => void;
 }
 
 export function CanSteppers({ wetFood, onStepCans }: Props) {
