@@ -8,3 +8,4 @@ html-report
 test-results
 reports
 .stryker-tmp
+.claude/worktrees
