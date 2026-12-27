@@ -78,4 +78,12 @@ describe('useSettingsScreen', () => {
         expect(settingsOf(aCat({ name: '' })).heading).toBe('Unnamed');
         expect(settingsOf(aCat({ name: '  ' })).heading).toBe('Unnamed');
     });
+
+    it('leaves the Cat as it is when the Activity level picked is not one', () => {
+        const onChange = vi.fn();
+
+        settingsOf(aCat({ pellets: PELLETS }), onChange).handleChooseActivityLevel('medium');
+
+        expect(onChange).not.toHaveBeenCalled();
+    });
 });
