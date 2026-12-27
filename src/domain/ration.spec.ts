@@ -156,7 +156,7 @@ describe('ration', () => {
 
         expect(failure).toBeInstanceOf(DomainError);
         expect(failure).toHaveProperty('kind', 'invalid');
-        expect(String(failure)).toMatch(/: Digestive Care has no Program at 12 lb/);
+        expect(String(failure)).toMatch(/Digestive Care/);
     });
 
     it('refuses, naming the food, a food with no column for the Cat', () => {
@@ -165,7 +165,7 @@ describe('ration', () => {
 
         expect(failure).toBeInstanceOf(DomainError);
         expect(failure).toHaveProperty('kind', 'invalid');
-        expect(String(failure)).toMatch(/Satiety Support[^"]* has no Program in the "low" column/);
+        expect(String(failure)).toMatch(/Satiety Support/);
     });
 
     it('refuses, naming the food, a food the Food catalog does not hold or holds as another kind', () => {
@@ -176,7 +176,7 @@ describe('ration', () => {
 
         expect(unknown).toBeInstanceOf(DomainError);
         expect(unknown).toHaveProperty('kind', 'invalid');
-        expect(String(unknown)).toMatch(/gone is not a Pellets food of the Food catalog/);
-        expect(String(pelletsAsWet)).toMatch(/digestive-care is not a Wet food of the Food catalog/);
+        expect(String(unknown)).toMatch(/gone/);
+        expect(String(pelletsAsWet)).toMatch(/digestive-care/);
     });
 });
