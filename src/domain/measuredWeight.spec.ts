@@ -14,12 +14,17 @@ describe('measuredWeightIn', () => {
         expect(measuredWeightIn('10.')).toBe(10);
     });
 
+    it('reads a comma as the decimal mark, the same as a point', () => {
+        expect(measuredWeightIn('10,4')).toBe(10.4);
+        expect(measuredWeightIn('10,')).toBe(10);
+    });
+
     it('reads an empty field as no Measured weight', () => {
         expect(measuredWeightIn('')).toBeUndefined();
         expect(measuredWeightIn('  ')).toBeUndefined();
     });
 
-    it.each(['10.45', 'abc', '10,4', '-3', '1e2', '.', '0', '0.0'])(
+    it.each(['10.45', '10,45', 'abc', '10,4.5', '1,000', ',', '-3', '1e2', '.', '0', '0.0'])(
         'refuses %j, which is not a weight in lb with one decimal',
         (text) => {
             expect(measuredWeightIn(text)).toBe('refused');
