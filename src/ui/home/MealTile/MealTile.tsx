@@ -1,12 +1,8 @@
 import { useId } from 'react';
 import { canAmount } from '@/domain/canAmount';
 import type { Meal, ServedAtMeal } from '@/domain/servedAt';
+import { MEALS } from '../meals';
 import styles from './MealTile.module.css';
-
-const MEALS = {
-    morning: { icon: '☀︎', name: 'Morning' },
-    evening: { icon: '☾', name: 'Evening' },
-} as const satisfies Record<Meal, { icon: string; name: string }>;
 
 interface Props {
     meal: Meal;
