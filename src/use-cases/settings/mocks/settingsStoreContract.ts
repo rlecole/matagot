@@ -1,20 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import type { AddFile, StoreSetup } from '@/infrastructure/memory/memorySettingsStore';
 import { DomainError } from '@/domain/domainError';
 import { aCat } from '@/domain/mocks/aCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
-import { type SettingsFile, UnreadableSettingsFile } from '@/domain/settingsFile';
+import { UnreadableSettingsFile } from '@/domain/settingsFile';
 import type { SettingsStore, StoredSettings } from '../settingsStore';
-
-interface StoredFile {
-    readonly modifiedAt: Date;
-    readonly content: SettingsFile | 'unreadable';
-}
-
-export interface StoreSetup {
-    readonly files?: readonly StoredFile[];
-    // Every call fails as when a new Sign-in is needed, or when the store cannot be reached.
-    readonly failure?: 'unauthenticated' | 'upstream';
-}
 
 const CAT_A = aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A' })] });
 const CAT_B = aSettingsFile({ cats: [aCat({ id: 'cat-b', name: 'Cat B' })] });
@@ -39,8 +29,7 @@ const loaded = async (store: SettingsStore): Promise<Extract<StoredSettings, { k
 
 export interface StoreUnderTest {
     readonly store: SettingsStore;
-    // Stands for a settings file created elsewhere, by another device.
-    readonly addFile: (file: StoredFile) => void;
+    readonly addFile: AddFile;
 }
 
 // Every implementation of SettingsStore runs this suite; makeStore builds one holding the given files.

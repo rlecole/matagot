@@ -13,19 +13,24 @@ interface StoredFile {
     readonly content: SettingsFile | 'unreadable';
 }
 
-// The page starts with no file and nothing failing; tests set files and failures up.
-interface MemorySetup {
+// What any store under the contract suite can be set up with: the page starts with no file and nothing failing.
+export interface StoreSetup {
     readonly files?: readonly StoredFile[];
     // Every call fails as when a new Sign-in is needed, or when the store cannot be reached.
     readonly failure?: 'unauthenticated' | 'upstream';
+}
+
+interface MemorySetup extends StoreSetup {
     // Limits the failure to saves, as when the network drops during a save and is back for the next load.
     readonly failingCall?: 'save';
 }
 
+// Stands for a settings file created elsewhere, by another device.
+export type AddFile = (file: StoredFile) => void;
+
 // Keeps the Settings file in the page's memory only, so a reload starts again without one.
 export const memorySettingsStore = ({ files = [], failure, failingCall }: MemorySetup = {}): SettingsStore & {
-    // Stands for a settings file created elsewhere, by another device.
-    readonly addFile: (file: StoredFile) => void;
+    readonly addFile: AddFile;
 } => {
     let revisions = 0;
     const nextRevision = (): string => {
@@ -33,7 +38,7 @@ export const memorySettingsStore = ({ files = [], failure, failingCall }: Memory
         return String(revisions);
     };
     const held: HeldFile[] = [];
-    const addFile = (file: StoredFile): void => {
+    const addFile: AddFile = (file) => {
         held.push({ ...file, revision: nextRevision() });
     };
     files.forEach(addFile);
