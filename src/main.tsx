@@ -16,7 +16,7 @@ import { SignInGate } from '@/ui/signIn/SignInGate/SignInGate';
 const GOOGLE_CLIENT_ID = '660629386922-4hgftc2un52i4nnpub7fetdiln02e3ji.apps.googleusercontent.com';
 
 const GOOGLE_ACCOUNT = gisGoogleAccount(GOOGLE_CLIENT_ID);
-// Drive is reached with the token of the latest Sign-in.
+// Built once: it asks the account for the token at each call, so a new Sign-in reaches it.
 const SETTINGS_STORE = driveSettingsStore(GOOGLE_ACCOUNT.accessToken);
 
 const root = document.getElementById('root');

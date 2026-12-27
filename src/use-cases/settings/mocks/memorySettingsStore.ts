@@ -36,7 +36,7 @@ interface MemorySetup extends StoreSetup {
 // Stands for a settings file created elsewhere, by another device.
 export type AddFile = (file: StoredFile) => void;
 
-// Keeps the Settings file in the page's memory only, so a reload starts again without one.
+// The SettingsStore the specs run on: it holds its files in memory, for one test.
 export const memorySettingsStore = ({
     files = [],
     failure,
