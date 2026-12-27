@@ -92,8 +92,10 @@ const readable = async (revision: string, download: Response): Promise<SettingsF
     try {
         return parseSettingsFile(JSON.parse(content));
     } catch (error: unknown) {
-        const isUnreadable = error instanceof SyntaxError || (error instanceof DomainError && error.kind === 'invalid');
-        throw isUnreadable ? new UnreadableSettingsFile(revision) : error;
+        // JSON.parse throws a SyntaxError, parseSettingsFile a DomainError: both say the content is not Settings.
+        throw error instanceof SyntaxError || error instanceof DomainError
+            ? new UnreadableSettingsFile(revision)
+            : error;
     }
 };
 
