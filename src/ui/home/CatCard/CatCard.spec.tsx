@@ -38,7 +38,7 @@ describe('CatCard', () => {
         const basis = within(card).getByTestId('basis').textContent;
         expect(basis).toContain('80%');
         expect(basis).toContain('11 lb');
-        expect(basis).toContain('low');
+        expect(basis).toContain('low activity');
     });
 
     it('shows a Morning and an Evening tile, and no line, for a day within target', () => {

@@ -10,6 +10,13 @@ import { MealTile } from '../MealTile/MealTile';
 import { circleColour } from './circleColour';
 import styles from './CatCard.module.css';
 
+// The glossary's words for each Activity level, kept apart from the values stored in the Settings.
+const ACTIVITY_LEVEL_WORDS = {
+    low: 'low activity',
+    normal: 'normal activity',
+    high: 'high activity',
+} as const satisfies Record<Cat['activityLevel'], string>;
+
 interface Props {
     cat: Cat;
     position: number;
@@ -102,7 +109,8 @@ export function CatCard({ cat, position, catalog }: Props) {
                         {cat.name}
                     </h2>
                     <p className={styles.basis} data-testid="basis">
-                        {cat.portionSize}% portion · {cat.referenceWeightLb} lb · {cat.activityLevel} activity
+                        {cat.portionSize}% portion · {cat.referenceWeightLb} lb ·{' '}
+                        {ACTIVITY_LEVEL_WORDS[cat.activityLevel]}
                     </p>
                 </div>
             </header>
