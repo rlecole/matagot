@@ -4,7 +4,7 @@ import { DomainError } from './domainError';
 import type { Food } from './food';
 import { foodIn, type FoodCatalog } from './foodCatalog';
 import { NoProgram } from './noProgram';
-import { programOf } from './program';
+import { columnOf, programOf } from './program';
 
 interface RationPellets {
     readonly food: Food;
@@ -64,9 +64,6 @@ const withProgram = <Result>(catalog: FoodCatalog, foodId: string, compute: () =
         throw error;
     }
 };
-
-const columnOf = (cat: Cat, food: Food, chosenColumn?: string): string | undefined =>
-    food.guide.columns === 'activity' ? cat.activityLevel : chosenColumn;
 
 interface WetFoodPart extends RationWetFood {
     // The share of its Program that one quarter-Can of this food makes.
