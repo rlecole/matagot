@@ -82,7 +82,7 @@ describe('HomeScreen', () => {
         expect(screen.queryByRole('region', { name: 'Unsaved changes' })).toBeNull();
 
         await userEvent.click(screen.getByRole('button', { name: 'More in the morning' }));
-        expect(screen.getByRole('region', { name: 'Unsaved changes' })).toBeDefined();
+        expect(screen.queryByRole('region', { name: 'Unsaved changes' })).not.toBeNull();
     });
 
     it('draws the saved value again after Cancel', async () => {
@@ -91,7 +91,7 @@ describe('HomeScreen', () => {
 
         await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
-        expect(within(screen.getByRole('region', { name: 'Morning' })).getByText('Nothing')).toBeDefined();
+        expect(within(screen.getByRole('region', { name: 'Morning' })).queryByText('Nothing')).not.toBeNull();
     });
 
     it('keeps the new value drawn and hides the bar once Save is done', async () => {
