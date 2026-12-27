@@ -3,7 +3,7 @@ import { DomainError } from '@/domain/domainError';
 import { aCat } from '@/domain/mocks/aCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import type { SettingsFile } from '@/domain/settingsFile';
-import type { SettingsStore } from '../settingsStore';
+import type { SettingsStore, StoredSettings } from '../settingsStore';
 
 interface StoredFile {
     readonly modifiedAt: Date;
@@ -29,7 +29,7 @@ const expectFailure = async (call: Promise<unknown>, kind: string): Promise<void
     expect(failure).toHaveProperty('kind', kind);
 };
 
-const loaded = async (store: SettingsStore): Promise<{ settingsFile: SettingsFile; version: string }> => {
+const loaded = async (store: SettingsStore): Promise<Extract<StoredSettings, { kind: 'found' }>> => {
     const stored = await store.load();
     if (stored.kind === 'none') {
         throw new DomainError('not-found', 'No settings file');
@@ -44,13 +44,13 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
             await expect(makeStore({}).load()).resolves.toEqual({ kind: 'none' });
         });
 
-        it('loads the one settings file with its version', async () => {
+        it('loads the one settings file at the version a save is then accepted over', async () => {
             const store = makeStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }] });
 
-            const stored = await store.load();
+            const stored = await loaded(store);
 
-            expect(stored).toMatchObject({ kind: 'found', settingsFile: CAT_A, isOneOfSeveral: false });
-            expect(stored).toHaveProperty('version');
+            expect(stored).toMatchObject({ settingsFile: CAT_A, isOneOfSeveral: false });
+            await expect(store.save(CAT_B, stored.version)).resolves.not.toBe(stored.version);
         });
 
         it('loads the most recently modified of several settings files, and says there are several', async () => {
