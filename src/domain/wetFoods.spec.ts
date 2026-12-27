@@ -33,6 +33,10 @@ describe('addOfferedWetFood', () => {
         ]);
     });
 
+    it('adds a food whose guide is by activity with no column at all', () => {
+        expect(addOfferedWetFood(aCat(), CATALOG, 'by-activity')?.wetFoods[0]).not.toHaveProperty('column');
+    });
+
     it("chooses the first column of a guide not by activity that has a Program at the Cat's Reference weight", () => {
         expect(addOfferedWetFood(aCat({ referenceWeightLb: 11 }), CATALOG, 'named-columns')?.wetFoods).toEqual([
             {
@@ -127,5 +131,17 @@ describe('wetFoodsShown', () => {
         expect(wetFoodsShown(aCat({ wetFoods: [{ ...EATEN, foodId: 'gone' }] }), CATALOG)).toEqual([
             { foodId: 'gone', name: 'gone', morningQuarterCans: 1, eveningQuarterCans: 2 },
         ]);
+    });
+
+    it('gives no columns at all for a food that left the Food catalog or whose guide is by activity', () => {
+        const cat = aCat({
+            wetFoods: [
+                { ...EATEN, foodId: 'gone' },
+                { ...EATEN, foodId: 'by-activity' },
+            ],
+        });
+        for (const shown of wetFoodsShown(cat, CATALOG)) {
+            expect(shown).not.toHaveProperty('columns');
+        }
     });
 });
