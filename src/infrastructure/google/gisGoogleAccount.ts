@@ -48,11 +48,14 @@ export const gisGoogleAccount = (clientId: string): GoogleAccount => ({
                 reject(new DomainError('upstream', NOT_LOADED));
                 return;
             }
+            const reportWindowProblem = (error: unknown): void => {
+                reject(new DomainError('upstream', windowProblemIn(error)));
+            };
             const client = oauth2.initTokenClient({
-                client_id: clientId,
+                'client_id': clientId,
                 scope: DRIVE_FILES_OF_THE_PAGE,
                 // The page asks for one scope only, and never for those it was granted before.
-                include_granted_scopes: false,
+                'include_granted_scopes': false,
                 callback: (response: unknown) => {
                     const token = tokenIn(response);
                     // The Owner may untick the scope in Google's window and still get a token.
@@ -62,9 +65,7 @@ export const gisGoogleAccount = (clientId: string): GoogleAccount => ({
                         resolve(token);
                     }
                 },
-                error_callback: (error: unknown) => {
-                    reject(new DomainError('upstream', windowProblemIn(error)));
-                },
+                'error_callback': reportWindowProblem,
             });
             client.requestAccessToken();
         }),

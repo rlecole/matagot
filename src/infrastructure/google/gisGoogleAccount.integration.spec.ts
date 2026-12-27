@@ -18,9 +18,9 @@ describe('gisGoogleAccount', () => {
 
         expect(asked).toMatchObject([
             {
-                client_id: CLIENT_ID,
+                'client_id': CLIENT_ID,
                 scope: DRIVE_FILE_SCOPE,
-                include_granted_scopes: false,
+                'include_granted_scopes': false,
             },
         ]);
         await access;

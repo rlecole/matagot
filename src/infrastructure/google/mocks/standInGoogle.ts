@@ -25,7 +25,7 @@ export const standInGoogle = (answer: GoogleAnswer) => {
             asked.push(options);
             if ('token' in answer) {
                 const scope = answer.grantedScope ?? DRIVE_FILE_SCOPE;
-                call(options, 'callback', { access_token: answer.token, scope });
+                call(options, 'callback', { 'access_token': answer.token, scope });
             } else if ('error' in answer) {
                 call(options, 'callback', { error: answer.error });
             } else {
