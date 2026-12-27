@@ -121,6 +121,21 @@ describe('suggestedPortionSize', () => {
         expect(String(notInCatalog)).toMatch(/another-food/);
     });
 
+    it('fails, naming the food, when a row around the Measured weight lacks the column the Cat uses', () => {
+        const rows = [aRow(10, { first: 100 }), aRow(12, { second: 120 })];
+        const cat = { referenceLb: 10, measuredLb: 11, foods: [{ id: 'a-food', column: 'first' }] };
+        let failure: unknown;
+        try {
+            suggestedPortionSize(cat, [aFood({ rows })]);
+        } catch (error: unknown) {
+            failure = error;
+        }
+
+        expect(failure).toBeInstanceOf(DomainError);
+        expect(failure).toHaveProperty('kind', 'invalid');
+        expect(String(failure)).toMatch(/a-food/);
+    });
+
     it('fails on a food with no Program even when a food listed before it is beyond the guide', () => {
         const cat = {
             referenceLb: 11,

@@ -21,12 +21,15 @@ const programOf = (guide: FeedingGuide, column: string, referenceLb: number): nu
     guide.rows.find((row) => row.lb === referenceLb)?.grams[column];
 
 // Undefined outside the guide's rows: the page never extrapolates.
-const gramsAt = (guide: FeedingGuide, column: string, lb: number): number | undefined => {
+const gramsAt = (id: string, guide: FeedingGuide, column: string, lb: number): number | undefined => {
     const rows = guide.rows.toSorted((one, other) => one.lb - other.lb);
     const lower = rows.findLast((row) => row.lb <= lb);
     const upper = rows.find((row) => row.lb >= lb);
     if (lower === undefined || upper === undefined) {
         return undefined;
+    }
+    if (!Object.hasOwn(lower.grams, column) || !Object.hasOwn(upper.grams, column)) {
+        throw new DomainError('invalid', `${id} has a row near the Measured weight with no "${column}" figure.`);
     }
     const lowerGrams = lower.grams[column];
     const upperGrams = upper.grams[column];
@@ -50,11 +53,11 @@ export const suggestedPortionSize = (cat: SuggestionCat, catalog: FoodCatalog): 
         if (program === undefined) {
             throw noProgram(id);
         }
-        return { guide, column, program };
+        return { id, guide, column, program };
     });
     const fractionsOfProgram: number[] = [];
-    for (const { guide, column, program } of programs) {
-        const measuredGrams = gramsAt(guide, column, measuredLb);
+    for (const { id, guide, column, program } of programs) {
+        const measuredGrams = gramsAt(id, guide, column, measuredLb);
         if (measuredGrams === undefined) {
             return { status: 'beyond-guide' };
         }
