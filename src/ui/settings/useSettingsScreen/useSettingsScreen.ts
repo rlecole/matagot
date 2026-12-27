@@ -75,10 +75,10 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
             byActivityLevel,
         ),
         pellets: pelletsShown(cat, catalog),
-        pelletsToAdd: foodsOfferedToAdd(cat, catalog, 'pellets'),
+        pelletsToAdd: offeredOrNone(() => foodsOfferedToAdd(cat, catalog, 'pellets')),
         morningShareEnds: morningShareEnds(cat),
         wetFoods: wetFoodsShown(cat, catalog),
-        wetFoodsToAdd: foodsOfferedToAdd(cat, catalog, 'wet'),
+        wetFoodsToAdd: offeredOrNone(() => foodsOfferedToAdd(cat, catalog, 'wet')),
         handleStepPortionSize: (direction) => onChange(stepPortionSize(cat, direction)),
         handleUseSuggestion: () => {
             if (suggestion.status === 'suggested') {

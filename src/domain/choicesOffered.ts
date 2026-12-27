@@ -37,6 +37,6 @@ const hasProgramFor = (cat: Cat, food: Food): boolean => {
 };
 
 export const foodsOfferedToAdd = (cat: Cat, catalog: FoodCatalog, kind: Food['kind']): readonly Food[] => {
-    const eatenIds = new Set([...cat.pellets, ...cat.wetFoods].map(({ foodId }) => foodId));
+    const eatenIds = new Set(foodsEaten(cat, catalog).map(({ food }) => food.id));
     return catalog.filter((food) => food.kind === kind && !eatenIds.has(food.id) && hasProgramFor(cat, food));
 };

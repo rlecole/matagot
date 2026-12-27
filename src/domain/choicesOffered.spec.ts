@@ -55,6 +55,7 @@ describe('a Cat with a food that has no Program for it', () => {
         const cat = aCat({ pellets: [{ foodId: 'gone-food', share: 100 }] });
         expectRefusalNaming(/gone-food/, () => referenceWeightsOffered(cat, CATALOG));
         expectRefusalNaming(/gone-food/, () => activityLevelsOffered(cat, CATALOG));
+        expectRefusalNaming(/gone-food/, () => foodsOfferedToAdd(cat, CATALOG, 'wet'));
     });
 
     it('is refused, naming the food, when a food is listed under the wrong kind', () => {

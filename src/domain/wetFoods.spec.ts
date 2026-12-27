@@ -22,6 +22,7 @@ const CATALOG = [
     NAMED_COLUMNS,
     aFood({ id: 'heavier', kind: 'wet', guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 60 } }] } }),
     aFood({ id: 'pellets' }),
+    aFood({ id: 'eaten', kind: 'wet' }),
 ];
 
 const EATEN = aWetFood({ foodId: 'eaten', morningQuarterCans: 1, eveningQuarterCans: 2 });
