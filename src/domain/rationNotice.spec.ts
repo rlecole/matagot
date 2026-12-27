@@ -37,7 +37,7 @@ describe('rationNotice', () => {
         expect(rationNotice(ration)).toEqual({
             kind: 'no-pellets',
             dayPercentage: 50,
-            nearest: { quarterCans: 3, dayPercentage: 75, isWhatIsSet: false },
+            nearestCanCount: { quarterCans: 3, dayPercentage: 75, isWhatIsSet: false },
         });
     });
 
@@ -48,7 +48,7 @@ describe('rationNotice', () => {
             nearestCanCount: { quarterCans: 2, dayPercentage: 50 },
         });
 
-        expect(rationNotice(ration)).toMatchObject({ nearest: { isWhatIsSet: true } });
+        expect(rationNotice(ration)).toMatchObject({ nearestCanCount: { isWhatIsSet: true } });
     });
 
     it("gives only the Day's percentage for a Cat with no Pellets and no Nearest Can count", () => {

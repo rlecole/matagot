@@ -46,21 +46,22 @@ function Notice({ notice, portionSize }: NoticeProps) {
             );
         case 'no-pellets': {
             const made = `These cans make ${against(notice.dayPercentage)}`;
-            const { nearest } = notice;
-            if (nearest === undefined) {
+            const { nearestCanCount } = notice;
+            if (nearestCanCount === undefined) {
                 return (
                     <p role="status" className={`${styles.line} ${styles.info}`}>
                         <b>No pellets.</b> {made}
                     </p>
                 );
             }
-            const { count, unit } = canAmount(nearest.quarterCans);
+            const { count, unit } = canAmount(nearestCanCount.quarterCans);
             return (
                 <p role="status" className={`${styles.line} ${styles.info}`}>
                     <b>
                         No pellets. {count} {unit} a day reaches the target
                     </b>{' '}
-                    ({nearest.dayPercentage}% of {portionSize}%). {nearest.isWhatIsSet ? 'That is what is set.' : made}
+                    ({nearestCanCount.dayPercentage}% of {portionSize}%).{' '}
+                    {nearestCanCount.isWhatIsSet ? 'That is what is set.' : made}
                 </p>
             );
         }

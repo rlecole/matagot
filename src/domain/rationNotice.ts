@@ -1,9 +1,7 @@
 import { NoProgram } from './noProgram';
-import type { Ration } from './ration';
+import type { NearestCanCount, Ration } from './ration';
 
-interface NearestHint {
-    readonly quarterCans: number;
-    readonly dayPercentage: number;
+interface NoticedNearestCanCount extends NearestCanCount {
     readonly isWhatIsSet: boolean;
 }
 
@@ -11,9 +9,13 @@ export type RationNotice =
     | { readonly kind: 'no-program'; readonly foodName: string }
     | { readonly kind: 'no-food' }
     | { readonly kind: 'over-target'; readonly dayPercentage: number }
-    | { readonly kind: 'no-pellets'; readonly dayPercentage: number; readonly nearest?: NearestHint };
+    | {
+          readonly kind: 'no-pellets';
+          readonly dayPercentage: number;
+          readonly nearestCanCount?: NoticedNearestCanCount;
+      };
 
-// The one line a card adds under its Meal tiles, if any. A Cat with no Pellets gets the no-Pellets line even Over
+// The Ration notice of a Cat's card, if any. A Cat with no Pellets gets the no-Pellets line even Over
 // target: that line already sets the Day's percentage against the Portion size.
 export const rationNotice = (ration: Ration | NoProgram): RationNotice | undefined => {
     if (ration instanceof NoProgram) {
@@ -32,7 +34,7 @@ export const rationNotice = (ration: Ration | NoProgram): RationNotice | undefin
             kind: 'no-pellets',
             dayPercentage,
             ...(nearestCanCount && {
-                nearest: { ...nearestCanCount, isWhatIsSet: nearestCanCount.quarterCans === quarterCansSet },
+                nearestCanCount: { ...nearestCanCount, isWhatIsSet: nearestCanCount.quarterCans === quarterCansSet },
             }),
         };
     }

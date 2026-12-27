@@ -19,7 +19,7 @@ interface RationWetFood {
     readonly eveningQuarterCans: number;
 }
 
-interface NearestCanCount {
+export interface NearestCanCount {
     readonly quarterCans: number;
     readonly dayPercentage: number;
 }
