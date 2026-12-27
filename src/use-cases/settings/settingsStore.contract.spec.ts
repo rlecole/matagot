@@ -4,6 +4,14 @@ import { standInDrive } from '@/infrastructure/google/mocks/standInDrive';
 import { type AddFile, memorySettingsStore } from '@/infrastructure/memory/memorySettingsStore';
 import { settingsStoreContract } from './mocks/settingsStoreContract';
 
+// The text a Drive file holds: Settings, or what another program may have left in their place.
+const driveText = (content: Parameters<AddFile>[0]['content']): string => {
+    if (content === 'unreadable') {
+        return '{ "formatVersion": 1, "cats": ';
+    }
+    return content === 'not Settings' ? '{ "formatVersion": 1, "cats": [{}] }' : JSON.stringify(content);
+};
+
 afterEach(() => {
     vi.unstubAllGlobals();
 });
@@ -18,7 +26,7 @@ settingsStoreContract('driveSettingsStore', ({ files = [], failure }) => {
     const addFile: AddFile = ({ modifiedAt, content }) => {
         drive.addFile({
             modifiedTime: modifiedAt,
-            content: content === 'unreadable' ? '{ "formatVersion": 1, "cats": ' : JSON.stringify(content),
+            content: driveText(content),
         });
     };
     files.forEach(addFile);

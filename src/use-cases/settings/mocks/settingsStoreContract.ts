@@ -6,6 +6,8 @@ import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { UnreadableSettingsFile } from '@/domain/settingsFile';
 import type { SettingsStore, StoredSettings } from '../settingsStore';
 
+const UNREADABLE = ['unreadable', 'not Settings'] as const;
+
 const CAT_A = aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A' })] });
 const CAT_B = aSettingsFile({ cats: [aCat({ id: 'cat-b', name: 'Cat B' })] });
 const CATS_A_AND_B = aSettingsFile({ cats: [aCat({ id: 'cat-a' }), aCat({ id: 'cat-b' })] });
@@ -87,23 +89,26 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
             expect(next.modifiedAt.getTime()).toBeGreaterThan(new Date('2026-12-20').getTime());
         });
 
-        it('fails as invalid when the settings file cannot be read', async () => {
-            const store = storeWith({ files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable' }] });
+        it.each(UNREADABLE)('fails as invalid when the settings file is %s', async (content) => {
+            const store = storeWith({ files: [{ modifiedAt: new Date('2026-12-01'), content }] });
 
             await expectFailure(store.load(), 'invalid');
         });
 
-        it('never writes over a settings file that cannot be read, even at the revision it reports', async () => {
-            const store = storeWith({ files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable' }] });
-            const failure: unknown = await store.load().catch((error: unknown) => error);
-            if (!(failure instanceof UnreadableSettingsFile)) {
-                throw new DomainError('invalid', 'The store did not report the unreadable file');
-            }
+        it.each(UNREADABLE)(
+            'never writes over a settings file that is %s, even at the revision it reports',
+            async (content) => {
+                const store = storeWith({ files: [{ modifiedAt: new Date('2026-12-01'), content }] });
+                const failure: unknown = await store.load().catch((error: unknown) => error);
+                if (!(failure instanceof UnreadableSettingsFile)) {
+                    throw new DomainError('invalid', 'The store did not report the unreadable file');
+                }
 
-            await expectFailure(store.save(CAT_A, undefined), 'conflict');
-            await expectFailure(store.save(CAT_A, failure.revision), 'conflict');
-            await expectFailure(store.load(), 'invalid');
-        });
+                await expectFailure(store.save(CAT_A, undefined), 'conflict');
+                await expectFailure(store.save(CAT_A, failure.revision), 'conflict');
+                await expectFailure(store.load(), 'invalid');
+            },
+        );
 
         it('creates the settings file at the first save', async () => {
             const store = storeWith({});

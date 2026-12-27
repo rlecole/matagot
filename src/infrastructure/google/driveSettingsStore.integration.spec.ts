@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { aCat } from '@/domain/mocks/aCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
+import { UnreadableSettingsFile } from '@/domain/settingsFile';
 import { driveSettingsStore } from './driveSettingsStore';
 import { standInDrive } from './mocks/standInDrive';
 
@@ -46,7 +47,7 @@ describe('driveSettingsStore', () => {
     it('reports a file holding JSON that is not Settings as unreadable', async () => {
         driveHolding({ modifiedTime: new Date('2026-12-01'), content: '{ "formatVersion": 1, "cats": [{}] }' });
 
-        await expect(driveSettingsStore(() => 'token-1').load()).rejects.toMatchObject({ kind: 'invalid' });
+        await expect(driveSettingsStore(() => 'token-1').load()).rejects.toBeInstanceOf(UnreadableSettingsFile);
     });
 
     it('fails as upstream, not unreadable, when the download of the file breaks off', async () => {
