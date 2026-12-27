@@ -25,14 +25,17 @@ const problemOf = (error: unknown): Opening => {
 };
 
 const openedFrom = async (store: SettingsStore): Promise<Opening> => {
-    const opened = await openSettings(store);
-    if (opened.kind === 'none') {
-        return { kind: 'none', empty: { settingsFile: opened.settingsFile, revision: opened.revision } };
+    const { saved, stored } = await openSettings(store);
+    if (stored.kind === 'none') {
+        return { kind: 'none', empty: saved };
     }
-    const saved = { settingsFile: opened.settingsFile, revision: opened.revision };
-    return opened.isOneOfSeveral
-        ? { kind: 'oneOfSeveral', saved, modifiedAt: opened.modifiedAt }
+    return stored.isOneOfSeveral
+        ? { kind: 'oneOfSeveral', saved, modifiedAt: stored.modifiedAt }
         : { kind: 'opened', saved };
+};
+
+const showWhenOpened = (opening: Promise<Opening>, setOpening: (opening: Opening) => void): void => {
+    void opening.then(setOpening, (error: unknown) => setOpening(problemOf(error)));
 };
 
 // Opens the Settings file once the Owner is signed in. The file is created at the first Save, never here.
@@ -40,7 +43,7 @@ export const useOpenSettings = (store: SettingsStore, signInAgain: () => Promise
     const [opening, setOpening] = useState<Opening>({ kind: 'opening' });
 
     useEffect(() => {
-        void openedFrom(store).then(setOpening, (error: unknown) => setOpening(problemOf(error)));
+        showWhenOpened(openedFrom(store), setOpening);
     }, [store]);
 
     const handleStartEmpty = () => {
@@ -51,9 +54,10 @@ export const useOpenSettings = (store: SettingsStore, signInAgain: () => Promise
 
     const handleSignInAndRetry = () => {
         setOpening({ kind: 'opening' });
-        void signInAgain()
-            .then(() => openedFrom(store))
-            .then(setOpening, (error: unknown) => setOpening(problemOf(error)));
+        showWhenOpened(
+            signInAgain().then(() => openedFrom(store)),
+            setOpening,
+        );
     };
 
     return { opening, handleStartEmpty, handleSignInAndRetry };

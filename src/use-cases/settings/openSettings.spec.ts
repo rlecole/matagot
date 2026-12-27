@@ -12,10 +12,8 @@ describe('openSettings', () => {
         const revision = await store.save(settingsFile, undefined);
 
         await expect(openSettings(store)).resolves.toMatchObject({
-            kind: 'found',
-            settingsFile,
-            revision,
-            isOneOfSeveral: false,
+            saved: { settingsFile, revision },
+            stored: { kind: 'found', isOneOfSeveral: false },
         });
     });
 
@@ -23,8 +21,8 @@ describe('openSettings', () => {
         const store = memorySettingsStore();
 
         await expect(openSettings(store)).resolves.toEqual({
-            kind: 'none',
-            settingsFile: { formatVersion: 1, cats: [] },
+            saved: { settingsFile: { formatVersion: 1, cats: [] }, revision: undefined },
+            stored: { kind: 'none' },
         });
         await expect(store.load()).resolves.toEqual({ kind: 'none' });
     });
