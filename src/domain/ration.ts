@@ -52,18 +52,20 @@ const foodOf = <Kind extends Food['kind']>(
     return food;
 };
 
-// The guide's grams per day at the Cat's Reference weight, in the column the Cat uses for this food.
+// The guide's grams per day at the Cat's Reference weight, in the column of its Activity level, or in the
+// column chosen for this food when the guide is not organised by activity.
 // No interpolation and no nearest row: a missing figure refuses the pairing.
-const programOf = (cat: Cat, food: Food, column: string = cat.activityLevel): number => {
+const programOf = (cat: Cat, food: Food, chosenColumn?: string): number => {
+    const column = food.guide.columns === 'activity' ? cat.activityLevel : chosenColumn;
     const row = food.guide.rows.find(({ lb }) => lb === cat.referenceWeightLb);
     if (row === undefined) {
         throw new DomainError('invalid', `${food.name} has no Program at ${cat.referenceWeightLb} lb.`);
     }
-    const grams = row.grams[column];
-    if (grams === undefined) {
-        throw new DomainError('invalid', `${food.name} has no Program in the "${column}" column.`);
+    const figure = Object.entries(row.grams).find(([name]) => name === column);
+    if (figure === undefined) {
+        throw new DomainError('invalid', `${food.name} has no Program in the Cat's column.`);
     }
-    return grams;
+    return figure[1];
 };
 
 interface WetFoodPart extends WetFoodServing {
