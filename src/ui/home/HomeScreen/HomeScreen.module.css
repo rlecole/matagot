@@ -1,0 +1,35 @@
+.screen {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 20px 14px 130px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 6px 18px;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.mark {
+  width: 38px;
+  height: 38px;
+  flex: none;
+}
+
+.date {
+  color: var(--dim);
+  font-size: 14px;
+  text-align: right;
+}
