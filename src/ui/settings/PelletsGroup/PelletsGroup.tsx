@@ -61,7 +61,7 @@ export function PelletsGroup({
             {pellets.length === 0 ? (
                 <p className={styles.none}>No pellets: wet food only.</p>
             ) : (
-                <div className={styles.split}>
+                <div className={styles.morningShare}>
                     <div id={endsId} className={styles.ends}>
                         <span>
                             <span aria-hidden="true">{MEALS.morning.icon} </span>
