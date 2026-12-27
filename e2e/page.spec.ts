@@ -1,18 +1,17 @@
 import { expect, test } from '@playwright/test';
 
 test('the owner signs in and reaches the home screen with the date of the day', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-03-14T10:00:00'));
     await page.goto('./');
 
     await expect(page).toHaveTitle('Matagot');
-    await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', /\.svg$/);
+    const icon = await page.locator('link[rel="icon"]').getAttribute('href');
+    expect((await page.request.get(icon ?? '')).status()).toBe(200);
     await expect(page.getByRole('img', { name: 'Matagot' })).toBeVisible();
     await expect(page.getByRole('heading')).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Sign in with Google' }).click();
 
     await expect(page.getByRole('heading', { name: 'Matagot' })).toBeVisible();
-    const today = await page.evaluate(() =>
-        new Date().toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' }),
-    );
-    await expect(page.getByText(today)).toBeVisible();
+    await expect(page.getByText('Saturday, March 14')).toBeVisible();
 });
