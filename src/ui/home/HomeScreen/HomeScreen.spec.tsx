@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Cat } from '@/domain/cat';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
+import { newCat } from '@/domain/newCat';
 import { HomeScreen } from './HomeScreen';
 
 // One quarter-Can of the Wet food makes 25% of its Program at 11 lb, low activity.
@@ -84,5 +85,13 @@ describe('HomeScreen', () => {
         await userEvent.click(screen.getByRole('button', { name: '+ Add a cat' }));
 
         expect(onAddCat).toHaveBeenCalledOnce();
+    });
+
+    it("says a newly made Cat has no food chosen yet on that Cat's card", () => {
+        renderHome([newCat({ id: 'cat-new', name: 'New cat' }, CATALOG)]);
+
+        expect(within(screen.getByRole('article', { name: 'New cat' })).getByRole('status').textContent).toBe(
+            'No food chosen yet.',
+        );
     });
 });

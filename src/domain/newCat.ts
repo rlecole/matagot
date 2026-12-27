@@ -35,6 +35,6 @@ export const newCat = ({ id, name, measuredWeightLb }: NewCatFields, catalog: Fo
 
 const NEW_CAT_NAME = 'New cat';
 
-// The Cat that + Add a cat appends: named New cat until the Owner renames it.
+// Named by default, until the Owner renames it.
 export const catToAdd = (settingsFile: SettingsFile, catalog: FoodCatalog): Cat =>
     newCat({ id: unusedCatId(settingsFile), name: NEW_CAT_NAME }, catalog);

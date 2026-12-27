@@ -108,6 +108,37 @@ describe('useTryOut', () => {
         });
     });
 
+    it('stores the Settings file with an added Cat on Save', async () => {
+        const store = memorySettingsStore();
+        const { result } = renderTryOut(store);
+        act(() => {
+            result.current.handleAddCat();
+        });
+
+        act(() => result.current.handleSave());
+
+        await waitFor(() => expect(result.current.isTryOut).toBe(false));
+        const loaded = await store.load();
+        expect(loaded.kind === 'found' && loaded.settingsFile.cats.map(({ id }) => id)).toEqual([
+            'cat-a',
+            'cat-b',
+            'cat-1',
+        ]);
+    });
+
+    it('stores the Settings file without a removed Cat on Save', async () => {
+        const store = memorySettingsStore();
+        const { result } = renderTryOut(store);
+        act(() => result.current.handleRemoveCat('cat-a'));
+
+        act(() => result.current.handleSave());
+
+        await waitFor(() => expect(result.current.isTryOut).toBe(false));
+        await expect(store.load()).resolves.toMatchObject({
+            settingsFile: aSettingsFile({ cats: [eatingCans('cat-b', 2)] }),
+        });
+    });
+
     it('saves a later try-out over the Settings it saved before', async () => {
         const store = memorySettingsStore();
         const { result } = renderTryOut(store);

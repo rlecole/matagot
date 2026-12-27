@@ -32,7 +32,7 @@ export const useTryOut = (store: SettingsStore, opened: SavedSettings, catalog: 
 
     const handleAddCat = (): Cat => {
         const added = catToAdd(tryOut, catalog);
-        setTryOut((shown) => addCat(shown, added));
+        setTryOut(addCat(tryOut, added));
         return added;
     };
 

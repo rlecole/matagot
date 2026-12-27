@@ -45,12 +45,12 @@ export function Screens({ store, opened, catalog, home, settings }: Props) {
     const [openedId, setOpenedId] = useState<string>();
     const openedCat = settingsFile.cats.find(({ id }) => id === openedId);
 
-    const addCat = () => {
+    const addAndOpenCat = () => {
         setOpenedId(handleAddCat().id);
     };
 
     // Home is shown once the Cat is gone, and stays shown if Cancel brings the Cat back.
-    const removeCat = (catId: string) => {
+    const removeAndShowHome = (catId: string) => {
         handleRemoveCat(catId);
         setOpenedId(undefined);
     };
@@ -58,12 +58,17 @@ export function Screens({ store, opened, catalog, home, settings }: Props) {
     return (
         <>
             {openedCat === undefined
-                ? home({ cats: settingsFile.cats, openSettings: setOpenedId, stepCans: handleStepCans, addCat })
+                ? home({
+                      cats: settingsFile.cats,
+                      openSettings: setOpenedId,
+                      stepCans: handleStepCans,
+                      addCat: addAndOpenCat,
+                  })
                 : settings({
                       cat: openedCat,
                       change: handleChange,
                       back: () => setOpenedId(undefined),
-                      remove: () => removeCat(openedCat.id),
+                      remove: () => removeAndShowHome(openedCat.id),
                   })}
             {isTryOut && <UnsavedBar isSaving={isSaving} onCancel={handleCancel} onSave={handleSave} />}
         </>

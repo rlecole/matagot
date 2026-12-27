@@ -52,7 +52,15 @@ describe('catToAdd', () => {
     it('is a Cat named New cat, under an identifier no Cat of the file has, with the defaults of newCat', () => {
         const settingsFile = aSettingsFile({ cats: [aCat({ id: 'cat-1' })] });
 
-        expect(catToAdd(settingsFile, CATALOG)).toEqual(newCat({ id: 'cat-2', name: 'New cat' }, CATALOG));
-        expect(catToAdd(settingsFile, CATALOG).referenceWeightLb).toBe(7);
+        expect(catToAdd(settingsFile, CATALOG)).toMatchObject({
+            id: 'cat-2',
+            name: 'New cat',
+            referenceWeightLb: 7,
+            pellets: [],
+            wetFoods: [],
+            morningShare: 50,
+            portionSize: 100,
+            activityLevel: 'low',
+        });
     });
 });
