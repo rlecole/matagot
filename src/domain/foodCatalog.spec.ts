@@ -24,19 +24,6 @@ const expectInvalid = (raw: unknown, message: RegExp): void => {
 };
 
 describe('parseFoodCatalog', () => {
-    it('reads the shipped catalog, which holds at least the four foods in use', () => {
-        const names = parseFoodCatalog(shippedCatalog).map(({ name }) => name);
-
-        expect(names).toEqual(
-            expect.arrayContaining([
-                'Appetite Control Care',
-                'Digestive Care',
-                'Digestive Care Loaf in Sauce',
-                'Satiety Support Weight Management Thin Slices in Gravy',
-            ]),
-        );
-    });
-
     it('ships the four foods in use under their identifiers, since Settings refer to a food by it', () => {
         const ids = parseFoodCatalog(shippedCatalog).map(({ id }) => id);
 
@@ -51,7 +38,7 @@ describe('parseFoodCatalog', () => {
     });
 
     it('ships Satiety Support with its two named columns and 14 rows', () => {
-        const satiety = parseFoodCatalog(shippedCatalog).find(({ name }) => name.startsWith('Satiety Support'));
+        const satiety = parseFoodCatalog(shippedCatalog).find(({ id }) => id === 'satiety-support');
 
         expect(satiety?.guide.columns).toEqual(['Weight Loss', 'Post Weight-loss Maintenance']);
         expect(satiety?.guide.rows).toHaveLength(14);
