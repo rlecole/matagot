@@ -51,14 +51,14 @@ export const suggestedPortionSize = (cat: SuggestionCat, catalog: FoodCatalog): 
         }
         return { guide, column, program };
     });
-    const ratios: number[] = [];
+    const fractionsOfProgram: number[] = [];
     for (const { guide, column, program } of programs) {
         const measuredGrams = gramsAt(guide, column, measuredLb);
         if (measuredGrams === undefined) {
             return { status: 'beyond-guide' };
         }
-        ratios.push(measuredGrams / program);
+        fractionsOfProgram.push(measuredGrams / program);
     }
-    const average = ratios.reduce((sum, ratio) => sum + ratio, 0) / ratios.length;
+    const average = fractionsOfProgram.reduce((sum, fraction) => sum + fraction, 0) / fractionsOfProgram.length;
     return { status: 'suggested', percent: Math.round(average * 100) };
 };
