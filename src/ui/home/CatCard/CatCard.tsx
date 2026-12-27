@@ -6,7 +6,7 @@ import { NoProgram } from '@/domain/noProgram';
 import { rationNotice, type RationNotice } from '@/domain/rationNotice';
 import { readRation } from '@/domain/readRation';
 import { servedAt } from '@/domain/servedAt';
-import { MealTile } from '../MealTile/MealTile';
+import { MealTile } from '@/ui/common/MealTile/MealTile';
 import { circleColour } from './circleColour';
 import styles from './CatCard.module.css';
 
