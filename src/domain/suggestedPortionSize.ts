@@ -22,8 +22,9 @@ const programOf = (guide: FeedingGuide, column: string, referenceLb: number): nu
 
 // Undefined outside the guide's rows: the page never extrapolates.
 const gramsAt = (guide: FeedingGuide, column: string, lb: number): number | undefined => {
-    const lower = guide.rows.findLast((row) => row.lb <= lb);
-    const upper = guide.rows.find((row) => row.lb >= lb);
+    const rows = guide.rows.toSorted((one, other) => one.lb - other.lb);
+    const lower = rows.findLast((row) => row.lb <= lb);
+    const upper = rows.find((row) => row.lb >= lb);
     if (lower === undefined || upper === undefined) {
         return undefined;
     }

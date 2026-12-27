@@ -52,6 +52,14 @@ describe('suggestedPortionSize', () => {
         expect(suggestedPortionSize(cat, catalog)).toEqual({ status: 'suggested', percent: 123 });
     });
 
+    it('picks the rows around the Measured weight by weight, whatever their order in the guide', () => {
+        const rows = [aRow(10, { first: 200 }), aRow(14, { first: 291 }), aRow(8, { first: 50 })];
+        const cat = { referenceLb: 10, measuredLb: 12, foods: [{ id: 'a-food', column: 'first' }] };
+
+        // Halfway between 200 g at 10 lb and 291 g at 14 lb is 245.5 g: 122.75% of 200 g.
+        expect(suggestedPortionSize(cat, [aFood({ rows })])).toEqual({ status: 'suggested', percent: 123 });
+    });
+
     it('reports a weight below the lowest or above the highest row of any of its foods as beyond the guide', () => {
         // Appetite Control Care stops at 8.8 lb and 13 lb; Satiety Support goes from 4.4 lb to 19 lb.
         const aCatWeighing = (measuredLb: number) => ({
