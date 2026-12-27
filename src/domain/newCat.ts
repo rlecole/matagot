@@ -31,8 +31,9 @@ export const newCat = ({ id, name }: NewCatFields, catalog: FoodCatalog): Cat =>
 
 const NEW_CAT_NAME = 'New cat';
 
-export const catToAdd = (settingsFile: SettingsFile, catalog: FoodCatalog): Cat =>
-    newCat({ id: unusedCatId(settingsFile), name: NEW_CAT_NAME }, catalog);
+// No Cat of the saved Settings file lends its identifier either: a Cat is new while that file does not hold it.
+export const catToAdd = (tryOut: SettingsFile, saved: SettingsFile, catalog: FoodCatalog): Cat =>
+    newCat({ id: unusedCatId(tryOut, saved), name: NEW_CAT_NAME }, catalog);
 
 // Offered weights come lightest first, so at equal distance the heavier one wins, as a half rounds up.
 const nearest = (lightest: number, heavier: readonly number[], measuredWeightLb: number): number =>

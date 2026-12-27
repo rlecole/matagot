@@ -55,9 +55,9 @@ export const removeCat = (settingsFile: SettingsFile, catId: string): SettingsFi
     cats: settingsFile.cats.filter(({ id }) => id !== catId),
 });
 
-// A Cat's identifier never changes once given, so a new Cat takes one no Cat of the file has.
-export const unusedCatId = (settingsFile: SettingsFile): string => {
-    const ids = new Set(settingsFile.cats.map(({ id }) => id));
+// A Cat's identifier never changes once given, so a new Cat takes one no Cat of the files has.
+export const unusedCatId = (...settingsFiles: readonly SettingsFile[]): string => {
+    const ids = new Set(settingsFiles.flatMap(({ cats }) => cats.map(({ id }) => id)));
     let number = 1;
     while (ids.has(`cat-${number}`)) {
         number += 1;

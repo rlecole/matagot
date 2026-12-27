@@ -51,7 +51,7 @@ describe('catToAdd', () => {
     it('is a Cat named New cat, under an identifier no Cat of the file has, with the defaults of newCat', () => {
         const settingsFile = aSettingsFile({ cats: [aCat({ id: 'cat-1' })] });
 
-        expect(catToAdd(settingsFile, CATALOG)).toEqual({
+        expect(catToAdd(settingsFile, settingsFile, CATALOG)).toEqual({
             id: 'cat-2',
             name: 'New cat',
             referenceWeightLb: 7,
@@ -61,6 +61,12 @@ describe('catToAdd', () => {
             pellets: [],
             wetFoods: [],
         });
+    });
+
+    it('takes no identifier of a saved Cat removed in the Try-out, so the added Cat is new', () => {
+        const saved = aSettingsFile({ cats: [aCat({ id: 'cat-1' })] });
+
+        expect(catToAdd(aSettingsFile(), saved, CATALOG).id).toBe('cat-2');
     });
 });
 

@@ -8,11 +8,9 @@ import { useScreens } from './useScreens';
 
 const SAVED = aSettingsFile({ cats: [aCat({ id: 'cat-a' }), aCat({ id: 'cat-b' })] });
 
-const renderScreens = () =>
+const renderScreens = (settingsFile = SAVED) =>
     renderHook(() =>
-        useScreens(memorySettingsStore(), { settingsFile: SAVED, revision: undefined }, [aFood()], () =>
-            Promise.resolve(),
-        ),
+        useScreens(memorySettingsStore(), { settingsFile, revision: undefined }, [aFood()], () => Promise.resolve()),
     );
 
 const catIds = (cats: readonly { id: string }[]) => cats.map(({ id }) => id);
@@ -51,5 +49,14 @@ describe('useScreens', () => {
         act(() => result.current.handleCancel());
         expect(result.current.openedCat).toBeUndefined();
         expect(catIds(result.current.settingsFile.cats)).toEqual(['cat-a', 'cat-b']);
+    });
+
+    it('opens an added Cat under an identifier of no saved Cat, even one removed in the Try-out', () => {
+        const { result } = renderScreens(aSettingsFile({ cats: [aCat({ id: 'cat-1' })] }));
+        act(() => result.current.handleRemoveAndShowHome('cat-1'));
+
+        act(() => result.current.handleAddAndOpenCat());
+
+        expect(result.current.openedCat?.id).toBe('cat-2');
     });
 });
