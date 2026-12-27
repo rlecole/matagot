@@ -145,6 +145,8 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
                 modifiedAt: file.modifiedAt,
             };
         },
+        // Drive's files.update takes no precondition on the version, so the check comes just before the write:
+        // two devices saving within that moment can both pass it, and the later write wins.
         save: async (settingsFile, loadedRevision): Promise<string> => {
             const file = settingsFileInUse(await findFiles());
             if (file?.revision !== loadedRevision) {
