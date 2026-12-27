@@ -47,7 +47,7 @@ describe('CatCard', () => {
     it('does not show the Measured weight', () => {
         renderCard(aCat({ name: 'bella', referenceWeightLb: 11, measuredWeightLb: 12.3, pellets: PELLETS }));
 
-        expect(screen.getByRole('article', { name: 'bella' }).textContent).not.toContain('12.3');
+        expect(screen.getByRole('article', { name: 'bella' }).textContent).not.toMatch(/12[.,]3/);
     });
 
     it('shows a Morning and an Evening tile, and no line, for a day within target', () => {

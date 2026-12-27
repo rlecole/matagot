@@ -35,7 +35,7 @@ const gramsAt = ({ name, guide }: Food, column: string, lb: number): number | un
     return lowerGrams + ((upperGrams - lowerGrams) * (lb - lower.lb)) / (upper.lb - lower.lb);
 };
 
-export const suggestedPortionSize = (cat: SuggestionCat, catalog: FoodCatalog): SuggestedPortionSize => {
+export const suggestedPortionSizeForFoods = (cat: SuggestionCat, catalog: FoodCatalog): SuggestedPortionSize => {
     const { measuredWeightLb } = cat;
     if (measuredWeightLb === undefined || cat.foods.length === 0) {
         return { status: 'none' };
@@ -56,13 +56,13 @@ export const suggestedPortionSize = (cat: SuggestionCat, catalog: FoodCatalog): 
     return { status: 'suggested', percent: Math.round(average * 100) };
 };
 
-// Pellets are read in the Cat's Activity level; a guide not organised by it then has no Program for them.
+// A food in a guide not organised by Activity level needs a chosen column; with none, it has no Program.
 const suggestionFoodsOf = (cat: Cat, catalog: FoodCatalog): SuggestionCat['foods'] | undefined => {
-    const foods: { id: string; column: string }[] = cat.pellets.map(({ foodId }) => ({
-        id: foodId,
-        column: cat.activityLevel,
-    }));
-    for (const { foodId, column: chosenColumn } of cat.wetFoods) {
+    const foods: { id: string; column: string }[] = [];
+    for (const { foodId, column: chosenColumn } of [
+        ...cat.pellets.map(({ foodId }) => ({ foodId, column: undefined })),
+        ...cat.wetFoods,
+    ]) {
         const column = columnOf(cat, foodIn(catalog, foodId), chosenColumn);
         if (column === undefined) {
             return undefined;
@@ -76,7 +76,7 @@ const suggestionFoodsOf = (cat: Cat, catalog: FoodCatalog): SuggestionCat['foods
 export const suggestedPortionSizeOf = (cat: Cat, catalog: FoodCatalog): SuggestedPortionSize => {
     try {
         const foods = suggestionFoodsOf(cat, catalog);
-        return foods === undefined ? { status: 'none' } : suggestedPortionSize({ ...cat, foods }, catalog);
+        return foods === undefined ? { status: 'none' } : suggestedPortionSizeForFoods({ ...cat, foods }, catalog);
     } catch (error: unknown) {
         if (error instanceof DomainError) {
             return { status: 'none' };

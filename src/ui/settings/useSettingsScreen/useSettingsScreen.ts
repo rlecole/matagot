@@ -8,7 +8,7 @@ import type { FoodCatalog } from '@/domain/foodCatalog';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
 import { changeMeasuredWeight } from '@/domain/measuredWeight';
 import { type MorningShareEnds, morningShareEnds, morningShareOf } from '@/domain/morningShare';
-import { stepPortionSize } from '@/domain/portionSize';
+import { setPortionSize, stepPortionSize } from '@/domain/portionSize';
 import type { Meal } from '@/domain/servedAt';
 import { addOfferedPellets, type PelletsShown, pelletsShown, removePellets, stepShare } from '@/domain/shares';
 import type { StepDirection } from '@/domain/stepDirection';
@@ -82,7 +82,7 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
         handleStepPortionSize: (direction) => onChange(stepPortionSize(cat, direction)),
         handleUseSuggestion: () => {
             if (suggestion.status === 'suggested') {
-                onChange({ ...cat, portionSize: suggestion.percent });
+                onChange(setPortionSize(cat, suggestion.percent));
             }
         },
         handleSetMeasuredWeight: (text) => changeUnlessRefused(onChange, changeMeasuredWeight(cat, text)),

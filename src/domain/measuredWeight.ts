@@ -4,7 +4,9 @@ import type { Cat } from './cat';
 const ONE_DECIMAL = /^\d+(\.\d?)?$/;
 
 // Undefined when the field is cleared.
-export const measuredWeightIn = (text: string): number | undefined | 'refused' => {
+export type MeasuredWeightTyped = number | undefined | 'refused';
+
+export const measuredWeightIn = (text: string): MeasuredWeightTyped => {
     const trimmed = text.trim();
     if (trimmed === '') {
         return undefined;

@@ -132,7 +132,7 @@ describe('SettingsView', () => {
     it('draws a note and no Use button for a Measured weight beyond the guide', () => {
         renderView(settingsGiven({ suggestion: { status: 'beyond-guide' } }));
 
-        expect(screen.getByRole('note')).toBeDefined();
+        expect(screen.getByRole('note').textContent).not.toBe('');
         expect(screen.queryByRole('button', { name: 'Use' })).toBeNull();
     });
 

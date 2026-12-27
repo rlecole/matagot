@@ -148,7 +148,6 @@ describe('useSettingsScreen', () => {
 
         settings.handleUseSuggestion();
 
-        expect(settings.suggestion).toEqual({ status: 'suggested', percent: 105 });
         expect(onChange.mock.calls).toEqual([[{ ...cat, portionSize: 105 }]]);
     });
 

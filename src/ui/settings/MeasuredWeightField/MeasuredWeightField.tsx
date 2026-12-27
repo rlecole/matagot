@@ -5,7 +5,7 @@ import styles from './MeasuredWeightField.module.css';
 interface Props {
     lb: number | undefined;
     // The look of the screen's other fields.
-    inputClassName?: string;
+    inputClassName: string;
     onChange: (text: string) => void;
 }
 
@@ -22,7 +22,7 @@ export function MeasuredWeightField({ lb, inputClassName, onChange }: Props) {
             <span className={styles.weight}>
                 <input
                     id={id}
-                    className={`${inputClassName ?? ''} ${styles.input}`}
+                    className={`${inputClassName} ${styles.input}`}
                     type="text"
                     inputMode="decimal"
                     value={shown}
