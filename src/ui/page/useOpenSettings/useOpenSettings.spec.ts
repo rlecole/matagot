@@ -115,7 +115,7 @@ describe('useOpenSettings', () => {
         await waitFor(() => expect(result.current.opening).not.toEqual({ kind: 'opening' }));
         const { opening } = result.current;
         const problem = opening.kind === 'failed' ? opening.problem : undefined;
-        expect(problem).toBeTypeOf('string');
-        expect(problem).not.toBe('bug');
+        expect(problem).toMatch(/\S/);
+        expect(problem).not.toContain('bug');
     });
 });

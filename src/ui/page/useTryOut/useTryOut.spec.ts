@@ -221,8 +221,8 @@ describe('useTryOut', () => {
         act(() => result.current.handleSignInAndSave());
         await settle();
 
-        expect(result.current.problem).toBeTypeOf('string');
-        expect(result.current.problem).not.toBe('bug');
+        expect(result.current.problem).toMatch(/\S/);
+        expect(result.current.problem).not.toContain('bug');
     });
 
     it('loads the latest Settings when a Save is refused as changed elsewhere, and saves over them next', async () => {
