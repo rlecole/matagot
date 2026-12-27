@@ -53,7 +53,7 @@ describe('CatCard', () => {
         expect(screen.queryByRole('status')).toBeNull();
     });
 
-    it('draws one block per Wet food with its Cans at each Meal, and passes on a step of one of them', async () => {
+    it('draws one block per Wet food with its Cans at each Meal, and passes on a step of its own food', async () => {
         const onStepCans = vi.fn();
         renderCard(
             aCat({
@@ -72,10 +72,13 @@ describe('CatCard', () => {
 
         await userEvent.click(within(block).getByRole('button', { name: 'Less in the evening' }));
         await userEvent.click(within(block).getByRole('button', { name: 'More in the morning' }));
+        const otherBlock = screen.getByRole('group', { name: 'Other Wet Food' });
+        await userEvent.click(within(otherBlock).getByRole('button', { name: 'More in the evening' }));
 
         expect(onStepCans.mock.calls).toEqual([
             ['wet-food', 'evening', 'down'],
             ['wet-food', 'morning', 'up'],
+            ['other-wet-food', 'evening', 'up'],
         ]);
     });
 
