@@ -22,7 +22,8 @@ describe('HomeScreen', () => {
         const noLongerFits = screen.getByRole('article', { name: 'No longer fits' });
         expect(within(fits).getAllByRole('region')).toHaveLength(2);
         expect(within(fits).queryByRole('alert')).toBeNull();
-        expect(within(noLongerFits).getByRole('alert')).toBeDefined();
+        expect(within(noLongerFits).getByRole('alert').textContent).toMatch(/Some Pellets/);
+        expect(within(noLongerFits).queryByRole('region')).toBeNull();
     });
 
     it('gives the circles of two cards different colours', () => {
