@@ -1,29 +1,42 @@
 // Fails when a module has no spec at the level the architecture rules give it:
-// - an interface file of use-cases/ (a file that infrastructure/ imports) has a .contract.spec.ts beside it;
-// - a module of infrastructure/ that implements an interface, or that code outside the layer imports,
+// - an interface file of use-cases/ that something implements has a .contract.spec.ts beside it;
+// - every implementation of an interface, the in-memory fake included, is imported as a value by the
+//   contract spec of that interface: an integration spec beside it does not replace the suite;
+// - another module of infrastructure/ that imports use-cases/, or that code outside the layer imports,
 //   has an .integration.spec.ts beside it, or a contract spec imports it;
 // - a route file of api/ (named xxxRoutes.ts, or in a routes/ folder) has a .functional.spec.ts beside it;
 // - a hook of ui/ (useXxx/useXxx.ts) has a spec beside it.
 // domain/ and use-cases/ are left to the coverage and mutation thresholds. A component needs no spec.
-// It reads file names and import lines, never what a spec asserts. So it cannot see an empty spec, an
-// interface nothing implements yet, a route file under another name, a dynamic import(), or an alias other
-// than `@/` for src/.
+// The compiler says what implements what, for the files of each tsconfig.json. An interface is an exported
+// type of use-cases/ with at least one method. An implementation is a module of infrastructure/ or a file
+// of a mocks/ folder with an export that fits the interface: an object, a class, or what a function
+// returns, a promise unwrapped. So anything that fits counts: a helper that returns the interface, an
+// implementation of a wider interface, a type of use-cases/ that holds a function.
+// The rest reads file names and import lines, never what a spec asserts. So the check cannot see an empty
+// spec, a contract suite that imports an implementation and never runs it, an implementation of a generic
+// interface, an implementation that is not exported, an interface nothing implements yet, a route file
+// under another name, a dynamic import(), or an alias other than `@/` for src/.
+// An interface without its contract spec is reported once: its implementations are not.
 // Checks every file of the project, tracked or new: a spec counts for the file beside it.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path/posix';
+import { dirname, join, relative } from 'node:path/posix';
+import ts from 'typescript';
 
 const SOURCE = /\.tsx?$/;
-const NOT_SOURCE = /\.d\.ts$|\.(test|spec)\.tsx?$|(^|\/)(mocks|dist|node_modules)\//;
+const NOT_CODE = /\.d\.ts$|\.(test|spec)\.tsx?$|(^|\/)(dist|node_modules)\//;
+const MOCKS = /(^|\/)mocks\//;
 const LAYER = /^(.*\/)?src\/(use-cases|infrastructure|api|ui)\//;
 const CONTRACT_SPEC = /\.contract\.spec\.tsx?$/;
 const ROUTE = /(^|\/)routes\/|routes?\.tsx?$/i;
 const HOOK = /\/(use[A-Z][^/]*)\/\1\.tsx?$/;
-const IMPORT = /\b(?:import|export)\s+(type\s+)?(?:[^'";]*?\sfrom\s*)?['"]([^'"]+)['"]/g;
+const IMPORT = /\b(?:import|export)\s+(type\s+)?(?:([^'";]*?)\sfrom\s*)?['"]([^'"]+)['"]/g;
+const TYPE_NAME = /\btype\s+\w+(\s+as\s+\w+)?/g;
 
 interface Import {
     target: string;
     isTypeOnly: boolean;
+    bindsAValue: boolean;
 }
 
 const projectFiles = (): string[] =>
@@ -35,21 +48,35 @@ const stemOf = (file: string): string => file.replace(/\.(ts|tsx|js|jsx)$/, '');
 const srcOf = (file: string): string => file.slice(0, file.lastIndexOf('src/') + 'src/'.length);
 const layerOf = (file: string): string | undefined => LAYER.exec(file)?.[2];
 
+// The import and export statements of a file, as the parser sees them: one written in a comment is none.
+const importStatementsOf = (file: string): string => {
+    const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest);
+    return source.statements
+        .filter((statement) => ts.isImportDeclaration(statement) || ts.isExportDeclaration(statement))
+        .map((statement) => statement.getText(source))
+        .join('\n');
+};
+
 // The files a file imports, without their extension. A package resolves to nothing.
 const importsOf = (file: string): Import[] =>
-    [...readFileSync(file, 'utf8').matchAll(IMPORT)].flatMap(([, type, specifier]) => {
+    [...importStatementsOf(file).matchAll(IMPORT)].flatMap(([, type, clause, specifier]) => {
         const isTypeOnly = type !== undefined;
+        // `import { type A }` and a side-effect import bind no value: nothing can run against them.
+        const bindsAValue = !isTypeOnly && /\w/.test((clause ?? '').replace(TYPE_NAME, ''));
+        const imported = { isTypeOnly, bindsAValue };
         if (specifier.startsWith('@/')) {
-            return [{ target: stemOf(join(srcOf(file), specifier.slice(2))), isTypeOnly }];
+            return [{ target: stemOf(join(srcOf(file), specifier.slice(2))), ...imported }];
         }
-        return specifier.startsWith('.') ? [{ target: stemOf(join(dirname(file), specifier)), isTypeOnly }] : [];
+        return specifier.startsWith('.') ? [{ target: stemOf(join(dirname(file), specifier)), ...imported }] : [];
     });
 
 const files = projectFiles();
-const sources = files.filter((file) => !NOT_SOURCE.test(file));
+const sources = files.filter((file) => !NOT_CODE.test(file) && !MOCKS.test(file));
+const mocks = files.filter((file) => !NOT_CODE.test(file) && MOCKS.test(file));
 const existing = new Set(files);
-const hasSpec = (file: string, level: string): boolean =>
-    ['ts', 'tsx'].some((extension) => existing.has(`${stemOf(file)}${level}.spec.${extension}`));
+const specsOf = (file: string, level: string): string[] =>
+    ['ts', 'tsx'].map((extension) => `${stemOf(file)}${level}.spec.${extension}`).filter((spec) => existing.has(spec));
+const hasSpec = (file: string, level: string): boolean => specsOf(file, level).length > 0;
 
 const imports = new Map(sources.map((file) => [file, importsOf(file)]));
 const targetsOf = (from: string[], isCounted: (imported: Import) => boolean = () => true): Set<string> =>
@@ -59,24 +86,95 @@ const targetsOf = (from: string[], isCounted: (imported: Import) => boolean = ()
 
 const underContract = targetsOf(files.filter((file) => CONTRACT_SPEC.test(file)));
 const infrastructure = sources.filter((file) => layerOf(file) === 'infrastructure');
-// By the dependency rules, what infrastructure/ imports from use-cases/ is an interface it implements.
-const interfaces = new Set([...targetsOf(infrastructure)].filter((stem) => layerOf(stem) === 'use-cases'));
 const usedOutsideItsLayer = targetsOf(
     sources.filter((file) => layerOf(file) !== 'infrastructure'),
     ({ isTypeOnly }) => !isTypeOnly,
 );
-const implementsAnInterface = (file: string): boolean =>
-    (imports.get(file) ?? []).some(({ target }) => interfaces.has(target));
+const importsUseCases = (file: string): boolean =>
+    (imports.get(file) ?? []).some(({ target }) => layerOf(target) === 'use-cases');
 
-const problemOf = (file: string): string | undefined => {
+// A config the compiler cannot use says nothing of what implements what: the check fails and says why.
+const unreadable: string[] = [];
+const followed = new Set<string>();
+// A tsconfig.json and the configs it references: a solution-style one lists no file of its own.
+const configsFrom = (tsconfig: string): ts.ParsedCommandLine[] => {
+    if (followed.has(tsconfig)) {
+        return [];
+    }
+    followed.add(tsconfig);
+    const host = { ...ts.sys, onUnRecoverableConfigFileDiagnostic: (): void => undefined };
+    const parsed = ts.getParsedCommandLineOfConfigFile(tsconfig, undefined, host);
+    const error = ts.readConfigFile(tsconfig, ts.sys.readFile).error ?? parsed?.errors[0];
+    if (parsed === undefined || error !== undefined) {
+        const reason = error ? ts.flattenDiagnosticMessageText(error.messageText, ' ') : 'no such file';
+        unreadable.push(`${relative(process.cwd(), tsconfig)}: cannot be read: ${reason}`);
+        return [];
+    }
+    const references = (parsed.projectReferences ?? []).map((reference) => ts.resolveProjectReferencePath(reference));
+    return [parsed, ...references.flatMap(configsFrom)];
+};
+
+// Each implementation among the files of one config, with the file of an interface it fits.
+const implementationsIn = ({ fileNames, options }: ts.ParsedCommandLine): [string, string][] => {
+    const program = ts.createProgram(fileNames, options);
+    const checker = program.getTypeChecker();
+    const exportsOf = (file: string): ts.Symbol[] => {
+        const source = program.getSourceFile(join(process.cwd(), file));
+        const module = source && checker.getSymbolAtLocation(source);
+        return module ? checker.getExportsOfModule(module) : [];
+    };
+    const hasMethod = (type: ts.Type): boolean =>
+        type.getProperties().some((member) => checker.getTypeOfSymbol(member).getCallSignatures().length > 0);
+    const interfaces = sources
+        .filter((file) => layerOf(file) === 'use-cases')
+        .flatMap((file) =>
+            exportsOf(file)
+                .filter(({ declarations = [] }) =>
+                    declarations.some((one) => ts.isInterfaceDeclaration(one) || ts.isTypeAliasDeclaration(one)),
+                )
+                .map((symbol) => ({ file, type: checker.getDeclaredTypeOfSymbol(symbol) }))
+                .filter(({ type }) => hasMethod(type)),
+        );
+    // `any` and `never` fit every interface: an export the compiler cannot type is not an implementation.
+    const builtBy = (symbol: ts.Symbol): ts.Type[] => {
+        const type = checker.getTypeOfSymbol(symbol);
+        const signatures = [...type.getCallSignatures(), ...type.getConstructSignatures()];
+        return [type, ...signatures.map((signature) => signature.getReturnType())]
+            .map((built) => checker.getAwaitedType(built) ?? built)
+            .filter((built) => !['any', 'never'].includes(checker.typeToString(built)));
+    };
+    return [...infrastructure, ...mocks].flatMap((file) => {
+        const built = exportsOf(file).flatMap(builtBy);
+        return interfaces
+            .filter(({ type }) => built.some((one) => checker.isTypeAssignableTo(one, type)))
+            .map((implemented): [string, string] => [file, implemented.file]);
+    });
+};
+
+const configs = ts.sys.readDirectory(process.cwd(), ['.json'], undefined, ['**/tsconfig.json']).flatMap(configsFrom);
+if (sources.length > 0 && !configs.some(({ fileNames }) => fileNames.length > 0)) {
+    unreadable.push('no tsconfig.json gives the compiler a file: it cannot say what implements an interface');
+}
+const implementations = configs.flatMap(implementationsIn);
+const implemented = new Set(implementations.map(([, interfaceFile]) => interfaceFile));
+const runsAgainst = (suite: string, file: string): boolean =>
+    targetsOf([suite], ({ bindsAValue }) => bindsAValue).has(stemOf(file));
+const contractSuiteWithout = (file: string): string | undefined =>
+    implementations
+        .filter(([implementation]) => implementation === file)
+        .flatMap(([, interfaceFile]) => specsOf(interfaceFile, '.contract'))
+        .find((suite) => !runsAgainst(suite, file));
+
+const missingSpecOf = (file: string): string | undefined => {
     const stem = stemOf(file);
     const layer = layerOf(file);
-    if (layer === 'use-cases' && interfaces.has(stem) && !hasSpec(file, '.contract')) {
+    if (layer === 'use-cases' && implemented.has(file) && !hasSpec(file, '.contract')) {
         return 'an interface has a contract spec, run against the fake and every implementation';
     }
     if (
         layer === 'infrastructure' &&
-        (implementsAnInterface(file) || usedOutsideItsLayer.has(stem)) &&
+        !implementations.some(([implementation]) => implementation === file) &&
+        (importsUseCases(file) || usedOutsideItsLayer.has(stem)) &&
         !hasSpec(file, '.integration') &&
         !underContract.has(stem)
     ) {
@@ -91,15 +189,28 @@ const problemOf = (file: string): string | undefined => {
     return undefined;
 };
 
+const problemOf = (file: string): string | undefined => {
+    const suite = contractSuiteWithout(file);
+    if (suite !== undefined) {
+        return `outside its contract suite: ${suite} imports every implementation of its interface, the fake included`;
+    }
+    const missing = MOCKS.test(file) ? undefined : missingSpecOf(file);
+    return missing === undefined ? undefined : `no spec at its level: ${missing}`;
+};
+
 let found = 0;
-for (const file of sources) {
+for (const problem of unreadable) {
+    process.exitCode = 1;
+    console.error(`error  ${problem}`);
+}
+for (const file of [...sources, ...mocks]) {
     const problem = problemOf(file);
     if (problem !== undefined) {
         found += 1;
-        console.error(`error  ${file}: no spec at its level: ${problem}`);
+        console.error(`error  ${file}: ${problem}`);
     }
 }
 if (found > 0) {
-    console.error(`\n${found} module(s) without a spec at their level`);
+    console.error(`\n${found} module(s) without a spec at their level, or outside their contract suite`);
     process.exitCode = 1;
 }
