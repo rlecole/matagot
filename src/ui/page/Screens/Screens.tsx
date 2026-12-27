@@ -3,7 +3,7 @@ import type { Cat } from '@/domain/cat';
 import type { Meal } from '@/domain/servedAt';
 import type { StepDirection } from '@/domain/stepDirection';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
-import { UnsavedBar } from '@/ui/common/UnsavedBar/UnsavedBar';
+import { UnsavedBar } from '../UnsavedBar/UnsavedBar';
 import { type SavedSettings, useTryOut } from '../useTryOut/useTryOut';
 
 interface HomeProps {
