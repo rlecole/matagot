@@ -72,7 +72,6 @@ const parseFood = (food: unknown): Food => {
     return { id, name, kind, canGrams, guide };
 };
 
-// Checks the catalog file and reads it into foods. An invalid file is a DomainError of kind 'invalid'.
 export const parseFoodCatalog = (raw: unknown): FoodCatalog => {
     if (!isRecord(raw) || !Array.isArray(raw.foods)) {
         throw invalid('the file holds no list of foods.');
