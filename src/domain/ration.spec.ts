@@ -163,6 +163,13 @@ describe('ration', () => {
         });
     });
 
+    it('never gives a Nearest Can count below one quarter-Can', () => {
+        // 0.04 x 215 / 21.25 = 0.4 quarter-Can; 1 x 21.25 / 215 = 10%
+        expect(ration(catA({ portionSize: 4, pellets: [] }), CATALOG)).toMatchObject({
+            nearestCanCount: { quarterCans: 1, dayPercentage: 10 },
+        });
+    });
+
     it('gives no Nearest Can count to a Cat that eats Pellets, or several Wet foods', () => {
         const loaf = { foodId: 'digestive-care-loaf', morningQuarterCans: 0, eveningQuarterCans: 2 };
         const twoWetFoods = catA({ pellets: [], wetFoods: [loaf, loaf] });

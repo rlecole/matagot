@@ -75,7 +75,8 @@ const nearestCanCountOf = (portionSize: number, wetFoods: readonly WetFoodPart[]
     if (onlyWetFood === undefined || otherWetFoods.length > 0) {
         return undefined;
     }
-    const quarterCans = Math.round(portionSize / 100 / onlyWetFood.quarterPart);
+    // A hint to serve no Can at all would not feed the Cat, so the hint starts at one quarter-Can.
+    const quarterCans = Math.max(1, Math.round(portionSize / 100 / onlyWetFood.quarterPart));
     return { quarterCans, dayPercentage: Math.round(quarterCans * onlyWetFood.quarterPart * 100) };
 };
 
