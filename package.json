@@ -23,9 +23,10 @@
     "lint-staged": {
         "*.{js,cjs,mjs,ts,tsx}": [
             "eslint --fix --max-warnings 0",
-            "node scripts/checkConventions.ts"
+            "node scripts/checkConventions.ts",
+            "prettier --write"
         ],
-        "*.{js,cjs,mjs,ts,tsx,json,html,css,md,yaml}": "prettier --write",
+        "*.{json,html,css,md,yaml}": "prettier --write",
         "*": "node scripts/checkFileSize.ts"
     },
     "devDependencies": {
