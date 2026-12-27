@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Cat } from './cat';
-import { DomainError } from './domainError';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
+import { expectRefusalNaming } from './mocks/expectRefusalNaming';
 import { ration } from './ration';
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
@@ -45,15 +45,6 @@ const catB = (fields: Partial<Cat> = {}): Cat =>
         ],
         ...fields,
     });
-
-const failureOf = (cat: Cat): unknown => {
-    try {
-        ration(cat, CATALOG);
-    } catch (error: unknown) {
-        return error;
-    }
-    return undefined;
-};
 
 describe('ration', () => {
     it('gives Cat A 30 g of Pellets, 18 g in the morning and 12 g in the evening', () => {
@@ -185,16 +176,12 @@ describe('ration', () => {
     });
 
     it('refuses, naming the food, a food the Food catalog does not hold or holds as another kind', () => {
-        const unknown = failureOf(catA({ pellets: [{ foodId: 'gone', share: 100 }] }));
-        const pelletsAsWet = failureOf(
-            catA({ wetFoods: [{ foodId: 'digestive-care', morningQuarterCans: 2, eveningQuarterCans: 0 }] }),
-        );
+        const unknown = catA({ pellets: [{ foodId: 'gone', share: 100 }] });
+        const pelletsAsWet = catA({
+            wetFoods: [{ foodId: 'digestive-care', morningQuarterCans: 2, eveningQuarterCans: 0 }],
+        });
 
-        expect(unknown).toBeInstanceOf(DomainError);
-        expect(unknown).toHaveProperty('kind', 'invalid');
-        expect(String(unknown)).toMatch(/gone/);
-        expect(pelletsAsWet).toBeInstanceOf(DomainError);
-        expect(pelletsAsWet).toHaveProperty('kind', 'invalid');
-        expect(String(pelletsAsWet)).toMatch(/Digestive Care/);
+        expectRefusalNaming(/gone/, () => ration(unknown, CATALOG));
+        expectRefusalNaming(/Digestive Care/, () => ration(pelletsAsWet, CATALOG));
     });
 });

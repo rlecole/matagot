@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { DomainError } from './domainError';
 import type { GuideRow } from './food';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aFood } from './mocks/aFood';
+import { expectRefusalNaming } from './mocks/expectRefusalNaming';
 import { suggestedPortionSize } from './suggestedPortionSize';
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
@@ -110,36 +110,18 @@ describe('suggestedPortionSize', () => {
 
     it('fails, naming the food, when a food is not in the Food catalog', () => {
         const cat = { referenceLb: 10, measuredLb: 11, foods: [{ id: 'another-food', column: 'first' }] };
-        let failure: unknown;
-        try {
-            suggestedPortionSize(cat, [aFood()]);
-        } catch (error: unknown) {
-            failure = error;
-        }
 
-        expect(failure).toBeInstanceOf(DomainError);
-        expect(failure).toHaveProperty('kind', 'invalid');
-        expect(String(failure)).toMatch(/another-food/);
+        expectRefusalNaming(/another-food/, () => suggestedPortionSize(cat, [aFood()]));
     });
 
     it('fails, naming the food, when a row around the Measured weight lacks the column the Cat uses', () => {
-        const failureFor = (rows: readonly GuideRow[], referenceLb: number): unknown => {
-            const cat = { referenceLb, measuredLb: 11, foods: [{ id: 'a-food', column: 'first' }] };
-            try {
-                suggestedPortionSize(cat, [aFood({ guide: { columns: COLUMNS, rows } })]);
-            } catch (error: unknown) {
-                return error;
-            }
-            return undefined;
-        };
-        const upperLacks = failureFor([aRow(10, { first: 100 }), aRow(12, { second: 120 })], 10);
-        const lowerLacks = failureFor([aRow(10, { second: 100 }), aRow(12, { first: 120 })], 12);
+        const suggestionFor = (rows: readonly GuideRow[], referenceLb: number) => () =>
+            suggestedPortionSize({ referenceLb, measuredLb: 11, foods: [{ id: 'a-food', column: 'first' }] }, [
+                aFood({ guide: { columns: COLUMNS, rows } }),
+            ]);
 
-        for (const failure of [upperLacks, lowerLacks]) {
-            expect(failure).toBeInstanceOf(DomainError);
-            expect(failure).toHaveProperty('kind', 'invalid');
-            expect(String(failure)).toMatch(/a-food/);
-        }
+        expectRefusalNaming(/a-food/, suggestionFor([aRow(10, { first: 100 }), aRow(12, { second: 120 })], 10));
+        expectRefusalNaming(/a-food/, suggestionFor([aRow(10, { second: 100 }), aRow(12, { first: 120 })], 12));
     });
 
     it('fails on a food with no Program even when a food listed before it is beyond the guide', () => {
@@ -152,7 +134,6 @@ describe('suggestedPortionSize', () => {
             ],
         };
 
-        expect(() => suggestedPortionSize(cat, CATALOG)).toThrow(DomainError);
-        expect(() => suggestedPortionSize(cat, CATALOG)).toThrow(/a-missing-food/);
+        expectRefusalNaming(/a-missing-food/, () => suggestedPortionSize(cat, CATALOG));
     });
 });
