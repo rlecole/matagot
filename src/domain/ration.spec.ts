@@ -195,6 +195,6 @@ describe('ration', () => {
         expect(String(unknown)).toMatch(/gone/);
         expect(pelletsAsWet).toBeInstanceOf(DomainError);
         expect(pelletsAsWet).toHaveProperty('kind', 'invalid');
-        expect(String(pelletsAsWet)).toMatch(/digestive-care/);
+        expect(String(pelletsAsWet)).toMatch(/Digestive Care/);
     });
 });

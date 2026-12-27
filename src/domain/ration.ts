@@ -36,18 +36,19 @@ type Ration =
 
 const QUARTERS_PER_CAN = 4;
 
-const KIND_NAMES = { pellets: 'Pellets food', wet: 'Wet food' } as const;
+const KIND_NAMES = { pellets: 'Pellets', wet: 'a Wet food' } as const;
+
+const isOfKind = <Kind extends Food['kind']>(food: Food, kind: Kind): food is Extract<Food, { kind: Kind }> =>
+    food.kind === kind;
 
 const foodOf = <Kind extends Food['kind']>(
     catalog: FoodCatalog,
     foodId: string,
     kind: Kind,
 ): Extract<Food, { kind: Kind }> => {
-    const food = catalog.find(
-        (candidate): candidate is Extract<Food, { kind: Kind }> => candidate.id === foodId && candidate.kind === kind,
-    );
-    if (food === undefined) {
-        throw new DomainError('invalid', `${foodId} is not a ${KIND_NAMES[kind]} of the Food catalog.`);
+    const food = catalog.find(({ id }) => id === foodId);
+    if (food === undefined || !isOfKind(food, kind)) {
+        throw new DomainError('invalid', `${food?.name ?? foodId} is not ${KIND_NAMES[kind]} in the Food catalog.`);
     }
     return food;
 };
