@@ -44,8 +44,14 @@ createRoot(root).render(
                                     onAddCat={addCat}
                                 />
                             )}
-                            settings={({ cat, change, back }) => (
-                                <SettingsScreen cat={cat} catalog={catalog} onChange={change} onBack={back} />
+                            settings={({ cat, change, back, remove }) => (
+                                <SettingsScreen
+                                    cat={cat}
+                                    catalog={catalog}
+                                    onChange={change}
+                                    onBack={back}
+                                    onRemove={remove}
+                                />
                             )}
                         />
                     )}
