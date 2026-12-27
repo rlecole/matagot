@@ -49,7 +49,7 @@ describe('stepShare', () => {
 
     it('never takes a Share below 0% or the last pellet food below 0%', () => {
         expect(sharesOf(stepShare(eating(0, 100), 'pellets-1', 'down'))).toEqual([0, 100]);
-        expect(sharesOf(stepShare(eating(60, 40, 0), 'pellets-2', 'up'))).toEqual([60, 40, 0]);
+        expect(sharesOf(stepShare(eating(30, 30, 40, 0), 'pellets-3', 'up'))).toEqual([30, 30, 40, 0]);
     });
 
     it('leaves the last pellet food to take the rest', () => {
