@@ -3,7 +3,7 @@ import type { SettingsFile } from '@/domain/settingsFile';
 import type { SettingsStore, StoredSettings } from '../settingsStore';
 import type { StoreSetup } from './settingsStoreContract';
 
-interface File {
+interface HeldFile {
     readonly modifiedAt: Date;
     content: SettingsFile | 'unreadable';
     version: string;
@@ -15,9 +15,9 @@ export const inMemorySettingsStore = ({ files = [], failure }: StoreSetup = {}):
         versions += 1;
         return String(versions);
     };
-    const held: File[] = files.map((file) => ({ ...file, version: nextVersion() }));
-    const latest = (): File | undefined =>
-        held.reduce<File | undefined>(
+    const held: HeldFile[] = files.map((file) => ({ ...file, version: nextVersion() }));
+    const latest = (): HeldFile | undefined =>
+        held.reduce<HeldFile | undefined>(
             (newest, file) => (newest === undefined || file.modifiedAt > newest.modifiedAt ? file : newest),
             undefined,
         );
