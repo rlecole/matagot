@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DomainError } from './domainError';
 import { aCat } from './mocks/aCat';
 import { aSettingsFile } from './mocks/aSettingsFile';
-import { changeCat, parseSettingsFile } from './settingsFile';
+import { addCat, changeCat, parseSettingsFile, removeCat, unusedCatId } from './settingsFile';
 
 const CAT_A = aCat({
     id: 'cat-a',
@@ -154,5 +154,35 @@ describe('changeCat', () => {
                 ],
             }),
         );
+    });
+});
+
+describe('addCat', () => {
+    it('adds the Cat after the others', () => {
+        const settingsFile = aSettingsFile({ cats: [aCat({ id: 'cat-a' })] });
+
+        expect(addCat(settingsFile, aCat({ id: 'cat-b', name: 'Cat B' }))).toEqual(
+            aSettingsFile({ cats: [aCat({ id: 'cat-a' }), aCat({ id: 'cat-b', name: 'Cat B' })] }),
+        );
+    });
+});
+
+describe('removeCat', () => {
+    it('removes the one Cat named and keeps the others in their order', () => {
+        const settingsFile = aSettingsFile({
+            cats: [aCat({ id: 'first' }), aCat({ id: 'second' }), aCat({ id: 'third' })],
+        });
+
+        expect(removeCat(settingsFile, 'second')).toEqual(
+            aSettingsFile({ cats: [aCat({ id: 'first' }), aCat({ id: 'third' })] }),
+        );
+    });
+});
+
+describe('unusedCatId', () => {
+    it('gives the first of cat-1, cat-2 and so on that no Cat of the file has', () => {
+        expect(unusedCatId(aSettingsFile())).toBe('cat-1');
+        expect(unusedCatId(aSettingsFile({ cats: [aCat({ id: 'cat-1' }), aCat({ id: 'cat-3' })] }))).toBe('cat-2');
+        expect(unusedCatId(aSettingsFile({ cats: [aCat({ id: 'cat-2' }), aCat({ id: 'cat-1' })] }))).toBe('cat-3');
     });
 });
