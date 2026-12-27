@@ -3,7 +3,7 @@ import type { ServedRation } from './ration';
 
 export type Meal = 'morning' | 'evening';
 
-interface ServedAtMeal {
+export interface ServedAtMeal {
     readonly pellets: readonly { readonly food: Food; readonly grams: number }[];
     readonly wetFoods: readonly { readonly food: Food; readonly quarterCans: number }[];
 }

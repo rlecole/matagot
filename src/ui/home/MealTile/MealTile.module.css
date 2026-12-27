@@ -1,0 +1,66 @@
+.tile {
+  border-radius: 20px;
+  padding: 12px 14px 6px;
+}
+
+.morning {
+  background: var(--am);
+  color: var(--am-ink);
+}
+
+.evening {
+  background: var(--pm);
+  color: var(--pm-ink);
+}
+
+.title {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+}
+
+.amounts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.amount {
+  display: block;
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  font-size: 16px;
+  font-weight: 600;
+  opacity: 0.7;
+  letter-spacing: 0;
+}
+
+.food {
+  display: block;
+  margin: 4px 0 12px;
+  font-size: 12px;
+  line-height: 1.25;
+  opacity: 0.75;
+}
+
+.label {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.nothing {
+  margin: 0;
+  padding: 10px 0 14px;
+  font-size: 14px;
+  opacity: 0.45;
+}
