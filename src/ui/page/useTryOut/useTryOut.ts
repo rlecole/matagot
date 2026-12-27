@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { stepCans } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import type { Meal } from '@/domain/servedAt';
-import { changeCat, type SettingsFile } from '@/domain/settingsFile';
+import { addCat, changeCat, removeCat, type SettingsFile } from '@/domain/settingsFile';
 import { isTryOut } from '@/domain/tryOut';
 import { saveSettings } from '@/use-cases/settings/saveSettings';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
@@ -28,6 +28,14 @@ export const useTryOut = (store: SettingsStore, opened: SavedSettings) => {
         setTryOut((shown) => changeCat(shown, changed.id, () => changed));
     };
 
+    const handleAddCat = (added: Cat) => {
+        setTryOut((shown) => addCat(shown, added));
+    };
+
+    const handleRemoveCat = (catId: string) => {
+        setTryOut((shown) => removeCat(shown, catId));
+    };
+
     const handleCancel = () => {
         setTryOut(saved.settingsFile);
     };
@@ -50,6 +58,8 @@ export const useTryOut = (store: SettingsStore, opened: SavedSettings) => {
         isSaving,
         handleStepCans,
         handleChange,
+        handleAddCat,
+        handleRemoveCat,
         handleCancel,
         handleSave,
     };

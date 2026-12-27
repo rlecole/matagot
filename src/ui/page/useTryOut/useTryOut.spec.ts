@@ -35,6 +35,28 @@ describe('useTryOut', () => {
         expect(result.current.isTryOut).toBe(true);
     });
 
+    it('shows an added Cat after the others, as a try-out', () => {
+        const { result } = renderTryOut();
+
+        act(() => result.current.handleAddCat(aCat({ id: 'cat-c', name: 'Cat C' })));
+
+        expect(result.current.settingsFile).toEqual(
+            aSettingsFile({
+                cats: [eatingCans('cat-a', 2), eatingCans('cat-b', 2), aCat({ id: 'cat-c', name: 'Cat C' })],
+            }),
+        );
+        expect(result.current.isTryOut).toBe(true);
+    });
+
+    it('shows the Cats without a removed one, as a try-out', () => {
+        const { result } = renderTryOut();
+
+        act(() => result.current.handleRemoveCat('cat-a'));
+
+        expect(result.current.settingsFile).toEqual(aSettingsFile({ cats: [eatingCans('cat-b', 2)] }));
+        expect(result.current.isTryOut).toBe(true);
+    });
+
     it('holds a try-out once a Can amount differs from the saved Settings, and none once they match again', () => {
         const { result } = renderTryOut();
         expect(result.current.isTryOut).toBe(false);

@@ -32,6 +32,7 @@ createRoot(root).render(
                         <Screens
                             store={SETTINGS_STORE}
                             opened={{ settingsFile: { formatVersion: 1, cats: SAMPLE_CATS }, revision: undefined }}
+                            catalog={catalog}
                             home={({ cats, openSettings, stepCans }) => (
                                 <HomeScreen
                                     today={new Date()}
