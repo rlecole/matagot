@@ -160,7 +160,7 @@ describe('suggestedPortionSizeOf', () => {
         expect(suggestedPortionSizeOf(catWeighing12Lb(), CATALOG)).toEqual({ status: 'suggested', percent: 107 });
     });
 
-    it("reads a Wet food organised by activity a Wet food organised by activity in the Cat's Activity level", () => {
+    it("reads a Wet food organised by activity in the Cat's Activity level", () => {
         const cat = catWeighing12Lb({
             activityLevel: 'normal',
             pellets: [],
