@@ -53,6 +53,12 @@ describe('ration', () => {
         });
     });
 
+    it('gives Cat A the same 30 g of Pellets whatever its Measured weight', () => {
+        expect(ration(catA({ measuredWeightLb: 12.4 }), CATALOG)).toMatchObject({
+            pellets: [{ food: { id: 'digestive-care' }, dailyGrams: 30, morningGrams: 18, eveningGrams: 12 }],
+        });
+    });
+
     it('gives Cat B 52 g of Pellets, 31 g in the morning and 21 g in the evening', () => {
         expect(ration(catB(), CATALOG)).toMatchObject({
             pellets: [{ food: { id: 'appetite-control-care' }, dailyGrams: 52, morningGrams: 31, eveningGrams: 21 }],
