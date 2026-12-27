@@ -76,8 +76,11 @@ const answerOf = async (response: Response): Promise<unknown> => {
     try {
         const answer: unknown = JSON.parse(body);
         return answer;
-    } catch {
-        throw unexpectedAnswer();
+    } catch (error: unknown) {
+        if (error instanceof SyntaxError) {
+            throw unexpectedAnswer();
+        }
+        throw error;
     }
 };
 
@@ -96,9 +99,13 @@ const readable = async (revision: string, download: Response): Promise<SettingsF
     const content = await bodyOf(download);
     try {
         return parseSettingsFile(JSON.parse(content));
-    } catch {
-        // JSON.parse throws only when the content is not JSON, and parseSettingsFile only when it is not Settings.
-        throw new UnreadableSettingsFile(revision);
+    } catch (error: unknown) {
+        // JSON.parse throws a SyntaxError when the content is not JSON, parseSettingsFile a DomainError when it is
+        // not Settings.
+        if (error instanceof SyntaxError || error instanceof DomainError) {
+            throw new UnreadableSettingsFile(revision);
+        }
+        throw error;
     }
 };
 
@@ -110,8 +117,11 @@ const reasonsOf = (body: string): string[] => {
     let answer: unknown;
     try {
         answer = JSON.parse(body);
-    } catch {
-        return [];
+    } catch (error: unknown) {
+        if (error instanceof SyntaxError) {
+            return [];
+        }
+        throw error;
     }
     const errors = isRecord(answer) && isRecord(answer.error) ? answer.error.errors : undefined;
     return Array.isArray(errors)
