@@ -22,7 +22,7 @@ export const morningShareEnds = ({ morningShare }: Cat): MorningShareEnds => ({
 
 const STEP = 5;
 
-// The slider gives its value as text; only a whole percentage on its 5% grid is a Morning share.
+// A Morning share is a whole percentage from 0 to 100, in steps of 5%; any other text is none.
 export const morningShareOf = (value: string): number | undefined => {
     const share = Number(value);
     return /^\d+$/.test(value) && share <= WHOLE && share % STEP === 0 ? share : undefined;
