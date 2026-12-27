@@ -122,6 +122,16 @@ describe('driveSettingsStore', () => {
         await expect(driveSettingsStore(() => 'token-1').load()).rejects.toMatchObject({ kind: 'unauthenticated' });
     });
 
+    it('fails as upstream, keeping the failed request as the cause, when Drive cannot be reached', async () => {
+        const failure = new TypeError('Failed to fetch');
+        vi.stubGlobal('fetch', async () => Promise.reject(failure));
+
+        await expect(driveSettingsStore(() => 'token-1').load()).rejects.toMatchObject({
+            kind: 'upstream',
+            cause: failure,
+        });
+    });
+
     it.each([500, 503])('fails as upstream when Drive answers %i', async (status) => {
         vi.stubGlobal('fetch', standInDrive({ token: 'token-1', status }).fetch);
 
