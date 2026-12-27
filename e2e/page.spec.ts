@@ -92,15 +92,15 @@ test('the owner tries a Can amount on a card and saves it', async ({ page }) => 
 });
 
 // The component tests cannot drag a slider: only a real browser moves it.
-test('the owner moves the Morning share slider and the morning tile follows it', async ({ page }) => {
+test('the owner moves the Morning share slider and the tiles follow it', async ({ page }) => {
     await page.goto('./');
     await page.getByRole('button', { name: 'Sign in with Google' }).click();
     await page.getByRole('article', { name: 'Cat A' }).getByRole('button', { name: 'Edit' }).click();
-    const morning = page.getByRole('region', { name: 'Morning' });
-    const before = await morning.textContent();
 
     await page.getByRole('slider', { name: 'Morning share' }).fill('100');
 
-    await expect(morning).not.toHaveText(before ?? '');
+    // Cat A's day holds 30 g of Pellets: at 100% the morning gets them all and the evening none.
+    await expect(page.getByRole('region', { name: 'Morning' })).toContainText('30 g');
+    await expect(page.getByRole('region', { name: 'Evening' })).toContainText('0 g');
     await expect(page.getByRole('region', { name: 'Unsaved changes' })).toBeVisible();
 });
