@@ -106,27 +106,18 @@ describe('suggestedPortionSize', () => {
         expect(suggestedPortionSize(unfed, CATALOG)).toEqual({ status: 'none' });
     });
 
-    it('fails, naming the food, when a food has no Program for the Cat', () => {
-        const catalog = [aFood({ rows: [aRow(10, { first: 100 }), aRow(12, { first: 110 })] })];
-        const failureFor = (id: string, column: string, referenceLb: number): unknown => {
-            try {
-                suggestedPortionSize({ referenceLb, measuredLb: 11, foods: [{ id, column }] }, catalog);
-            } catch (error: unknown) {
-                return error;
-            }
-            return undefined;
-        };
-        const noRow = failureFor('a-food', 'first', 11);
-        const noColumn = failureFor('a-food', 'second', 10);
-        const notInCatalog = failureFor('another-food', 'first', 10);
-
-        for (const failure of [noRow, noColumn, notInCatalog]) {
-            expect(failure).toBeInstanceOf(DomainError);
-            expect(failure).toHaveProperty('kind', 'invalid');
+    it('fails, naming the food, when a food is not in the Food catalog', () => {
+        const cat = { referenceLb: 10, measuredLb: 11, foods: [{ id: 'another-food', column: 'first' }] };
+        let failure: unknown;
+        try {
+            suggestedPortionSize(cat, [aFood({ rows: [aRow(10, { first: 100 }), aRow(12, { first: 110 })] })]);
+        } catch (error: unknown) {
+            failure = error;
         }
-        expect(String(noRow)).toMatch(/a-food/);
-        expect(String(noColumn)).toMatch(/a-food/);
-        expect(String(notInCatalog)).toMatch(/another-food/);
+
+        expect(failure).toBeInstanceOf(DomainError);
+        expect(failure).toHaveProperty('kind', 'invalid');
+        expect(String(failure)).toMatch(/another-food/);
     });
 
     it('fails, naming the food, when a row around the Measured weight lacks the column the Cat uses', () => {

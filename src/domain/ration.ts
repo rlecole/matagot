@@ -2,6 +2,7 @@ import type { Cat } from './cat';
 import { DomainError } from './domainError';
 import type { Food } from './food';
 import type { FoodCatalog } from './foodCatalog';
+import { programOf } from './program';
 
 interface RationPellets {
     readonly food: Food;
@@ -51,21 +52,9 @@ const foodOf = <Kind extends Food['kind']>(
     return food;
 };
 
-// The guide's grams per day at the Cat's Reference weight, in the column of its Activity level, or in the
-// column chosen for this food when the guide is not organised by activity.
-// No interpolation and no nearest row: a missing figure refuses the pairing.
-const programOf = (cat: Cat, food: Food, chosenColumn?: string): number => {
-    const column = food.guide.columns === 'activity' ? cat.activityLevel : chosenColumn;
-    const row = food.guide.rows.find(({ lb }) => lb === cat.referenceWeightLb);
-    if (row === undefined) {
-        throw new DomainError('invalid', `${food.name} has no Program at ${cat.referenceWeightLb} lb.`);
-    }
-    const figure = Object.entries(row.grams).find(([name]) => name === column);
-    if (figure === undefined) {
-        throw new DomainError('invalid', `${food.name} has no Program in the Cat's column.`);
-    }
-    return figure[1];
-};
+// The Cat's Activity level picks the column, unless the guide is not organised by activity.
+const columnOf = (cat: Cat, food: Food, chosenColumn?: string): string | undefined =>
+    food.guide.columns === 'activity' ? cat.activityLevel : chosenColumn;
 
 interface WetFoodPart extends RationWetFood {
     // The share of its Program that one quarter-Can of this food makes.
@@ -87,7 +76,8 @@ export const ration = (cat: Cat, catalog: FoodCatalog): Ration => {
     }
     const wetFoods = cat.wetFoods.map(({ foodId, column, morningQuarterCans, eveningQuarterCans }): WetFoodPart => {
         const food = foodOf(catalog, foodId, 'wet');
-        const quarterPart = food.canGrams / QUARTERS_PER_CAN / programOf(cat, food, column);
+        const quarterPart =
+            food.canGrams / QUARTERS_PER_CAN / programOf(food, cat.referenceWeightLb, columnOf(cat, food, column));
         return { food, morningQuarterCans, eveningQuarterCans, quarterPart };
     });
     const wetPart = wetFoods.reduce(
@@ -98,7 +88,9 @@ export const ration = (cat: Cat, catalog: FoodCatalog): Ration => {
     const leftForPellets = Math.max(cat.portionSize / 100 - wetPart, 0);
     const pellets = cat.pellets.map(({ foodId, share }) => {
         const food = foodOf(catalog, foodId, 'pellets');
-        const dailyGrams = Math.round((programOf(cat, food) * leftForPellets * share) / 100);
+        const dailyGrams = Math.round(
+            (programOf(food, cat.referenceWeightLb, columnOf(cat, food)) * leftForPellets * share) / 100,
+        );
         const morningGrams = Math.round((dailyGrams * cat.morningShare) / 100);
         return { food, dailyGrams, morningGrams, eveningGrams: dailyGrams - morningGrams };
     });

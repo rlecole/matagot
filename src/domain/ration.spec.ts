@@ -184,26 +184,6 @@ describe('ration', () => {
         expect(ration(aCat({ pellets: [], wetFoods: [] }), CATALOG)).toEqual({ kind: 'no-food' });
     });
 
-    it('refuses, naming the food, a food with no row at the Reference weight', () => {
-        const failure = failureOf(catA({ referenceWeightLb: 12, wetFoods: [] }));
-
-        expect(failure).toBeInstanceOf(DomainError);
-        expect(failure).toHaveProperty('kind', 'invalid');
-        expect(String(failure)).toMatch(/Digestive Care/);
-    });
-
-    it('refuses, naming the food, a food with no column for the Cat', () => {
-        const satiety = { foodId: 'satiety-support', morningQuarterCans: 4, eveningQuarterCans: 0 };
-        const noneChosen = failureOf(catB({ wetFoods: [satiety] }));
-        const notInTheGuide = failureOf(catB({ wetFoods: [{ ...satiety, column: 'Weight Maintenance' }] }));
-
-        expect(noneChosen).toBeInstanceOf(DomainError);
-        expect(noneChosen).toHaveProperty('kind', 'invalid');
-        expect(String(noneChosen)).toMatch(/Satiety Support/);
-        expect(notInTheGuide).toBeInstanceOf(DomainError);
-        expect(String(notInTheGuide)).toMatch(/Satiety Support/);
-    });
-
     it('refuses, naming the food, a food the Food catalog does not hold or holds as another kind', () => {
         const unknown = failureOf(catA({ pellets: [{ foodId: 'gone', share: 100 }] }));
         const pelletsAsWet = failureOf(

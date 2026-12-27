@@ -1,6 +1,7 @@
 import { DomainError } from './domainError';
 import type { FeedingGuide } from './food';
 import type { FoodCatalog } from './foodCatalog';
+import { programOf } from './program';
 
 interface SuggestionCat {
     readonly referenceLb: number;
@@ -15,10 +16,6 @@ type SuggestedPortionSize =
     | { readonly status: 'none' };
 
 const noProgram = (id: string): DomainError => new DomainError('invalid', `${id} has no Program for this Cat.`);
-
-// The Program is read at the Reference weight's own row, with no straight line.
-const programOf = (guide: FeedingGuide, column: string, referenceLb: number): number | undefined =>
-    guide.rows.find((row) => row.lb === referenceLb)?.grams[column];
 
 // Undefined outside the guide's rows: the page never extrapolates.
 const gramsAt = (id: string, guide: FeedingGuide, column: string, lb: number): number | undefined => {
@@ -45,15 +42,11 @@ export const suggestedPortionSize = (cat: SuggestionCat, catalog: FoodCatalog): 
         return { status: 'none' };
     }
     const programs = cat.foods.map(({ id, column }) => {
-        const guide = catalog.find((food) => food.id === id)?.guide;
-        if (guide === undefined) {
+        const food = catalog.find((candidate) => candidate.id === id);
+        if (food === undefined) {
             throw noProgram(id);
         }
-        const program = programOf(guide, column, cat.referenceLb);
-        if (program === undefined) {
-            throw noProgram(id);
-        }
-        return { id, guide, column, program };
+        return { id, guide: food.guide, column, program: programOf(food, cat.referenceLb, column) };
     });
     const fractionsOfProgram: number[] = [];
     for (const { id, guide, column, program } of programs) {
