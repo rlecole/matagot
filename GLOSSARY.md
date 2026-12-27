@@ -52,6 +52,18 @@ _Avoid_: Stats, food list
 **Settings**:
 Everything chosen for a **Cat**: its **Reference weight**, **Measured weight** (if recorded), **Activity level**, **Portion size**, **Morning share**, its foods with their **Shares**, and for each **Wet food** the number of **Cans** at each **Meal**. Kept apart from the **Food catalog**.
 
+**Ration**:
+What a **Cat** is served in a day, worked out from its **Settings** and the **Food catalog**: the grams of each **Pellets** at each **Meal**, and the **Cans** of each **Wet food** at each **Meal**.
+
+**Day's percentage**:
+How much of its **Programs** a **Cat**'s day makes, as a whole percentage, set against its **Portion size**: the **Wet food**'s part plus what is left for **Pellets**, or the **Wet food**'s part alone for a **Cat** with no **Pellets**.
+
+**Over target**:
+A day whose **Wet food** alone makes more than the **Portion size**. The **Pellets** fall to 0 g and the page warns with the **Day's percentage**; nothing is blocked.
+
+**Nearest Can count**:
+For a **Cat** with no **Pellets** and exactly one **Wet food**, the number of quarter-**Cans** a day whose **Day's percentage** is nearest its **Portion size**. A hint only.
+
 **Program**:
 The daily amount one food's **Feeding guide** prescribes for one **Cat**: the reference every ration is expressed against. A **Cat** has one **Program** per food it eats.
 

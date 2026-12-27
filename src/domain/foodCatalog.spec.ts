@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { DomainError } from './domainError';
-import { parseFoodCatalog } from './foodCatalog';
+import { foodIn, parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
+import { aFood } from './mocks/aFood';
+import { expectRefusalNaming } from './mocks/expectRefusalNaming';
 
 const aRawFood = (fields: Record<string, unknown> = {}): Record<string, unknown> => ({
     id: 'digestive-care',
@@ -132,5 +134,18 @@ describe('parseFoodCatalog', () => {
         expectInvalid({ foods: [guideOf(['11 lb'])] }, /digestive-care.*row that is not an object/);
         expectInvalid({ foods: [guideOf([{ lb: '11', low: 50 }])] }, /digestive-care.*weight/);
         expectInvalid({ foods: [guideOf([{ lb: 11, low: '50' }])] }, /digestive-care.*"low" figure at 11 lb/);
+    });
+});
+
+describe('foodIn', () => {
+    it('gives the food of the Food catalog with that identifier', () => {
+        expect(foodIn([aFood({ id: 'other' }), aFood({ id: 'digestive-care' })], 'digestive-care')).toHaveProperty(
+            'id',
+            'digestive-care',
+        );
+    });
+
+    it('refuses, naming it, an identifier the Food catalog does not hold', () => {
+        expectRefusalNaming(/gone/, () => foodIn([aFood()], 'gone'));
     });
 });

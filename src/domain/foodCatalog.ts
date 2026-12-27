@@ -84,3 +84,11 @@ export const parseFoodCatalog = (raw: unknown): FoodCatalog => {
     }
     return foods;
 };
+
+export const foodIn = (catalog: FoodCatalog, foodId: string): Food => {
+    const food = catalog.find(({ id }) => id === foodId);
+    if (food === undefined) {
+        throw new DomainError('invalid', `${foodId} is not in the Food catalog.`);
+    }
+    return food;
+};
