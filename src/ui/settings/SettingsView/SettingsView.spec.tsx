@@ -25,7 +25,7 @@ const settingsGiven = (fields: Partial<SettingsScreenValues> = {}): SettingsScre
 const renderView = (settings: SettingsScreenValues, onBack = vi.fn()) =>
     render(
         <SettingsView
-            cat={aCat({ name: '', portionSize: 80, referenceWeightLb: 13, activityLevel: 'normal' })}
+            cat={aCat({ name: 'Cat A', portionSize: 80, referenceWeightLb: 13, activityLevel: 'normal' })}
             settings={settings}
             onBack={onBack}
         />,
@@ -52,9 +52,10 @@ describe('SettingsView', () => {
         expect(screen.queryByRole('region')).toBeNull();
     });
 
-    it("shows the Cat's Portion size, Reference weight and Activity level", () => {
+    it("shows the Cat's name, Portion size, Reference weight and Activity level", () => {
         renderView(settingsGiven({ referenceWeights: [11, 13], activityLevels: ['low', 'normal'] }));
 
+        expect(screen.getByRole('textbox', { name: 'Name' })).toHaveProperty('value', 'Cat A');
         expect(screen.getByRole('group', { name: 'Portion size' }).textContent).toContain('80%');
         expect(screen.getByRole('option', { name: '13 lb', selected: true })).toBeDefined();
         expect(screen.getByRole('option', { name: 'normal', selected: true })).toBeDefined();
@@ -80,7 +81,7 @@ describe('SettingsView', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Back' }));
 
         expect(vi.mocked(settings.handleStepPortionSize).mock.calls).toEqual([['down'], ['up']]);
-        expect(settings.handleRename).toHaveBeenCalledWith('x');
+        expect(settings.handleRename).toHaveBeenCalledWith('Cat Ax');
         expect(settings.handleChooseReferenceWeight).toHaveBeenCalledWith('11');
         expect(settings.handleChooseActivityLevel).toHaveBeenCalledWith('low');
         expect(onBack).toHaveBeenCalledOnce();
