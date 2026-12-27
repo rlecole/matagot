@@ -59,7 +59,7 @@ const withProgram = <Result>(catalog: FoodCatalog, foodId: string, compute: () =
         return compute();
     } catch (error: unknown) {
         if (error instanceof DomainError) {
-            throw new NoProgram(catalog.find(({ id }) => id === foodId)?.name ?? foodId, { cause: error });
+            throw new NoProgram(catalog.find(({ id }) => id === foodId)?.name ?? foodId);
         }
         throw error;
     }

@@ -4,8 +4,8 @@ import { DomainError } from './domainError';
 export class NoProgram extends DomainError {
     readonly foodName: string;
 
-    constructor(foodName: string, options?: ErrorOptions) {
-        super('invalid', `${foodName} has no Program for this Cat.`, options);
+    constructor(foodName: string) {
+        super('invalid', `${foodName} has no Program for this Cat.`);
         this.name = 'NoProgram';
         this.foodName = foodName;
     }
