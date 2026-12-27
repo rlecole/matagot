@@ -1,5 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import '@/ui/common/theme.css';
+import { HomeScreen } from '@/ui/home/HomeScreen/HomeScreen';
+import { SignInGate } from '@/ui/signIn/SignInGate/SignInGate';
 
 const root = document.getElementById('root');
 if (!root) {
@@ -7,6 +10,6 @@ if (!root) {
 }
 createRoot(root).render(
     <StrictMode>
-        <h1>Matagot</h1>
+        <SignInGate home={<HomeScreen today={new Date()} />} />
     </StrictMode>,
 );
