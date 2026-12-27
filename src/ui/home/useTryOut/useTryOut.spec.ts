@@ -86,4 +86,39 @@ describe('useTryOut', () => {
         expect(result.current.isTryOut).toBe(true);
         await expect(store.load()).resolves.toEqual({ kind: 'none' });
     });
+
+    it('brings back the newly saved Settings on Cancel after a Save', async () => {
+        const { result } = renderTryOut();
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
+        act(() => result.current.handleSave());
+        await waitFor(() => expect(result.current.isTryOut).toBe(false));
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
+
+        act(() => result.current.handleCancel());
+
+        expect(result.current.settingsFile).toEqual(
+            aSettingsFile({ cats: [eatingCans('cat-a', 3), eatingCans('cat-b', 2)] }),
+        );
+    });
+
+    it('keeps a step made while a Save is under way as a try-out once the Save is done', async () => {
+        const store = memorySettingsStore();
+        const { result } = renderTryOut(store);
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
+
+        act(() => {
+            result.current.handleSave();
+            result.current.handleStepCans('cat-b', 'wet-food', 'evening', 'up');
+        });
+        await waitFor(async () => expect(await store.load()).toHaveProperty('kind', 'found'));
+        // The store holds the Save; a macrotask lets the hook take its result in.
+        await act(async () => {
+            await new Promise((resolve) => setTimeout(resolve, 0));
+        });
+
+        expect(result.current.isTryOut).toBe(true);
+        expect(result.current.settingsFile).toEqual(
+            aSettingsFile({ cats: [eatingCans('cat-a', 3), eatingCans('cat-b', 3)] }),
+        );
+    });
 });
