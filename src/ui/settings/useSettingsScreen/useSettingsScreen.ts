@@ -13,7 +13,7 @@ type Meals =
     | { readonly kind: 'served'; readonly morning: ServedAtMeal; readonly evening: ServedAtMeal }
     | { readonly kind: 'no-program'; readonly foodName: string };
 
-interface SettingsScreen {
+export interface SettingsScreenValues {
     meals: Meals;
     referenceWeights: readonly number[];
     activityLevels: readonly Cat['activityLevel'][];
@@ -32,7 +32,7 @@ const mealsOf = (cat: Cat, catalog: FoodCatalog): Meals => {
     return { kind: 'served', morning: servedAt(ration, 'morning'), evening: servedAt(ration, 'evening') };
 };
 
-export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat: Cat) => void): SettingsScreen {
+export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat: Cat) => void): SettingsScreenValues {
     // The home screen may be scrolled down to the Cat's card; its settings start at the top.
     useEffect(() => {
         window.scrollTo(0, 0);
