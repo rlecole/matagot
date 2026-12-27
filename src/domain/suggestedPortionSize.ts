@@ -1,0 +1,56 @@
+import { DomainError } from './domainError';
+import type { FeedingGuide } from './food';
+import type { FoodCatalog } from './foodCatalog';
+
+interface SuggestionCat {
+    readonly referenceLb: number;
+    readonly measuredLb?: number;
+    // The column is the Cat's Activity level, or the one chosen for a guide not organised by activity.
+    readonly foods: readonly { readonly id: string; readonly column: string }[];
+}
+
+type SuggestedPortionSize =
+    | { readonly status: 'suggested'; readonly percent: number }
+    | { readonly status: 'beyond-guide' }
+    | { readonly status: 'none' };
+
+// The Program is read at the Reference weight's own row, with no straight line.
+const programOf = (guide: FeedingGuide | undefined, column: string, referenceLb: number): number | undefined =>
+    guide?.rows.find((row) => row.lb === referenceLb)?.grams[column];
+
+// Undefined outside the guide's rows: the page never extrapolates.
+const gramsAt = (guide: FeedingGuide, column: string, lb: number): number | undefined => {
+    const lower = guide.rows.findLast((row) => row.lb <= lb);
+    const upper = guide.rows.find((row) => row.lb >= lb);
+    if (lower === undefined || upper === undefined) {
+        return undefined;
+    }
+    const lowerGrams = lower.grams[column];
+    const upperGrams = upper.grams[column];
+    if (upper.lb === lower.lb) {
+        return lowerGrams;
+    }
+    return lowerGrams + ((upperGrams - lowerGrams) * (lb - lower.lb)) / (upper.lb - lower.lb);
+};
+
+export const suggestedPortionSize = (cat: SuggestionCat, catalog: FoodCatalog): SuggestedPortionSize => {
+    const { measuredLb } = cat;
+    if (measuredLb === undefined || cat.foods.length === 0) {
+        return { status: 'none' };
+    }
+    const ratios: number[] = [];
+    for (const { id, column } of cat.foods) {
+        const guide = catalog.find((food) => food.id === id)?.guide;
+        const program = programOf(guide, column, cat.referenceLb);
+        if (guide === undefined || program === undefined) {
+            throw new DomainError('invalid', `${id} has no Program for this Cat.`);
+        }
+        const measuredGrams = gramsAt(guide, column, measuredLb);
+        if (measuredGrams === undefined) {
+            return { status: 'beyond-guide' };
+        }
+        ratios.push(measuredGrams / program);
+    }
+    const average = ratios.reduce((sum, ratio) => sum + ratio, 0) / ratios.length;
+    return { status: 'suggested', percent: Math.round(average * 100) };
+};
