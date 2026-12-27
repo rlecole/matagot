@@ -115,7 +115,7 @@ describe('parseSettingsFile', () => {
         expectUnreadable(raw);
     });
 
-    it('accepts a Morning share and a Share of 0% and of 100%, and a Cat with no Pellets', () => {
+    it('accepts a Morning share and a Share of 0% and of 100%, no evening Cans, and a Cat with no Pellets', () => {
         const ends = aSettingsFile({
             cats: [
                 aCat({ id: 'cat-a', morningShare: 0 }),
@@ -126,6 +126,7 @@ describe('parseSettingsFile', () => {
                         { foodId: 'digestive-care', share: 100 },
                         { foodId: 'satiety-support', share: 0 },
                     ],
+                    wetFoods: [{ foodId: 'digestive-care-loaf', morningQuarterCans: 2, eveningQuarterCans: 0 }],
                 }),
             ],
         });
