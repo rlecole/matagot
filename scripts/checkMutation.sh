@@ -19,13 +19,29 @@ if [ -n "$BASE" ]; then
     exit 1
   fi
 else
-  # No base given: the default branch of the remote, else the local one.
-  for candidate in origin/HEAD origin/main origin/master main master; do
-    if git rev-parse --verify --quiet "$candidate^{commit}" >/dev/null 2>&1; then
-      BASE="$candidate"
-      break
+  # No base given. Outside CI, the branch this one was made from, when git noted it and it is still there: a
+  # ticket made from a long-lived branch is then judged on its own changes, not on all that the branch holds.
+  # Git notes it as the first entry of the branch's log: HEAD or a commit there is no branch to compare with.
+  if [ -z "$CI" ]; then
+    current="$(git symbolic-ref --quiet --short HEAD)"
+    from="$(git log -g --format=%gs "refs/heads/$current" 2>/dev/null | sed -n '$s/^branch: Created from //p')"
+    from="${from#refs/heads/}"
+    from="${from#refs/remotes/}"
+    if [ -n "$current" ] && [ "$from" != "$current" ] && {
+      git show-ref --verify --quiet "refs/heads/$from" || git show-ref --verify --quiet "refs/remotes/$from"
+    }; then
+      BASE="$from"
     fi
-  done
+  fi
+  # Else the default branch of the remote, else the local one.
+  if [ -z "$BASE" ]; then
+    for candidate in origin/HEAD origin/main origin/master main master; do
+      if git rev-parse --verify --quiet "$candidate^{commit}" >/dev/null 2>&1; then
+        BASE="$candidate"
+        break
+      fi
+    done
+  fi
 fi
 
 if [ -n "$ONLY_BASE" ]; then
@@ -57,5 +73,5 @@ if [ -z "$files" ]; then
   echo "Mutation tests: no change in domain/, use-cases/ or a hook of ui/ since $BASE."
   exit 0
 fi
-echo "Mutation tests on: $files"
+echo "Mutation tests on: $files (changed since $BASE)"
 pnpm exec stryker run --mutate "$files"
