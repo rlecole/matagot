@@ -101,7 +101,7 @@ export function CatCard({ cat, position, catalog }: Props) {
                     <h2 id={nameId} className={styles.name}>
                         {cat.name}
                     </h2>
-                    <p className={styles.basis}>
+                    <p className={styles.basis} data-testid="basis">
                         {cat.portionSize}% portion · {cat.referenceWeightLb} lb · {cat.activityLevel} activity
                     </p>
                 </div>
