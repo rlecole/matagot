@@ -37,6 +37,25 @@ describe('parseFoodCatalog', () => {
         );
     });
 
+    it('ships Satiety Support with its two named columns and 14 rows', () => {
+        const satiety = parseFoodCatalog(shippedCatalog).find(({ name }) => name.startsWith('Satiety Support'));
+
+        expect(satiety?.guide.columns).toEqual(['Weight Loss', 'Post Weight-loss Maintenance']);
+        expect(satiety?.guide.rows).toHaveLength(14);
+    });
+
+    it('ships no calories for any food', () => {
+        expect(JSON.stringify(shippedCatalog)).not.toMatch(/calor/i);
+    });
+
+    it('refuses a list where an object is expected', () => {
+        const guide = { columns: 'activity', rows: [[11, 50]] };
+
+        expectInvalid({ foods: [[]] }, /a food has no identifier/);
+        expectInvalid({ foods: [aRawFood({ guide: [] })] }, /digestive-care has no Feeding guide/);
+        expectInvalid({ foods: [aRawFood({ guide })] }, /digestive-care.*row that is not an object/);
+    });
+
     it('reads a Pellets food with its identifier and its Feeding guide by Activity level', () => {
         const guide = { columns: 'activity', rows: [{ lb: 11, low: 50, normal: 62, high: 70 }] };
 
