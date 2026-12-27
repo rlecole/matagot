@@ -128,13 +128,12 @@ export const standInDrive = ({ token, status, reasons }: DriveOptions) => {
                 return driveError(400);
             }
             const metadata: unknown = JSON.parse(parts[0]);
-            if (!isRecord(metadata)) {
+            if (!isRecord(metadata) || typeof metadata.name !== 'string' || typeof metadata.mimeType !== 'string') {
                 return driveError(400);
             }
-            const { name, mimeType } = metadata;
             addFile({
-                name: typeof name === 'string' ? name : 'Untitled',
-                mimeType: typeof mimeType === 'string' ? mimeType : 'application/octet-stream',
+                name: metadata.name,
+                mimeType: metadata.mimeType,
                 modifiedTime: nextModifiedTime(),
                 content: parts[1],
             });
