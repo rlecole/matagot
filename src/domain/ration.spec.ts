@@ -1,27 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import type { Cat } from './cat';
 import { DomainError } from './domainError';
-import type { Food } from './food';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aCat } from './mocks/aCat';
+import { aFood } from './mocks/aFood';
 import { ration } from './ration';
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
-const PROGRAM_60: Food = {
-    id: 'program-60',
-    name: 'Program 60',
-    kind: 'pellets',
-    guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 60 } }] },
-};
+const PROGRAM_60 = aFood({ id: 'program-60', guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 60 } }] } });
 
-const WET_85: Food = {
+const WET_85 = aFood({
     id: 'wet-85',
-    name: 'Wet 85',
     kind: 'wet',
     canGrams: 85,
     guide: { columns: 'activity', rows: [{ lb: 11, grams: { low: 85 } }] },
-};
+});
 
 const catA = (fields: Partial<Cat> = {}): Cat =>
     aCat({
