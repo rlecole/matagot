@@ -24,10 +24,14 @@ export const removeWetFood = (cat: Cat, foodId: string): Cat => ({
     wetFoods: cat.wetFoods.filter((wetFood) => wetFood.foodId !== foodId),
 });
 
-// Only a column the food's own guide names can be chosen; a guide by activity has none to choose.
-export const chooseColumn = (cat: Cat, catalog: FoodCatalog, foodId: string, column: string): Cat | undefined => {
+// None for a guide organised by Activity level, or a food that left the Food catalog.
+const namedColumnsOf = (catalog: FoodCatalog, foodId: string): readonly string[] | undefined => {
     const columns = catalog.find(({ id }) => id === foodId)?.guide.columns;
-    if (typeof columns !== 'object' || !columns.includes(column)) {
+    return typeof columns === 'object' ? columns : undefined;
+};
+
+export const chooseColumn = (cat: Cat, catalog: FoodCatalog, foodId: string, column: string): Cat | undefined => {
+    if (!namedColumnsOf(catalog, foodId)?.includes(column)) {
         return undefined;
     }
     return {
@@ -46,11 +50,11 @@ export interface WetFoodShown extends WetFood {
 // when the guide names it: a Settings file may hold none, and a catalog change may drop the one held.
 export const wetFoodsShown = ({ wetFoods }: Cat, catalog: FoodCatalog): readonly WetFoodShown[] =>
     wetFoods.map(({ column, ...wetFood }) => {
-        const columns = catalog.find(({ id }) => id === wetFood.foodId)?.guide.columns;
+        const columns = namedColumnsOf(catalog, wetFood.foodId);
         return {
             ...wetFood,
             name: foodNameIn(catalog, wetFood.foodId),
-            ...(typeof columns === 'object' && {
+            ...(columns !== undefined && {
                 columns,
                 ...(column !== undefined && columns.includes(column) && { column }),
             }),
