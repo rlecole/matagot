@@ -59,7 +59,6 @@ describe('useSignIn', () => {
 
     it('clears the last problem when the Owner taps again', async () => {
         let taps = 0;
-        // The first tap ends with the window closed; the second leaves Google's window open.
         const requestAccess = () =>
             (taps += 1) === 1
                 ? Promise.reject(new DomainError('upstream', 'The window was closed.'))
@@ -69,6 +68,8 @@ describe('useSignIn', () => {
             result.current.handleSignIn();
             await Promise.resolve();
         });
+
+        expect(result.current.problem).toBe('The window was closed.');
 
         await act(async () => {
             result.current.handleSignIn();
