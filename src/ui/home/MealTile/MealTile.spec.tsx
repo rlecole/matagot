@@ -15,7 +15,7 @@ describe('MealTile', () => {
         const amounts = within(screen.getByRole('region', { name: 'Evening' })).getAllByRole('listitem');
         expect(amounts.map(({ textContent }) => textContent)).toEqual([
             '12 g Pellets Some Pellets',
-            '1 ½ cans Wet food Some Wet Food',
+            'one and a half cans Wet food Some Wet Food',
         ]);
     });
 

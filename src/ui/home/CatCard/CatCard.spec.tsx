@@ -68,14 +68,14 @@ describe('CatCard', () => {
         {
             name: 'Cat A',
             morning: ['18 g Pellets Digestive Care'],
-            evening: ['12 g Pellets Digestive Care', '½ can Wet food Digestive Care Loaf in Sauce'],
+            evening: ['12 g Pellets Digestive Care', 'a half can Wet food Digestive Care Loaf in Sauce'],
         },
         {
             name: 'Cat B',
             morning: ['31 g Pellets Appetite Control Care'],
             evening: [
                 '21 g Pellets Appetite Control Care',
-                '1 can Wet food Satiety Support Weight Management Thin Slices in Gravy',
+                'one can Wet food Satiety Support Weight Management Thin Slices in Gravy',
             ],
         },
     ])("serves the sample $name today's Ration from the shipped catalog", ({ name, morning, evening }) => {
