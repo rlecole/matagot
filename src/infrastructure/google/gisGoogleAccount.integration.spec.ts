@@ -26,6 +26,19 @@ describe('gisGoogleAccount', () => {
         await access;
     });
 
+    it('holds the token of the latest access Google gave, for the calls to Drive', async () => {
+        const account = gisGoogleAccount(CLIENT_ID);
+        expect(account.accessToken()).toBeUndefined();
+
+        vi.stubGlobal('google', standInGoogle({ token: 'token-1' }).google);
+        await account.requestAccess();
+        expect(account.accessToken()).toBe('token-1');
+
+        vi.stubGlobal('google', standInGoogle({ token: 'token-2' }).google);
+        await account.requestAccess();
+        expect(account.accessToken()).toBe('token-2');
+    });
+
     it.each([
         { error: 'access_denied' },
         { token: '' },
