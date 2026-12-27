@@ -40,8 +40,7 @@ export const suggestedPortionSize = (cat: SuggestionCat, catalog: FoodCatalog): 
     if (measuredLb === undefined || cat.foods.length === 0) {
         return { status: 'none' };
     }
-    const ratios: number[] = [];
-    for (const { id, column } of cat.foods) {
+    const programs = cat.foods.map(({ id, column }) => {
         const guide = catalog.find((food) => food.id === id)?.guide;
         if (guide === undefined) {
             throw noProgram(id);
@@ -50,6 +49,10 @@ export const suggestedPortionSize = (cat: SuggestionCat, catalog: FoodCatalog): 
         if (program === undefined) {
             throw noProgram(id);
         }
+        return { guide, column, program };
+    });
+    const ratios: number[] = [];
+    for (const { guide, column, program } of programs) {
         const measuredGrams = gramsAt(guide, column, measuredLb);
         if (measuredGrams === undefined) {
             return { status: 'beyond-guide' };

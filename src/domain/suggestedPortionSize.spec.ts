@@ -99,4 +99,17 @@ describe('suggestedPortionSize', () => {
         expect(String(noColumn)).toMatch(/a-food/);
         expect(String(notInCatalog)).toMatch(/another-food/);
     });
+
+    it('fails on a food with no Program even when a food listed before it is beyond the guide', () => {
+        const cat = {
+            referenceLb: 11,
+            measuredLb: 14,
+            foods: [
+                { id: 'appetite-control-care', column: 'low' },
+                { id: 'a-missing-food', column: 'low' },
+            ],
+        };
+
+        expect(() => suggestedPortionSize(cat, CATALOG)).toThrow(DomainError);
+    });
 });
