@@ -76,6 +76,16 @@ describe('driveSettingsStore', () => {
         await expect(store.load()).resolves.toMatchObject({ settingsFile, revision });
     });
 
+    it('saves Settings whose text holds the boundary it would try next as well', async () => {
+        driveHolding();
+        const store = driveSettingsStore(() => 'token-1');
+        const settingsFile = aSettingsFile({ cats: [aCat({ name: '--matagot-settings-file-part-x--' })] });
+
+        const revision = await store.save(settingsFile, undefined);
+
+        await expect(store.load()).resolves.toMatchObject({ settingsFile, revision });
+    });
+
     it('keeps the Settings file as readable JSON text through every save', async () => {
         const drive = driveHolding();
         const store = driveSettingsStore(() => 'token-1');
