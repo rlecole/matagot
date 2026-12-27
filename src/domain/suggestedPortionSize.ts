@@ -105,12 +105,13 @@ const foodsToReadOf = (cat: Cat, catalog: FoodCatalog) =>
 export const suggestedPortionSizeOf = (cat: Cat, catalog: FoodCatalog): SuggestedPortionSize =>
     whenWeighed(cat.measuredWeightLb, (lb) =>
         orUnavailable('no-program', () => {
-            const foodsToRead = foodsToReadOf(cat, catalog);
-            const unchosen = foodsToRead.find(({ column }) => column === undefined);
-            if (unchosen !== undefined) {
-                return unavailable(unchosen.isWetFood ? 'no-column' : 'no-program');
+            const foods: { id: string; column: string }[] = [];
+            for (const { id, column, isWetFood } of foodsToReadOf(cat, catalog)) {
+                if (column === undefined) {
+                    return unavailable(isWetFood ? 'no-column' : 'no-program');
+                }
+                foods.push({ id, column });
             }
-            const foods = foodsToRead.flatMap(({ id, column }) => (column === undefined ? [] : [{ id, column }]));
             const programs = programsOf({ ...cat, foods }, catalog);
             return orUnavailable('no-figure', () => suggestionFrom(programs, lb));
         }),
