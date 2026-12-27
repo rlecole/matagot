@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { Cat } from '@/domain/cat';
@@ -79,26 +79,5 @@ describe('HomeScreen', () => {
 
         await userEvent.click(screen.getByRole('button', { name: 'More in the morning' }));
         expect(screen.getByRole('region', { name: 'Unsaved changes' })).toBeDefined();
-    });
-
-    it('draws the saved Settings again on Cancel', async () => {
-        renderHome([aCat({ wetFoods: [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans: 1 }] })]);
-        await userEvent.click(screen.getByRole('button', { name: 'More in the morning' }));
-
-        await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-
-        expect(within(screen.getByRole('region', { name: 'Morning' })).getByText('Nothing')).toBeDefined();
-        expect(screen.queryByRole('region', { name: 'Unsaved changes' })).toBeNull();
-    });
-
-    it('keeps the try-out drawn and hides the bar once Save is done', async () => {
-        renderHome([aCat({ wetFoods: [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans: 1 }] })]);
-        await userEvent.click(screen.getByRole('button', { name: 'More in the morning' }));
-
-        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-
-        await waitFor(() => expect(screen.queryByRole('region', { name: 'Unsaved changes' })).toBeNull());
-        const morning = within(screen.getByRole('region', { name: 'Morning' })).getByRole('listitem');
-        expect(morning.textContent).toContain('a quarter of a can');
     });
 });

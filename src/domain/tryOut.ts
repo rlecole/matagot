@@ -1,7 +1,7 @@
 import { isRecord } from './isRecord';
 import type { SettingsFile } from './settingsFile';
 
-// The same value whatever order its fields were set in, so that equal Settings write the same text.
+// The same value whatever order its fields were set in, so that equal Settings compare as the same text.
 const inFieldOrder = (value: unknown): unknown => {
     if (Array.isArray(value)) {
         return value.map(inFieldOrder);
