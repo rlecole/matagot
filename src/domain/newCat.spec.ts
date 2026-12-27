@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { aFood } from './mocks/aFood';
+import { newCat } from './newCat';
+
+const CATALOG = [
+    aFood({
+        guide: {
+            columns: 'activity',
+            rows: [
+                { lb: 11, grams: { low: 50 } },
+                { lb: 7, grams: { low: 35 } },
+                { lb: 13, grams: { low: 60 } },
+            ],
+        },
+    }),
+];
+
+describe('newCat', () => {
+    it('starts with no food, a Morning share of 50%, a Portion size of 100% and a low Activity level', () => {
+        expect(newCat({ id: 'cat-c', name: 'Cat C' }, CATALOG)).toMatchObject({
+            id: 'cat-c',
+            name: 'Cat C',
+            pellets: [],
+            wetFoods: [],
+            morningShare: 50,
+            portionSize: 100,
+            activityLevel: 'low',
+        });
+    });
+
+    it('starts at the lightest Reference weight offered when no Measured weight is recorded', () => {
+        expect(newCat({ id: 'cat-c', name: 'Cat C' }, CATALOG).referenceWeightLb).toBe(7);
+    });
+
+    it('preselects the offered Reference weight nearest its Measured weight, the heavier one at equal distance', () => {
+        const referenceWeightFor = (measuredWeightLb: number): number =>
+            newCat({ id: 'cat-c', name: 'Cat C', measuredWeightLb }, CATALOG).referenceWeightLb;
+        expect(referenceWeightFor(10.2)).toBe(11);
+        expect(referenceWeightFor(8.9)).toBe(7);
+        expect(referenceWeightFor(12)).toBe(13);
+        expect(referenceWeightFor(25)).toBe(13);
+    });
+
+    it('records its Measured weight', () => {
+        expect(newCat({ id: 'cat-c', name: 'Cat C', measuredWeightLb: 10.2 }, CATALOG).measuredWeightLb).toBe(10.2);
+    });
+});
