@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { AddFile, StoreSetup } from '@/infrastructure/memory/memorySettingsStore';
 import { DomainError } from '@/domain/domainError';
 import { aCat } from '@/domain/mocks/aCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { UnreadableSettingsFile } from '@/domain/settingsFile';
 import type { SettingsStore, StoredSettings } from '../settingsStore';
+import type { AddFile, StoreSetup } from './memorySettingsStore';
 
 const UNREADABLE = ['unreadable', 'not Settings'] as const;
 

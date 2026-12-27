@@ -1,7 +1,7 @@
 import { afterEach, vi } from 'vitest';
 import { driveSettingsStore } from '@/infrastructure/google/driveSettingsStore';
 import { standInDrive } from '@/infrastructure/google/mocks/standInDrive';
-import { type AddFile, memorySettingsStore } from '@/infrastructure/memory/memorySettingsStore';
+import { type AddFile, memorySettingsStore } from './mocks/memorySettingsStore';
 import { settingsStoreContract } from './mocks/settingsStoreContract';
 
 // The text a Drive file holds: Settings, or what another program may have left in their place.

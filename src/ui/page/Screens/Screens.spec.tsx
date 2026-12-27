@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
-import { memorySettingsStore } from '@/infrastructure/memory/memorySettingsStore';
+import { memorySettingsStore } from '@/use-cases/settings/mocks/memorySettingsStore';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 import { Screens } from './Screens';
 
@@ -182,19 +182,11 @@ describe('Screens', () => {
     });
 
     it('keeps the new value and hides the bar once Save is done, its buttons disabled until then', async () => {
-        const memory = memorySettingsStore();
         let finishSave = () => {};
         const saveFinished = new Promise<void>((resolve) => {
             finishSave = resolve;
         });
-        const slowStore: SettingsStore = {
-            load: () => memory.load(),
-            save: async (settingsFile, revision) => {
-                await saveFinished;
-                return memory.save(settingsFile, revision);
-            },
-        };
-        renderScreens(slowStore);
+        renderScreens(memorySettingsStore({ savesWaitFor: saveFinished }));
         await raiseCatA();
 
         await userEvent.click(screen.getByRole('button', { name: 'Save' }));

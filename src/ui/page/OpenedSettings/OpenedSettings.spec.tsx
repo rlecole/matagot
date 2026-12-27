@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { aCat } from '@/domain/mocks/aCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
-import { memorySettingsStore } from '@/infrastructure/memory/memorySettingsStore';
+import { memorySettingsStore } from '@/use-cases/settings/mocks/memorySettingsStore';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 import type { SavedSettings } from '../useTryOut/useTryOut';
 import { OpenedSettings } from './OpenedSettings';

@@ -1,7 +1,7 @@
 import { DomainError } from '@/domain/domainError';
 import { settingsFileInUse } from '@/domain/settingsFileInUse';
 import { type SettingsFile, UnreadableSettingsFile } from '@/domain/settingsFile';
-import type { SettingsStore, StoredSettings } from '@/use-cases/settings/settingsStore';
+import type { SettingsStore, StoredSettings } from '../settingsStore';
 
 // A file another program wrote: text that is not JSON, or JSON that is not Settings.
 type UnreadableContent = 'unreadable' | 'not Settings';
@@ -29,6 +29,8 @@ interface MemorySetup extends StoreSetup {
     readonly failingCall?: 'save';
     // Limits the failure to the first calls it applies to, as when the connection or the Sign-in comes back.
     readonly failures?: number;
+    // Each save waits for it, as on a slow connection.
+    readonly savesWaitFor?: Promise<void>;
 }
 
 // Stands for a settings file created elsewhere, by another device.
@@ -40,6 +42,7 @@ export const memorySettingsStore = ({
     failure,
     failingCall,
     failures = Infinity,
+    savesWaitFor,
 }: MemorySetup = {}): SettingsStore & {
     readonly addFile: AddFile;
 } => {
@@ -82,6 +85,7 @@ export const memorySettingsStore = ({
             };
         },
         save: async (settingsFile, loadedRevision): Promise<string> => {
+            await savesWaitFor;
             checkReachable('save');
             const file = latest();
             if (typeof file?.content === 'string' || file?.revision !== loadedRevision) {

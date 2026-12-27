@@ -5,7 +5,7 @@ import { DomainError } from '@/domain/domainError';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
-import { memorySettingsStore } from '@/infrastructure/memory/memorySettingsStore';
+import { memorySettingsStore } from '@/use-cases/settings/mocks/memorySettingsStore';
 import { useTryOut } from './useTryOut';
 
 const eatingCans = (id: string, eveningQuarterCans: number): Cat =>
