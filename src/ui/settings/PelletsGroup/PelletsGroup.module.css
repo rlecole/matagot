@@ -11,14 +11,6 @@
   text-align: center;
 }
 
-.remove {
-  padding: 0 4px;
-  background: none;
-  color: var(--dim);
-  font-size: 22px;
-  line-height: 1;
-}
-
 .none {
   margin: 0;
   color: var(--dim);
@@ -46,13 +38,4 @@
   margin: 8px 0 0;
   padding: 0;
   accent-color: var(--accent);
-}
-
-.add {
-  padding: 2px 0;
-  border: 0;
-  background: none;
-  color: var(--accent-ink);
-  font: inherit;
-  font-weight: 600;
 }

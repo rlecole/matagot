@@ -4,6 +4,8 @@ import { MORNING_SHARE_STEP, type MorningShareEnds } from '@/domain/morningShare
 import type { PelletsShown } from '@/domain/shares';
 import type { StepDirection } from '@/domain/stepDirection';
 import { MEALS } from '@/ui/common/meals';
+import { AddFood } from '../AddFood/AddFood';
+import { RemoveFood } from '../RemoveFood/RemoveFood';
 import { SettingsGroup } from '../SettingsGroup/SettingsGroup';
 import { Stepper } from '../Stepper/Stepper';
 import styles from './PelletsGroup.module.css';
@@ -47,14 +49,7 @@ export function PelletsGroup({
                             />
                         )}
                         {shown === 'rest' && <span className={styles.rest}>{share}%</span>}
-                        <button
-                            type="button"
-                            className={styles.remove}
-                            aria-label={`Remove ${name}`}
-                            onClick={() => onRemovePellets(foodId)}
-                        >
-                            ×
-                        </button>
+                        <RemoveFood name={name} onRemove={() => onRemovePellets(foodId)} />
                     </span>
                 </div>
             ))}
@@ -85,21 +80,7 @@ export function PelletsGroup({
                     />
                 </div>
             )}
-            <div>
-                <select
-                    className={styles.add}
-                    aria-label="Add pellets"
-                    value=""
-                    onChange={(event) => onAddPellets(event.target.value)}
-                >
-                    <option value="">+ Add pellets</option>
-                    {pelletsToAdd.map(({ id, name }) => (
-                        <option key={id} value={id}>
-                            {name}
-                        </option>
-                    ))}
-                </select>
-            </div>
+            <AddFood label="Add pellets" foods={pelletsToAdd} onAdd={onAddPellets} />
         </SettingsGroup>
     );
 }
