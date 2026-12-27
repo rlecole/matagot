@@ -86,13 +86,13 @@ const filesOf = (raw: unknown): DriveFile[] => {
 // Readable as text, so the file outlives the page.
 const textOf = (settingsFile: SettingsFile): string => `${JSON.stringify(settingsFile, null, 4)}\n`;
 
-// Only what the file holds makes it unreadable; a download that breaks off is Drive's failure.
+// The body is read before the try: a download that breaks off is Drive's failure, not the file's.
 const readable = async (revision: string, download: Response): Promise<SettingsFile> => {
     const content = await bodyOf(download);
     try {
         return parseSettingsFile(JSON.parse(content));
     } catch {
-        // Only a SyntaxError from JSON.parse or an invalid DomainError from parseSettingsFile can reach here.
+        // JSON.parse throws only when the content is not JSON, and parseSettingsFile only when it is not Settings.
         throw new UnreadableSettingsFile(revision);
     }
 };
