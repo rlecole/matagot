@@ -62,6 +62,12 @@ describe('CatCard', () => {
         expect(line).toMatch(/¾ can a day.*75%/);
     });
 
+    it("gives the Day's percentage once when the Nearest Can count is what is set", () => {
+        renderCard(aCat({ portionSize: 80, wetFoods: [wetFood('wet-food', 3)] }));
+
+        expect(screen.getByRole('status').textContent.match(/75%/g)).toHaveLength(1);
+    });
+
     it('gives no Nearest Can count for a Cat with no Pellets and two Wet foods', () => {
         renderCard(aCat({ portionSize: 80, wetFoods: [wetFood('wet-food', 1), wetFood('other-wet-food', 1)] }));
 

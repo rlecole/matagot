@@ -7,7 +7,7 @@ interface NearestHint {
     readonly isWhatIsSet: boolean;
 }
 
-type RationNotice =
+export type RationNotice =
     | { readonly kind: 'no-program'; readonly foodName: string }
     | { readonly kind: 'no-food' }
     | { readonly kind: 'over-target'; readonly dayPercentage: number }
