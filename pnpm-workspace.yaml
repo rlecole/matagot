@@ -1,0 +1,15 @@
+strictPeerDependencies: true
+savePrefix: '~'
+
+# ESLint resolves its plugins from the root.
+publicHoistPattern:
+  - '*eslint*'
+  - '*@types/*'
+
+# A dependency with a build script fails the install unless listed in allowBuilds.
+strictDepBuilds: true
+allowBuilds:
+  esbuild: true
+
+# A package must be released at least a day before it can be installed.
+minimumReleaseAge: 1440

@@ -1,0 +1,13 @@
+name: PR size
+
+on: pull_request
+
+jobs:
+  size:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Warn when the pull request is over the size limit
+        run: sh scripts/checkPrSize.sh "origin/${{ github.base_ref }}"

@@ -1,0 +1,7 @@
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "✖ gitleaks is not installed, so the staged files cannot be scanned for secrets. Install it, then commit again."
+  exit 1
+fi
+gitleaks git --pre-commit --staged --redact
+pnpm exec lint-staged

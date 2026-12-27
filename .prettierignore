@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+pnpm-lock.yaml
+deps.svg
+deps-web.svg
+html-report
+test-results
+reports
+.stryker-tmp

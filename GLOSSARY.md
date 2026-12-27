@@ -1,0 +1,63 @@
+# Cat Feeding
+
+Working out how much pellets and wet food each cat gets per day, using Royal Canin's feeding guides as the reference.
+
+## Language
+
+**Cat**:
+One animal being fed, with its own **Reference weight**, **Activity level**, **Portion size** and **Morning share**, eating any number of kinds of **Pellets** and any number of kinds of **Wet food**. A **Cat** may eat no **Pellets** at all (wet food only, after a dental surgery for example).
+
+**Pellets**:
+Dry food, measured in grams.
+_Avoid_: Dry food, kibble, croquettes
+
+**Wet food**:
+Canned food, served only in **Can** fractions. Each **Wet food** a **Cat** eats has its own number of **Cans** at each **Meal**, so it can be served in the morning, in the evening, or both.
+_Avoid_: Mou, loaf, pâté
+
+**Can**:
+One tin of a **Wet food**, of the size set for that food (85 g for both foods in use today). A **Cat**'s amount at each **Meal** is counted in quarter-can steps, with no upper limit (none, a quarter, a half, three quarters, one, one and a quarter...).
+
+**Activity level**:
+Royal Canin's classification of a **Cat** as low, normal or high activity, which selects a column of a **Feeding guide** that is organised by activity. "Medium" in Royal Canin's product book means normal.
+
+**Reference weight**:
+The weight row of the **Feeding guide** a **Cat** is assigned: a chosen row that every one of its foods publishes, not the animal's measured weight.
+_Avoid_: Weight, real weight
+
+**Measured weight**:
+What the animal weighs on a scale, optionally recorded for a **Cat** as a single latest value. It never changes a ration; it only feeds the **Suggested portion size**. Not to be confused with **Reference weight**.
+_Avoid_: Actual weight, real weight
+
+**Feeding guide**:
+Royal Canin's published table for one food, giving the grams per day when that food is the only one fed. Its rows are weights; its columns are either **Activity levels** or something else the guide names (a weight-loss phase, for example), in which case the column is chosen when the food is given to the **Cat**.
+_Avoid_: Stats, program table
+
+**Food catalog**:
+The set of foods the page knows, each with its full **Feeding guide** (and its **Can** size for a **Wet food**). A **Cat** can only eat foods from it.
+_Avoid_: Stats, food list
+
+**Settings**:
+Everything chosen for a **Cat**: its **Reference weight**, **Measured weight** (if recorded), **Activity level**, **Portion size**, **Morning share**, its foods with their **Shares**, and for each **Wet food** the number of **Cans** at each **Meal**. Kept apart from the **Food catalog**.
+
+**Program**:
+The daily amount one food's **Feeding guide** prescribes for one **Cat**: the reference every ration is expressed against. A **Cat** has one **Program** per food it eats.
+
+**Portion size**:
+The share of its **Program** a **Cat** is actually fed, as a whole percentage, covering the whole day (each food counted against its own **Program**, then added up) and tuned to keep its weight stable. 100% is exactly Royal Canin's recommendation for the **Cat**'s **Reference weight**.
+_Avoid_: Ratio (the word used in tickets written before "Page layout"), distribution, diet percentage
+
+**Suggested portion size**:
+The **Portion size** that would match Royal Canin's recommendation for a **Cat**'s **Measured weight**, when that weight lies within the rows of its **Feeding guides**. Advice only: it becomes the **Portion size** only if the owner accepts it.
+_Avoid_: Proposed ratio, computed ratio
+
+**Meal**:
+One of the two feedings of the day: morning or evening.
+
+**Morning share**:
+The part of a **Cat**'s daily **Pellets** given at the morning **Meal**, as a whole percentage; the evening **Meal** gets the rest. It concerns **Pellets** only, never **Wet food**. Not to be confused with **Share**.
+_Avoid_: Split ratio, morning ratio
+
+**Share**:
+The part of a **Cat**'s daily **Pellets** that comes from one pellet food, when it eats several. A **Cat**'s shares add up to 100%.
+_Avoid_: Distribution, mix
