@@ -34,6 +34,24 @@ describe('saveSettings', () => {
         });
     });
 
+    it('fails as the reload does when the latest Settings cannot be loaded', async () => {
+        const store = inMemorySettingsStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable' }] });
+
+        const failure: unknown = await saveSettings(store, CAT_A, undefined).catch((error: unknown) => error);
+
+        expect(failure).not.toBeInstanceOf(SettingsConflict);
+        expect(failure).toHaveProperty('kind', 'invalid');
+    });
+
+    it('refuses a save with no Settings when the file was deleted elsewhere', async () => {
+        const store = inMemorySettingsStore();
+
+        const failure: unknown = await saveSettings(store, CAT_A, 'version-loaded').catch((error: unknown) => error);
+
+        expect(failure).toBeInstanceOf(SettingsConflict);
+        expect(failure).toHaveProperty('latest', undefined);
+    });
+
     it('passes on any other failure of the save', async () => {
         const store = inMemorySettingsStore({ failure: 'unauthenticated', failingCall: 'save' });
 

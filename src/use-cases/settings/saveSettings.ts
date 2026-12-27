@@ -2,11 +2,14 @@ import { DomainError } from '@/domain/domainError';
 import type { SettingsFile } from '@/domain/settingsFile';
 import type { SettingsStore, StoredSettings } from './settingsStore';
 
+type LatestSettings = Extract<StoredSettings, { kind: 'found' }>;
+
 // The Settings file changed since it was loaded: the Owner redoes the change on the latest Settings.
 export class SettingsConflict extends DomainError {
-    readonly latest: StoredSettings;
+    // None when the file was deleted elsewhere.
+    readonly latest: LatestSettings | undefined;
 
-    constructor(latest: StoredSettings) {
+    constructor(latest: LatestSettings | undefined) {
         super('conflict', 'The Settings changed elsewhere since they were loaded');
         this.latest = latest;
     }
@@ -21,7 +24,8 @@ export const saveSettings = async (
         return await store.save(settingsFile, loadedVersion);
     } catch (error: unknown) {
         if (error instanceof DomainError && error.kind === 'conflict') {
-            throw new SettingsConflict(await store.load());
+            const latest = await store.load();
+            throw new SettingsConflict(latest.kind === 'found' ? latest : undefined);
         }
         throw error;
     }
