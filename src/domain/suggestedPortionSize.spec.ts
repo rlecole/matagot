@@ -52,6 +52,14 @@ describe('suggestedPortionSize', () => {
         expect(suggestedPortionSize(cat, catalog)).toEqual({ status: 'suggested', percent: 123 });
     });
 
+    it('reads the straight line from the lower row when the Measured weight is off the midpoint', () => {
+        const rows = [aRow(10, { first: 200 }), aRow(14, { first: 296 })];
+        const cat = { referenceLb: 10, measuredLb: 11, foods: [{ id: 'a-food', column: 'first' }] };
+
+        // A quarter of the way from 200 g to 296 g is 224 g: 112% of 200 g.
+        expect(suggestedPortionSize(cat, [aFood({ rows })])).toEqual({ status: 'suggested', percent: 112 });
+    });
+
     it('picks the rows around the Measured weight by weight, whatever their order in the guide', () => {
         const rows = [aRow(10, { first: 200 }), aRow(14, { first: 291 }), aRow(8, { first: 50 })];
         const cat = { referenceLb: 10, measuredLb: 12, foods: [{ id: 'a-food', column: 'first' }] };
