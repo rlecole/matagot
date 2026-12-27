@@ -100,7 +100,9 @@ test('the owner moves the Morning share slider and the tiles follow it', async (
     await page.getByRole('slider', { name: 'Morning share' }).fill('100');
 
     // Cat A's day holds 30 g of Pellets: at 100% the morning gets them all and the evening none.
-    await expect(page.getByRole('region', { name: 'Morning' })).toContainText('30 g');
-    await expect(page.getByRole('region', { name: 'Evening' })).toContainText('0 g');
+    const pelletsAt = (meal: string) =>
+        page.getByRole('region', { name: meal }).getByRole('listitem').filter({ hasText: 'Pellets' });
+    await expect(pelletsAt('Morning')).toHaveText(/^30 g Pellets/);
+    await expect(pelletsAt('Evening')).toHaveText(/^0 g Pellets/);
     await expect(page.getByRole('region', { name: 'Unsaved changes' })).toBeVisible();
 });
