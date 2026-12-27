@@ -1,5 +1,6 @@
 import { DomainError } from '@/domain/domainError';
 import { isRecord } from '@/domain/isRecord';
+import { settingsFileInUse } from '@/domain/settingsFileInUse';
 import { parseSettingsFile, type SettingsFile, UnreadableSettingsFile } from '@/domain/settingsFile';
 import type { SettingsStore, StoredSettings } from '@/use-cases/settings/settingsStore';
 
@@ -94,12 +95,6 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
 
     const findFiles = async (): Promise<DriveFile[]> => filesOf(await (await call(`${FILES}?${FIND_THE_FILE}`)).json());
 
-    const latestOf = (files: readonly DriveFile[]): DriveFile | undefined =>
-        files.reduce<DriveFile | undefined>(
-            (newest, file) => (newest === undefined || file.modifiedAt > newest.modifiedAt ? file : newest),
-            undefined,
-        );
-
     const download = async ({ id, revision }: DriveFile): Promise<SettingsFile> =>
         readable(revision, await (await call(`${FILES}/${encodeURIComponent(id)}?alt=media`)).text());
 
@@ -127,7 +122,7 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
     return {
         load: async (): Promise<StoredSettings> => {
             const files = await findFiles();
-            const file = latestOf(files);
+            const file = settingsFileInUse(files);
             if (file === undefined) {
                 return { kind: 'none' };
             }
@@ -140,7 +135,7 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
             };
         },
         save: async (settingsFile, loadedRevision): Promise<string> => {
-            const file = latestOf(await findFiles());
+            const file = settingsFileInUse(await findFiles());
             if (file?.revision !== loadedRevision) {
                 throw new DomainError('conflict', CHANGED_ELSEWHERE);
             }

@@ -1,4 +1,5 @@
 import { DomainError } from '@/domain/domainError';
+import { settingsFileInUse } from '@/domain/settingsFileInUse';
 import { type SettingsFile, UnreadableSettingsFile } from '@/domain/settingsFile';
 import type { SettingsStore, StoredSettings } from '../settingsStore';
 import type { StoreSetup, StoreUnderTest } from './settingsStoreContract';
@@ -26,11 +27,7 @@ export const inMemorySettingsStore = ({ files = [], failure, failingCall }: InMe
         held.push({ ...file, revision: nextRevision() });
     };
     files.forEach(addFile);
-    const latest = (): HeldFile | undefined =>
-        held.reduce<HeldFile | undefined>(
-            (newest, file) => (newest === undefined || file.modifiedAt > newest.modifiedAt ? file : newest),
-            undefined,
-        );
+    const latest = (): HeldFile | undefined => settingsFileInUse(held);
     const checkReachable = (call: 'load' | 'save'): void => {
         if (failure !== undefined && (failingCall === undefined || failingCall === call)) {
             throw new DomainError(failure, `The store fails as ${failure}`);
