@@ -8,8 +8,8 @@ import type { SettingsStore, StoredSettings } from '../settingsStore';
 interface StoredFile {
     readonly modifiedAt: Date;
     readonly content: SettingsFile | 'unreadable';
-    // The version the store gives the file; left to the store when not set.
-    readonly version?: string;
+    // The revision the store gives the file; left to the store when not set.
+    readonly revision?: string;
 }
 
 export interface StoreSetup {
@@ -46,13 +46,13 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
             await expect(makeStore({}).load()).resolves.toEqual({ kind: 'none' });
         });
 
-        it('loads the one settings file at the version a save is then accepted over', async () => {
+        it('loads the one settings file at the revision a save is then accepted over', async () => {
             const store = makeStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }] });
 
             const stored = await loaded(store);
 
             expect(stored).toMatchObject({ settingsFile: CAT_A, isOneOfSeveral: false });
-            await expect(store.save(CAT_B, stored.version)).resolves.not.toBe(stored.version);
+            await expect(store.save(CAT_B, stored.revision)).resolves.not.toBe(stored.revision);
         });
 
         it('loads the most recently modified of several settings files, and says there are several', async () => {
@@ -80,11 +80,11 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
             });
             const used = await loaded(store);
 
-            const version = await store.save(CATS_A_AND_B, used.version);
+            const revision = await store.save(CATS_A_AND_B, used.revision);
 
             await expect(loaded(store)).resolves.toMatchObject({
                 settingsFile: CATS_A_AND_B,
-                version,
+                revision,
                 isOneOfSeveral: true,
             });
         });
@@ -95,52 +95,52 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
             await expectFailure(store.load(), 'invalid');
         });
 
-        it('never writes over a settings file that cannot be read, even at its own version', async () => {
+        it('never writes over a settings file that cannot be read, even at its own revision', async () => {
             const store = makeStore({
-                files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable', version: 'unreadable-version' }],
+                files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable', revision: 'unreadable-revision' }],
             });
 
             await expectFailure(store.save(CAT_A, undefined), 'conflict');
-            await expectFailure(store.save(CAT_A, 'unreadable-version'), 'conflict');
+            await expectFailure(store.save(CAT_A, 'unreadable-revision'), 'conflict');
             await expectFailure(store.load(), 'invalid');
         });
 
         it('creates the settings file at the first save', async () => {
             const store = makeStore({});
 
-            const version = await store.save(CAT_A, undefined);
+            const revision = await store.save(CAT_A, undefined);
 
             await expect(store.load()).resolves.toMatchObject({
                 kind: 'found',
                 settingsFile: CAT_A,
-                version,
+                revision,
                 isOneOfSeveral: false,
             });
         });
 
-        it('saves over the version that was loaded and returns a new version', async () => {
+        it('saves over the revision that was loaded and returns a new revision', async () => {
             const store = makeStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }] });
             const before = await loaded(store);
 
-            const version = await store.save(CAT_B, before.version);
+            const revision = await store.save(CAT_B, before.revision);
 
-            expect(version).not.toBe(before.version);
-            await expect(loaded(store)).resolves.toMatchObject({ settingsFile: CAT_B, version });
+            expect(revision).not.toBe(before.revision);
+            await expect(loaded(store)).resolves.toMatchObject({ settingsFile: CAT_B, revision });
         });
 
-        it('refuses a save over a version that is no longer the latest', async () => {
+        it('refuses a save over a revision that is no longer the latest', async () => {
             const store = makeStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }] });
             const before = await loaded(store);
-            await store.save(CAT_B, before.version);
+            await store.save(CAT_B, before.revision);
 
-            await expectFailure(store.save(CATS_A_AND_B, before.version), 'conflict');
+            await expectFailure(store.save(CATS_A_AND_B, before.revision), 'conflict');
             await expect(loaded(store)).resolves.toMatchObject({ settingsFile: CAT_B });
         });
 
-        it('refuses a save carrying a version when there is no file, as after a deletion elsewhere', async () => {
+        it('refuses a save carrying a revision when there is no file, as after a deletion elsewhere', async () => {
             const store = makeStore({});
 
-            await expectFailure(store.save(CAT_A, 'deleted-version'), 'conflict');
+            await expectFailure(store.save(CAT_A, 'deleted-revision'), 'conflict');
             await expect(store.load()).resolves.toEqual({ kind: 'none' });
         });
 

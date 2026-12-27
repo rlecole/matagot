@@ -18,10 +18,10 @@ export class SettingsConflict extends DomainError {
 export const saveSettings = async (
     store: SettingsStore,
     settingsFile: SettingsFile,
-    loadedVersion: string | undefined,
+    loadedRevision: string | undefined,
 ): Promise<string> => {
     try {
-        return await store.save(settingsFile, loadedVersion);
+        return await store.save(settingsFile, loadedRevision);
     } catch (error: unknown) {
         if (error instanceof DomainError && error.kind === 'conflict') {
             const latest = await store.load();

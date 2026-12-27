@@ -6,7 +6,7 @@ import type { StoreSetup } from './settingsStoreContract';
 interface HeldFile {
     modifiedAt: Date;
     content: SettingsFile | 'unreadable';
-    version: string;
+    revision: string;
 }
 
 interface InMemorySetup extends StoreSetup {
@@ -15,12 +15,12 @@ interface InMemorySetup extends StoreSetup {
 }
 
 export const inMemorySettingsStore = ({ files = [], failure, failingCall }: InMemorySetup = {}): SettingsStore => {
-    let versions = 0;
-    const nextVersion = (): string => {
-        versions += 1;
-        return String(versions);
+    let revisions = 0;
+    const nextRevision = (): string => {
+        revisions += 1;
+        return String(revisions);
     };
-    const held: HeldFile[] = files.map((file) => ({ ...file, version: file.version ?? nextVersion() }));
+    const held: HeldFile[] = files.map((file) => ({ ...file, revision: file.revision ?? nextRevision() }));
     const latest = (): HeldFile | undefined =>
         held.reduce<HeldFile | undefined>(
             (newest, file) => (newest === undefined || file.modifiedAt > newest.modifiedAt ? file : newest),
@@ -45,28 +45,28 @@ export const inMemorySettingsStore = ({ files = [], failure, failingCall }: InMe
             return {
                 kind: 'found',
                 settingsFile: file.content,
-                version: file.version,
+                revision: file.revision,
                 isOneOfSeveral: held.length > 1,
                 modifiedAt: file.modifiedAt,
             };
         },
-        save: async (settingsFile, loadedVersion): Promise<string> => {
+        save: async (settingsFile, loadedRevision): Promise<string> => {
             checkReachable('save');
             const file = latest();
-            if (file?.content === 'unreadable' || file?.version !== loadedVersion) {
+            if (file?.content === 'unreadable' || file?.revision !== loadedRevision) {
                 throw new DomainError('conflict', 'The settings file changed since it was loaded');
             }
-            const version = nextVersion();
+            const revision = nextRevision();
             // Stands in for the time of the save without a clock: later than every file held.
-            const modifiedAt = new Date(Math.max(0, ...held.map((held) => held.modifiedAt.getTime())) + 1);
+            const modifiedAt = new Date(Math.max(0, ...held.map((other) => other.modifiedAt.getTime())) + 1);
             if (file === undefined) {
-                held.push({ modifiedAt, content: settingsFile, version });
+                held.push({ modifiedAt, content: settingsFile, revision });
             } else {
                 file.content = settingsFile;
-                file.version = version;
+                file.revision = revision;
                 file.modifiedAt = modifiedAt;
             }
-            return version;
+            return revision;
         },
     };
 };

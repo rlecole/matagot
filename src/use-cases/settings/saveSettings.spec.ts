@@ -9,26 +9,26 @@ const CAT_A = aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A' })] });
 const CAT_B = aSettingsFile({ cats: [aCat({ id: 'cat-b', name: 'Cat B' })] });
 
 describe('saveSettings', () => {
-    it('writes the Settings and returns the new version', async () => {
+    it('writes the Settings and returns the new revision', async () => {
         const store = inMemorySettingsStore();
 
-        const version = await saveSettings(store, CAT_A, undefined);
+        const revision = await saveSettings(store, CAT_A, undefined);
 
-        await expect(store.load()).resolves.toMatchObject({ settingsFile: CAT_A, version });
+        await expect(store.load()).resolves.toMatchObject({ settingsFile: CAT_A, revision });
     });
 
     it('refuses a save over Settings changed elsewhere, with the latest Settings', async () => {
         const store = inMemorySettingsStore();
-        const loadedVersion = await store.save(CAT_A, undefined);
-        const latestVersion = await store.save(CAT_B, loadedVersion);
+        const loadedRevision = await store.save(CAT_A, undefined);
+        const latestRevision = await store.save(CAT_B, loadedRevision);
 
-        const failure: unknown = await saveSettings(store, CAT_A, loadedVersion).catch((error: unknown) => error);
+        const failure: unknown = await saveSettings(store, CAT_A, loadedRevision).catch((error: unknown) => error);
 
         expect(failure).toBeInstanceOf(SettingsConflict);
         expect(failure).toHaveProperty('kind', 'conflict');
         expect(failure).toHaveProperty(
             'latest',
-            expect.objectContaining({ settingsFile: CAT_B, version: latestVersion }),
+            expect.objectContaining({ settingsFile: CAT_B, revision: latestRevision }),
         );
     });
 
@@ -44,7 +44,7 @@ describe('saveSettings', () => {
     it('refuses a save with no Settings when the file was deleted elsewhere', async () => {
         const store = inMemorySettingsStore();
 
-        const failure: unknown = await saveSettings(store, CAT_A, 'version-loaded').catch((error: unknown) => error);
+        const failure: unknown = await saveSettings(store, CAT_A, 'revision-loaded').catch((error: unknown) => error);
 
         expect(failure).toBeInstanceOf(SettingsConflict);
         expect(failure).toHaveProperty('latest', undefined);

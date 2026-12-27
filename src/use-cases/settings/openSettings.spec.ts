@@ -5,15 +5,15 @@ import { inMemorySettingsStore } from './mocks/inMemorySettingsStore';
 import { openSettings } from './openSettings';
 
 describe('openSettings', () => {
-    it('returns the saved Settings and the version they were loaded at', async () => {
+    it('returns the saved Settings and the revision they were loaded at', async () => {
         const store = inMemorySettingsStore();
         const settingsFile = aSettingsFile({ cats: [aCat({ name: 'Cat A' })] });
-        const version = await store.save(settingsFile, undefined);
+        const revision = await store.save(settingsFile, undefined);
 
         await expect(openSettings(store)).resolves.toMatchObject({
             kind: 'found',
             settingsFile,
-            version,
+            revision,
             isOneOfSeveral: false,
         });
     });
