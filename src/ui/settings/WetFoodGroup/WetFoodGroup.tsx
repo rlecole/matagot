@@ -20,12 +20,15 @@ interface Props {
 
 interface ColumnPickerProps {
     wetFood: WetFoodShown;
-    columns: readonly string[];
     onChooseColumn: Props['onChooseColumn'];
 }
 
-function ColumnPicker({ wetFood, columns, onChooseColumn }: ColumnPickerProps) {
+function ColumnPicker({ wetFood, onChooseColumn }: ColumnPickerProps) {
     const columnId = useId();
+    const { columns } = wetFood;
+    if (columns === undefined) {
+        return null;
+    }
     return (
         <div className={styles.column}>
             <label htmlFor={columnId} className={styles.sub}>
@@ -72,9 +75,7 @@ export function WetFoodGroup({
                         quarterCans={wetFood}
                         onStep={(meal, direction) => onStepCans(wetFood.foodId, meal, direction)}
                     />
-                    {wetFood.columns && (
-                        <ColumnPicker wetFood={wetFood} columns={wetFood.columns} onChooseColumn={onChooseColumn} />
-                    )}
+                    <ColumnPicker wetFood={wetFood} onChooseColumn={onChooseColumn} />
                 </div>
             ))}
             <AddFood label="Add wet food" foods={wetFoodsToAdd} onAdd={onAddWetFood} />
