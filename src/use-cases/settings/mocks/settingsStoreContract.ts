@@ -71,6 +71,24 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
             });
         });
 
+        it('saves to the file that was used among several, and loads it next', async () => {
+            const store = makeStore({
+                files: [
+                    { modifiedAt: new Date('2026-11-01'), content: CAT_A },
+                    { modifiedAt: new Date('2026-12-20'), content: CAT_B },
+                ],
+            });
+            const used = await loaded(store);
+
+            const version = await store.save(CATS_A_AND_B, used.version);
+
+            await expect(loaded(store)).resolves.toMatchObject({
+                settingsFile: CATS_A_AND_B,
+                version,
+                isOneOfSeveral: true,
+            });
+        });
+
         it('fails as invalid when the settings file cannot be read', async () => {
             const store = makeStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable' }] });
 
