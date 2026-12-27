@@ -147,5 +147,6 @@ describe('suggestedPortionSize', () => {
         };
 
         expect(() => suggestedPortionSize(cat, CATALOG)).toThrow(DomainError);
+        expect(() => suggestedPortionSize(cat, CATALOG)).toThrow(/a-missing-food/);
     });
 });
