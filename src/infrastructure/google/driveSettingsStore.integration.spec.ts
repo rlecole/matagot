@@ -116,7 +116,13 @@ describe('driveSettingsStore', () => {
         expect(fetch).not.toHaveBeenCalled();
     });
 
-    it.each([403, 500, 503])('fails as upstream when Drive answers %i', async (status) => {
+    it("asks for a new Sign-in when Drive answers 403, as when the Owner withdrew the page's access", async () => {
+        vi.stubGlobal('fetch', standInDrive({ token: 'token-1', status: 403 }).fetch);
+
+        await expect(driveSettingsStore(() => 'token-1').load()).rejects.toMatchObject({ kind: 'unauthenticated' });
+    });
+
+    it.each([500, 503])('fails as upstream when Drive answers %i', async (status) => {
         vi.stubGlobal('fetch', standInDrive({ token: 'token-1', status }).fetch);
 
         await expect(driveSettingsStore(() => 'token-1').load()).rejects.toMatchObject({ kind: 'upstream' });

@@ -114,8 +114,9 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
         } catch (error: unknown) {
             throw new DomainError('upstream', UNREACHABLE, { cause: error });
         }
-        // Drive answers 401 to an expired token: only a new Sign-in gives another.
-        if (response.status === 401) {
+        // Drive answers 401 to an expired token and 403 once the Owner withdrew the page's access:
+        // only a new Sign-in gives a token that works.
+        if (response.status === 401 || response.status === 403) {
             throw new DomainError('unauthenticated', SIGN_IN_AGAIN);
         }
         if (!response.ok) {
