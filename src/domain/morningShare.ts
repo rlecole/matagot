@@ -10,7 +10,12 @@ const partLabel = (part: number): string => {
 };
 
 // The labels at both ends of the Morning share slider: what each Meal gets of the Pellets.
-export const morningShareEnds = ({ morningShare }: Cat): { morning: string; evening: string } => ({
+export interface MorningShareEnds {
+    readonly morning: string;
+    readonly evening: string;
+}
+
+export const morningShareEnds = ({ morningShare }: Cat): MorningShareEnds => ({
     morning: partLabel(morningShare),
     evening: partLabel(WHOLE - morningShare),
 });

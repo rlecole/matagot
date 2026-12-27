@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { aFood } from '@/domain/mocks/aFood';
-import type { SettingsScreenValues } from '../useSettingsScreen/useSettingsScreen';
+import type { PelletsShown } from '@/domain/shares';
 import { PelletsGroup } from './PelletsGroup';
 
 // The hook's spec owns which Shares show and which foods are offered; this spec checks that the group draws them.
@@ -22,7 +22,7 @@ const handlers = () => ({
 });
 
 const renderGroup = (
-    pellets: SettingsScreenValues['pellets'],
+    pellets: readonly PelletsShown[],
     on = handlers(),
     pelletsToAdd = [aFood({ id: 'other', name: 'Other Pellets' })],
 ) =>

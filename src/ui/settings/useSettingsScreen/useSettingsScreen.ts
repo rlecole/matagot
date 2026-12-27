@@ -5,7 +5,7 @@ import { activityLevelOf, byActivityLevel, offeredOrNone, withCurrent } from '@/
 import type { Food } from '@/domain/food';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
-import { morningShareEnds, morningShareOf } from '@/domain/morningShare';
+import { type MorningShareEnds, morningShareEnds, morningShareOf } from '@/domain/morningShare';
 import { stepPortionSize } from '@/domain/portionSize';
 import { addOfferedPellets, type PelletsShown, pelletsShown, removePellets, stepShare } from '@/domain/shares';
 import type { StepDirection } from '@/domain/stepDirection';
@@ -18,7 +18,7 @@ export interface SettingsScreenValues {
     activityLevels: readonly Cat['activityLevel'][];
     pellets: readonly PelletsShown[];
     pelletsToAdd: readonly Food[];
-    morningShareEnds: ReturnType<typeof morningShareEnds>;
+    morningShareEnds: MorningShareEnds;
     handleStepPortionSize: (direction: StepDirection) => void;
     handleRename: (name: string) => void;
     // Each takes the value of the list it comes from.

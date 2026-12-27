@@ -1,17 +1,18 @@
 import { useId } from 'react';
 import type { Food } from '@/domain/food';
+import type { MorningShareEnds } from '@/domain/morningShare';
+import type { PelletsShown } from '@/domain/shares';
 import type { StepDirection } from '@/domain/stepDirection';
 import { MEALS } from '@/ui/common/meals';
 import { SettingsGroup } from '../SettingsGroup/SettingsGroup';
 import { Stepper } from '../Stepper/Stepper';
-import type { SettingsScreenValues } from '../useSettingsScreen/useSettingsScreen';
 import styles from './PelletsGroup.module.css';
 
 interface Props {
-    pellets: SettingsScreenValues['pellets'];
+    pellets: readonly PelletsShown[];
     pelletsToAdd: readonly Food[];
     morningShare: number;
-    morningShareEnds: SettingsScreenValues['morningShareEnds'];
+    morningShareEnds: MorningShareEnds;
     onAddPellets: (value: string) => void;
     onRemovePellets: (foodId: string) => void;
     onStepShare: (foodId: string, direction: StepDirection) => void;
