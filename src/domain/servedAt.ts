@@ -1,7 +1,10 @@
 import type { Food } from './food';
 import type { Ration } from './ration';
 
-export type Meal = 'morning' | 'evening';
+// In the order of the day.
+export const MEALS_OF_THE_DAY = ['morning', 'evening'] as const;
+
+export type Meal = (typeof MEALS_OF_THE_DAY)[number];
 
 export interface ServedAtMeal {
     readonly pellets: readonly { readonly food: Food; readonly grams: number }[];

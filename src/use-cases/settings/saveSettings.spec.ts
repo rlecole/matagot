@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DomainError } from '@/domain/domainError';
 import { aCat } from '@/domain/mocks/aCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
-import { inMemorySettingsStore } from './mocks/inMemorySettingsStore';
+import { memorySettingsStore } from '@/infrastructure/memory/memorySettingsStore';
 import { SettingsConflict, saveSettings } from './saveSettings';
 
 const CAT_A = aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A' })] });
@@ -10,7 +10,7 @@ const CAT_B = aSettingsFile({ cats: [aCat({ id: 'cat-b', name: 'Cat B' })] });
 
 describe('saveSettings', () => {
     it('writes the Settings and returns the new revision', async () => {
-        const store = inMemorySettingsStore();
+        const store = memorySettingsStore();
 
         const revision = await saveSettings(store, CAT_A, undefined);
 
@@ -18,7 +18,7 @@ describe('saveSettings', () => {
     });
 
     it('refuses a save over Settings changed elsewhere, with the latest Settings', async () => {
-        const store = inMemorySettingsStore();
+        const store = memorySettingsStore();
         const loadedRevision = await store.save(CAT_A, undefined);
         const latestRevision = await store.save(CAT_B, loadedRevision);
 
@@ -33,7 +33,7 @@ describe('saveSettings', () => {
     });
 
     it('fails as the reload does when the latest Settings cannot be loaded', async () => {
-        const store = inMemorySettingsStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable' }] });
+        const store = memorySettingsStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable' }] });
 
         const failure: unknown = await saveSettings(store, CAT_A, undefined).catch((error: unknown) => error);
 
@@ -42,7 +42,7 @@ describe('saveSettings', () => {
     });
 
     it('refuses a save with no Settings when the file was deleted elsewhere', async () => {
-        const store = inMemorySettingsStore();
+        const store = memorySettingsStore();
 
         const failure: unknown = await saveSettings(store, CAT_A, 'revision-loaded').catch((error: unknown) => error);
 
@@ -51,7 +51,7 @@ describe('saveSettings', () => {
     });
 
     it('passes on a Sign-in failure of the save without loading the latest Settings', async () => {
-        const store = inMemorySettingsStore({ failure: 'unauthenticated', failingCall: 'save' });
+        const store = memorySettingsStore({ failure: 'unauthenticated', failingCall: 'save' });
 
         const failure: unknown = await saveSettings(store, CAT_A, undefined).catch((error: unknown) => error);
 

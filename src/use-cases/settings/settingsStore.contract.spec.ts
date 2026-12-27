@@ -1,21 +1,21 @@
 import { afterEach, vi } from 'vitest';
 import { driveSettingsStore } from '@/infrastructure/google/driveSettingsStore';
 import { standInDrive } from '@/infrastructure/google/mocks/standInDrive';
-import { inMemorySettingsStore } from './mocks/inMemorySettingsStore';
-import { settingsStoreContract, type StoreUnderTest } from './mocks/settingsStoreContract';
+import { type AddFile, memorySettingsStore } from '@/infrastructure/memory/memorySettingsStore';
+import { settingsStoreContract } from './mocks/settingsStoreContract';
 
 afterEach(() => {
     vi.unstubAllGlobals();
 });
 
-settingsStoreContract('inMemorySettingsStore', (setup) => {
-    const store = inMemorySettingsStore(setup);
+settingsStoreContract('memorySettingsStore', (setup) => {
+    const store = memorySettingsStore(setup);
     return { store, addFile: store.addFile };
 });
 
 settingsStoreContract('driveSettingsStore', ({ files = [], failure }) => {
     const drive = standInDrive({ token: 'token-1' });
-    const addFile: StoreUnderTest['addFile'] = ({ modifiedAt, content }) => {
+    const addFile: AddFile = ({ modifiedAt, content }) => {
         drive.addFile({
             modifiedTime: modifiedAt,
             content: content === 'unreadable' ? '{ "formatVersion": 1, "cats": ' : JSON.stringify(content),

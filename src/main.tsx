@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import foodCatalogFile from '@/domain/foodCatalogFile.json';
 import { gisGoogleAccount } from '@/infrastructure/google/gisGoogleAccount';
+import { memorySettingsStore } from '@/infrastructure/memory/memorySettingsStore';
 import '@/ui/common/theme.css';
 import { HomeScreen } from '@/ui/home/HomeScreen/HomeScreen';
 import { SAMPLE_CATS } from '@/ui/home/sampleCats';
@@ -11,6 +12,8 @@ import { SignInGate } from '@/ui/signIn/SignInGate/SignInGate';
 
 // Public: Google shows the client ID to every browser that signs in. It is not a secret.
 const GOOGLE_CLIENT_ID = '660629386922-4hgftc2un52i4nnpub7fetdiln02e3ji.apps.googleusercontent.com';
+
+const SETTINGS_STORE = memorySettingsStore();
 
 const root = document.getElementById('root');
 if (!root) {
@@ -24,7 +27,13 @@ createRoot(root).render(
                 <SignInGate
                     account={gisGoogleAccount(GOOGLE_CLIENT_ID)}
                     home={({ signInBy }) => (
-                        <HomeScreen today={new Date()} signInBy={signInBy} cats={SAMPLE_CATS} catalog={catalog} />
+                        <HomeScreen
+                            today={new Date()}
+                            signInBy={signInBy}
+                            store={SETTINGS_STORE}
+                            opened={{ settingsFile: { formatVersion: 1, cats: SAMPLE_CATS }, revision: undefined }}
+                            catalog={catalog}
+                        />
                     )}
                 />
             )}

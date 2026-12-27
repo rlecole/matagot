@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 import type { Cat } from '@/domain/cat';
 import { aCat } from '@/domain/mocks/aCat';
 import { parseFoodCatalog } from '@/domain/foodCatalog';
@@ -12,8 +13,8 @@ import { CatCard } from './CatCard';
 const quarterIsAQuarter = { columns: 'activity', rows: [{ lb: 11, grams: { low: 85 } }] } as const;
 const CATALOG = [
     aFood({ id: 'pellets', name: 'Some Pellets' }),
-    aFood({ id: 'wet-food', kind: 'wet', canGrams: 85, guide: quarterIsAQuarter }),
-    aFood({ id: 'other-wet-food', kind: 'wet', canGrams: 85, guide: quarterIsAQuarter }),
+    aFood({ id: 'wet-food', name: 'Some Wet Food', kind: 'wet', canGrams: 85, guide: quarterIsAQuarter }),
+    aFood({ id: 'other-wet-food', name: 'Other Wet Food', kind: 'wet', canGrams: 85, guide: quarterIsAQuarter }),
 ];
 
 const PELLETS = [{ foodId: 'pellets', share: 100 }];
@@ -23,7 +24,8 @@ const wetFood = (foodId: string, eveningQuarterCans: number): Cat['wetFoods'][nu
     eveningQuarterCans,
 });
 
-const renderCard = (cat: Cat) => render(<CatCard cat={cat} position={0} catalog={CATALOG} />);
+const renderCard = (cat: Cat, onStepCans = vi.fn()) =>
+    render(<CatCard cat={cat} position={0} catalog={CATALOG} onStepCans={onStepCans} />);
 
 const amountsAt = (meal: 'Morning' | 'Evening') =>
     within(screen.getByRole('region', { name: meal }))
@@ -49,6 +51,62 @@ describe('CatCard', () => {
         expect(screen.getByRole('region', { name: 'Evening' })).toBeDefined();
         expect(screen.queryByRole('alert')).toBeNull();
         expect(screen.queryByRole('status')).toBeNull();
+    });
+
+    it('draws one block per Wet food with its Cans at each Meal, and passes on a step of its own food', async () => {
+        const onStepCans = vi.fn();
+        renderCard(
+            aCat({
+                wetFoods: [
+                    { foodId: 'wet-food', morningQuarterCans: 1, eveningQuarterCans: 6 },
+                    wetFood('other-wet-food', 0),
+                ],
+            }),
+            onStepCans,
+        );
+
+        const block = screen.getByRole('group', { name: 'Some Wet Food' });
+        expect(within(block).getByRole('group', { name: 'Morning' }).textContent).toContain('¼');
+        expect(within(block).getByRole('group', { name: 'Evening' }).textContent).toContain('1½');
+        expect(screen.getAllByRole('group', { name: /Wet Food/ })).toHaveLength(2);
+
+        await userEvent.click(within(block).getByRole('button', { name: 'Less in the evening' }));
+        await userEvent.click(within(block).getByRole('button', { name: 'More in the morning' }));
+        const otherBlock = screen.getByRole('group', { name: 'Other Wet Food' });
+        await userEvent.click(within(otherBlock).getByRole('button', { name: 'More in the evening' }));
+
+        expect(onStepCans.mock.calls).toEqual([
+            ['wet-food', 'evening', 'down'],
+            ['wet-food', 'morning', 'up'],
+            ['other-wet-food', 'evening', 'up'],
+        ]);
+    });
+
+    it("offers no button on the card but the Can steppers'", () => {
+        renderCard(aCat({ pellets: PELLETS, wetFoods: [wetFood('wet-food', 2)] }));
+
+        const card = screen.getByRole('article');
+        expect(
+            within(card)
+                .getAllByRole('button')
+                .map((button) => button.getAttribute('aria-label')),
+        ).toEqual(['Less in the morning', 'More in the morning', 'Less in the evening', 'More in the evening']);
+        expect(within(card).queryByRole('textbox')).toBeNull();
+        expect(within(card).queryByRole('slider')).toBeNull();
+        expect(within(card).queryByRole('combobox')).toBeNull();
+    });
+
+    it.each([
+        { case: 'it eats no Wet food', cat: aCat({ pellets: PELLETS }) },
+        {
+            case: 'a food has no Program',
+            cat: aCat({ referenceWeightLb: 13, pellets: PELLETS, wetFoods: [wetFood('wet-food', 2)] }),
+        },
+    ])('draws no Can steppers when $case', ({ cat }) => {
+        renderCard(cat);
+
+        expect(screen.queryByRole('group')).toBeNull();
+        expect(screen.queryByRole('button')).toBeNull();
     });
 
     it("draws the Over target warning with the Day's percentage against the Portion size", () => {
@@ -108,7 +166,7 @@ describe('CatCard', () => {
             throw new Error(`No sample Cat named ${name}.`);
         }
 
-        render(<CatCard cat={cat} position={0} catalog={parseFoodCatalog(shippedCatalog)} />);
+        render(<CatCard cat={cat} position={0} catalog={parseFoodCatalog(shippedCatalog)} onStepCans={vi.fn()} />);
 
         expect(amountsAt('Morning')).toEqual(morning);
         expect(amountsAt('Evening')).toEqual(evening);
