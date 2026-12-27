@@ -14,9 +14,11 @@ type SuggestedPortionSize =
     | { readonly status: 'beyond-guide' }
     | { readonly status: 'none' };
 
+const noProgram = (id: string): DomainError => new DomainError('invalid', `${id} has no Program for this Cat.`);
+
 // The Program is read at the Reference weight's own row, with no straight line.
-const programOf = (guide: FeedingGuide | undefined, column: string, referenceLb: number): number | undefined =>
-    guide?.rows.find((row) => row.lb === referenceLb)?.grams[column];
+const programOf = (guide: FeedingGuide, column: string, referenceLb: number): number | undefined =>
+    guide.rows.find((row) => row.lb === referenceLb)?.grams[column];
 
 // Undefined outside the guide's rows: the page never extrapolates.
 const gramsAt = (guide: FeedingGuide, column: string, lb: number): number | undefined => {
@@ -41,9 +43,12 @@ export const suggestedPortionSize = (cat: SuggestionCat, catalog: FoodCatalog): 
     const ratios: number[] = [];
     for (const { id, column } of cat.foods) {
         const guide = catalog.find((food) => food.id === id)?.guide;
+        if (guide === undefined) {
+            throw noProgram(id);
+        }
         const program = programOf(guide, column, cat.referenceLb);
-        if (guide === undefined || program === undefined) {
-            throw new DomainError('invalid', `${id} has no Program for this Cat.`);
+        if (program === undefined) {
+            throw noProgram(id);
         }
         const measuredGrams = gramsAt(guide, column, measuredLb);
         if (measuredGrams === undefined) {

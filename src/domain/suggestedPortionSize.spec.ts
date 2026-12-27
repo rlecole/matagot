@@ -44,9 +44,9 @@ describe('suggestedPortionSize', () => {
     });
 
     it('reads the amount on a straight line between the two rows around it, in the column the Cat uses', () => {
-        const rows = [aRow(10, { first: 100, second: 200 }), aRow(12, { first: 110, second: 291 })];
+        const rows = [aRow(10, { first: 100, second: 200 }), aRow(14, { first: 110, second: 291 })];
         const catalog = [aFood({ rows })];
-        const cat = { referenceLb: 10, measuredLb: 11, foods: [{ id: 'a-food', column: 'second' }] };
+        const cat = { referenceLb: 10, measuredLb: 12, foods: [{ id: 'a-food', column: 'second' }] };
 
         // Halfway between 200 g and 291 g is 245.5 g: 122.75% of 200 g.
         expect(suggestedPortionSize(cat, catalog)).toEqual({ status: 'suggested', percent: 123 });
@@ -65,6 +65,8 @@ describe('suggestedPortionSize', () => {
 
         expect(suggestedPortionSize(aCatWeighing(8.7), CATALOG)).toEqual({ status: 'beyond-guide' });
         expect(suggestedPortionSize(aCatWeighing(13.1), CATALOG)).toEqual({ status: 'beyond-guide' });
+        expect(suggestedPortionSize(aCatWeighing(8.8), CATALOG)).toEqual({ status: 'suggested', percent: 85 });
+        expect(suggestedPortionSize(aCatWeighing(13), CATALOG)).toEqual({ status: 'suggested', percent: 114 });
     });
 
     it('suggests nothing for a Cat with no Measured weight or no food', () => {
