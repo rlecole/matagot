@@ -25,3 +25,8 @@
   background: rgba(255, 255, 255, 0.14);
   color: #fff;
 }
+
+.save {
+  background: var(--accent);
+  color: var(--on-accent);
+}

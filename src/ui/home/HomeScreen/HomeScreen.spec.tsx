@@ -1,10 +1,11 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { Cat } from '@/domain/cat';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
+import { inMemorySettingsStore } from '@/use-cases/settings/mocks/inMemorySettingsStore';
 import { HomeScreen } from './HomeScreen';
 
 // One quarter-Can of the Wet food makes 25% of its Program at 11 lb, low activity.
@@ -25,6 +26,7 @@ const renderHome = (cats: readonly Cat[]) =>
         <HomeScreen
             today={new Date(2026, 0, 5)}
             signInBy={new Date(2026, 6, 5)}
+            store={inMemorySettingsStore()}
             opened={{ settingsFile: aSettingsFile({ cats }), revision: undefined }}
             catalog={CATALOG}
         />,
@@ -87,5 +89,16 @@ describe('HomeScreen', () => {
 
         expect(within(screen.getByRole('region', { name: 'Morning' })).getByText('Nothing')).toBeDefined();
         expect(screen.queryByRole('region', { name: 'Unsaved changes' })).toBeNull();
+    });
+
+    it('keeps the try-out drawn and hides the bar once Save is done', async () => {
+        renderHome([aCat({ wetFoods: [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans: 1 }] })]);
+        await userEvent.click(screen.getByRole('button', { name: 'More in the morning' }));
+
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+        await waitFor(() => expect(screen.queryByRole('region', { name: 'Unsaved changes' })).toBeNull());
+        const morning = within(screen.getByRole('region', { name: 'Morning' })).getByRole('listitem');
+        expect(morning.textContent).toContain('a quarter of a can');
     });
 });
