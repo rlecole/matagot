@@ -39,16 +39,16 @@ export function OpenedSettings({ store, signInAgain, screens }: Props) {
                 </Notice>
             );
         case 'opened':
+            return screens(opening.saved);
+        case 'oneOfSeveral':
             return (
                 <>
-                    {opening.severalModifiedAt !== undefined && (
-                        <Notice>
-                            <p>
-                                Several Settings files are in your Drive. The page uses the one last changed on{' '}
-                                {formatLongDate(opening.severalModifiedAt)}: remove the others.
-                            </p>
-                        </Notice>
-                    )}
+                    <Notice>
+                        <p>
+                            Several Settings files are in your Drive. The page uses the one last changed on{' '}
+                            {formatLongDate(opening.modifiedAt)}: remove the others.
+                        </p>
+                    </Notice>
                     {screens(opening.saved)}
                 </>
             );

@@ -24,7 +24,6 @@ describe('useOpenSettings', () => {
         expect(result.current.opening).toEqual({
             kind: 'opened',
             saved: { settingsFile: CAT_A, revision: loaded.kind === 'found' && loaded.revision },
-            severalModifiedAt: undefined,
         });
     });
 
@@ -37,10 +36,10 @@ describe('useOpenSettings', () => {
         });
         const { result } = openWith(store);
 
-        await waitFor(() => expect(result.current.opening.kind).toBe('opened'));
+        await waitFor(() => expect(result.current.opening.kind).toBe('oneOfSeveral'));
         expect(result.current.opening).toMatchObject({
             saved: { settingsFile: CAT_B },
-            severalModifiedAt: new Date('2026-12-20'),
+            modifiedAt: new Date('2026-12-20'),
         });
     });
 
@@ -54,7 +53,6 @@ describe('useOpenSettings', () => {
         expect(result.current.opening).toEqual({
             kind: 'opened',
             saved: { settingsFile: { formatVersion: 1, cats: [] }, revision: undefined },
-            severalModifiedAt: undefined,
         });
         await expect(store.load()).resolves.toEqual({ kind: 'none' });
     });

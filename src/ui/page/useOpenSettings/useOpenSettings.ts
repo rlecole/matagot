@@ -13,8 +13,9 @@ type Opening =
     // Reported to the Owner, and never written over: nothing is drawn that could save.
     | { readonly kind: 'unreadable' }
     | { readonly kind: 'failed'; readonly problem: string }
-    // severalModifiedAt: when several Settings files exist, the time of the one used.
-    | { readonly kind: 'opened'; readonly saved: SavedSettings; readonly severalModifiedAt: Date | undefined };
+    | { readonly kind: 'opened'; readonly saved: SavedSettings }
+    // Several Settings files exist: the one used was last changed at modifiedAt.
+    | { readonly kind: 'oneOfSeveral'; readonly saved: SavedSettings; readonly modifiedAt: Date };
 
 const problemOf = (error: unknown): Opening => {
     if (error instanceof UnreadableSettingsFile) {
@@ -28,11 +29,10 @@ const openedFrom = async (store: SettingsStore): Promise<Opening> => {
     if (opened.kind === 'none') {
         return { kind: 'none', empty: { settingsFile: opened.settingsFile, revision: opened.revision } };
     }
-    return {
-        kind: 'opened',
-        saved: { settingsFile: opened.settingsFile, revision: opened.revision },
-        severalModifiedAt: opened.isOneOfSeveral ? opened.modifiedAt : undefined,
-    };
+    const saved = { settingsFile: opened.settingsFile, revision: opened.revision };
+    return opened.isOneOfSeveral
+        ? { kind: 'oneOfSeveral', saved, modifiedAt: opened.modifiedAt }
+        : { kind: 'opened', saved };
 };
 
 // Opens the Settings file once the Owner is signed in. The file is created at the first Save, never here.
@@ -45,7 +45,7 @@ export const useOpenSettings = (store: SettingsStore, signInAgain: () => Promise
 
     const handleStartEmpty = () => {
         if (opening.kind === 'none') {
-            setOpening({ kind: 'opened', saved: opening.empty, severalModifiedAt: undefined });
+            setOpening({ kind: 'opened', saved: opening.empty });
         }
     };
 
