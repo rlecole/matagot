@@ -5,8 +5,10 @@ import { defineConfig } from 'vitest/config';
 const SLOW = ['src/**/*.{contract,integration,functional}.spec.{ts,tsx}'];
 const LIVE = ['src/**/*.live.spec.ts'];
 const UI = ['src/ui/**/*.spec.{ts,tsx}'];
+// A hook holds the logic of a screen: the component tests reach it as the unit tests reach a rule.
+const HOOKS = 'src/ui/**/use[A-Z]*.{ts,tsx}';
 // domain/ and use-cases/ are written test first, so the unit tests reach nearly every line and branch.
-const TEST_FIRST = { lines: 90, functions: 90, branches: 90, statements: 90 };
+export const TEST_FIRST = { lines: 90, functions: 90, branches: 90, statements: 90 };
 
 export default defineConfig({
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
@@ -19,7 +21,7 @@ export default defineConfig({
             // Every source file counts, one that no test imports included.
             include: ['src/**/*.{ts,tsx}'],
             exclude: ['**/*.spec.{ts,tsx}', '**/mocks/**', 'src/main.{ts,tsx}'],
-            thresholds: { 'src/domain/**': TEST_FIRST, 'src/use-cases/**': TEST_FIRST },
+            thresholds: { 'src/domain/**': TEST_FIRST, 'src/use-cases/**': TEST_FIRST, [HOOKS]: TEST_FIRST },
         },
         projects: [
             {

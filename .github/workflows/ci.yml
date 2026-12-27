@@ -34,8 +34,8 @@ jobs:
         with:
           path: dist
 
-  # Mutation tests. A pull request runs them on the files of domain/ and use-cases/ it changes, which
-  # keeps it fast; a merge runs them on every file.
+  # A pull request runs the mutation tests on the files of domain/ and use-cases/ and the hooks of ui/ it
+  # changes, which keeps it fast; a merge runs them on every file.
   mutation:
     runs-on: ubuntu-latest
     steps:
