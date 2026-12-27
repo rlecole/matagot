@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Cat } from '@/domain/cat';
 import { aCat } from '@/domain/mocks/aCat';
 import { parseFoodCatalog } from '@/domain/foodCatalog';
@@ -23,7 +23,7 @@ const wetFood = (foodId: string, eveningQuarterCans: number): Cat['wetFoods'][nu
     eveningQuarterCans,
 });
 
-const renderCard = (cat: Cat) => render(<CatCard cat={cat} position={0} catalog={CATALOG} />);
+const renderCard = (cat: Cat) => render(<CatCard cat={cat} position={0} catalog={CATALOG} onEdit={vi.fn()} />);
 
 const amountsAt = (meal: 'Morning' | 'Evening') =>
     within(screen.getByRole('region', { name: meal }))
@@ -108,7 +108,7 @@ describe('CatCard', () => {
             throw new Error(`No sample Cat named ${name}.`);
         }
 
-        render(<CatCard cat={cat} position={0} catalog={parseFoodCatalog(shippedCatalog)} />);
+        render(<CatCard cat={cat} position={0} catalog={parseFoodCatalog(shippedCatalog)} onEdit={vi.fn()} />);
 
         expect(amountsAt('Morning')).toEqual(morning);
         expect(amountsAt('Evening')).toEqual(evening);

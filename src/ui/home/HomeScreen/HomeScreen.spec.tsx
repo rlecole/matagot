@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { HomeScreen } from './HomeScreen';
@@ -15,7 +15,13 @@ describe('HomeScreen', () => {
         ];
 
         render(
-            <HomeScreen today={new Date(2026, 0, 5)} signInBy={new Date(2026, 6, 5)} cats={cats} catalog={CATALOG} />,
+            <HomeScreen
+                today={new Date(2026, 0, 5)}
+                signInBy={new Date(2026, 6, 5)}
+                cats={cats}
+                catalog={CATALOG}
+                onEdit={vi.fn()}
+            />,
         );
 
         const fits = screen.getByRole('article', { name: 'Fits' });
@@ -30,7 +36,13 @@ describe('HomeScreen', () => {
         const cats = [aCat({ id: 'first', name: 'First' }), aCat({ id: 'second', name: 'Second' })];
 
         render(
-            <HomeScreen today={new Date(2026, 0, 5)} signInBy={new Date(2026, 6, 5)} cats={cats} catalog={CATALOG} />,
+            <HomeScreen
+                today={new Date(2026, 0, 5)}
+                signInBy={new Date(2026, 6, 5)}
+                cats={cats}
+                catalog={CATALOG}
+                onEdit={vi.fn()}
+            />,
         );
 
         const [first, second] = screen.getAllByTestId('initial').map(({ style }) => style.background);

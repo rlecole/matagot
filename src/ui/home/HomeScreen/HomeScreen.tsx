@@ -11,9 +11,10 @@ interface Props {
     signInBy: Date;
     cats: readonly Cat[];
     catalog: FoodCatalog;
+    onEdit: (catId: string) => void;
 }
 
-export function HomeScreen({ today, signInBy, cats, catalog }: Props) {
+export function HomeScreen({ today, signInBy, cats, catalog, onEdit }: Props) {
     return (
         <main className={styles.screen}>
             <header className={styles.top}>
@@ -24,7 +25,7 @@ export function HomeScreen({ today, signInBy, cats, catalog }: Props) {
                 <span className={styles.date}>{formatDay(today)}</span>
             </header>
             {cats.map((cat, position) => (
-                <CatCard key={cat.id} cat={cat} position={position} catalog={catalog} />
+                <CatCard key={cat.id} cat={cat} position={position} catalog={catalog} onEdit={() => onEdit(cat.id)} />
             ))}
             <p className={styles.foot}>Sign in again before {formatLongDate(signInBy)} to keep the page working.</p>
         </main>

@@ -55,3 +55,22 @@ test('the built page loads its files from the /matagot/ path', async ({ page }) 
     const paths = urls.filter((url) => url.origin === origin).map((url) => url.pathname);
     expect(paths.filter((path) => !path.startsWith('/matagot/'))).toEqual([]);
 });
+
+test("the owner opens a Cat's settings, tries a change and comes back home with it", async ({ page }) => {
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Sign in with Google' }).click();
+    const card = page.getByRole('article', { name: 'Cat A' });
+    await card.getByRole('button', { name: 'Edit' }).click();
+
+    await expect(page.getByRole('heading', { level: 1, name: 'Cat A' })).toBeVisible();
+    const morning = page.getByRole('region', { name: 'Morning' });
+    const before = await morning.textContent();
+    await page.getByRole('button', { name: 'Raise the Portion size' }).click();
+    await expect(morning).not.toHaveText(before ?? '');
+    await expect(page.getByRole('complementary', { name: 'Unsaved changes' })).toBeVisible();
+
+    await page.getByRole('button', { name: '‹ Back' }).click();
+
+    await expect(card.getByTestId('basis')).toContainText('81%');
+    await expect(page.getByRole('complementary', { name: 'Unsaved changes' })).toBeVisible();
+});

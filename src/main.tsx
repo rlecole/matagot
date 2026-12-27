@@ -6,7 +6,9 @@ import '@/ui/common/theme.css';
 import { HomeScreen } from '@/ui/home/HomeScreen/HomeScreen';
 import { SAMPLE_CATS } from '@/ui/home/sampleCats';
 import { Page } from '@/ui/page/Page/Page';
+import { Screens } from '@/ui/page/Screens/Screens';
 import { readCatalog } from '@/domain/readCatalog';
+import { SettingsScreen } from '@/ui/settings/SettingsScreen/SettingsScreen';
 import { SignInGate } from '@/ui/signIn/SignInGate/SignInGate';
 
 // Public: Google shows the client ID to every browser that signs in. It is not a secret.
@@ -24,7 +26,21 @@ createRoot(root).render(
                 <SignInGate
                     account={gisGoogleAccount(GOOGLE_CLIENT_ID)}
                     home={({ signInBy }) => (
-                        <HomeScreen today={new Date()} signInBy={signInBy} cats={SAMPLE_CATS} catalog={catalog} />
+                        <Screens
+                            savedCats={SAMPLE_CATS}
+                            home={({ cats, openSettings }) => (
+                                <HomeScreen
+                                    today={new Date()}
+                                    signInBy={signInBy}
+                                    cats={cats}
+                                    catalog={catalog}
+                                    onEdit={openSettings}
+                                />
+                            )}
+                            settings={({ cat, change, back }) => (
+                                <SettingsScreen cat={cat} catalog={catalog} onChange={change} onBack={back} />
+                            )}
+                        />
                     )}
                 />
             )}
