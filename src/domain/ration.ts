@@ -3,6 +3,7 @@ import type { Cat } from './cat';
 import { DomainError } from './domainError';
 import type { Food } from './food';
 import { foodIn, type FoodCatalog } from './foodCatalog';
+import { NoProgram } from './noProgram';
 import { programOf } from './program';
 
 interface RationPellets {
@@ -52,6 +53,18 @@ const foodOf = <Kind extends Food['kind']>(
     return food;
 };
 
+// A food missing from the catalog has no name there, so it goes by its identifier.
+const withProgram = <Result>(catalog: FoodCatalog, foodId: string, compute: () => Result): Result => {
+    try {
+        return compute();
+    } catch (error: unknown) {
+        if (error instanceof DomainError) {
+            throw new NoProgram(catalog.find(({ id }) => id === foodId)?.name ?? foodId, { cause: error });
+        }
+        throw error;
+    }
+};
+
 const columnOf = (cat: Cat, food: Food, chosenColumn?: string): string | undefined =>
     food.guide.columns === 'activity' ? cat.activityLevel : chosenColumn;
 
@@ -73,26 +86,33 @@ export const ration = (cat: Cat, catalog: FoodCatalog): Ration => {
     if (cat.pellets.length === 0 && cat.wetFoods.length === 0) {
         return { kind: 'no-food' };
     }
-    const wetFoods = cat.wetFoods.map(({ foodId, column, morningQuarterCans, eveningQuarterCans }): WetFoodPart => {
-        const food = foodOf(catalog, foodId, 'wet');
-        const quarterPart =
-            food.canGrams / QUARTERS_PER_CAN / programOf(food, cat.referenceWeightLb, columnOf(cat, food, column));
-        return { food, morningQuarterCans, eveningQuarterCans, quarterPart };
-    });
+    const wetFoods = cat.wetFoods.map(({ foodId, column, morningQuarterCans, eveningQuarterCans }): WetFoodPart =>
+        withProgram(catalog, foodId, () => {
+            const food = foodOf(catalog, foodId, 'wet');
+            const program = programOf(food, cat.referenceWeightLb, columnOf(cat, food, column));
+            return {
+                food,
+                morningQuarterCans,
+                eveningQuarterCans,
+                quarterPart: food.canGrams / QUARTERS_PER_CAN / program,
+            };
+        }),
+    );
     const wetPart = wetFoods.reduce(
         (sum, { morningQuarterCans, eveningQuarterCans, quarterPart }) =>
             sum + (morningQuarterCans + eveningQuarterCans) * quarterPart,
         0,
     );
     const leftForPellets = Math.max(cat.portionSize / 100 - wetPart, 0);
-    const pellets = cat.pellets.map(({ foodId, share }) => {
-        const food = foodOf(catalog, foodId, 'pellets');
-        const dailyGrams = Math.round(
-            (programOf(food, cat.referenceWeightLb, columnOf(cat, food)) * leftForPellets * share) / 100,
-        );
-        const morningGrams = Math.round((dailyGrams * cat.morningShare) / 100);
-        return { food, dailyGrams, morningGrams, eveningGrams: dailyGrams - morningGrams };
-    });
+    const pellets = cat.pellets.map(({ foodId, share }) =>
+        withProgram(catalog, foodId, () => {
+            const food = foodOf(catalog, foodId, 'pellets');
+            const program = programOf(food, cat.referenceWeightLb, columnOf(cat, food));
+            const dailyGrams = Math.round((program * leftForPellets * share) / 100);
+            const morningGrams = Math.round((dailyGrams * cat.morningShare) / 100);
+            return { food, dailyGrams, morningGrams, eveningGrams: dailyGrams - morningGrams };
+        }),
+    );
     const hasPellets = pellets.length > 0;
     const nearestCanCount = nearestCanCountOf(cat.portionSize, wetFoods);
     return {
