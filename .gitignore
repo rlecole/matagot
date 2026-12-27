@@ -4,3 +4,5 @@ dist/
 coverage/
 reports/
 .stryker-tmp/
+test-results/
+playwright-report/

@@ -62,7 +62,6 @@ const TEST_DODGES = [
 
 const NETWORK_MESSAGE = 'Network calls belong in infrastructure/.';
 const NETWORK_GLOBALS = ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource'];
-// Add the HTTP client the project uses.
 const HTTP_CLIENTS = [
     'axios',
     'ky',

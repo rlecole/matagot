@@ -9,6 +9,5 @@ export default {
     mutator: { excludedMutations: ['StringLiteral'] },
     coverageAnalysis: 'perTest',
     reporters: ['clear-text', 'progress'],
-    // Below `break` the run fails.
     thresholds: { high: 90, low: 80, break: 80 },
 };
