@@ -1,0 +1,22 @@
+export const ACTIVITY_LEVELS: readonly string[] = ['low', 'normal', 'high'];
+
+export interface GuideRow {
+    readonly lb: number;
+    // Grams per day, by column: an Activity level, or a name the guide gives.
+    readonly grams: Readonly<Record<string, number>>;
+}
+
+export interface FeedingGuide {
+    readonly columns: 'activity' | readonly string[];
+    readonly rows: readonly GuideRow[];
+}
+
+interface FoodBase {
+    // Settings refer to a food by it, so renaming a product does not break a Cat.
+    readonly id: string;
+    readonly name: string;
+    readonly guide: FeedingGuide;
+}
+
+export type Food =
+    (FoodBase & { readonly kind: 'pellets' }) | (FoodBase & { readonly kind: 'wet'; readonly canGrams: number });
