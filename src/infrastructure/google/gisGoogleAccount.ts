@@ -47,9 +47,8 @@ export const gisGoogleAccount = (clientId: string): GoogleAccount => ({
                 reject(new DomainError('upstream', NOT_LOADED));
                 return;
             }
-            // Google names these options in snake_case; the keys are written as strings to keep its names.
             const client = oauth2.initTokenClient({
-                ['client_id']: clientId,
+                client_id: clientId,
                 scope: DRIVE_FILES_OF_THE_PAGE,
                 callback: (response: unknown) => {
                     const token = tokenIn(response);
@@ -59,7 +58,7 @@ export const gisGoogleAccount = (clientId: string): GoogleAccount => ({
                         resolve(token);
                     }
                 },
-                ['error_callback']: (error: unknown) => {
+                error_callback: (error: unknown) => {
                     reject(new DomainError('upstream', windowProblemIn(error)));
                 },
             });

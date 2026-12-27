@@ -16,9 +16,7 @@ describe('gisGoogleAccount', () => {
 
         await gisGoogleAccount(CLIENT_ID).requestAccess();
 
-        expect(asked).toMatchObject([
-            { ['client_id']: CLIENT_ID, scope: 'https://www.googleapis.com/auth/drive.file' },
-        ]);
+        expect(asked).toMatchObject([{ client_id: CLIENT_ID, scope: 'https://www.googleapis.com/auth/drive.file' }]);
     });
 
     it('rejects with an upstream problem when Google gives no token', async () => {

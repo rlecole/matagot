@@ -17,6 +17,23 @@ const SKIPPED_TESTS = ['describe', 'it', 'test'].flatMap((object) =>
     SKIPPING_PROPERTIES.map((property) => ({ object, property, message: SKIPPED_TEST_MESSAGE })),
 );
 
+// The naming rule's options, repeated where an outside API's own names are exempted.
+const NAMING = [
+    { selector: 'default', format: ['camelCase'] },
+    { selector: 'import', format: ['camelCase', 'PascalCase'] },
+    { selector: 'function', format: ['camelCase', 'PascalCase'] },
+    { selector: 'property', format: ['camelCase', 'UPPER_CASE'] },
+    { selector: 'variable', format: ['camelCase', 'PascalCase', 'UPPER_CASE'] },
+    { selector: 'memberLike', format: ['camelCase', 'UPPER_CASE', 'PascalCase'] },
+    { selector: 'parameter', format: ['camelCase'], leadingUnderscore: 'allow' },
+    { selector: 'typeLike', format: ['PascalCase'] },
+    {
+        selector: ['objectLiteralProperty', 'typeProperty', 'classProperty', 'objectLiteralMethod', 'typeMethod'],
+        modifiers: ['requiresQuotes'],
+        format: null,
+    },
+];
+
 export default defineConfig(
     {
         ignores: [
@@ -117,25 +134,19 @@ export default defineConfig(
                 'error',
                 { 'ts-expect-error': true, 'ts-ignore': true, 'ts-nocheck': true },
             ],
+            '@typescript-eslint/naming-convention': ['warn', ...NAMING],
+        },
+    },
+    {
+        // Google's sign-in library names its options and its answer in snake_case; the page must use its names.
+        files: ['src/infrastructure/google/**'],
+        rules: {
             '@typescript-eslint/naming-convention': [
                 'warn',
-                { selector: 'default', format: ['camelCase'] },
-                { selector: 'import', format: ['camelCase', 'PascalCase'] },
-                { selector: 'function', format: ['camelCase', 'PascalCase'] },
-                { selector: 'property', format: ['camelCase', 'UPPER_CASE'] },
-                { selector: 'variable', format: ['camelCase', 'PascalCase', 'UPPER_CASE'] },
-                { selector: 'memberLike', format: ['camelCase', 'UPPER_CASE', 'PascalCase'] },
-                { selector: 'parameter', format: ['camelCase'], leadingUnderscore: 'allow' },
-                { selector: 'typeLike', format: ['PascalCase'] },
+                ...NAMING,
                 {
-                    selector: [
-                        'objectLiteralProperty',
-                        'typeProperty',
-                        'classProperty',
-                        'objectLiteralMethod',
-                        'typeMethod',
-                    ],
-                    modifiers: ['requiresQuotes'],
+                    selector: ['objectLiteralProperty', 'objectLiteralMethod', 'typeProperty', 'typeMethod'],
+                    filter: { regex: '^(client_id|error_callback|access_token)$', match: true },
                     format: null,
                 },
             ],
