@@ -13,6 +13,7 @@ export const useSignIn = (account: GoogleAccount) => {
 
     // Google opens its window only from a tap: the request starts before any await.
     const handleSignIn = () => {
+        setProblem(undefined);
         signIn(account, new Date()).then(setCurrent, (error: unknown) => {
             setProblem(error instanceof DomainError ? error.message : UNEXPECTED);
         });

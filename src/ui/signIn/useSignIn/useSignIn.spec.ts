@@ -1,5 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { DomainError } from '@/domain/domainError';
 import type { GoogleAccount } from '@/use-cases/signIn/googleAccount';
 import { fakeGoogleAccount } from '@/use-cases/signIn/mocks/fakeGoogleAccount';
 import { useSignIn } from './useSignIn';
@@ -54,5 +55,26 @@ describe('useSignIn', () => {
             expect(isAskedWithinTheTap).toBe(true);
             await Promise.resolve();
         });
+    });
+
+    it('clears the last problem when the Owner taps again', async () => {
+        let taps = 0;
+        // The first tap ends with the window closed; the second leaves Google's window open.
+        const requestAccess = () =>
+            (taps += 1) === 1
+                ? Promise.reject(new DomainError('upstream', 'The window was closed.'))
+                : new Promise<string>(() => undefined);
+        const { result } = renderHook(() => useSignIn({ requestAccess }));
+        await act(async () => {
+            result.current.handleSignIn();
+            await Promise.resolve();
+        });
+
+        await act(async () => {
+            result.current.handleSignIn();
+            await Promise.resolve();
+        });
+
+        expect(result.current.problem).toBeUndefined();
     });
 });
