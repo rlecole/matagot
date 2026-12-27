@@ -40,3 +40,20 @@ export const stepShare = (cat: Cat, foodId: string, direction: StepDirection): C
     );
     return { ...cat, pellets: lastTakesTheRest(stepped) };
 };
+
+export interface ShareShown {
+    readonly foodId: string;
+    readonly share: number;
+    // The only pellet food takes the whole 100%, so its Share is not shown.
+    readonly shown: 'none' | 'stepper' | 'rest';
+}
+
+const shownAt = (index: number, count: number): ShareShown['shown'] => {
+    if (count === 1) {
+        return 'none';
+    }
+    return index === count - 1 ? 'rest' : 'stepper';
+};
+
+export const sharesShown = ({ pellets }: Cat): readonly ShareShown[] =>
+    pellets.map(({ foodId, share }, index) => ({ foodId, share, shown: shownAt(index, pellets.length) }));

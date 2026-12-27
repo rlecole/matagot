@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Cat } from './cat';
 import { aCat } from './mocks/aCat';
-import { addPellets, removePellets, stepShare } from './shares';
+import { addPellets, removePellets, sharesShown, stepShare } from './shares';
 
 const eating = (...shares: number[]): Cat =>
     aCat({ pellets: shares.map((share, index) => ({ foodId: `pellets-${index + 1}`, share })) });
@@ -59,5 +59,19 @@ describe('stepShare', () => {
 
     it('leaves the last pellet food to take the rest', () => {
         expect(sharesOf(stepShare(eating(50, 50), 'pellets-2', 'up'))).toEqual([50, 50]);
+    });
+});
+
+describe('sharesShown', () => {
+    it('shows no Share for the only pellet food, which takes the whole 100%', () => {
+        expect(sharesShown(eating(100))).toEqual([{ foodId: 'pellets-1', share: 100, shown: 'none' }]);
+    });
+
+    it('gives each pellet food a stepper but the last, which shows the rest it takes', () => {
+        expect(sharesShown(eating(50, 30, 20)).map(({ shown }) => shown)).toEqual(['stepper', 'stepper', 'rest']);
+    });
+
+    it('shows nothing for a Cat with no Pellets', () => {
+        expect(sharesShown(eating())).toEqual([]);
     });
 });
