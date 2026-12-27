@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Cat } from './cat';
 import { aCat } from './mocks/aCat';
-import { addPellets, removePellets } from './shares';
+import { addPellets, removePellets, stepShare } from './shares';
 
 const eating = (...shares: number[]): Cat =>
     aCat({ pellets: shares.map((share, index) => ({ foodId: `pellets-${index + 1}`, share })) });
@@ -38,5 +38,21 @@ describe('removePellets', () => {
     it('keeps the Morning share when the last pellet food is removed', () => {
         const cat = aCat({ morningShare: 35, pellets: [{ foodId: 'pellets-1', share: 100 }] });
         expect(removePellets(cat, 'pellets-1')).toMatchObject({ pellets: [], morningShare: 35 });
+    });
+});
+
+describe('stepShare', () => {
+    it('moves a Share by 5%, the last pellet food taking the rest', () => {
+        expect(sharesOf(stepShare(eating(50, 30, 20), 'pellets-1', 'up'))).toEqual([55, 30, 15]);
+        expect(sharesOf(stepShare(eating(50, 30, 20), 'pellets-2', 'down'))).toEqual([50, 25, 25]);
+    });
+
+    it('never takes a Share below 0% or the last pellet food below 0%', () => {
+        expect(sharesOf(stepShare(eating(0, 100), 'pellets-1', 'down'))).toEqual([0, 100]);
+        expect(sharesOf(stepShare(eating(60, 40, 0), 'pellets-2', 'up'))).toEqual([60, 40, 0]);
+    });
+
+    it('leaves the last pellet food to take the rest', () => {
+        expect(sharesOf(stepShare(eating(50, 50), 'pellets-2', 'up'))).toEqual([50, 50]);
     });
 });

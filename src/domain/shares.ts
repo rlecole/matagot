@@ -3,6 +3,9 @@ import type { Cat } from './cat';
 type Pellets = Cat['pellets'];
 
 const WHOLE = 100;
+const STEP = 5;
+
+const totalOf = (pellets: Pellets): number => pellets.reduce((sum, { share }) => sum + share, 0);
 
 // The last pellet food takes whatever the others leave, so the Shares always add up to 100%.
 const lastTakesTheRest = (pellets: Pellets): Pellets => {
@@ -11,8 +14,7 @@ const lastTakesTheRest = (pellets: Pellets): Pellets => {
     if (last === undefined) {
         return pellets;
     }
-    const taken = others.reduce((sum, { share }) => sum + share, 0);
-    return [...others, { ...last, share: WHOLE - taken }];
+    return [...others, { ...last, share: WHOLE - totalOf(others) }];
 };
 
 export const addPellets = (cat: Cat, foodId: string): Cat => {
@@ -25,3 +27,14 @@ export const removePellets = (cat: Cat, foodId: string): Cat => ({
     ...cat,
     pellets: lastTakesTheRest(cat.pellets.filter((pellets) => pellets.foodId !== foodId)),
 });
+
+// Only the foods before the last have a stepper; a step the last food cannot give up stops at what it has.
+export const stepShare = (cat: Cat, foodId: string, direction: 'up' | 'down'): Cat => {
+    const beforeLast = cat.pellets.slice(0, -1);
+    const room = WHOLE - totalOf(beforeLast.filter((pellets) => pellets.foodId !== foodId));
+    const step = direction === 'up' ? STEP : -STEP;
+    const stepped = cat.pellets.map((pellets) =>
+        pellets.foodId === foodId ? { ...pellets, share: Math.min(room, Math.max(0, pellets.share + step)) } : pellets,
+    );
+    return { ...cat, pellets: lastTakesTheRest(stepped) };
+};
