@@ -72,7 +72,7 @@ function Body({ cat, catalog }: Omit<Props, 'position'>) {
     const notice = rationNotice(ration);
     return (
         <>
-            {!(ration instanceof NoProgram) && ration.kind === 'served' && (
+            {!(ration instanceof NoProgram) && (
                 <div className={styles.meals}>
                     <MealTile meal="morning" served={servedAt(ration, 'morning')} />
                     <MealTile meal="evening" served={servedAt(ration, 'evening')} />

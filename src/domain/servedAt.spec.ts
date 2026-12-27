@@ -30,4 +30,8 @@ describe('servedAt', () => {
             { food: PELLETS, grams: 0 },
         ]);
     });
+
+    it('serves nothing at either Meal to a Cat with no food', () => {
+        expect(servedAt({ kind: 'no-food' }, 'morning')).toEqual({ pellets: [], wetFoods: [] });
+    });
 });

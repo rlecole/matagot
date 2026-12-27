@@ -70,11 +70,13 @@ describe('CatCard', () => {
         expect(screen.getByRole('status').textContent).toContain('That is what is set.');
     });
 
-    it('says no food is chosen yet, and draws no Meal tiles, for a Cat with no food', () => {
+    it('draws both Meal tiles as Nothing, then says no food is chosen yet, for a Cat with no food', () => {
         renderCard(aCat({ pellets: [], wetFoods: [] }));
 
+        for (const meal of ['Morning', 'Evening']) {
+            expect(within(screen.getByRole('region', { name: meal })).getByText('Nothing')).toBeDefined();
+        }
         expect(screen.getByRole('status').textContent).toBe('No food chosen yet.');
-        expect(screen.queryByRole('region')).toBeNull();
     });
 
     it.each([
