@@ -1,5 +1,5 @@
 import { DomainError } from '@/domain/domainError';
-import type { SettingsFile } from '@/domain/settingsFile';
+import { type SettingsFile, UnreadableSettingsFile } from '@/domain/settingsFile';
 import type { SettingsStore, StoredSettings } from '../settingsStore';
 import type { StoreSetup, StoreUnderTest } from './settingsStoreContract';
 
@@ -23,7 +23,7 @@ export const inMemorySettingsStore = ({ files = [], failure, failingCall }: InMe
     };
     const held: HeldFile[] = [];
     const addFile: StoreUnderTest['addFile'] = (file) => {
-        held.push({ ...file, revision: file.revision ?? nextRevision() });
+        held.push({ ...file, revision: nextRevision() });
     };
     files.forEach(addFile);
     const latest = (): HeldFile | undefined =>
@@ -46,7 +46,7 @@ export const inMemorySettingsStore = ({ files = [], failure, failingCall }: InMe
                 return { kind: 'none' };
             }
             if (file.content === 'unreadable') {
-                throw new DomainError('invalid', 'The settings file cannot be read');
+                throw new UnreadableSettingsFile(file.revision);
             }
             return {
                 kind: 'found',

@@ -11,8 +11,8 @@ interface FoundSettings {
 
 export type StoredSettings = { readonly kind: 'none' } | FoundSettings;
 
-// Every call fails with a DomainError: 'invalid' when the file cannot be read, 'unauthenticated' when a new
-// Sign-in is needed, 'upstream' when the store cannot be reached.
+// Every call fails with a DomainError: an UnreadableSettingsFile when the file cannot be read,
+// 'unauthenticated' when a new Sign-in is needed, 'upstream' when the store cannot be reached.
 export interface SettingsStore {
     // When there are several files, the most recently modified one, and isOneOfSeveral and modifiedAt say which.
     load(): Promise<StoredSettings>;

@@ -1,4 +1,5 @@
 import type { Cat } from './cat';
+import { DomainError } from './domainError';
 
 export interface SettingsFile {
     // The version of the file's format, raised when its shape changes.
@@ -9,3 +10,13 @@ export interface SettingsFile {
 
 // Where the Owner starts when there is no Settings file yet.
 export const EMPTY_SETTINGS_FILE: SettingsFile = { formatVersion: 1, cats: [] };
+
+// Reported to the Owner, never written over: the revision names the file in the store.
+export class UnreadableSettingsFile extends DomainError {
+    readonly revision: string;
+
+    constructor(revision: string) {
+        super('invalid', 'The settings file cannot be read');
+        this.revision = revision;
+    }
+}

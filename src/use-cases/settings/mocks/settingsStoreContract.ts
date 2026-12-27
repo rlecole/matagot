@@ -2,14 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { DomainError } from '@/domain/domainError';
 import { aCat } from '@/domain/mocks/aCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
-import type { SettingsFile } from '@/domain/settingsFile';
+import { type SettingsFile, UnreadableSettingsFile } from '@/domain/settingsFile';
 import type { SettingsStore, StoredSettings } from '../settingsStore';
 
 interface StoredFile {
     readonly modifiedAt: Date;
     readonly content: SettingsFile | 'unreadable';
-    // The revision the store gives the file; left to the store when not set.
-    readonly revision?: string;
 }
 
 export interface StoreSetup {
@@ -103,13 +101,15 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
             await expectFailure(store.load(), 'invalid');
         });
 
-        it('never writes over a settings file that cannot be read, even at its own revision', async () => {
-            const store = storeWith({
-                files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable', revision: 'unreadable-revision' }],
-            });
+        it('never writes over a settings file that cannot be read, even at the revision it reports', async () => {
+            const store = storeWith({ files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable' }] });
+            const failure: unknown = await store.load().catch((error: unknown) => error);
+            if (!(failure instanceof UnreadableSettingsFile)) {
+                throw new DomainError('invalid', 'The store did not report the unreadable file');
+            }
 
             await expectFailure(store.save(CAT_A, undefined), 'conflict');
-            await expectFailure(store.save(CAT_A, 'unreadable-revision'), 'conflict');
+            await expectFailure(store.save(CAT_A, failure.revision), 'conflict');
             await expectFailure(store.load(), 'invalid');
         });
 
