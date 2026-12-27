@@ -17,11 +17,14 @@ test('the owner signs in and reaches the home screen', async ({ page }) => {
 
 // GitHub Pages serves the page under /matagot/: a file asked for outside that path is missing there.
 test('the built page loads its files from the /matagot/ path', async ({ page }) => {
-    const paths: string[] = [];
-    page.on('request', (request) => paths.push(new URL(request.url()).pathname));
+    const urls: URL[] = [];
+    page.on('request', (request) => urls.push(new URL(request.url())));
 
     await page.goto('./');
     await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
 
+    // Requests to other sites, such as Google's sign-in, are not files of the page.
+    const { origin } = new URL(page.url());
+    const paths = urls.filter((url) => url.origin === origin).map((url) => url.pathname);
     expect(paths.filter((path) => !path.startsWith('/matagot/'))).toEqual([]);
 });
