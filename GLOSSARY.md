@@ -72,6 +72,9 @@ A day whose **Wet food** alone makes more than the **Portion size**. The **Pelle
 **Nearest Can count**:
 For a **Cat** with no **Pellets** and exactly one **Wet food**, the number of quarter-**Cans** a day whose **Day's percentage** is nearest its **Portion size**. A hint only.
 
+**Ration notice**:
+The one line under a **Cat**'s **Meal** tiles, when there is something to say: **Over target**, no **Pellets** (with the **Nearest Can count** when there is one), no food chosen, or the error of a food with no **Program**.
+
 **Program**:
 The daily amount one food's **Feeding guide** prescribes for one **Cat**: the reference every ration is expressed against. A **Cat** has one **Program** per food it eats.
 

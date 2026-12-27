@@ -1,0 +1,116 @@
+import { render, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import type { Cat } from '@/domain/cat';
+import { aCat } from '@/domain/mocks/aCat';
+import { parseFoodCatalog } from '@/domain/foodCatalog';
+import shippedCatalog from '@/domain/foodCatalogFile.json';
+import { aFood } from '@/domain/mocks/aFood';
+import { SAMPLE_CATS } from '../sampleCats';
+import { CatCard } from './CatCard';
+
+// One quarter-Can of either Wet food makes 25% of its Program at 11 lb, low activity.
+const quarterIsAQuarter = { columns: 'activity', rows: [{ lb: 11, grams: { low: 85 } }] } as const;
+const CATALOG = [
+    aFood({ id: 'pellets', name: 'Some Pellets' }),
+    aFood({ id: 'wet-food', kind: 'wet', canGrams: 85, guide: quarterIsAQuarter }),
+    aFood({ id: 'other-wet-food', kind: 'wet', canGrams: 85, guide: quarterIsAQuarter }),
+];
+
+const PELLETS = [{ foodId: 'pellets', share: 100 }];
+const wetFood = (foodId: string, eveningQuarterCans: number): Cat['wetFoods'][number] => ({
+    foodId,
+    morningQuarterCans: 0,
+    eveningQuarterCans,
+});
+
+const renderCard = (cat: Cat) => render(<CatCard cat={cat} position={0} catalog={CATALOG} />);
+
+const amountsAt = (meal: 'Morning' | 'Evening') =>
+    within(screen.getByRole('region', { name: meal }))
+        .getAllByRole('listitem')
+        .map(({ textContent }) => textContent);
+
+describe('CatCard', () => {
+    it("shows the Cat's initial, its name and what its Ration is based on", () => {
+        renderCard(aCat({ name: 'bella', portionSize: 80, referenceWeightLb: 11, activityLevel: 'low' }));
+
+        const card = screen.getByRole('article', { name: 'bella' });
+        expect(within(card).getByTestId('initial').textContent).toBe('B');
+        const basis = within(card).getByTestId('basis').textContent;
+        expect(basis).toContain('80%');
+        expect(basis).toContain('11 lb');
+        expect(basis).toContain('low');
+    });
+
+    it('shows a Morning and an Evening tile, and no line, for a day within target', () => {
+        renderCard(aCat({ portionSize: 80, pellets: PELLETS, wetFoods: [wetFood('wet-food', 2)] }));
+
+        expect(screen.getByRole('region', { name: 'Morning' })).toBeDefined();
+        expect(screen.getByRole('region', { name: 'Evening' })).toBeDefined();
+        expect(screen.queryByRole('alert')).toBeNull();
+        expect(screen.queryByRole('status')).toBeNull();
+    });
+
+    it("draws the Over target warning with the Day's percentage against the Portion size", () => {
+        renderCard(aCat({ portionSize: 80, pellets: PELLETS, wetFoods: [wetFood('wet-food', 4)] }));
+
+        expect(screen.getByRole('alert').textContent).toMatch(/100%.*80%/);
+    });
+
+    it('draws the no-Pellets line with the Nearest Can count it carries', () => {
+        renderCard(aCat({ portionSize: 80, wetFoods: [wetFood('wet-food', 2)] }));
+
+        const line = screen.getByRole('status').textContent;
+        expect(line).toMatch(/50%.*80%/);
+        expect(line).toMatch(/three quarters of a can a day.*75%/);
+    });
+
+    it('draws the no-Pellets line without a Nearest Can count when it carries none', () => {
+        renderCard(aCat({ portionSize: 80, wetFoods: [wetFood('wet-food', 1), wetFood('other-wet-food', 1)] }));
+
+        const line = screen.getByRole('status').textContent;
+        expect(line).toMatch(/50%.*80%/);
+        expect(line).not.toMatch(/a day/);
+    });
+
+    it('says the Nearest Can count is what is set when the day already serves it', () => {
+        renderCard(aCat({ portionSize: 80, wetFoods: [wetFood('wet-food', 3)] }));
+
+        expect(screen.getByRole('status').textContent).toContain('That is what is set.');
+    });
+
+    it('draws both Meal tiles as Nothing, then says no food is chosen yet, for a Cat with no food', () => {
+        renderCard(aCat({ pellets: [], wetFoods: [] }));
+
+        for (const meal of ['Morning', 'Evening']) {
+            expect(within(screen.getByRole('region', { name: meal })).getByText('Nothing')).toBeDefined();
+        }
+        expect(screen.getByRole('status').textContent).toBe('No food chosen yet.');
+    });
+
+    it.each([
+        {
+            name: 'Cat A',
+            morning: ['18 g Pellets Digestive Care'],
+            evening: ['12 g Pellets Digestive Care', 'half a can Wet food Digestive Care Loaf in Sauce'],
+        },
+        {
+            name: 'Cat B',
+            morning: ['31 g Pellets Appetite Control Care'],
+            evening: [
+                '21 g Pellets Appetite Control Care',
+                'one can Wet food Satiety Support Weight Management Thin Slices in Gravy',
+            ],
+        },
+    ])("serves the sample $name today's Ration from the shipped catalog", ({ name, morning, evening }) => {
+        const cat = SAMPLE_CATS.find((sample) => sample.name === name);
+        if (cat === undefined) {
+            throw new Error(`No sample Cat named ${name}.`);
+        }
+
+        render(<CatCard cat={cat} position={0} catalog={parseFoodCatalog(shippedCatalog)} />);
+
+        expect(amountsAt('Morning')).toEqual(morning);
+        expect(amountsAt('Evening')).toEqual(evening);
+    });
+});
