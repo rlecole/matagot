@@ -140,7 +140,7 @@ describe('SettingsView', () => {
     const CAUSES: Record<NoSuggestionReason, RegExp> = {
         'no-food': /has a food/,
         'no-program': /does not fit/,
-        'no-column': /column/,
+        'no-column': /column is chosen/,
         'no-figure': /figure/,
     };
 
@@ -149,6 +149,18 @@ describe('SettingsView', () => {
 
         expect(screen.getByRole('note').textContent).toMatch(CAUSES[reason]);
         expect(screen.queryByRole('button', { name: 'Use' })).toBeNull();
+    });
+
+    it('draws a non-empty note, distinct from the others, for every reason', () => {
+        const notes = NO_SUGGESTION_REASONS.map((reason) => {
+            const { unmount } = renderView(settingsGiven({ suggestion: { status: 'unavailable', reason } }));
+            const note = screen.getByRole('note').textContent;
+            unmount();
+            return note;
+        });
+
+        expect(notes.every((note) => note !== null && note !== '')).toBe(true);
+        expect(new Set(notes).size).toBe(NO_SUGGESTION_REASONS.length);
     });
 
     it('draws no suggestion line when there is none', () => {
