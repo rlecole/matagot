@@ -45,7 +45,8 @@ describe('parseFoodCatalog', () => {
     });
 
     it('ships no calories for any food', () => {
-        expect(JSON.stringify(shippedCatalog)).not.toMatch(/calor/i);
+        // Any field whose name speaks of calories or energy, at any depth.
+        expect(JSON.stringify(shippedCatalog)).not.toMatch(/"[^"]*(calor|kcal|kj|energy)[^"]*":/i);
     });
 
     it('refuses a list where an object is expected', () => {
