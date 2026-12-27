@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import { DomainError } from '@/domain/domainError';
+import { aCat } from '@/domain/mocks/aCat';
+import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
+import { inMemorySettingsStore } from './mocks/inMemorySettingsStore';
+import { SettingsConflict, saveSettings } from './saveSettings';
+
+const CAT_A = aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A' })] });
+const CAT_B = aSettingsFile({ cats: [aCat({ id: 'cat-b', name: 'Cat B' })] });
+
+describe('saveSettings', () => {
+    it('writes the Settings and returns the new revision', async () => {
+        const store = inMemorySettingsStore();
+
+        const revision = await saveSettings(store, CAT_A, undefined);
+
+        await expect(store.load()).resolves.toMatchObject({ settingsFile: CAT_A, revision });
+    });
+
+    it('refuses a save over Settings changed elsewhere, with the latest Settings', async () => {
+        const store = inMemorySettingsStore();
+        const loadedRevision = await store.save(CAT_A, undefined);
+        const latestRevision = await store.save(CAT_B, loadedRevision);
+
+        const failure: unknown = await saveSettings(store, CAT_A, loadedRevision).catch((error: unknown) => error);
+
+        expect(failure).toBeInstanceOf(SettingsConflict);
+        expect(failure).toHaveProperty('kind', 'conflict');
+        expect(failure).toHaveProperty(
+            'latest',
+            expect.objectContaining({ settingsFile: CAT_B, revision: latestRevision }),
+        );
+    });
+
+    it('fails as the reload does when the latest Settings cannot be loaded', async () => {
+        const store = inMemorySettingsStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable' }] });
+
+        const failure: unknown = await saveSettings(store, CAT_A, undefined).catch((error: unknown) => error);
+
+        expect(failure).not.toBeInstanceOf(SettingsConflict);
+        expect(failure).toHaveProperty('kind', 'invalid');
+    });
+
+    it('refuses a save with no Settings when the file was deleted elsewhere', async () => {
+        const store = inMemorySettingsStore();
+
+        const failure: unknown = await saveSettings(store, CAT_A, 'revision-loaded').catch((error: unknown) => error);
+
+        expect(failure).toBeInstanceOf(SettingsConflict);
+        expect(failure).toHaveProperty('latest', undefined);
+    });
+
+    it('passes on a Sign-in failure of the save without loading the latest Settings', async () => {
+        const store = inMemorySettingsStore({ failure: 'unauthenticated', failingCall: 'save' });
+
+        const failure: unknown = await saveSettings(store, CAT_A, undefined).catch((error: unknown) => error);
+
+        expect(failure).toBeInstanceOf(DomainError);
+        expect(failure).not.toBeInstanceOf(SettingsConflict);
+        expect(failure).toHaveProperty('kind', 'unauthenticated');
+    });
+});
