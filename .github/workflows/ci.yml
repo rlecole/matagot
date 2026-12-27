@@ -2,7 +2,7 @@ name: CI
 
 # The checks of the git hooks, run again where they cannot be skipped.
 # Make the check, mutation, secrets and audit jobs required in the branch protection of the main branch,
-# or a failure does not stop a merge.
+# or a failure does not stop a merge. The journeys job runs on main only and, with those four, gates the publication.
 on:
   push:
     branches: [main]
@@ -28,6 +28,11 @@ jobs:
       - run: pnpm test
       # Contract, integration and functional tests. Start the local engines they need before this step.
       - run: pnpm test:integration
+      # The page the publish job deploys, built once above and uploaded only once the checks of this job pass.
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
 
   # Mutation tests. A pull request runs them on the files of domain/ and use-cases/ it changes, which
   # keeps it fast; a merge runs them on every file.
@@ -86,3 +91,23 @@ jobs:
           node-version: 24
       - name: Fail on a known high or critical vulnerability in a production dependency
         run: pnpm audit --prod --audit-level high
+
+  # Deploys the page the check job built to GitHub Pages on each merge, only once every check above has passed.
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [check, mutation, journeys, secrets, audit]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    # Deploys run one after another in merge order: two at once could let the older one finish last and
+    # overwrite the newer page.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
