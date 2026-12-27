@@ -9,12 +9,7 @@ interface HeldFile {
     version: string;
 }
 
-interface InMemorySetup extends StoreSetup {
-    // Limits the failure to saves, as when the network drops during a save and is back for the next load.
-    readonly failingCall?: 'save';
-}
-
-export const inMemorySettingsStore = ({ files = [], failure, failingCall }: InMemorySetup = {}): SettingsStore => {
+export const inMemorySettingsStore = ({ files = [], failure }: StoreSetup = {}): SettingsStore => {
     let versions = 0;
     const nextVersion = (): string => {
         versions += 1;
@@ -26,15 +21,15 @@ export const inMemorySettingsStore = ({ files = [], failure, failingCall }: InMe
             (newest, file) => (newest === undefined || file.modifiedAt > newest.modifiedAt ? file : newest),
             undefined,
         );
-    const checkReachable = (call: 'load' | 'save'): void => {
-        if (failure !== undefined && (failingCall === undefined || failingCall === call)) {
+    const checkReachable = (): void => {
+        if (failure !== undefined) {
             throw new DomainError(failure, `The store fails as ${failure}`);
         }
     };
 
     return {
         load: async (): Promise<StoredSettings> => {
-            checkReachable('load');
+            checkReachable();
             const file = latest();
             if (file === undefined) {
                 return { kind: 'none' };
@@ -51,7 +46,7 @@ export const inMemorySettingsStore = ({ files = [], failure, failingCall }: InMe
             };
         },
         save: async (settingsFile, loadedVersion): Promise<string> => {
-            checkReachable('save');
+            checkReachable();
             const file = latest();
             if (file?.version !== loadedVersion) {
                 throw new DomainError('conflict', 'The settings file changed since it was loaded');

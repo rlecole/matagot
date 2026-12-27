@@ -50,8 +50,8 @@ describe('saveSettings', () => {
         expect(failure).toHaveProperty('latest', undefined);
     });
 
-    it('passes on any other failure of the save', async () => {
-        const store = inMemorySettingsStore({ failure: 'unauthenticated', failingCall: 'save' });
+    it('passes on any other failure of the store', async () => {
+        const store = inMemorySettingsStore({ failure: 'unauthenticated' });
 
         const failure: unknown = await saveSettings(store, CAT_A, undefined).catch((error: unknown) => error);
 
