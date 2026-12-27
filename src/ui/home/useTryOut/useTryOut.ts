@@ -17,6 +17,7 @@ export interface SavedSettings {
 export const useTryOut = (store: SettingsStore, opened: SavedSettings) => {
     const [saved, setSaved] = useState(opened);
     const [tryOut, setTryOut] = useState(opened.settingsFile);
+    const [isSaving, setIsSaving] = useState(false);
 
     const handleStepCans = (catId: string, foodId: string, meal: Meal, direction: StepDirection) => {
         setTryOut((shown) => changeCat(shown, catId, (cat) => stepCans(cat, foodId, meal, direction)));
@@ -28,16 +29,20 @@ export const useTryOut = (store: SettingsStore, opened: SavedSettings) => {
 
     const handleSave = () => {
         const settingsFile = tryOut;
-        saveSettings(store, settingsFile, saved.revision).then(
-            (revision) => setSaved({ settingsFile, revision }),
-            // TODO: tell the Owner why the Save failed, and load the latest Settings on a conflict (#36)
-            () => undefined,
-        );
+        setIsSaving(true);
+        saveSettings(store, settingsFile, saved.revision)
+            .then(
+                (revision) => setSaved({ settingsFile, revision }),
+                // TODO: tell the Owner why the Save failed, and load the latest Settings on a conflict (#36)
+                () => undefined,
+            )
+            .finally(() => setIsSaving(false));
     };
 
     return {
         settingsFile: tryOut,
         isTryOut: isTryOut(tryOut, saved.settingsFile),
+        isSaving,
         handleStepCans,
         handleCancel,
         handleSave,

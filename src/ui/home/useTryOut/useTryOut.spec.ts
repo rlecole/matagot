@@ -121,4 +121,18 @@ describe('useTryOut', () => {
             aSettingsFile({ cats: [eatingCans('cat-a', 3), eatingCans('cat-b', 3)] }),
         );
     });
+
+    it.each([
+        { case: 'is done', store: () => memorySettingsStore() },
+        { case: 'fails', store: () => memorySettingsStore({ failure: 'upstream', failingCall: 'save' }) },
+    ])('is saving from Save until the Save $case', async ({ store }) => {
+        const { result } = renderTryOut(store());
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
+        expect(result.current.isSaving).toBe(false);
+
+        act(() => result.current.handleSave());
+        expect(result.current.isSaving).toBe(true);
+
+        await waitFor(() => expect(result.current.isSaving).toBe(false));
+    });
 });

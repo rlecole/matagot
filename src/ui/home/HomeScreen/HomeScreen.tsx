@@ -17,7 +17,7 @@ interface Props {
 }
 
 export function HomeScreen({ today, signInBy, store, opened, catalog }: Props) {
-    const { settingsFile, isTryOut, handleStepCans, handleCancel, handleSave } = useTryOut(store, opened);
+    const { settingsFile, isTryOut, isSaving, handleStepCans, handleCancel, handleSave } = useTryOut(store, opened);
 
     return (
         <main className={styles.screen}>
@@ -38,7 +38,7 @@ export function HomeScreen({ today, signInBy, store, opened, catalog }: Props) {
                 />
             ))}
             <p className={styles.foot}>Sign in again before {formatLongDate(signInBy)} to keep the page working.</p>
-            {isTryOut && <UnsavedBar onCancel={handleCancel} onSave={handleSave} />}
+            {isTryOut && <UnsavedBar isSaving={isSaving} onCancel={handleCancel} onSave={handleSave} />}
         </main>
     );
 }

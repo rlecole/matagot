@@ -6,6 +6,7 @@ import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { memorySettingsStore } from '@/infrastructure/memory/memorySettingsStore';
+import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 import { HomeScreen } from './HomeScreen';
 
 // One quarter-Can of the Wet food makes 25% of its Program at 11 lb, low activity.
@@ -21,12 +22,12 @@ const CATALOG = [
 ];
 const PELLETS = [{ foodId: 'pellets', share: 100 }];
 
-const renderHome = (cats: readonly Cat[]) =>
+const renderHome = (cats: readonly Cat[], store: SettingsStore = memorySettingsStore()) =>
     render(
         <HomeScreen
             today={new Date(2026, 0, 5)}
             signInBy={new Date(2026, 6, 5)}
-            store={memorySettingsStore()}
+            store={store}
             opened={{ settingsFile: aSettingsFile({ cats }), revision: undefined }}
             catalog={CATALOG}
         />,
@@ -94,11 +95,29 @@ describe('HomeScreen', () => {
         expect(within(screen.getByRole('region', { name: 'Morning' })).queryByText('Nothing')).not.toBeNull();
     });
 
-    it('keeps the new value drawn and hides the bar once Save is done', async () => {
-        renderHome([aCat({ wetFoods: [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans: 1 }] })]);
+    it('keeps the new value drawn and hides the bar once Save is done, its buttons disabled until then', async () => {
+        const memory = memorySettingsStore();
+        let finishSave = () => {};
+        const saveFinished = new Promise<void>((resolve) => {
+            finishSave = resolve;
+        });
+        const slowStore: SettingsStore = {
+            load: () => memory.load(),
+            save: async (settingsFile, revision) => {
+                await saveFinished;
+                return memory.save(settingsFile, revision);
+            },
+        };
+        renderHome(
+            [aCat({ wetFoods: [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans: 1 }] })],
+            slowStore,
+        );
         await userEvent.click(screen.getByRole('button', { name: 'More in the morning' }));
 
         await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+        const bar = within(screen.getByRole('region', { name: 'Unsaved changes' }));
+        expect(bar.getAllByRole('button').map((button) => button.matches(':disabled'))).toEqual([true, true]);
+        finishSave();
 
         await waitFor(() => expect(screen.queryByRole('region', { name: 'Unsaved changes' })).toBeNull());
         const morning = within(screen.getByRole('region', { name: 'Morning' })).getByRole('listitem');
