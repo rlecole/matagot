@@ -22,4 +22,13 @@ describe('HomeScreen', () => {
         expect(within(fits).queryByRole('alert')).toBeNull();
         expect(within(noLongerFits).getByRole('alert')).toBeDefined();
     });
+
+    it('gives each card the circle colour of its position', () => {
+        const cats = [aCat({ id: 'first', name: 'First' }), aCat({ id: 'second', name: 'Second' })];
+
+        render(<HomeScreen today={new Date(2026, 0, 5)} cats={cats} catalog={CATALOG} />);
+
+        const colours = screen.getAllByTestId('initial').map(({ style }) => style.background);
+        expect(colours).toEqual(['hsl(18 62% 52%)', 'hsl(155 62% 52%)']);
+    });
 });
