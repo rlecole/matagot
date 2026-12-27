@@ -28,6 +28,11 @@ jobs:
       - run: pnpm test
       # Contract, integration and functional tests. Start the local engines they need before this step.
       - run: pnpm test:integration
+      # The page the publish job deploys, built once above and uploaded only once the checks of this job pass.
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
 
   # Mutation tests. A pull request runs them on the files of domain/ and use-cases/ it changes, which
   # keeps it fast; a merge runs them on every file.
@@ -87,16 +92,16 @@ jobs:
       - name: Fail on a known high or critical vulnerability in a production dependency
         run: pnpm audit --prod --audit-level high
 
-  # Publishes the built page to GitHub Pages on each merge, only once every check above has passed.
+  # Deploys the page the check job built to GitHub Pages on each merge, only once every check above has passed.
   publish:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [check, mutation, journeys, secrets, audit]
     runs-on: ubuntu-latest
     permissions:
-      contents: read
       pages: write
       id-token: write
-    # One publication at a time; a newer merge does not cancel one already under way.
+    # Deploys run one after another in merge order: two at once could let the older one finish last and
+    # overwrite the newer page.
     concurrency:
       group: pages
       cancel-in-progress: false
@@ -104,16 +109,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist
       - id: deployment
         uses: actions/deploy-pages@v4
