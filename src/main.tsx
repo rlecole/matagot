@@ -33,7 +33,7 @@ createRoot(root).render(
                             store={SETTINGS_STORE}
                             opened={{ settingsFile: { formatVersion: 1, cats: SAMPLE_CATS }, revision: undefined }}
                             catalog={catalog}
-                            home={({ cats, openSettings, stepCans }) => (
+                            home={({ cats, openSettings, stepCans, addCat }) => (
                                 <HomeScreen
                                     today={new Date()}
                                     signInBy={signInBy}
@@ -41,6 +41,7 @@ createRoot(root).render(
                                     catalog={catalog}
                                     onEdit={openSettings}
                                     onStepCans={stepCans}
+                                    onAddCat={addCat}
                                 />
                             )}
                             settings={({ cat, change, back }) => (

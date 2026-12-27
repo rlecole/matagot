@@ -21,7 +21,7 @@ const PELLETS = [{ foodId: 'pellets', share: 100 }];
 
 const ONE_QUARTER = [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans: 1 }];
 
-const renderHome = (cats: readonly Cat[], { onEdit = vi.fn(), onStepCans = vi.fn() } = {}) =>
+const renderHome = (cats: readonly Cat[], { onEdit = vi.fn(), onStepCans = vi.fn(), onAddCat = vi.fn() } = {}) =>
     render(
         <HomeScreen
             today={new Date(2026, 0, 5)}
@@ -30,6 +30,7 @@ const renderHome = (cats: readonly Cat[], { onEdit = vi.fn(), onStepCans = vi.fn
             catalog={CATALOG}
             onEdit={onEdit}
             onStepCans={onStepCans}
+            onAddCat={onAddCat}
         />,
     );
 
@@ -74,5 +75,14 @@ describe('HomeScreen', () => {
 
         expect(onEdit.mock.calls).toEqual([['cat-b']]);
         expect(onStepCans.mock.calls).toEqual([['cat-b', 'wet-food', 'morning', 'up']]);
+    });
+
+    it('reports a tap on + Add a cat', async () => {
+        const onAddCat = vi.fn();
+        renderHome([aCat({ id: 'cat-a', name: 'Cat A' })], { onAddCat });
+
+        await userEvent.click(screen.getByRole('button', { name: '+ Add a cat' }));
+
+        expect(onAddCat).toHaveBeenCalledOnce();
     });
 });
