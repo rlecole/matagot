@@ -119,6 +119,13 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
             await expect(loaded(store)).resolves.toMatchObject({ settingsFile: CAT_B });
         });
 
+        it('refuses a save carrying a version when there is no file, as after a deletion elsewhere', async () => {
+            const store = makeStore({});
+
+            await expectFailure(store.save(CAT_A, 'deleted-version'), 'conflict');
+            await expect(store.load()).resolves.toEqual({ kind: 'none' });
+        });
+
         it('refuses a first save when a settings file already exists', async () => {
             const store = makeStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }] });
 
