@@ -53,7 +53,6 @@ const foodOf = <Kind extends Food['kind']>(
     return food;
 };
 
-// The Cat's Activity level picks the column, unless the guide is not organised by activity.
 const columnOf = (cat: Cat, food: Food, chosenColumn?: string): string | undefined =>
     food.guide.columns === 'activity' ? cat.activityLevel : chosenColumn;
 
