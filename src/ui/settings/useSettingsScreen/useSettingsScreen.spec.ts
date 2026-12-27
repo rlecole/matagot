@@ -166,15 +166,17 @@ describe('useSettingsScreen', () => {
         ]);
     });
 
-    it('sets the Morning share the slider gives and labels both ends with it', () => {
+    it('sets the Morning share the slider gives', () => {
         const cat = aCat({ morningShare: 60, pellets: PELLETS });
         const onChange = vi.fn();
-        const settings = settingsOf(cat, onChange);
 
-        settings.handleSetMorningShare('25');
+        settingsOf(cat, onChange).handleSetMorningShare('25');
 
-        expect(settings.morningShareEnds).toEqual({ morning: '60%', evening: '40%' });
         expect(onChange.mock.calls).toEqual([[{ ...cat, morningShare: 25 }]]);
+    });
+
+    it("labels the slider's ends from the Cat's Morning share", () => {
+        expect(settingsOf(aCat({ morningShare: 0 })).morningShareEnds).toEqual({ morning: 'none', evening: 'all' });
     });
 
     it('leaves the Cat as it is when the slider gives a value that is not a Morning share', () => {
