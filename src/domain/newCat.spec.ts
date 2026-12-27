@@ -88,12 +88,13 @@ describe('changeTriedCat', () => {
         expect(referenceWeightFor(25)).toBe(13);
     });
 
-    it('keeps the Portion size of a new Cat it has no suggestion for', () => {
+    it('brings a new Cat placed again with no suggestion back to a Portion size of 100%', () => {
         expect(shownAfter(fed({ measuredWeightLb: 25, portionSize: 90 }))).toMatchObject({
             referenceWeightLb: 13,
-            portionSize: 90,
+            portionSize: 100,
         });
-        expect(shownAfter({ ...NEW_CAT, measuredWeightLb: 11.6, portionSize: 90 })?.portionSize).toBe(90);
+        expect(shownAfter({ ...NEW_CAT, measuredWeightLb: 11.6, portionSize: 90 })?.portionSize).toBe(100);
+        expect(shownAfter(fed({ portionSize: 90 }))?.portionSize).toBe(100);
     });
 
     it('moves a new Cat again when its food or Activity level changes', () => {

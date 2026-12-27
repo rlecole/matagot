@@ -10,6 +10,9 @@ interface NewCatFields {
     readonly name: string;
 }
 
+// With no suggestion, a new Cat's Portion size is Royal Canin's recommendation.
+const UNSUGGESTED_PORTION_SIZE = 100;
+
 // With no Measured weight yet, a new Cat starts at the lightest Reference weight offered.
 export const newCat = ({ id, name }: NewCatFields, catalog: FoodCatalog): Cat => {
     const unfed: Cat = {
@@ -17,7 +20,7 @@ export const newCat = ({ id, name }: NewCatFields, catalog: FoodCatalog): Cat =>
         name,
         referenceWeightLb: 0,
         activityLevel: 'low',
-        portionSize: 100,
+        portionSize: UNSUGGESTED_PORTION_SIZE,
         morningShare: 50,
         pellets: [],
         wetFoods: [],
@@ -47,20 +50,23 @@ const basisOf = ({ measuredWeightLb, activityLevel, pellets, wetFoods }: Cat): s
         wetFoods.map(({ foodId, column }) => [foodId, column]),
     ]);
 
-const startedFromMeasuredWeight = (cat: Cat, catalog: FoodCatalog): Cat => {
+const placedAgain = (cat: Cat, catalog: FoodCatalog): Cat => {
     const [lightest, ...heavier] = offeredOrNone(() => referenceWeightsOffered(cat, catalog));
-    if (cat.measuredWeightLb === undefined || lightest === undefined) {
-        return cat;
-    }
-    const placed = { ...cat, referenceWeightLb: nearest(lightest, heavier, cat.measuredWeightLb) };
+    const placed =
+        cat.measuredWeightLb === undefined || lightest === undefined
+            ? cat
+            : { ...cat, referenceWeightLb: nearest(lightest, heavier, cat.measuredWeightLb) };
     const suggestion = suggestedPortionSizeOf(placed, catalog);
-    return suggestion.status === 'suggested' ? { ...placed, portionSize: suggestion.percent } : placed;
+    return {
+        ...placed,
+        portionSize: suggestion.status === 'suggested' ? suggestion.percent : UNSUGGESTED_PORTION_SIZE,
+    };
 };
 
 // Until its first Save, a Cat is new: when its Measured weight, Activity level or foods change, it moves to the
-// Reference weight nearest its Measured weight and to the Suggested portion size, so its first ration is sensible.
-// A Reference weight or Portion size the Owner sets stays until one of those changes again. Once saved, only "Use"
-// changes the Portion size.
+// Reference weight nearest its Measured weight and to the Suggested portion size, or to 100% with no suggestion, so
+// its first ration is sensible. A Reference weight or Portion size the Owner sets stays until one of those changes
+// again. Once saved, only "Use" changes the Portion size.
 export const changeTriedCat = (
     tryOut: SettingsFile,
     saved: SettingsFile,
@@ -69,6 +75,6 @@ export const changeTriedCat = (
 ): SettingsFile => {
     const isSaved = saved.cats.some(({ id }) => id === changed.id);
     return changeCat(tryOut, changed.id, (shown) =>
-        isSaved || basisOf(shown) === basisOf(changed) ? changed : startedFromMeasuredWeight(changed, catalog),
+        isSaved || basisOf(shown) === basisOf(changed) ? changed : placedAgain(changed, catalog),
     );
 };
