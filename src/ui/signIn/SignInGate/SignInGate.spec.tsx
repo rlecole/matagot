@@ -1,12 +1,16 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fakeGoogleAccount } from '@/use-cases/signIn/mocks/fakeGoogleAccount';
 import type { SignIn } from '@/domain/signIn';
 import { SignInGate } from './SignInGate';
 
 const home = ({ accessToken }: SignIn) => <p>What only the owner sees, with {accessToken}</p>;
 const AGREES = fakeGoogleAccount({ agrees: true, token: 'token-1' });
+
+afterEach(() => {
+    vi.useRealTimers();
+});
 
 describe('SignInGate', () => {
     it('shows only the mark and the sign-in button before sign-in', () => {
@@ -25,6 +29,19 @@ describe('SignInGate', () => {
 
         expect(screen.getByText('What only the owner sees, with token-1')).toBeDefined();
         expect(screen.queryByRole('button', { name: 'Sign in with Google' })).toBeNull();
+    });
+
+    it('gives the home screen the date to sign in by of this sign-in', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date(2026, 11, 26));
+        const showDate = ({ signInBy }: SignIn) => (
+            <p>{`Sign in by ${signInBy.getFullYear()}-${signInBy.getMonth() + 1}-${signInBy.getDate()}`}</p>
+        );
+        render(<SignInGate account={AGREES} home={showDate} />);
+
+        await userEvent.click(screen.getByRole('button', { name: 'Sign in with Google' }));
+
+        expect(screen.getByText('Sign in by 2027-6-26')).toBeDefined();
     });
 
     it("stays on the sign-in screen with the problem when Google's window gives no access", async () => {
