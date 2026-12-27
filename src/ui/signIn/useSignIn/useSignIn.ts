@@ -19,5 +19,10 @@ export const useSignIn = (account: GoogleAccount) => {
         });
     };
 
-    return { current, problem, handleSignIn };
+    // For a page already signed in, when Drive needs a new token: called from a tap, as handleSignIn is.
+    const signInAgain = async (): Promise<void> => {
+        setCurrent(await signIn(account, new Date()));
+    };
+
+    return { current, problem, handleSignIn, signInAgain };
 };

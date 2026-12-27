@@ -66,4 +66,44 @@ describe('useSignIn', () => {
 
         expect(result.current.problem).toBeUndefined();
     });
+
+    it('takes the new sign-in when the Owner signs in again from a signed-in page', async () => {
+        const account = fakeGoogleAccount({ agrees: true, token: 'token-1' }, { agrees: true, token: 'token-2' });
+        const { result } = renderHook(() => useSignIn(account));
+        await act(async () => {
+            result.current.handleSignIn();
+            await Promise.resolve();
+        });
+
+        await act(() => result.current.signInAgain());
+
+        expect(result.current.current?.accessToken).toBe('token-2');
+    });
+
+    it("rejects with Google's problem and keeps the sign-in it holds when the new one gives no access", async () => {
+        const account = fakeGoogleAccount(
+            { agrees: true, token: 'token-1' },
+            { agrees: false, problem: 'The window was closed.' },
+        );
+        const { result } = renderHook(() => useSignIn(account));
+        await act(async () => {
+            result.current.handleSignIn();
+            await Promise.resolve();
+        });
+
+        await act(() => expect(result.current.signInAgain()).rejects.toThrow('The window was closed.'));
+
+        expect(result.current.current?.accessToken).toBe('token-1');
+    });
+
+    it("asks Google again within the tap's handler, before any await", async () => {
+        const account = fakeGoogleAccount({ agrees: true, token: 'token-1' });
+        const { result } = renderHook(() => useSignIn(account));
+
+        await act(async () => {
+            const again = result.current.signInAgain();
+            expect(account.requests).toBe(1);
+            await again;
+        });
+    });
 });

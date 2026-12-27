@@ -54,4 +54,19 @@ describe('SignInGate', () => {
         expect(screen.getByRole('button', { name: 'Sign in with Google' })).toBeDefined();
         expect(screen.queryByText(/What only the owner sees/)).toBeNull();
     });
+
+    it('gives the home screen a way to sign in again, which takes the new sign-in', async () => {
+        const account = fakeGoogleAccount({ agrees: true, token: 'token-1' }, { agrees: true, token: 'token-2' });
+        const signInAgainAt = ({ accessToken }: SignIn, signInAgain: () => Promise<void>) => (
+            <button type="button" onClick={() => void signInAgain()}>
+                Signed in with {accessToken}
+            </button>
+        );
+        render(<SignInGate account={account} home={signInAgainAt} />);
+        await userEvent.click(screen.getByRole('button', { name: 'Sign in with Google' }));
+
+        await userEvent.click(screen.getByRole('button', { name: 'Signed in with token-1' }));
+
+        expect(screen.getByRole('button', { name: 'Signed in with token-2' })).toBeDefined();
+    });
 });
