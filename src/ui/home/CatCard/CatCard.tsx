@@ -2,12 +2,12 @@ import { useId } from 'react';
 import { canAmount } from '@/domain/canAmount';
 import type { Cat } from '@/domain/cat';
 import type { FoodCatalog } from '@/domain/foodCatalog';
-import { NoProgram } from '@/domain/noProgram';
+import { mealsServed } from '@/domain/mealsServed';
 import { rationNotice, type RationNotice } from '@/domain/rationNotice';
-import { readRation } from '@/domain/readRation';
-import { type Meal, servedAt } from '@/domain/servedAt';
+import type { Meal } from '@/domain/servedAt';
 import type { StepDirection } from '@/domain/stepDirection';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
+import { NoRation } from '@/ui/common/NoRation/NoRation';
 import { CanSteppers } from '../CanSteppers/CanSteppers';
 import { circleColour } from './circleColour';
 import styles from './CatCard.module.css';
@@ -30,12 +30,7 @@ function Notice({ notice, portionSize }: NoticeProps) {
         `${percentage}% of Royal Canin's recommendation; the target is ${portionSize}%.`;
     switch (notice.kind) {
         case 'no-program':
-            return (
-                <p role="alert" className={`${styles.line} ${styles.err}`}>
-                    <b>No ration.</b> &quot;{notice.foodName}&quot; no longer fits the food catalog for this cat. Edit
-                    the cat to fix it.
-                </p>
-            );
+            return <NoRation foodName={notice.foodName} />;
         case 'no-food':
             return (
                 <p role="status" className={`${styles.line} ${styles.warn}`}>
@@ -73,19 +68,19 @@ function Notice({ notice, portionSize }: NoticeProps) {
 }
 
 function Body({ cat, catalog, onStepCans }: Omit<Props, 'position' | 'onEdit'>) {
-    const ration = readRation(cat, catalog);
-    const notice = rationNotice(ration);
+    const meals = mealsServed(cat, catalog);
+    const notice = rationNotice(meals.kind === 'served' ? meals.ration : meals.problem);
     return (
         <>
-            {!(ration instanceof NoProgram) && (
+            {meals.kind === 'served' && (
                 <div className={styles.meals}>
-                    <MealTile meal="morning" served={servedAt(ration, 'morning')} />
-                    <MealTile meal="evening" served={servedAt(ration, 'evening')} />
+                    <MealTile meal="morning" served={meals.morning} />
+                    <MealTile meal="evening" served={meals.evening} />
                 </div>
             )}
-            {ration.kind === 'served' && ration.wetFoods.length > 0 && (
+            {meals.kind === 'served' && meals.ration.kind === 'served' && meals.ration.wetFoods.length > 0 && (
                 <div className={styles.wetFoods}>
-                    {ration.wetFoods.map((wetFood) => (
+                    {meals.ration.wetFoods.map((wetFood) => (
                         <CanSteppers key={wetFood.food.id} wetFood={wetFood} onStepCans={onStepCans} />
                     ))}
                 </div>

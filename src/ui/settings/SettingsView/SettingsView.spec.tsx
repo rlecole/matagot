@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { aCat } from '@/domain/mocks/aCat';
+import { NoProgram } from '@/domain/noProgram';
 import type { SettingsScreenValues } from '../useSettingsScreen/useSettingsScreen';
 import { SettingsView } from './SettingsView';
 
@@ -11,7 +12,7 @@ const NOTHING_SERVED = { pellets: [], wetFoods: [] };
 
 const settingsGiven = (fields: Partial<SettingsScreenValues> = {}): SettingsScreenValues => ({
     heading: 'Cat A',
-    meals: { kind: 'served', morning: NOTHING_SERVED, evening: NOTHING_SERVED },
+    meals: { kind: 'served', ration: { kind: 'no-food' }, morning: NOTHING_SERVED, evening: NOTHING_SERVED },
     referenceWeights: [11],
     activityLevels: ['low'],
     handleStepPortionSize: vi.fn(),
@@ -45,7 +46,7 @@ describe('SettingsView', () => {
     });
 
     it('names the food with no Program instead of drawing the tiles', () => {
-        renderView(settingsGiven({ meals: { kind: 'no-program', foodName: 'Some Pellets' } }));
+        renderView(settingsGiven({ meals: { kind: 'no-program', problem: new NoProgram('Some Pellets') } }));
 
         expect(screen.getByRole('alert').textContent).toMatch(/Some Pellets/);
         expect(screen.queryByRole('region')).toBeNull();

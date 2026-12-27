@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import type { Cat } from '@/domain/cat';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
+import { NoRation } from '@/ui/common/NoRation/NoRation';
 import type { SettingsScreenValues } from '../useSettingsScreen/useSettingsScreen';
 import styles from './SettingsView.module.css';
 
@@ -36,10 +37,7 @@ export function SettingsView({ cat, settings, onBack }: Props) {
             </header>
             <h1 className={styles.title}>{heading}</h1>
             {meals.kind === 'no-program' ? (
-                <p role="alert" className={styles.err}>
-                    <b>No ration.</b> &quot;{meals.foodName}&quot; does not fit this cat. Change its weight, activity
-                    level or foods.
-                </p>
+                <NoRation foodName={meals.problem.foodName} />
             ) : (
                 <div className={styles.meals}>
                     <MealTile meal="morning" served={meals.morning} isSmall />
