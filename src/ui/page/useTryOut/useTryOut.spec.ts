@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Cat } from '@/domain/cat';
+import { DomainError } from '@/domain/domainError';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
@@ -13,8 +14,13 @@ const SAVED = aSettingsFile({ cats: [eatingCans('cat-a', 2), eatingCans('cat-b',
 
 const CATALOG = [aFood({ guide: { columns: 'activity', rows: [{ lb: 9, grams: { low: 40 } }] } })];
 
-const renderTryOut = (store = memorySettingsStore()) =>
-    renderHook(() => useTryOut(store, { settingsFile: SAVED, revision: undefined }, CATALOG));
+const signedIn = () => Promise.resolve();
+
+const renderTryOut = (store = memorySettingsStore(), revision?: string, signInAgain = signedIn) =>
+    renderHook(() => useTryOut(store, { settingsFile: SAVED, revision }, CATALOG, signInAgain));
+
+// The result does not change when a Save fails: a macrotask lets every step of the failed Save settle first.
+const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 0)));
 
 describe('useTryOut', () => {
     it("shows a step of one Cat's Cans at once, on that Cat only", () => {
@@ -153,19 +159,98 @@ describe('useTryOut', () => {
         });
     });
 
-    it('keeps the try-out on screen when the Save fails', async () => {
+    it("keeps the try-out on screen when the Save fails, with the store's problem", async () => {
         const store = memorySettingsStore({ failure: 'upstream', failingCall: 'save' });
         const { result } = renderTryOut(store);
         act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
 
-        // The result does not change when a Save fails: a macrotask lets every step of the failed Save settle first.
-        await act(async () => {
-            result.current.handleSave();
-            await new Promise((resolve) => setTimeout(resolve, 0));
-        });
+        act(() => result.current.handleSave());
+        await settle();
 
         expect(result.current.isTryOut).toBe(true);
+        expect(result.current.problem).toBe('The store fails as upstream');
         await expect(store.load()).resolves.toEqual({ kind: 'none' });
+    });
+
+    it('signs in again and saves the try-out kept after a failed Save', async () => {
+        const store = memorySettingsStore({ failure: 'unauthenticated', failingCall: 'save', failures: 1 });
+        const signInAgain = vi.fn(signedIn);
+        const { result } = renderTryOut(store, undefined, signInAgain);
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
+        act(() => result.current.handleSave());
+        await settle();
+
+        act(() => result.current.handleSignInAndSave());
+
+        expect(signInAgain).toHaveBeenCalledOnce();
+        await waitFor(() => expect(result.current.isTryOut).toBe(false));
+        expect(result.current.problem).toBeUndefined();
+        await expect(store.load()).resolves.toMatchObject({
+            settingsFile: aSettingsFile({ cats: [eatingCans('cat-a', 3), eatingCans('cat-b', 2)] }),
+        });
+    });
+
+    it("keeps the try-out with the sign-in's problem when signing in again fails", async () => {
+        const store = memorySettingsStore({ failure: 'unauthenticated', failingCall: 'save' });
+        const { result } = renderTryOut(store, undefined, () =>
+            Promise.reject(new DomainError('upstream', 'The window was closed.')),
+        );
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
+
+        act(() => result.current.handleSignInAndSave());
+        await settle();
+
+        expect(result.current.isTryOut).toBe(true);
+        expect(result.current.problem).toBe('The window was closed.');
+    });
+
+    it('still gives a problem to show when the Save fails in an unexpected way', async () => {
+        const { result } = renderTryOut(memorySettingsStore(), undefined, () => Promise.reject(new TypeError('bug')));
+
+        act(() => result.current.handleSignInAndSave());
+        await settle();
+
+        expect(result.current.problem).toBeTypeOf('string');
+        expect(result.current.problem).not.toBe('bug');
+    });
+
+    it('loads the latest Settings when a Save is refused as changed elsewhere, and saves over them next', async () => {
+        const store = memorySettingsStore();
+        const opened = await store.save(SAVED, undefined);
+        const latest = aSettingsFile({ cats: [eatingCans('cat-a', 4)] });
+        await store.save(latest, opened);
+        const { result } = renderTryOut(store, opened);
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
+
+        act(() => result.current.handleSave());
+        await waitFor(() => expect(result.current.isChangedElsewhere).toBe(true));
+
+        expect(result.current.settingsFile).toEqual(latest);
+        expect(result.current.isTryOut).toBe(false);
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
+        act(() => result.current.handleSave());
+        await waitFor(() => expect(result.current.isTryOut).toBe(false));
+        expect(result.current.isChangedElsewhere).toBe(false);
+        await expect(store.load()).resolves.toMatchObject({
+            settingsFile: aSettingsFile({ cats: [eatingCans('cat-a', 5)] }),
+        });
+    });
+
+    it('starts from no Cat, with no file to save over, when the Settings file was deleted elsewhere', async () => {
+        const store = memorySettingsStore();
+        const { result } = renderTryOut(store, 'revision-opened');
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
+
+        act(() => result.current.handleSave());
+        await waitFor(() => expect(result.current.isChangedElsewhere).toBe(true));
+
+        expect(result.current.settingsFile).toEqual(aSettingsFile({ cats: [] }));
+        act(() => {
+            result.current.handleAddCat();
+        });
+        act(() => result.current.handleSave());
+        await waitFor(() => expect(result.current.isTryOut).toBe(false));
+        await expect(store.load()).resolves.toHaveProperty('kind', 'found');
     });
 
     it('brings back the newly saved Settings on Cancel after a Save', async () => {

@@ -28,9 +28,10 @@ createRoot(root).render(
             app={(catalog) => (
                 <SignInGate
                     account={gisGoogleAccount(GOOGLE_CLIENT_ID)}
-                    home={({ signInBy }) => (
+                    home={({ signInBy }, signInAgain) => (
                         <Screens
                             store={SETTINGS_STORE}
+                            signInAgain={signInAgain}
                             opened={{ settingsFile: { formatVersion: 1, cats: SAMPLE_CATS }, revision: undefined }}
                             catalog={catalog}
                             home={({ cats, openSettings, stepCans, addCat }) => (

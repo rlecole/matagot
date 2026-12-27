@@ -4,6 +4,7 @@ import type { FoodCatalog } from '@/domain/foodCatalog';
 import type { Meal } from '@/domain/servedAt';
 import type { StepDirection } from '@/domain/stepDirection';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
+import { Notice } from '@/ui/common/Notice/Notice';
 import { UnsavedBar } from '../UnsavedBar/UnsavedBar';
 import { type SavedSettings, useTryOut } from '../useTryOut/useTryOut';
 
@@ -24,24 +25,28 @@ interface SettingsProps {
 interface Props {
     store: SettingsStore;
     opened: SavedSettings;
+    signInAgain: () => Promise<void>;
     catalog: FoodCatalog;
     home: (props: HomeProps) => ReactNode;
     settings: (props: SettingsProps) => ReactNode;
 }
 
 // Both screens draw the same Try-out, so leaving one for the other keeps what is not saved yet.
-export function Screens({ store, opened, catalog, home, settings }: Props) {
+export function Screens({ store, opened, signInAgain, catalog, home, settings }: Props) {
     const {
         settingsFile,
         isTryOut,
         isSaving,
+        problem,
+        isChangedElsewhere,
         handleStepCans,
         handleChange,
         handleAddCat,
         handleRemoveCat,
         handleCancel,
         handleSave,
-    } = useTryOut(store, opened, catalog);
+        handleSignInAndSave,
+    } = useTryOut(store, opened, catalog, signInAgain);
     const [openedId, setOpenedId] = useState<string>();
     const openedCat = settingsFile.cats.find(({ id }) => id === openedId);
 
@@ -57,6 +62,14 @@ export function Screens({ store, opened, catalog, home, settings }: Props) {
 
     return (
         <>
+            {isChangedElsewhere && (
+                <Notice>
+                    <p>
+                        The Settings changed on another device since this page opened them. They are shown as they are
+                        now: make your change again.
+                    </p>
+                </Notice>
+            )}
             {openedCat === undefined
                 ? home({
                       cats: settingsFile.cats,
@@ -70,7 +83,15 @@ export function Screens({ store, opened, catalog, home, settings }: Props) {
                       back: () => setOpenedId(undefined),
                       remove: () => removeAndShowHome(openedCat.id),
                   })}
-            {isTryOut && <UnsavedBar isSaving={isSaving} onCancel={handleCancel} onSave={handleSave} />}
+            {isTryOut && (
+                <UnsavedBar
+                    isSaving={isSaving}
+                    problem={problem}
+                    onCancel={handleCancel}
+                    onSave={handleSave}
+                    onSignInAndSave={handleSignInAndSave}
+                />
+            )}
         </>
     );
 }

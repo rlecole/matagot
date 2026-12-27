@@ -20,11 +20,12 @@ const CATS = [
 
 // Stand-ins for the two screens: home lists the Portion sizes and evening Cans, opens a Cat, steps its Cans and
 // adds a Cat; settings shows what the Cat eats, raises its Portion size and removes the Cat.
-const renderScreens = (store: SettingsStore = memorySettingsStore()) =>
+const renderScreens = (store: SettingsStore = memorySettingsStore(), revision?: string) =>
     render(
         <Screens
             store={store}
-            opened={{ settingsFile: aSettingsFile({ cats: CATS }), revision: undefined }}
+            opened={{ settingsFile: aSettingsFile({ cats: CATS }), revision }}
+            signInAgain={() => Promise.resolve()}
             catalog={[aFood()]}
             home={({ cats, openSettings, stepCans, addCat }) => (
                 <main aria-label="Home">
@@ -204,5 +205,34 @@ describe('Screens', () => {
         await waitFor(() => expect(bar()).toBeNull());
         await userEvent.click(screen.getByRole('button', { name: 'Back' }));
         expect(screen.getByRole('button', { name: 'Edit Cat A at 81%' })).toBeDefined();
+    });
+
+    it('keeps the bar and the try-out when Save fails, and saves them once the Owner signs in again', async () => {
+        const store = memorySettingsStore({ failure: 'unauthenticated', failingCall: 'save', failures: 1 });
+        renderScreens(store);
+        await raiseCatA();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+        expect((await screen.findByRole('alert')).textContent).toContain('The store fails as unauthenticated');
+        expect(screen.getByRole('main', { name: 'Settings of Cat A' }).textContent).toContain('81% portion');
+
+        await userEvent.click(screen.getByRole('button', { name: 'Sign in and try again' }));
+
+        await waitFor(() => expect(bar()).toBeNull());
+        await expect(store.load()).resolves.toMatchObject({ settingsFile: { cats: [{ portionSize: 81 }, {}] } });
+    });
+
+    it('shows the latest Settings when Save is refused as changed elsewhere, and says to redo it', async () => {
+        const store = memorySettingsStore();
+        const opened = await store.save(aSettingsFile({ cats: CATS }), undefined);
+        await store.save(aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A', portionSize: 90 })] }), opened);
+        renderScreens(store, opened);
+        await raiseCatA();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+        expect(await screen.findByRole('alert')).toBeDefined();
+        expect(screen.getByRole('main', { name: 'Settings of Cat A' }).textContent).toContain('90% portion');
+        expect(bar()).toBeNull();
     });
 });
