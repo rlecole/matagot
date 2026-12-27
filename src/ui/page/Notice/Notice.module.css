@@ -1,0 +1,18 @@
+.notice {
+  max-width: 412px;
+  margin: 14px auto 0;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--warn);
+  color: var(--warn-ink);
+}
+
+.notice p {
+  margin: 0;
+}
+
+.notice button {
+  margin-top: 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+}

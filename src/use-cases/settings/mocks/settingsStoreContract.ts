@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { AddFile, StoreSetup } from '@/infrastructure/memory/memorySettingsStore';
 import { DomainError } from '@/domain/domainError';
 import { aCat } from '@/domain/mocks/aCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
-import { UnreadableSettingsFile } from '@/domain/settingsFile';
-import type { SettingsStore, StoredSettings } from '../settingsStore';
+import { type StoredSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
+import type { SettingsStore } from '../settingsStore';
+import type { AddFile, StoreSetup } from './memorySettingsStore';
 
 const UNREADABLE = ['unreadable', 'not Settings'] as const;
 
@@ -171,5 +171,19 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
             await expectFailure(store.load(), failure);
             await expectFailure(store.save(CAT_B, undefined), failure);
         });
+
+        it.each(['unauthenticated', 'upstream'] as const)(
+            'answers again once a %s failure is over',
+            async (failure) => {
+                const store = storeWith({
+                    files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }],
+                    failure,
+                    failures: 1,
+                });
+
+                await expectFailure(store.load(), failure);
+                await expect(loaded(store)).resolves.toMatchObject({ settingsFile: CAT_A });
+            },
+        );
     });
 };

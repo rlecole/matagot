@@ -1,12 +1,7 @@
-import { EMPTY_SETTINGS_FILE, type SettingsFile } from '@/domain/settingsFile';
-import type { SettingsStore, StoredSettings } from './settingsStore';
+import { type SavedSettings, type StoredSettings, savedSettingsOf } from '@/domain/settingsFile';
+import type { SettingsStore } from './settingsStore';
 
-type OpenedSettings =
-    | Exclude<StoredSettings, { kind: 'none' }>
-    // No file yet: the Owner starts from an empty Settings file, created at the first save.
-    | { readonly kind: 'none'; readonly settingsFile: SettingsFile };
-
-export const openSettings = async (store: SettingsStore): Promise<OpenedSettings> => {
+export const openSettings = async (store: SettingsStore): Promise<StoredSettings & SavedSettings> => {
     const stored = await store.load();
-    return stored.kind === 'none' ? { kind: 'none', settingsFile: EMPTY_SETTINGS_FILE } : stored;
+    return { ...savedSettingsOf(stored), ...stored };
 };

@@ -6,13 +6,10 @@ import { signIn } from './signIn';
 const NOW = new Date(2026, 11, 26);
 
 describe('signIn', () => {
-    it('gives the access token and the date to sign in by once the Owner agrees', async () => {
+    it('gives the date to sign in by once the Owner agrees', async () => {
         const account = fakeGoogleAccount({ agrees: true, token: 'token-1' });
 
-        await expect(signIn(account, NOW)).resolves.toEqual({
-            accessToken: 'token-1',
-            signInBy: new Date(2027, 5, 26),
-        });
+        await expect(signIn(account, NOW)).resolves.toEqual({ signInBy: new Date(2027, 5, 26) });
     });
 
     it('rejects with the problem when Google gives no access', async () => {

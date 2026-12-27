@@ -39,34 +39,42 @@ const windowProblemIn = (error: unknown): string => {
     return type === 'popup_failed_to_open' ? BLOCKED : UNFINISHED;
 };
 
-export const gisGoogleAccount = (clientId: string): GoogleAccount => ({
-    // The executor runs within the tap, so Google may open its window.
-    requestAccess: () =>
-        new Promise((resolve, reject) => {
-            const oauth2 = oauth2OnThePage();
-            if (oauth2 === undefined) {
-                reject(new DomainError('upstream', NOT_LOADED));
-                return;
-            }
-            const reportWindowProblem = (error: unknown): void => {
-                reject(new DomainError('upstream', windowProblemIn(error)));
-            };
-            const client = oauth2.initTokenClient({
-                'client_id': clientId,
-                scope: DRIVE_FILES_OF_THE_PAGE,
-                // The page asks for one scope only, and never for those it was granted before.
-                'include_granted_scopes': false,
-                callback: (response: unknown) => {
-                    const token = tokenIn(response);
-                    // The Owner may untick the scope in Google's window and still get a token.
-                    if (token === undefined || !oauth2.hasGrantedAllScopes(response, DRIVE_FILES_OF_THE_PAGE)) {
-                        reject(new DomainError('upstream', NO_ACCESS));
-                    } else {
-                        resolve(token);
-                    }
-                },
-                'error_callback': reportWindowProblem,
-            });
-            client.requestAccessToken();
-        }),
-});
+// The token of the latest access lives in this closure only: nothing reaches the device's storage.
+export const gisGoogleAccount = (
+    clientId: string,
+): GoogleAccount & { readonly accessToken: () => string | undefined } => {
+    let latestToken: string | undefined;
+    return {
+        accessToken: () => latestToken,
+        // The executor runs within the tap, so Google may open its window.
+        requestAccess: () =>
+            new Promise((resolve, reject) => {
+                const oauth2 = oauth2OnThePage();
+                if (oauth2 === undefined) {
+                    reject(new DomainError('upstream', NOT_LOADED));
+                    return;
+                }
+                const reportWindowProblem = (error: unknown): void => {
+                    reject(new DomainError('upstream', windowProblemIn(error)));
+                };
+                const client = oauth2.initTokenClient({
+                    'client_id': clientId,
+                    scope: DRIVE_FILES_OF_THE_PAGE,
+                    // The page asks for one scope only, and never for those it was granted before.
+                    'include_granted_scopes': false,
+                    callback: (response: unknown) => {
+                        const token = tokenIn(response);
+                        // The Owner may untick the scope in Google's window and still get a token.
+                        if (token === undefined || !oauth2.hasGrantedAllScopes(response, DRIVE_FILES_OF_THE_PAGE)) {
+                            reject(new DomainError('upstream', NO_ACCESS));
+                        } else {
+                            latestToken = token;
+                            resolve(token);
+                        }
+                    },
+                    'error_callback': reportWindowProblem,
+                });
+                client.requestAccessToken();
+            }),
+    };
+};

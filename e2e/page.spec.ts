@@ -1,13 +1,57 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
+import { standInDrive } from '../src/infrastructure/google/mocks/standInDrive';
 
 // Stands in for Google's sign-in script, so no journey reaches Google: its token client gives a token at once,
-// as when the Owner agrees in Google's window.
-const STAND_IN_GOOGLE = `window.google = { accounts: { oauth2: {
+// as when the Owner agrees in Google's window, and a new one at each Sign-in: token-1, then token-2.
+const STAND_IN_GOOGLE = `let tokens = 0;
+window.google = { accounts: { oauth2: {
     initTokenClient: (config) => ({
-        requestAccessToken: () => config.callback({ access_token: 'token-1', expires_in: 3599, scope: config.scope }),
+        requestAccessToken: () => {
+            tokens += 1;
+            config.callback({ access_token: 'token-' + tokens, expires_in: 3599, scope: config.scope });
+        },
     }),
     hasGrantedAllScopes: (response, ...scopes) => scopes.every((scope) => response.scope.split(' ').includes(scope)),
 } } };`;
+
+// The worked case of Cat A: 30 g of Pellets a day and half a Can in the evening.
+const CAT_A = {
+    id: 'cat-a',
+    name: 'Cat A',
+    referenceWeightLb: 11,
+    activityLevel: 'low',
+    portionSize: 80,
+    morningShare: 60,
+    pellets: [{ foodId: 'digestive-care', share: 100 }],
+    wetFoods: [{ foodId: 'digestive-care-loaf', morningQuarterCans: 0, eveningQuarterCans: 2 }],
+};
+const DRIVE_HEADERS = {
+    'access-control-allow-origin': '*',
+    'access-control-allow-headers': 'authorization, content-type',
+    'access-control-allow-methods': 'GET, POST, PATCH',
+};
+
+// Stands in for Drive, so no journey reaches Google: it holds the Settings file given, or none.
+const driveHolding = async (page: Page, settingsFile?: unknown) => {
+    const drive = standInDrive({ token: 'token-1' });
+    if (settingsFile !== undefined) {
+        drive.addFile({ modifiedTime: new Date('2026-12-01'), content: JSON.stringify(settingsFile) });
+    }
+    await page.route('https://www.googleapis.com/**', async (route) => {
+        const request = route.request();
+        if (request.method() === 'OPTIONS') {
+            await route.fulfill({ status: 204, headers: DRIVE_HEADERS });
+            return;
+        }
+        const answer = await drive.fetch(request.url(), {
+            method: request.method(),
+            headers: request.headers(),
+            body: request.postData() ?? undefined,
+        });
+        await route.fulfill({ status: answer.status, headers: DRIVE_HEADERS, body: await answer.text() });
+    });
+    return drive;
+};
 
 test.beforeEach(async ({ page }) => {
     await page.route('https://accounts.google.com/**', (route) =>
@@ -15,7 +59,20 @@ test.beforeEach(async ({ page }) => {
     );
 });
 
+test('the page holds no Cat of its own: with no Settings file in Drive, it shows none', async ({ page }) => {
+    await driveHolding(page);
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Sign in with Google' }).click();
+
+    await expect(page.getByRole('alert')).toContainText('No Settings file');
+    await page.getByRole('button', { name: 'Start empty' }).click();
+
+    await expect(page.getByRole('heading', { name: 'Matagot' })).toBeVisible();
+    await expect(page.getByRole('article')).toHaveCount(0);
+});
+
 test('the owner signs in and reaches the home screen', async ({ page }) => {
+    await driveHolding(page, { formatVersion: 1, cats: [CAT_A] });
     await page.goto('./');
 
     await expect(page).toHaveTitle('Matagot');
@@ -32,6 +89,7 @@ test('the owner signs in and reaches the home screen', async ({ page }) => {
 });
 
 test('the sign-in is kept in memory only, so a reload asks to sign in again', async ({ page }) => {
+    await driveHolding(page, { formatVersion: 1, cats: [CAT_A] });
     await page.goto('./');
     await page.getByRole('button', { name: 'Sign in with Google' }).click();
     await expect(page.getByRole('heading', { name: 'Matagot' })).toBeVisible();
@@ -57,6 +115,7 @@ test('the built page loads its files from the /matagot/ path', async ({ page }) 
 });
 
 test("the owner opens a Cat's settings, tries a change and comes back home with it", async ({ page }) => {
+    await driveHolding(page, { formatVersion: 1, cats: [CAT_A] });
     await page.goto('./');
     await page.getByRole('button', { name: 'Sign in with Google' }).click();
     const card = page.getByRole('article', { name: 'Cat A' });
@@ -75,7 +134,8 @@ test("the owner opens a Cat's settings, tries a change and comes back home with 
     await expect(page.getByRole('region', { name: 'Unsaved changes' })).toBeVisible();
 });
 
-test('the owner tries a Can amount on a card and saves it', async ({ page }) => {
+test('the owner tries a Can amount on a card and saves it to Drive', async ({ page }) => {
+    const drive = await driveHolding(page, { formatVersion: 1, cats: [CAT_A] });
     await page.goto('./');
     await page.getByRole('button', { name: 'Sign in with Google' }).click();
     const bar = page.getByRole('region', { name: 'Unsaved changes' });
@@ -89,10 +149,31 @@ test('the owner tries a Can amount on a card and saves it', async ({ page }) => 
 
     await expect(bar).toBeHidden();
     await expect(morningCans.getByText('¼', { exact: true })).toBeVisible();
+    expect(JSON.parse(drive.files[0].content)).toMatchObject({ cats: [{ wetFoods: [{ morningQuarterCans: 1 }] }] });
+});
+
+test('the token runs out before a Save: the owner signs in again and the try-out is saved', async ({ page }) => {
+    const drive = await driveHolding(page, { formatVersion: 1, cats: [CAT_A] });
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Sign in with Google' }).click();
+    const bar = page.getByRole('region', { name: 'Unsaved changes' });
+    const catA = page.getByRole('article', { name: 'Cat A' });
+    await catA.getByRole('button', { name: 'More in the morning' }).click();
+    drive.acceptOnly('token-2');
+
+    await bar.getByRole('button', { name: 'Save' }).click();
+    await expect(bar.getByRole('alert', { name: 'Save failed' })).toBeVisible();
+    expect(JSON.parse(drive.files[0].content)).toMatchObject({ cats: [{ wetFoods: [{ morningQuarterCans: 0 }] }] });
+    await bar.getByRole('button', { name: 'Sign in and try again' }).click();
+
+    await expect(bar).toBeHidden();
+    await expect(catA.getByRole('group', { name: 'Morning' }).getByText('¼', { exact: true })).toBeVisible();
+    expect(JSON.parse(drive.files[0].content)).toMatchObject({ cats: [{ wetFoods: [{ morningQuarterCans: 1 }] }] });
 });
 
 // The component tests cannot drag a slider: only a real browser moves it.
 test('the owner moves the Morning share slider and the tiles follow it', async ({ page }) => {
+    await driveHolding(page, { formatVersion: 1, cats: [CAT_A] });
     await page.goto('./');
     await page.getByRole('button', { name: 'Sign in with Google' }).click();
     await page.getByRole('article', { name: 'Cat A' }).getByRole('button', { name: 'Edit' }).click();

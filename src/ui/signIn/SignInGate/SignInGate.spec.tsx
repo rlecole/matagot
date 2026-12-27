@@ -5,7 +5,7 @@ import { fakeGoogleAccount } from '@/use-cases/signIn/mocks/fakeGoogleAccount';
 import type { SignIn } from '@/domain/signIn';
 import { SignInGate } from './SignInGate';
 
-const home = ({ accessToken }: SignIn) => <p>What only the owner sees, with {accessToken}</p>;
+const home = () => <p>What only the owner sees</p>;
 const AGREES = fakeGoogleAccount({ agrees: true, token: 'token-1' });
 
 afterEach(() => {
@@ -27,7 +27,7 @@ describe('SignInGate', () => {
 
         await userEvent.click(screen.getByRole('button', { name: 'Sign in with Google' }));
 
-        expect(screen.getByText('What only the owner sees, with token-1')).toBeDefined();
+        expect(screen.getByText('What only the owner sees')).toBeDefined();
         expect(screen.queryByRole('button', { name: 'Sign in with Google' })).toBeNull();
     });
 
@@ -53,5 +53,23 @@ describe('SignInGate', () => {
         expect(screen.getByRole('alert').textContent).toBe('The window was closed.');
         expect(screen.getByRole('button', { name: 'Sign in with Google' })).toBeDefined();
         expect(screen.queryByText(/What only the owner sees/)).toBeNull();
+    });
+
+    it('gives the home screen a way to sign in again, which takes the new sign-in', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date(2026, 11, 26));
+        const account = fakeGoogleAccount({ agrees: true, token: 'token-1' }, { agrees: true, token: 'token-2' });
+        const signInAgainAt = ({ signInBy }: SignIn, signInAgain: () => Promise<void>) => (
+            <button type="button" onClick={() => void signInAgain()}>
+                {`Sign in by month ${signInBy.getMonth() + 1}`}
+            </button>
+        );
+        render(<SignInGate account={account} home={signInAgainAt} />);
+        await userEvent.click(screen.getByRole('button', { name: 'Sign in with Google' }));
+        vi.setSystemTime(new Date(2027, 0, 26));
+
+        await userEvent.click(screen.getByRole('button', { name: 'Sign in by month 6' }));
+
+        expect(await screen.findByRole('button', { name: 'Sign in by month 7' })).toBeDefined();
     });
 });

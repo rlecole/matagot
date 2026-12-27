@@ -79,6 +79,11 @@ const partsOf = (contentType: string, body: string): string[] | undefined => {
 };
 
 export const standInDrive = ({ token, status, reasons }: DriveOptions) => {
+    let accepted = token;
+    // Stands for the token running out: from then on Drive accepts only the next one.
+    const acceptOnly = (next: string): void => {
+        accepted = next;
+    };
     const files: StandInFile[] = [];
     const addFile = (file: NewFile): void => {
         files.push({
@@ -145,7 +150,7 @@ export const standInDrive = ({ token, status, reasons }: DriveOptions) => {
 
     const fetch = async (input: string | URL | Request, init: RequestInit = {}): Promise<Response> => {
         const request = new Request(input, init);
-        if (request.headers.get('Authorization') !== `Bearer ${token}`) {
+        if (request.headers.get('Authorization') !== `Bearer ${accepted}`) {
             return driveError(401);
         }
         if (status !== undefined) {
@@ -154,5 +159,5 @@ export const standInDrive = ({ token, status, reasons }: DriveOptions) => {
         return answer(request.method, new URL(request.url), request.headers, await request.text());
     };
 
-    return { fetch, files, addFile };
+    return { fetch, files, addFile, acceptOnly };
 };

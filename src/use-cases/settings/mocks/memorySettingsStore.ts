@@ -1,7 +1,7 @@
 import { DomainError } from '@/domain/domainError';
 import { settingsFileInUse } from '@/domain/settingsFileInUse';
-import { type SettingsFile, UnreadableSettingsFile } from '@/domain/settingsFile';
-import type { SettingsStore, StoredSettings } from '@/use-cases/settings/settingsStore';
+import { type SettingsFile, type StoredSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
+import type { SettingsStore } from '../settingsStore';
 
 // A file another program wrote: text that is not JSON, or JSON that is not Settings.
 type UnreadableContent = 'unreadable' | 'not Settings';
@@ -22,18 +22,28 @@ export interface StoreSetup {
     readonly files?: readonly StoredFile[];
     // Every call fails as when a new Sign-in is needed, or when the store cannot be reached.
     readonly failure?: 'unauthenticated' | 'upstream';
+    // Limits the failure to the first calls it applies to, as when the connection or the Sign-in comes back.
+    readonly failures?: number;
 }
 
 interface MemorySetup extends StoreSetup {
     // Limits the failure to saves, as when the network drops during a save and is back for the next load.
     readonly failingCall?: 'save';
+    // Each save waits for it, as on a slow connection.
+    readonly savesWaitFor?: Promise<void>;
 }
 
 // Stands for a settings file created elsewhere, by another device.
 export type AddFile = (file: StoredFile) => void;
 
-// Keeps the Settings file in the page's memory only, so a reload starts again without one.
-export const memorySettingsStore = ({ files = [], failure, failingCall }: MemorySetup = {}): SettingsStore & {
+// The SettingsStore the specs run on: it holds its files in memory, for one test.
+export const memorySettingsStore = ({
+    files = [],
+    failure,
+    failingCall,
+    failures = Infinity,
+    savesWaitFor,
+}: MemorySetup = {}): SettingsStore & {
     readonly addFile: AddFile;
 } => {
     let revisions = 0;
@@ -42,13 +52,15 @@ export const memorySettingsStore = ({ files = [], failure, failingCall }: Memory
         return String(revisions);
     };
     const held: HeldFile[] = [];
+    let failed = 0;
     const addFile: AddFile = (file) => {
         held.push({ ...file, revision: nextRevision() });
     };
     files.forEach(addFile);
     const latest = (): HeldFile | undefined => settingsFileInUse(held);
     const checkReachable = (call: 'load' | 'save'): void => {
-        if (failure !== undefined && (failingCall === undefined || failingCall === call)) {
+        if (failure !== undefined && (failingCall === undefined || failingCall === call) && failed < failures) {
+            failed += 1;
             throw new DomainError(failure, `The store fails as ${failure}`);
         }
     };
@@ -73,6 +85,7 @@ export const memorySettingsStore = ({ files = [], failure, failingCall }: Memory
             };
         },
         save: async (settingsFile, loadedRevision): Promise<string> => {
+            await savesWaitFor;
             checkReachable('save');
             const file = latest();
             if (typeof file?.content === 'string' || file?.revision !== loadedRevision) {

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DomainError } from '@/domain/domainError';
 import { aCat } from '@/domain/mocks/aCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
-import { memorySettingsStore } from '@/infrastructure/memory/memorySettingsStore';
+import { memorySettingsStore } from './mocks/memorySettingsStore';
 import { SettingsConflict, saveSettings } from './saveSettings';
 
 const CAT_A = aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A' })] });
@@ -41,13 +41,13 @@ describe('saveSettings', () => {
         expect(failure).toHaveProperty('kind', 'invalid');
     });
 
-    it('refuses a save with no Settings when the file was deleted elsewhere', async () => {
+    it('refuses a save over a file deleted elsewhere, with empty Settings and no revision to start from', async () => {
         const store = memorySettingsStore();
 
         const failure: unknown = await saveSettings(store, CAT_A, 'revision-loaded').catch((error: unknown) => error);
 
         expect(failure).toBeInstanceOf(SettingsConflict);
-        expect(failure).toHaveProperty('latest', undefined);
+        expect(failure).toHaveProperty('latest', { settingsFile: { formatVersion: 1, cats: [] }, revision: undefined });
     });
 
     it('passes on a Sign-in failure of the save without loading the latest Settings', async () => {

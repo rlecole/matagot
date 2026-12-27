@@ -6,7 +6,6 @@ import { aCat } from '@/domain/mocks/aCat';
 import { parseFoodCatalog } from '@/domain/foodCatalog';
 import shippedCatalog from '@/domain/foodCatalogFile.json';
 import { aFood } from '@/domain/mocks/aFood';
-import { SAMPLE_CATS } from '../sampleCats';
 import { CatCard } from './CatCard';
 
 // One quarter-Can of either Wet food makes 25% of its Program at 11 lb, low activity.
@@ -154,24 +153,42 @@ describe('CatCard', () => {
 
     it.each([
         {
-            name: 'Cat A',
+            cat: aCat({
+                name: 'Cat A',
+                referenceWeightLb: 11,
+                activityLevel: 'low',
+                portionSize: 80,
+                morningShare: 60,
+                pellets: [{ foodId: 'digestive-care', share: 100 }],
+                wetFoods: [{ foodId: 'digestive-care-loaf', morningQuarterCans: 0, eveningQuarterCans: 2 }],
+            }),
             morning: ['18 g Pellets Digestive Care'],
             evening: ['12 g Pellets Digestive Care', 'half a can Wet food Digestive Care Loaf in Sauce'],
         },
         {
-            name: 'Cat B',
+            cat: aCat({
+                name: 'Cat B',
+                referenceWeightLb: 13,
+                activityLevel: 'low',
+                portionSize: 108,
+                morningShare: 60,
+                pellets: [{ foodId: 'appetite-control-care', share: 100 }],
+                wetFoods: [
+                    {
+                        foodId: 'satiety-support',
+                        column: 'Post Weight-loss Maintenance',
+                        morningQuarterCans: 0,
+                        eveningQuarterCans: 4,
+                    },
+                ],
+            }),
             morning: ['31 g Pellets Appetite Control Care'],
             evening: [
                 '21 g Pellets Appetite Control Care',
                 'one can Wet food Satiety Support Weight Management Thin Slices in Gravy',
             ],
         },
-    ])("serves the sample $name today's Ration from the shipped catalog", ({ name, morning, evening }) => {
-        const cat = SAMPLE_CATS.find((sample) => sample.name === name);
-        if (cat === undefined) {
-            throw new Error(`No sample Cat named ${name}.`);
-        }
-
+    ])("serves $cat.name of the worked cases today's Ration from the shipped catalog", ({ cat, morning, evening }) => {
         render(
             <CatCard
                 cat={cat}

@@ -6,11 +6,15 @@ import { useSignIn } from '../useSignIn/useSignIn';
 
 interface Props {
     account: GoogleAccount;
-    home: (signIn: SignIn) => ReactNode;
+    home: (signIn: SignIn, signInAgain: () => Promise<void>) => ReactNode;
 }
 
 export function SignInGate({ account, home }: Props) {
-    const { current, problem, handleSignIn } = useSignIn(account);
+    const { current, problem, handleSignIn, signInAgain } = useSignIn(account);
 
-    return current === undefined ? <SignInScreen problem={problem} onSignIn={handleSignIn} /> : home(current);
+    return current === undefined ? (
+        <SignInScreen problem={problem} onSignIn={handleSignIn} />
+    ) : (
+        home(current, signInAgain)
+    );
 }

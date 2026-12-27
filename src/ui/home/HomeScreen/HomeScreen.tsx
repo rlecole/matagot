@@ -3,9 +3,9 @@ import type { FoodCatalog } from '@/domain/foodCatalog';
 import type { Meal } from '@/domain/servedAt';
 import type { StepDirection } from '@/domain/stepDirection';
 import markUrl from '@/ui/common/mark.svg';
+import { formatLongDate } from '@/ui/common/formatLongDate';
 import { CatCard } from '../CatCard/CatCard';
 import { formatDay } from './formatDay';
-import { formatLongDate } from './formatLongDate';
 import styles from './HomeScreen.module.css';
 
 interface Props {
