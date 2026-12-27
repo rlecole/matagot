@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { Cat } from '@/domain/cat';
 import { aCat } from '@/domain/mocks/aCat';
+import { aFood } from '@/domain/mocks/aFood';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { memorySettingsStore } from '@/infrastructure/memory/memorySettingsStore';
 import { useTryOut } from './useTryOut';
@@ -10,8 +11,10 @@ const eatingCans = (id: string, eveningQuarterCans: number): Cat =>
     aCat({ id, wetFoods: [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans }] });
 const SAVED = aSettingsFile({ cats: [eatingCans('cat-a', 2), eatingCans('cat-b', 2)] });
 
+const CATALOG = [aFood({ guide: { columns: 'activity', rows: [{ lb: 9, grams: { low: 40 } }] } })];
+
 const renderTryOut = (store = memorySettingsStore()) =>
-    renderHook(() => useTryOut(store, { settingsFile: SAVED, revision: undefined }));
+    renderHook(() => useTryOut(store, { settingsFile: SAVED, revision: undefined }, CATALOG));
 
 describe('useTryOut', () => {
     it("shows a step of one Cat's Cans at once, on that Cat only", () => {
@@ -38,13 +41,14 @@ describe('useTryOut', () => {
     it('shows an added Cat after the others, as a try-out', () => {
         const { result } = renderTryOut();
 
-        act(() => result.current.handleAddCat(aCat({ id: 'cat-c', name: 'Cat C' })));
+        let added: Cat | undefined;
+        act(() => {
+            added = result.current.handleAddCat();
+        });
 
-        expect(result.current.settingsFile).toEqual(
-            aSettingsFile({
-                cats: [eatingCans('cat-a', 2), eatingCans('cat-b', 2), aCat({ id: 'cat-c', name: 'Cat C' })],
-            }),
-        );
+        expect(added).toMatchObject({ id: 'cat-1', name: 'New cat', referenceWeightLb: 9 });
+        expect(result.current.settingsFile.cats.map(({ id }) => id)).toEqual(['cat-a', 'cat-b', 'cat-1']);
+        expect(result.current.settingsFile.cats[2]).toBe(added);
         expect(result.current.isTryOut).toBe(true);
     });
 

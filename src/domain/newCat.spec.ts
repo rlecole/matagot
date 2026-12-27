@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
-import { newCat } from './newCat';
+import { aSettingsFile } from './mocks/aSettingsFile';
+import { catToAdd, newCat } from './newCat';
 
 const CATALOG = [
     aFood({
@@ -43,5 +45,14 @@ describe('newCat', () => {
 
     it('records its Measured weight', () => {
         expect(newCat({ id: 'cat-c', name: 'Cat C', measuredWeightLb: 10.2 }, CATALOG).measuredWeightLb).toBe(10.2);
+    });
+});
+
+describe('catToAdd', () => {
+    it('is a Cat named New cat, under an identifier no Cat of the file has, with the defaults of newCat', () => {
+        const settingsFile = aSettingsFile({ cats: [aCat({ id: 'cat-1' })] });
+
+        expect(catToAdd(settingsFile, CATALOG)).toEqual(newCat({ id: 'cat-2', name: 'New cat' }, CATALOG));
+        expect(catToAdd(settingsFile, CATALOG).referenceWeightLb).toBe(7);
     });
 });

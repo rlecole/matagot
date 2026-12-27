@@ -1,9 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import type { Cat } from '@/domain/cat';
 import type { FoodCatalog } from '@/domain/foodCatalog';
-import { newCat } from '@/domain/newCat';
 import type { Meal } from '@/domain/servedAt';
-import { unusedCatId } from '@/domain/settingsFile';
 import type { StepDirection } from '@/domain/stepDirection';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 import { UnsavedBar } from '../UnsavedBar/UnsavedBar';
@@ -31,8 +29,6 @@ interface Props {
     settings: (props: SettingsProps) => ReactNode;
 }
 
-const NEW_CAT_NAME = 'New cat';
-
 // Both screens draw the same Try-out, so leaving one for the other keeps what is not saved yet.
 export function Screens({ store, opened, catalog, home, settings }: Props) {
     const {
@@ -45,14 +41,12 @@ export function Screens({ store, opened, catalog, home, settings }: Props) {
         handleRemoveCat,
         handleCancel,
         handleSave,
-    } = useTryOut(store, opened);
+    } = useTryOut(store, opened, catalog);
     const [openedId, setOpenedId] = useState<string>();
     const openedCat = settingsFile.cats.find(({ id }) => id === openedId);
 
     const addCat = () => {
-        const added = newCat({ id: unusedCatId(settingsFile), name: NEW_CAT_NAME }, catalog);
-        handleAddCat(added);
-        setOpenedId(added.id);
+        setOpenedId(handleAddCat().id);
     };
 
     // Home is shown once the Cat is gone, and stays shown if Cancel brings the Cat back.

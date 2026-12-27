@@ -1,6 +1,7 @@
 import type { Cat } from './cat';
 import { referenceWeightsOffered } from './choicesOffered';
 import type { FoodCatalog } from './foodCatalog';
+import { type SettingsFile, unusedCatId } from './settingsFile';
 
 interface NewCatFields {
     readonly id: string;
@@ -31,3 +32,9 @@ export const newCat = ({ id, name, measuredWeightLb }: NewCatFields, catalog: Fo
     const referenceWeightLb = measuredWeightLb === undefined ? lightest : nearest(lightest, heavier, measuredWeightLb);
     return { ...unfed, referenceWeightLb };
 };
+
+const NEW_CAT_NAME = 'New cat';
+
+// The Cat that + Add a cat appends: named New cat until the Owner renames it.
+export const catToAdd = (settingsFile: SettingsFile, catalog: FoodCatalog): Cat =>
+    newCat({ id: unusedCatId(settingsFile), name: NEW_CAT_NAME }, catalog);
