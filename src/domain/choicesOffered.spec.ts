@@ -110,6 +110,7 @@ describe('foodsOfferedToAdd', () => {
         lowAtEleven('wet-to-add', 'wet'),
         namedAtEleven('wet-with-a-column', 'wet'),
         ELEVEN_AND_THIRTEEN,
+        aFood({ id: 'normal-only', guide: { columns: 'activity', rows: [{ lb: 11, grams: { normal: 62 } }] } }),
         aFood({
             id: 'wet-at-thirteen',
             kind: 'wet',
@@ -125,7 +126,7 @@ describe('foodsOfferedToAdd', () => {
     const idsOffered = (kind: Food['kind']): readonly string[] =>
         foodsOfferedToAdd(cat, catalog, kind).map(({ id }) => id);
 
-    it('offers the Pellets with a Program for the Cat that it does not already eat', () => {
+    it('offers the Pellets with a Program for the Cat, in its Activity level, that it does not already eat', () => {
         expect(idsOffered('pellets')).toEqual(['pellets-to-add', 'eleven-and-thirteen']);
     });
 
