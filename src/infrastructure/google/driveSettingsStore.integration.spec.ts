@@ -9,13 +9,14 @@ const CAT_A = aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A' })] });
 const CAT_B = aSettingsFile({ cats: [aCat({ id: 'cat-b', name: 'Cat B' })] });
 
 // An answer whose body breaks off while it is read: the browser reports the dropped connection as a TypeError.
-const brokenOff = (failure: Error): Response =>
+const brokenOff = (failure: Error, status = 200): Response =>
     new Response(
         new ReadableStream({
             start: (controller) => {
                 controller.error(failure);
             },
         }),
+        { status },
     );
 
 const driveHolding = (...files: Parameters<ReturnType<typeof standInDrive>['addFile']>[0][]) => {
@@ -144,6 +145,22 @@ describe('driveSettingsStore', () => {
             });
         },
     );
+
+    it('asks for a new Sign-in when Drive answers 403 with a body that is not JSON', async () => {
+        vi.stubGlobal('fetch', async () => new Response('<html>Forbidden</html>', { status: 403 }));
+
+        await expect(driveSettingsStore(() => 'token-1').load()).rejects.toMatchObject({ kind: 'unauthenticated' });
+    });
+
+    it('fails as upstream when the body of a 403 breaks off while it is read', async () => {
+        const failure = new TypeError('The connection dropped');
+        vi.stubGlobal('fetch', async () => brokenOff(failure, 403));
+
+        await expect(driveSettingsStore(() => 'token-1').load()).rejects.toMatchObject({
+            kind: 'upstream',
+            cause: failure,
+        });
+    });
 
     it.each(['rateLimitExceeded', 'userRateLimitExceeded', 'quotaExceeded'])(
         'fails as upstream, with no new Sign-in, when Drive answers 403 for %s',
