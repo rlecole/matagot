@@ -19,6 +19,13 @@ const settingsGiven = (fields: Partial<SettingsScreenValues> = {}): SettingsScre
     handleRename: vi.fn(),
     handleChooseReferenceWeight: vi.fn(),
     handleChooseActivityLevel: vi.fn(),
+    pellets: [],
+    pelletsToAdd: [],
+    morningShareEnds: { morning: '50%', evening: '50%' },
+    handleAddPellets: vi.fn(),
+    handleRemovePellets: vi.fn(),
+    handleStepShare: vi.fn(),
+    handleSetMorningShare: vi.fn(),
     ...fields,
 });
 

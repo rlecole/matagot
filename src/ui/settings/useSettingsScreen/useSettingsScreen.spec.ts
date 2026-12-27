@@ -8,6 +8,7 @@ import { useSettingsScreen } from './useSettingsScreen';
 const CATALOG = [
     aFood({
         id: 'pellets',
+        name: 'Some Pellets',
         guide: {
             columns: 'activity',
             rows: [
@@ -16,8 +17,15 @@ const CATALOG = [
             ],
         },
     }),
+    aFood({ id: 'other-pellets', name: 'Other Pellets' }),
+    aFood({ id: 'heavy-pellets', guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 60 } }] } }),
+    aFood({ id: 'wet', kind: 'wet' }),
 ];
 const PELLETS = [{ foodId: 'pellets', share: 100 }];
+const TWO_PELLETS = [
+    { foodId: 'pellets', share: 70 },
+    { foodId: 'other-pellets', share: 30 },
+];
 
 const settingsOf = (cat: Cat, onChange: (cat: Cat) => void = vi.fn()) =>
     renderHook(() => useSettingsScreen(cat, CATALOG, onChange)).result.current;
@@ -105,5 +113,81 @@ describe('useSettingsScreen', () => {
         settingsOf(aCat({ pellets: PELLETS }), onChange).handleChooseActivityLevel('medium');
 
         expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('lists the pellet foods by name with their Shares, a food gone from the catalog by its identifier', () => {
+        const { pellets } = settingsOf(aCat({ pellets: [...TWO_PELLETS, { foodId: 'gone', share: 0 }] }));
+
+        expect(pellets).toEqual([
+            { foodId: 'pellets', name: 'Some Pellets', share: 70, shown: 'stepper' },
+            { foodId: 'other-pellets', name: 'Other Pellets', share: 30, shown: 'stepper' },
+            { foodId: 'gone', name: 'gone', share: 0, shown: 'rest' },
+        ]);
+    });
+
+    it('offers to add only the pellet foods with a Program for this Cat that it does not eat yet', () => {
+        const { pelletsToAdd } = settingsOf(aCat({ referenceWeightLb: 11, pellets: PELLETS }));
+
+        expect(pelletsToAdd.map(({ id }) => id)).toEqual(['other-pellets']);
+    });
+
+    it('adds the pellet food picked, and nothing for a food it does not offer', () => {
+        const cat = aCat({ pellets: PELLETS });
+        const onChange = vi.fn();
+        const settings = settingsOf(cat, onChange);
+
+        settings.handleAddPellets('heavy-pellets');
+        settings.handleAddPellets('other-pellets');
+
+        expect(onChange.mock.calls).toEqual([
+            [
+                {
+                    ...cat,
+                    pellets: [
+                        { ...PELLETS[0], share: 50 },
+                        { foodId: 'other-pellets', share: 50 },
+                    ],
+                },
+            ],
+        ]);
+    });
+
+    it('removes the pellet food asked, keeping the Morning share when it was the last', () => {
+        const onChange = vi.fn();
+        const cat = aCat({ morningShare: 35, pellets: PELLETS });
+
+        settingsOf(cat, onChange).handleRemovePellets('pellets');
+
+        expect(onChange.mock.calls).toEqual([[{ ...cat, pellets: [] }]]);
+    });
+
+    it('steps the Share of the pellet food asked by 5%, the last one taking the rest', () => {
+        const cat = aCat({ pellets: TWO_PELLETS });
+        const onChange = vi.fn();
+
+        settingsOf(cat, onChange).handleStepShare('pellets', 'down');
+
+        expect(onChange.mock.calls).toEqual([
+            [
+                {
+                    ...cat,
+                    pellets: [
+                        { foodId: 'pellets', share: 65 },
+                        { foodId: 'other-pellets', share: 35 },
+                    ],
+                },
+            ],
+        ]);
+    });
+
+    it('sets the Morning share the slider gives and labels both ends with it', () => {
+        const cat = aCat({ morningShare: 60, pellets: PELLETS });
+        const onChange = vi.fn();
+        const settings = settingsOf(cat, onChange);
+
+        settings.handleSetMorningShare('25');
+
+        expect(settings.morningShareEnds).toEqual({ morning: '60%', evening: '40%' });
+        expect(onChange.mock.calls).toEqual([[{ ...cat, morningShare: 25 }]]);
     });
 });
