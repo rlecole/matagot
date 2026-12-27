@@ -12,7 +12,7 @@ const NOT_LOADED = "Google's sign-in has not loaded. Check the connection, then 
 const NO_ACCESS = 'Google gave the page no access to its files. Try again, and allow it.';
 
 interface OAuth2 {
-    initTokenClient: (config: Record<string, unknown>) => { requestAccessToken: () => void };
+    initTokenClient: (options: Record<string, unknown>) => { requestAccessToken: () => void };
     hasGrantedAllScopes: (response: unknown, ...scopes: string[]) => boolean;
 }
 

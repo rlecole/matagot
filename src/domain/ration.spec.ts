@@ -171,8 +171,8 @@ describe('ration', () => {
     });
 
     it('gives no Nearest Can count to a Cat that eats Pellets, or several Wet foods', () => {
-        const loaf = { foodId: 'digestive-care-loaf', morningQuarterCans: 0, eveningQuarterCans: 2 };
-        const twoWetFoods = catA({ pellets: [], wetFoods: [loaf, loaf] });
+        const halfACan = { foodId: 'digestive-care-loaf', morningQuarterCans: 0, eveningQuarterCans: 2 };
+        const twoWetFoods = catA({ pellets: [], wetFoods: [halfACan, halfACan] });
 
         expect(ration(catA(), CATALOG)).not.toHaveProperty('nearestCanCount');
         expect(ration(twoWetFoods, CATALOG)).not.toHaveProperty('nearestCanCount');

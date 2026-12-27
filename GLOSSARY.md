@@ -34,8 +34,8 @@ One tin of a **Wet food**, of the size set for that food (85 g for both foods in
 Royal Canin's classification of a **Cat** as low, normal or high activity, which selects a column of a **Feeding guide** that is organised by activity. "Medium" in Royal Canin's product book means normal.
 
 **Reference weight**:
-The weight row of the **Feeding guide** a **Cat** is assigned: a chosen row that every one of its foods publishes, not the animal's measured weight.
-_Avoid_: Weight, real weight
+The weight row of the **Feeding guide** a **Cat** is assigned: a chosen row that every one of its foods publishes, not the animal's measured weight. Never say "weight" alone: say **Reference weight** or **Measured weight**.
+_Avoid_: Real weight
 
 **Measured weight**:
 What the animal weighs on a scale, optionally recorded for a **Cat** as a single latest value. It never changes a ration; it only feeds the **Suggested portion size**. Not to be confused with **Reference weight**.
