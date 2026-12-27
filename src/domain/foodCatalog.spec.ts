@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DomainError } from './domainError';
-import { foodIn, parseFoodCatalog } from './foodCatalog';
+import { foodIn, foodNameIn, parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aFood } from './mocks/aFood';
 import { expectRefusalNaming } from './mocks/expectRefusalNaming';
@@ -147,5 +147,17 @@ describe('foodIn', () => {
 
     it('refuses, naming it, an identifier the Food catalog does not hold', () => {
         expectRefusalNaming(/gone/, () => foodIn([aFood()], 'gone'));
+    });
+});
+
+describe('foodNameIn', () => {
+    it('gives the name of the food in the Food catalog', () => {
+        expect(foodNameIn([aFood({ id: 'digestive-care', name: 'Digestive Care' })], 'digestive-care')).toBe(
+            'Digestive Care',
+        );
+    });
+
+    it('gives the identifier of a food the Food catalog does not hold', () => {
+        expect(foodNameIn([aFood()], 'gone')).toBe('gone');
     });
 });

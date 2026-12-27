@@ -2,7 +2,7 @@ import { QUARTERS_PER_CAN } from './canAmount';
 import type { Cat } from './cat';
 import { DomainError } from './domainError';
 import type { Food } from './food';
-import { foodIn, type FoodCatalog } from './foodCatalog';
+import { foodIn, foodNameIn, type FoodCatalog } from './foodCatalog';
 import { NoProgram } from './noProgram';
 import { columnOf, programOf } from './program';
 
@@ -53,13 +53,12 @@ const foodOf = <Kind extends Food['kind']>(
     return food;
 };
 
-// A food missing from the catalog has no name there, so it goes by its identifier.
 const withProgram = <Result>(catalog: FoodCatalog, foodId: string, compute: () => Result): Result => {
     try {
         return compute();
     } catch (error: unknown) {
         if (error instanceof DomainError) {
-            throw new NoProgram(catalog.find(({ id }) => id === foodId)?.name ?? foodId);
+            throw new NoProgram(foodNameIn(catalog, foodId));
         }
         throw error;
     }

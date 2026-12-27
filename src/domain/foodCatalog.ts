@@ -90,3 +90,7 @@ export const foodIn = (catalog: FoodCatalog, foodId: string): Food => {
     }
     return food;
 };
+
+// A food missing from the catalog has no name there, so it goes by its identifier.
+export const foodNameIn = (catalog: FoodCatalog, foodId: string): string =>
+    catalog.find(({ id }) => id === foodId)?.name ?? foodId;
