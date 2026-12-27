@@ -1,16 +1,21 @@
 import { isRecord } from './isRecord';
 import type { SettingsFile } from './settingsFile';
 
-const isSameValue = (one: unknown, other: unknown): boolean => {
-    if (Array.isArray(one) && Array.isArray(other)) {
-        return one.length === other.length && one.every((item, index) => isSameValue(item, other[index]));
+// The same value whatever order its fields were set in, so that equal Settings write the same text.
+const inFieldOrder = (value: unknown): unknown => {
+    if (Array.isArray(value)) {
+        return value.map(inFieldOrder);
     }
-    if (isRecord(one) && isRecord(other)) {
-        const fields = new Set([...Object.keys(one), ...Object.keys(other)]);
-        return [...fields].every((field) => isSameValue(one[field], other[field]));
+    if (isRecord(value)) {
+        return Object.fromEntries(
+            Object.keys(value)
+                .sort()
+                .map((field) => [field, inFieldOrder(value[field])]),
+        );
     }
-    return one === other;
+    return value;
 };
 
 // Stepping back to a saved value ends the try-out: values are compared, not which change made them.
-export const isTryOut = (shown: SettingsFile, saved: SettingsFile): boolean => !isSameValue(shown, saved);
+export const isTryOut = (shown: SettingsFile, saved: SettingsFile): boolean =>
+    JSON.stringify(inFieldOrder(shown)) !== JSON.stringify(inFieldOrder(saved));

@@ -13,6 +13,18 @@ describe('isTryOut', () => {
         expect(isTryOut(withCans(2), withCans(2))).toBe(false);
     });
 
+    it('is not a try-out when the same values were set in another order', () => {
+        const wetFood = { foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans: 2 };
+        const sameInAnotherOrder = { eveningQuarterCans: 2, morningQuarterCans: 0, foodId: 'wet-food' };
+
+        expect(
+            isTryOut(
+                aSettingsFile({ cats: [aCat({ wetFoods: [sameInAnotherOrder] })] }),
+                aSettingsFile({ cats: [aCat({ wetFoods: [wetFood] })] }),
+            ),
+        ).toBe(false);
+    });
+
     it('is a try-out when one value somewhere differs', () => {
         expect(isTryOut(withCans(3), withCans(2))).toBe(true);
         expect(isTryOut(withCans(2, 'Some column'), withCans(2, 'Other column'))).toBe(true);
