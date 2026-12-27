@@ -79,6 +79,22 @@ describe('useSettingsScreen', () => {
         expect(settingsOf(aCat({ name: '  ' })).heading).toBe('Unnamed');
     });
 
+    it('changes the Cat to the name, Reference weight or Activity level picked', () => {
+        const cat = aCat({ name: 'Cat A', referenceWeightLb: 11, activityLevel: 'low', pellets: PELLETS });
+        const onChange = vi.fn();
+        const settings = settingsOf(cat, onChange);
+
+        settings.handleRename('Renamed');
+        settings.handleChooseReferenceWeight('13');
+        settings.handleChooseActivityLevel('normal');
+
+        expect(onChange.mock.calls).toEqual([
+            [{ ...cat, name: 'Renamed' }],
+            [{ ...cat, referenceWeightLb: 13 }],
+            [{ ...cat, activityLevel: 'normal' }],
+        ]);
+    });
+
     it('leaves the Cat as it is when the Activity level picked is not one', () => {
         const onChange = vi.fn();
 
