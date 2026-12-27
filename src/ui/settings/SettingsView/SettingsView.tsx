@@ -14,6 +14,7 @@ const WHY_NO_SUGGESTION: Record<NoSuggestionReason, string> = {
     'no-food': 'No suggestion until the cat has a food.',
     'no-program': 'No suggestion: one of its foods does not fit this cat.',
     'no-column': 'No suggestion until a guide column is chosen for each wet food.',
+    'no-figure': 'No suggestion: the guide has no figure for this weight in a column its foods use.',
 };
 
 interface Props {

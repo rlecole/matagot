@@ -1,5 +1,8 @@
 import type { Cat } from './cat';
 
+// A Measured weight is above 0 lb and has at most one decimal.
+export const isMeasuredWeight = (lb: number): boolean => lb > 0 && Number(lb.toFixed(1)) === lb;
+
 // Lb with at most one decimal; a decimal mark with no decimal yet is what the Owner types on the way to one. The
 // mark is a point or a comma, as a phone keypad may offer only the comma.
 const ONE_DECIMAL = /^\d+([.,]\d?)?$/;
@@ -13,7 +16,7 @@ export const measuredWeightIn = (text: string): MeasuredWeightTyped => {
         return undefined;
     }
     const lb = Number(trimmed.replace(',', '.'));
-    return ONE_DECIMAL.test(trimmed) && lb > 0 ? lb : 'refused';
+    return ONE_DECIMAL.test(trimmed) && isMeasuredWeight(lb) ? lb : 'refused';
 };
 
 // Undefined when the weight typed is refused: the Cat stays as it is.

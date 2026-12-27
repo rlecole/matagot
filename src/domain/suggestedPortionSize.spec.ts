@@ -188,6 +188,31 @@ describe('suggestedPortionSizeOf', () => {
         expect(suggestedPortionSizeOf(cat, catalog)).toEqual({ status: 'unavailable', reason: 'no-program' });
     });
 
+    it('gives a food with no row at the Reference weight as the reason for no suggestion', () => {
+        const rows = [aRow(10, { first: 100 }), aRow(12, { first: 120 })];
+        const catalog = [aFood({ id: 'a-food', guide: { columns: COLUMNS, rows } })];
+        const cat = catWeighing12Lb({
+            referenceWeightLb: 11,
+            pellets: [],
+            wetFoods: [aWetFood({ foodId: 'a-food', column: 'first' })],
+        });
+
+        expect(suggestedPortionSizeOf(cat, catalog)).toEqual({ status: 'unavailable', reason: 'no-program' });
+    });
+
+    it('gives a guide row with no figure for the column as its own reason, not a missing Program', () => {
+        const rows = [aRow(10, { first: 100 }), aRow(12, { second: 120 })];
+        const catalog = [aFood({ id: 'a-food', guide: { columns: COLUMNS, rows } })];
+        const cat = catWeighing12Lb({
+            referenceWeightLb: 10,
+            measuredWeightLb: 11,
+            pellets: [],
+            wetFoods: [aWetFood({ foodId: 'a-food', column: 'first' })],
+        });
+
+        expect(suggestedPortionSizeOf(cat, catalog)).toEqual({ status: 'unavailable', reason: 'no-figure' });
+    });
+
     it('lets an error that is not a refusal of the rules through', () => {
         const food = aFood({ id: 'a-food' });
         Object.defineProperty(food, 'guide', {

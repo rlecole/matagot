@@ -2,6 +2,7 @@ import type { Cat } from './cat';
 import { DomainError } from './domainError';
 import { ACTIVITY_LEVELS } from './food';
 import { isRecord } from './isRecord';
+import { isMeasuredWeight } from './measuredWeight';
 
 export interface SettingsFile {
     // The version of the file's format, raised when its shape changes.
@@ -68,14 +69,10 @@ const wholeOf = (value: unknown, what: string, least = -Infinity, most = Infinit
     return whole;
 };
 
-// The same weights the Measured weight field takes.
 const measuredWeightOf = (value: unknown, what: string): number => {
     const lb = numberOf(value, what);
-    if (Number(lb.toFixed(1)) !== lb) {
-        throw invalid(`${what} has more than one decimal.`);
-    }
-    if (lb <= 0) {
-        throw invalid(`${what} is not above 0 lb.`);
+    if (!isMeasuredWeight(lb)) {
+        throw invalid(`${what} is not above 0 lb with at most one decimal.`);
     }
     return lb;
 };
