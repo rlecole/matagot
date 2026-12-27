@@ -118,11 +118,17 @@ describe('ration', () => {
     });
 
     it('leaves the Pellets unchanged when Cans move between morning and evening', () => {
-        const wetFoods = [{ foodId: 'digestive-care-loaf', morningQuarterCans: 2, eveningQuarterCans: 0 }];
+        const split = (morningQuarterCans: number, eveningQuarterCans: number): Cat =>
+            catA({ wetFoods: [{ foodId: 'digestive-care-loaf', morningQuarterCans, eveningQuarterCans }] });
 
-        expect(ration(catA({ wetFoods }), CATALOG)).toMatchObject({
-            pellets: [{ dailyGrams: 30, morningGrams: 18, eveningGrams: 12 }],
-        });
+        const allInTheMorning = ration(split(3, 0), CATALOG);
+
+        // 50 x (0.80 - 63.75/215) = 25.2
+        expect(allInTheMorning).toHaveProperty('pellets', [expect.objectContaining({ dailyGrams: 25 })]);
+        expect(ration(split(1, 2), CATALOG)).toHaveProperty(
+            'pellets',
+            allInTheMorning.kind === 'served' && allInTheMorning.pellets,
+        );
     });
 
     it('is not over target when the Wet food alone makes exactly the Portion size', () => {
