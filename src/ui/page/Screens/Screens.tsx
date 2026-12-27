@@ -6,6 +6,7 @@ import type { StepDirection } from '@/domain/stepDirection';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 import { Notice } from '@/ui/common/Notice/Notice';
 import type { SavedSettings } from '@/domain/settingsFile';
+import { UnreadableNotice } from '../UnreadableNotice/UnreadableNotice';
 import { UnsavedBar } from '../UnsavedBar/UnsavedBar';
 import { useTryOut } from '../useTryOut/useTryOut';
 
@@ -40,6 +41,7 @@ export function Screens({ store, opened, signInAgain, catalog, home, settings }:
         isSaving,
         problem,
         isChangedElsewhere,
+        isUnreadable,
         handleStepCans,
         handleChange,
         handleAddCat,
@@ -60,6 +62,10 @@ export function Screens({ store, opened, signInAgain, catalog, home, settings }:
         handleRemoveCat(catId);
         setOpenedId(undefined);
     };
+
+    if (isUnreadable) {
+        return <UnreadableNotice />;
+    }
 
     return (
         <>

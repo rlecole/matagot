@@ -227,4 +227,18 @@ describe('Screens', () => {
         expect(screen.getByRole('main', { name: 'Settings of Cat A' }).textContent).toContain('90% portion');
         expect(bar()).toBeNull();
     });
+
+    it('shows only that the Settings file cannot be read when a refused Save finds it so', async () => {
+        const store = memorySettingsStore();
+        const opened = await store.save(aSettingsFile({ cats: CATS }), undefined);
+        store.addFile({ modifiedAt: new Date('2026-12-20'), content: 'unreadable' });
+        renderScreens(store, opened);
+        await raiseCatA();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+        expect((await screen.findByRole('alert')).textContent).toContain('cannot be read');
+        expect(screen.queryByRole('main')).toBeNull();
+        expect(screen.queryByRole('button')).toBeNull();
+    });
 });

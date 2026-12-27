@@ -3,6 +3,7 @@ import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 import { formatLongDate } from '@/ui/common/formatLongDate';
 import { Notice } from '@/ui/common/Notice/Notice';
 import type { SavedSettings } from '@/domain/settingsFile';
+import { UnreadableNotice } from '../UnreadableNotice/UnreadableNotice';
 import { useOpenSettings } from '../useOpenSettings/useOpenSettings';
 
 interface Props {
@@ -27,14 +28,7 @@ export function OpenedSettings({ store, signInAgain, screens }: Props) {
                 </Notice>
             );
         case 'unreadable':
-            return (
-                <Notice>
-                    <p>
-                        The Settings file in your Drive cannot be read. Fix it there, or bring back an earlier version
-                        from its version history, then reload the page.
-                    </p>
-                </Notice>
-            );
+            return <UnreadableNotice />;
         case 'failed':
             return (
                 <Notice>

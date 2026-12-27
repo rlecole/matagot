@@ -264,6 +264,21 @@ describe('useTryOut', () => {
         await expect(store.load()).resolves.toHaveProperty('kind', 'found');
     });
 
+    it('says the Settings file cannot be read, with no problem to retry, when a refused Save finds it so', async () => {
+        const store = memorySettingsStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: SAVED }] });
+        const opened = await store.load();
+        store.addFile({ modifiedAt: new Date('2026-12-20'), content: 'unreadable' });
+        const { result } = renderTryOut(store, opened.kind === 'found' ? opened.revision : undefined);
+        act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));
+        expect(result.current.isUnreadable).toBe(false);
+
+        act(() => result.current.handleSave());
+        await waitFor(() => expect(result.current.isUnreadable).toBe(true));
+
+        expect(result.current.problem).toBeUndefined();
+        expect(result.current.isChangedElsewhere).toBe(false);
+    });
+
     it('brings back the newly saved Settings on Cancel after a Save', async () => {
         const { result } = renderTryOut();
         act(() => result.current.handleStepCans('cat-a', 'wet-food', 'evening', 'up'));

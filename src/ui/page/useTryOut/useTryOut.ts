@@ -5,7 +5,7 @@ import type { FoodCatalog } from '@/domain/foodCatalog';
 import { DomainError } from '@/domain/domainError';
 import { catToAdd } from '@/domain/newCat';
 import type { Meal } from '@/domain/servedAt';
-import { addCat, changeCat, removeCat, type SavedSettings } from '@/domain/settingsFile';
+import { addCat, changeCat, removeCat, type SavedSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
 import { isTryOut } from '@/domain/tryOut';
 import { SettingsConflict, saveSettings } from '@/use-cases/settings/saveSettings';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
@@ -25,6 +25,7 @@ export const useTryOut = (
     const [isSaving, setIsSaving] = useState(false);
     const [problem, setProblem] = useState<string>();
     const [isChangedElsewhere, setIsChangedElsewhere] = useState(false);
+    const [isUnreadable, setIsUnreadable] = useState(false);
 
     const handleStepCans = (catId: string, foodId: string, meal: Meal, direction: StepDirection) => {
         setTryOut((shown) => changeCat(shown, catId, (cat) => stepCans(cat, foodId, meal, direction)));
@@ -50,9 +51,12 @@ export const useTryOut = (
     };
 
     // Refused as changed elsewhere, the latest Settings replace the try-out, so the Owner redoes the change on
-    // them. Any other failure keeps the try-out on screen, for the Owner to sign in again and save it.
+    // them; when they cannot be read, nothing is left to save. Any other failure keeps the try-out on screen,
+    // for the Owner to sign in again and save it.
     const handleFailure = (error: unknown) => {
-        if (error instanceof SettingsConflict) {
+        if (error instanceof UnreadableSettingsFile) {
+            setIsUnreadable(true);
+        } else if (error instanceof SettingsConflict) {
             setSaved(error.latest);
             setTryOut(error.latest.settingsFile);
             setIsChangedElsewhere(true);
@@ -87,6 +91,7 @@ export const useTryOut = (
         isSaving,
         problem,
         isChangedElsewhere,
+        isUnreadable,
         handleStepCans,
         handleChange,
         handleAddCat,
