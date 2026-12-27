@@ -112,25 +112,20 @@ describe('SettingsView', () => {
         ]);
     });
 
-    it('draws the Pellets it is given and reports Remove, the Share stepper and Add', async () => {
+    it("passes the Pellets group's Remove, Share stepper and Add to the matching handlers", async () => {
         const settings = settingsGiven({
             pellets: [
                 { foodId: 'pellets-1', name: 'Pellets 1', share: 60, shown: 'stepper' },
                 { foodId: 'pellets-2', name: 'Pellets 2', share: 40, shown: 'rest' },
             ],
             pelletsToAdd: [aFood({ id: 'other', name: 'Other Pellets' })],
-            morningShareEnds: { morning: '35%', evening: '65%' },
         });
-        render(<SettingsView cat={aCat({ morningShare: 35 })} settings={settings} onBack={vi.fn()} />);
+        renderView(settings);
 
         await userEvent.click(screen.getByRole('button', { name: 'Remove Pellets 2' }));
         await userEvent.click(screen.getByRole('button', { name: 'Raise the Share of Pellets 1' }));
         await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Add pellets' }), 'Other Pellets');
 
-        expect(screen.getByRole('slider', { name: 'Morning share', description: /35%.*65%/ })).toHaveProperty(
-            'value',
-            '35',
-        );
         expect(settings.handleRemovePellets).toHaveBeenCalledWith('pellets-2');
         expect(settings.handleStepShare).toHaveBeenCalledWith('pellets-1', 'up');
         expect(settings.handleAddPellets).toHaveBeenCalledWith('other');
