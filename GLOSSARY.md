@@ -60,6 +60,10 @@ _Avoid_: Config, save file
 The store's mark of one saved state of the **Settings file**. A save carries the **Revision** it opened, and is refused when the file is no longer at it.
 _Avoid_: Version (that is the format version of the **Settings file**)
 
+**Try-out**:
+**Settings** changed on screen and not saved yet. Every change is a **Try-out** until Save stores it; Cancel brings back the saved **Settings**.
+_Avoid_: Draft, pending changes
+
 **Ration**:
 What a **Cat** is served in a day, worked out from its **Settings** and the **Food catalog**: the grams of each **Pellets** at each **Meal**, and the **Cans** of each **Wet food** at each **Meal**.
 
