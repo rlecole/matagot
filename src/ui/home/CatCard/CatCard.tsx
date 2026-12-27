@@ -6,8 +6,8 @@ import { mealsServed } from '@/domain/mealsServed';
 import { rationNotice, type RationNotice } from '@/domain/rationNotice';
 import type { Meal } from '@/domain/servedAt';
 import type { StepDirection } from '@/domain/stepDirection';
+import { CanSteppers } from '@/ui/common/CanSteppers/CanSteppers';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
-import { CanSteppers } from '../CanSteppers/CanSteppers';
 import { circleColour } from './circleColour';
 import styles from './CatCard.module.css';
 
@@ -85,7 +85,15 @@ function Body({ cat, catalog, onStepCans }: Omit<Props, 'position' | 'onEdit'>) 
             {meals.kind === 'served' && meals.ration.kind === 'served' && meals.ration.wetFoods.length > 0 && (
                 <div className={styles.wetFoods}>
                     {meals.ration.wetFoods.map((wetFood) => (
-                        <CanSteppers key={wetFood.food.id} wetFood={wetFood} onStepCans={onStepCans} />
+                        <div key={wetFood.food.id} role="group" aria-label={wetFood.food.name} className={styles.block}>
+                            <p className={styles.food}>
+                                <b className={styles.label}>Wet food</b> {wetFood.food.name}
+                            </p>
+                            <CanSteppers
+                                quarterCans={wetFood}
+                                onStep={(meal, direction) => onStepCans(wetFood.food.id, meal, direction)}
+                            />
+                        </div>
                     ))}
                 </div>
             )}

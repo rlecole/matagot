@@ -63,6 +63,26 @@
   margin-top: 8px;
 }
 
+.block {
+  padding: 10px 8px 8px 14px;
+  border-radius: 20px;
+  background: var(--soft);
+}
+
+.food {
+  margin: 0;
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.label {
+  display: block;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .line {
   margin: 10px 0 0;
   padding: 10px 14px;
