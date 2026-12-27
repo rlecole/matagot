@@ -57,12 +57,22 @@ const listedFileOf = (raw: unknown): DriveFile => {
     return { id: raw.id, revision: revisionOf(raw), modifiedAt };
 };
 
-const answerOf = async (response: Response): Promise<unknown> => {
+// The browser reports a connection that drops while an answer is read as a TypeError.
+const bodyOf = async (response: Response): Promise<string> => {
     try {
-        const answer: unknown = await response.json();
-        return answer;
+        return await response.text();
     } catch (error: unknown) {
-        throw error instanceof SyntaxError ? unexpectedAnswer() : error;
+        throw new DomainError('upstream', UNREACHABLE, { cause: error });
+    }
+};
+
+const answerOf = async (response: Response): Promise<unknown> => {
+    const body = await bodyOf(response);
+    try {
+        const answer: unknown = JSON.parse(body);
+        return answer;
+    } catch {
+        throw unexpectedAnswer();
     }
 };
 
@@ -76,10 +86,11 @@ const filesOf = (raw: unknown): DriveFile[] => {
 // Readable as text, so the file outlives the page.
 const textOf = (settingsFile: SettingsFile): string => `${JSON.stringify(settingsFile, null, 4)}\n`;
 
-// Only what the file holds makes it unreadable; a download that breaks off keeps its own error.
+// Only what the file holds makes it unreadable; a download that breaks off is Drive's failure.
 const readable = async (revision: string, download: Response): Promise<SettingsFile> => {
+    const content = await bodyOf(download);
     try {
-        return parseSettingsFile(JSON.parse(await download.text()));
+        return parseSettingsFile(JSON.parse(content));
     } catch (error: unknown) {
         const isUnreadable = error instanceof SyntaxError || (error instanceof DomainError && error.kind === 'invalid');
         throw isUnreadable ? new UnreadableSettingsFile(revision) : error;

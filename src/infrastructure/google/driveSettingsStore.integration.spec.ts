@@ -7,7 +7,7 @@ import { standInDrive } from './mocks/standInDrive';
 const CAT_A = aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A' })] });
 const CAT_B = aSettingsFile({ cats: [aCat({ id: 'cat-b', name: 'Cat B' })] });
 
-// An answer whose body breaks off while it is read, as when the connection drops mid-answer.
+// An answer whose body breaks off while it is read: the browser reports the dropped connection as a TypeError.
 const brokenOff = (failure: Error): Response =>
     new Response(
         new ReadableStream({
@@ -49,14 +49,17 @@ describe('driveSettingsStore', () => {
         await expect(driveSettingsStore(() => 'token-1').load()).rejects.toMatchObject({ kind: 'invalid' });
     });
 
-    it('passes on a failure to download the file that is not about its content', async () => {
+    it('fails as upstream, not unreadable, when the download of the file breaks off', async () => {
         const drive = driveHolding({ modifiedTime: new Date('2026-12-01'), content: JSON.stringify(CAT_A) });
         const failure = new TypeError('The connection dropped');
         vi.stubGlobal('fetch', async (input: string, init?: RequestInit) =>
             input.includes('alt=media') ? brokenOff(failure) : drive.fetch(input, init),
         );
 
-        await expect(driveSettingsStore(() => 'token-1').load()).rejects.toBe(failure);
+        await expect(driveSettingsStore(() => 'token-1').load()).rejects.toMatchObject({
+            kind: 'upstream',
+            cause: failure,
+        });
     });
 
     it("creates the Settings file at the first save, visible in the Owner's Drive under its name", async () => {
@@ -176,10 +179,13 @@ describe('driveSettingsStore', () => {
         });
     });
 
-    it('passes on unchanged a failure to read an answer that is not about its JSON', async () => {
+    it('fails as upstream when an answer from Drive breaks off', async () => {
         const failure = new TypeError('The connection dropped');
         vi.stubGlobal('fetch', async () => brokenOff(failure));
 
-        await expect(driveSettingsStore(() => 'token-1').load()).rejects.toBe(failure);
+        await expect(driveSettingsStore(() => 'token-1').load()).rejects.toMatchObject({
+            kind: 'upstream',
+            cause: failure,
+        });
     });
 });
