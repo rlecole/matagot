@@ -1,5 +1,17 @@
 import { expect, test } from '@playwright/test';
 
+// Stands in for Google's sign-in script, so no journey reaches Google: its token client gives a token at once,
+// as when the Owner agrees in Google's window.
+const STAND_IN_GOOGLE = `window.google = { accounts: { oauth2: { initTokenClient: (config) => ({
+    requestAccessToken: () => config.callback({ access_token: 'token-1', expires_in: 3599 }),
+}) } } };`;
+
+test.beforeEach(async ({ page }) => {
+    await page.route('https://accounts.google.com/**', (route) =>
+        route.fulfill({ contentType: 'text/javascript', body: STAND_IN_GOOGLE }),
+    );
+});
+
 test('the owner signs in and reaches the home screen', async ({ page }) => {
     await page.goto('./');
 
@@ -13,6 +25,18 @@ test('the owner signs in and reaches the home screen', async ({ page }) => {
     await page.getByRole('button', { name: 'Sign in with Google' }).click();
 
     await expect(page.getByRole('heading', { name: 'Matagot' })).toBeVisible();
+    await expect(page.getByText(/^Sign in again before .+ to keep the page working\.$/)).toBeVisible();
+});
+
+test('the sign-in is kept in memory only, so a reload asks to sign in again', async ({ page }) => {
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Sign in with Google' }).click();
+    await expect(page.getByRole('heading', { name: 'Matagot' })).toBeVisible();
+
+    expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
+    await page.reload();
+
+    await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
 });
 
 // GitHub Pages serves the page under /matagot/: a file asked for outside that path is missing there.

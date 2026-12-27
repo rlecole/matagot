@@ -1,13 +1,27 @@
 import { useState, type ReactNode } from 'react';
+import { DomainError } from '@/domain/domainError';
+import type { GoogleAccount } from '@/use-cases/signIn/googleAccount';
+import { signIn, type SignIn } from '@/use-cases/signIn/signIn';
 import { SignInScreen } from '../SignInScreen/SignInScreen';
 
 interface Props {
-    home: ReactNode;
+    account: GoogleAccount;
+    home: (signIn: SignIn) => ReactNode;
 }
 
-export function SignInGate({ home }: Props) {
-    const [isSignedIn, setIsSignedIn] = useState(false);
-    const handleSignIn = () => setIsSignedIn(true);
+// The sign-in, token included, lives in this state only: a reload asks to sign in again.
+export function SignInGate({ account, home }: Props) {
+    const [current, setCurrent] = useState<SignIn | undefined>();
+    const [problem, setProblem] = useState<string | undefined>();
 
-    return isSignedIn ? home : <SignInScreen onSignIn={handleSignIn} />;
+    const handleSignIn = () => {
+        void signIn(account, new Date()).then(setCurrent, (error: unknown) => {
+            if (!(error instanceof DomainError)) {
+                throw error;
+            }
+            setProblem(error.message);
+        });
+    };
+
+    return current === undefined ? <SignInScreen problem={problem} onSignIn={handleSignIn} /> : home(current);
 }
