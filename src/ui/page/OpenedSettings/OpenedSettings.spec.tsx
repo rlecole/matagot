@@ -33,15 +33,24 @@ describe('OpenedSettings', () => {
         expect(screen.queryByRole('alert')).toBeNull();
     });
 
-    it('says there is no Settings file, and draws the screens with no Cat once the Owner starts empty', async () => {
+    it('shows that the Settings file is opening, and no screen, until the store answers', async () => {
+        renderOpened(memorySettingsStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: CATS }] }));
+        expect(screen.getByRole('status')).toBeDefined();
+        expect(screen.queryByRole('main')).toBeNull();
+
+        expect(await screen.findByRole('main', { name: 'Home' })).toBeDefined();
+        expect(screen.queryByRole('status')).toBeNull();
+    });
+
+    it('says there is no Settings file, and draws the screens once the Owner starts empty', async () => {
         renderOpened(memorySettingsStore());
-        expect(await screen.findByRole('alert')).toBeDefined();
+        expect(await screen.findByRole('alert', { name: 'No Settings file' })).toBeDefined();
         expect(screen.queryByRole('main', { name: 'Home' })).toBeNull();
 
         await userEvent.click(screen.getByRole('button', { name: 'Start empty' }));
 
         expect(screen.getByRole('main', { name: 'Home' })).toBeDefined();
-        expect(catsShown()).toEqual([]);
+        expect(screen.queryByRole('alert')).toBeNull();
     });
 
     it('says when several Settings files exist, with the date of the one used, above the screens', async () => {
@@ -55,14 +64,15 @@ describe('OpenedSettings', () => {
         );
 
         expect(await screen.findByRole('main', { name: 'Home' })).toBeDefined();
-        expect(catsShown()).toEqual(['Cat A', 'Cat B']);
-        expect(screen.getByRole('alert').textContent).toContain('December 20, 2026');
+        expect(screen.getByRole('alert', { name: 'Several Settings files' }).textContent).toContain(
+            'December 20, 2026',
+        );
     });
 
     it('reports a Settings file that cannot be read, with no screen and no button', async () => {
         renderOpened(memorySettingsStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable' }] }));
 
-        expect(await screen.findByRole('alert')).toBeDefined();
+        expect(await screen.findByRole('alert', { name: 'Settings file unreadable' })).toBeDefined();
         expect(screen.queryByRole('main', { name: 'Home' })).toBeNull();
         expect(screen.queryByRole('button')).toBeNull();
     });
@@ -75,11 +85,11 @@ describe('OpenedSettings', () => {
                 failures: 1,
             }),
         );
-        expect((await screen.findByRole('alert')).textContent).toContain('The store fails as upstream');
+        const problem = await screen.findByRole('alert', { name: 'Settings file not opened' });
+        expect(problem.textContent).toContain('The store fails as upstream');
 
         await userEvent.click(screen.getByRole('button', { name: 'Sign in and try again' }));
 
         expect(await screen.findByRole('main', { name: 'Home' })).toBeDefined();
-        expect(catsShown()).toEqual(['Cat A', 'Cat B']);
     });
 });

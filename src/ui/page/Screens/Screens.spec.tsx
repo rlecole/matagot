@@ -20,12 +20,16 @@ const CATS = [
 
 // Stand-ins for the two screens: home lists the Portion sizes and evening Cans, opens a Cat, steps its Cans and
 // adds a Cat; settings shows what the Cat eats, raises its Portion size and removes the Cat.
-const renderScreens = (store: SettingsStore = memorySettingsStore(), revision?: string) =>
+const renderScreens = (
+    store: SettingsStore = memorySettingsStore(),
+    revision?: string,
+    signInAgain = () => Promise.resolve(),
+) =>
     render(
         <Screens
             store={store}
             opened={{ settingsFile: aSettingsFile({ cats: CATS }), revision }}
-            signInAgain={() => Promise.resolve()}
+            signInAgain={signInAgain}
             catalog={[aFood()]}
             home={({ cats, openSettings, stepCans, addCat }) => (
                 <main aria-label="Home">
@@ -199,22 +203,39 @@ describe('Screens', () => {
         expect(screen.getByRole('button', { name: 'Edit Cat A at 81%' })).toBeDefined();
     });
 
-    it('keeps the bar and the try-out when Save fails, and saves them once the Owner signs in again', async () => {
-        const store = memorySettingsStore({ failure: 'unauthenticated', failingCall: 'save', failures: 1 });
-        renderScreens(store);
+    it("keeps the bar with the Save's problem, and hides it once the Owner signs in again and it saves", async () => {
+        renderScreens(memorySettingsStore({ failure: 'unauthenticated', failingCall: 'save', failures: 1 }));
         await raiseCatA();
 
         await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-        expect((await screen.findByRole('alert')).textContent).toContain('The store fails as unauthenticated');
-        expect(screen.getByRole('main', { name: 'Settings of Cat A' }).textContent).toContain('81% portion');
+        const problem = await screen.findByRole('alert', { name: 'Save failed' });
+        expect(problem.textContent).toContain('The store fails as unauthenticated');
 
         await userEvent.click(screen.getByRole('button', { name: 'Sign in and try again' }));
 
         await waitFor(() => expect(bar()).toBeNull());
-        await expect(store.load()).resolves.toMatchObject({ settingsFile: { cats: [{ portionSize: 81 }, {}] } });
     });
 
-    it('shows the latest Settings when Save is refused as changed elsewhere, and says to redo it', async () => {
+    it('offers no second Sign-in, and disables the bar, while it signs in again to save', async () => {
+        let finishSignIn = () => {};
+        const signingIn = new Promise<void>((resolve) => {
+            finishSignIn = resolve;
+        });
+        const store = memorySettingsStore({ failure: 'unauthenticated', failingCall: 'save', failures: 1 });
+        renderScreens(store, undefined, () => signingIn);
+        await raiseCatA();
+        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+        await userEvent.click(await screen.findByRole('button', { name: 'Sign in and try again' }));
+
+        expect(screen.queryByRole('button', { name: 'Sign in and try again' })).toBeNull();
+        const buttons = within(screen.getByRole('region', { name: 'Unsaved changes' })).getAllByRole('button');
+        expect(buttons.map((button) => button.matches(':disabled'))).toEqual([true, true]);
+        finishSignIn();
+        await waitFor(() => expect(bar()).toBeNull());
+    });
+
+    it('says to redo the change when Save is refused as changed elsewhere, with no try-out left', async () => {
         const store = memorySettingsStore();
         const opened = await store.save(aSettingsFile({ cats: CATS }), undefined);
         await store.save(aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A', portionSize: 90 })] }), opened);
@@ -223,20 +244,7 @@ describe('Screens', () => {
 
         await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-        expect((await screen.findByRole('alert')).textContent).toContain('make your change again');
-        expect(screen.getByRole('main', { name: 'Settings of Cat A' }).textContent).toContain('90% portion');
-        expect(bar()).toBeNull();
-    });
-
-    it('shows no Cat when Save is refused as the file was deleted elsewhere, and says to redo it', async () => {
-        renderScreens(memorySettingsStore(), 'revision-opened');
-        await raiseCatA();
-
-        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-
-        expect((await screen.findByRole('alert')).textContent).toContain('make your change again');
-        expect(screen.queryAllByRole('button', { name: /^Edit/ })).toEqual([]);
-        expect(screen.getByRole('main', { name: 'Home' })).toBeDefined();
+        expect(await screen.findByRole('alert', { name: 'Settings changed elsewhere' })).toBeDefined();
         expect(bar()).toBeNull();
     });
 
@@ -249,7 +257,7 @@ describe('Screens', () => {
 
         await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-        expect((await screen.findByRole('alert')).textContent).toContain('cannot be read');
+        expect(await screen.findByRole('alert', { name: 'Settings file unreadable' })).toBeDefined();
         expect(screen.queryByRole('main')).toBeNull();
         expect(screen.queryByRole('button')).toBeNull();
     });

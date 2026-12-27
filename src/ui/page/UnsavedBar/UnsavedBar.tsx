@@ -2,7 +2,8 @@ import styles from './UnsavedBar.module.css';
 
 interface Props {
     isSaving: boolean;
-    // Why the last Save failed: the bar stays, and offers to sign in and save again.
+    // Why the last Save failed: the bar stays, and offers to sign in and save again. None while a Save is under
+    // way, so that offer needs no disabling.
     problem: string | undefined;
     onCancel: () => void;
     onSave: () => void;
@@ -15,7 +16,7 @@ export function UnsavedBar({ isSaving, problem, onCancel, onSave, onSignInAndSav
             {problem !== undefined && (
                 <div className={styles.problem} role="alert" aria-label="Save failed">
                     <p>{problem}</p>
-                    <button type="button" className={styles.save} onClick={onSignInAndSave} disabled={isSaving}>
+                    <button type="button" className={styles.save} onClick={onSignInAndSave}>
                         Sign in and try again
                     </button>
                 </div>
