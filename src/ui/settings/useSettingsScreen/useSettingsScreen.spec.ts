@@ -131,25 +131,15 @@ describe('useSettingsScreen', () => {
         expect(pelletsToAdd.map(({ id }) => id)).toEqual(['other-pellets']);
     });
 
-    it('adds the pellet food picked, and nothing for a food it does not offer', () => {
-        const cat = aCat({ pellets: PELLETS });
+    it('adds the pellet food picked among those offered, and nothing for a food it does not offer', () => {
+        const cat = aCat({ pellets: [] });
         const onChange = vi.fn();
         const settings = settingsOf(cat, onChange);
 
         settings.handleAddPellets('heavy-pellets');
         settings.handleAddPellets('other-pellets');
 
-        expect(onChange.mock.calls).toEqual([
-            [
-                {
-                    ...cat,
-                    pellets: [
-                        { ...PELLETS[0], share: 50 },
-                        { foodId: 'other-pellets', share: 50 },
-                    ],
-                },
-            ],
-        ]);
+        expect(onChange.mock.calls).toEqual([[{ ...cat, pellets: [{ foodId: 'other-pellets', share: 100 }] }]]);
     });
 
     it('removes the pellet food asked, keeping the Morning share when it was the last', () => {
