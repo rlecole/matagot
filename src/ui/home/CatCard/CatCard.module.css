@@ -52,6 +52,12 @@
   margin-top: 14px;
 }
 
+.wetFoods {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
 .line {
   margin: 10px 0 0;
   padding: 10px 14px;

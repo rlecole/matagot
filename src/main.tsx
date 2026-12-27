@@ -24,7 +24,12 @@ createRoot(root).render(
                 <SignInGate
                     account={gisGoogleAccount(GOOGLE_CLIENT_ID)}
                     home={({ signInBy }) => (
-                        <HomeScreen today={new Date()} signInBy={signInBy} cats={SAMPLE_CATS} catalog={catalog} />
+                        <HomeScreen
+                            today={new Date()}
+                            signInBy={signInBy}
+                            opened={{ settingsFile: { formatVersion: 1, cats: SAMPLE_CATS }, revision: undefined }}
+                            catalog={catalog}
+                        />
                     )}
                 />
             )}
