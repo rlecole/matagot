@@ -72,6 +72,17 @@ describe('useSettingsScreen', () => {
         expect(settingsOf(aCat({ name: '  ' })).heading).toBe('Unnamed');
     });
 
+    it('steps the Portion size in the direction given', () => {
+        const cat = aCat({ portionSize: 80, pellets: PELLETS });
+        const onChange = vi.fn();
+        const settings = settingsOf(cat, onChange);
+
+        settings.handleStepPortionSize('down');
+        settings.handleStepPortionSize('up');
+
+        expect(onChange.mock.calls).toEqual([[{ ...cat, portionSize: 79 }], [{ ...cat, portionSize: 81 }]]);
+    });
+
     it('changes the Cat to the name, Reference weight or Activity level picked', () => {
         const cat = aCat({ name: 'Cat A', referenceWeightLb: 11, activityLevel: 'low', pellets: PELLETS });
         const onChange = vi.fn();
