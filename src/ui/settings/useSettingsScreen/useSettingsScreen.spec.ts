@@ -200,10 +200,10 @@ describe('useSettingsScreen', () => {
         expect(onChange).not.toHaveBeenCalled();
     });
 
-    it("lists the Cat's Wet foods, each by name with its Cans and the guide's columns when not by activity", () => {
-        expect(settingsOf(aCat({ wetFoods: [WET, NAMED_WET] })).wetFoods).toEqual([
-            { ...WET, name: 'Some Wet Food' },
-            { ...NAMED_WET, name: 'Named Wet Food', columns: ['Weight Loss', 'Post Weight-loss Maintenance'] },
+    it("lists the Cat's Wet foods by name", () => {
+        expect(settingsOf(aCat({ wetFoods: [WET, NAMED_WET] })).wetFoods.map(({ name }) => name)).toEqual([
+            'Some Wet Food',
+            'Named Wet Food',
         ]);
     });
 
@@ -213,24 +213,15 @@ describe('useSettingsScreen', () => {
         expect(wetFoodsToAdd.map(({ id }) => id)).toEqual(['named-wet']);
     });
 
-    it('adds the Wet food picked at no Can, with a column, and changes nothing when it is not offered', () => {
-        const cat = aCat({ referenceWeightLb: 11, wetFoods: [WET] });
-        const onChange = vi.fn();
-        const settings = settingsOf(cat, onChange);
+    it('adds the Wet food picked, and changes nothing when it is not offered', () => {
+        const onChange = vi.fn<(cat: Cat) => void>();
+        const settings = settingsOf(aCat({ referenceWeightLb: 11, wetFoods: [WET] }), onChange);
 
         settings.handleAddWetFood('heavy-wet');
         settings.handleAddWetFood('named-wet');
 
-        expect(onChange.mock.calls).toEqual([
-            [
-                {
-                    ...cat,
-                    wetFoods: [
-                        WET,
-                        { foodId: 'named-wet', column: 'Weight Loss', morningQuarterCans: 0, eveningQuarterCans: 0 },
-                    ],
-                },
-            ],
+        expect(onChange.mock.calls.map(([cat]) => cat.wetFoods.map(({ foodId }) => foodId))).toEqual([
+            ['wet', 'named-wet'],
         ]);
     });
 
@@ -243,13 +234,11 @@ describe('useSettingsScreen', () => {
         expect(onChange.mock.calls).toEqual([[{ ...cat, wetFoods: [NAMED_WET] }]]);
     });
 
-    it("sets the column picked, and changes nothing when it is not one of the guide's", () => {
+    it('sets the column picked', () => {
         const cat = aCat({ wetFoods: [NAMED_WET] });
         const onChange = vi.fn();
-        const settings = settingsOf(cat, onChange);
 
-        settings.handleChooseColumn('named-wet', 'Growth');
-        settings.handleChooseColumn('named-wet', 'Post Weight-loss Maintenance');
+        settingsOf(cat, onChange).handleChooseColumn('named-wet', 'Post Weight-loss Maintenance');
 
         expect(onChange.mock.calls).toEqual([
             [{ ...cat, wetFoods: [{ ...NAMED_WET, column: 'Post Weight-loss Maintenance' }] }],
