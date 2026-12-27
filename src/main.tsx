@@ -1,10 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { parseFoodCatalog } from '@/domain/foodCatalog';
 import foodCatalogFile from '@/domain/foodCatalogFile.json';
-
-// An invalid catalog stops the page here, before any ration could be drawn from it.
-parseFoodCatalog(foodCatalogFile);
+import { Page } from '@/ui/page/Page/Page';
 
 const root = document.getElementById('root');
 if (!root) {
@@ -12,6 +9,6 @@ if (!root) {
 }
 createRoot(root).render(
     <StrictMode>
-        <h1>Matagot</h1>
+        <Page catalogFile={foodCatalogFile} />
     </StrictMode>,
 );
