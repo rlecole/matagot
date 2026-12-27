@@ -9,9 +9,10 @@ const readCatalog = (): FoodCatalog | DomainError => {
     try {
         return parseFoodCatalog(foodCatalogFile);
     } catch (error: unknown) {
-        return error instanceof DomainError
-            ? error
-            : new DomainError('invalid', 'Food catalog: the file could not be read.', { cause: error });
+        if (error instanceof DomainError) {
+            return error;
+        }
+        throw error;
     }
 };
 
