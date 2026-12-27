@@ -18,12 +18,20 @@ export interface SavedSettings {
     readonly revision: string | undefined;
 }
 
-type Stored =
-    | { readonly kind: 'none' }
-    | { readonly kind: 'found'; readonly settingsFile: SettingsFile; readonly revision: string };
+interface FoundSettings {
+    readonly kind: 'found';
+    readonly settingsFile: SettingsFile;
+    // The revision of the file the Settings were read at; a save is checked against it.
+    readonly revision: string;
+    readonly isOneOfSeveral: boolean;
+    readonly modifiedAt: Date;
+}
+
+// What the store holds: no Settings file yet, or the one it found.
+export type StoredSettings = { readonly kind: 'none' } | FoundSettings;
 
 // With no Settings file yet, the Owner starts from an empty one, created at the first save.
-export const savedSettingsOf = (stored: Stored): SavedSettings =>
+export const savedSettingsOf = (stored: StoredSettings): SavedSettings =>
     stored.kind === 'found'
         ? { settingsFile: stored.settingsFile, revision: stored.revision }
         : { settingsFile: { formatVersion: 1, cats: [] }, revision: undefined };

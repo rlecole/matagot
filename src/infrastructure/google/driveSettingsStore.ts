@@ -1,8 +1,13 @@
 import { DomainError } from '@/domain/domainError';
 import { isRecord } from '@/domain/isRecord';
 import { settingsFileInUse } from '@/domain/settingsFileInUse';
-import { parseSettingsFile, type SettingsFile, UnreadableSettingsFile } from '@/domain/settingsFile';
-import type { SettingsStore, StoredSettings } from '@/use-cases/settings/settingsStore';
+import {
+    parseSettingsFile,
+    type SettingsFile,
+    type StoredSettings,
+    UnreadableSettingsFile,
+} from '@/domain/settingsFile';
+import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 
 // The Settings file is found by this name, so the Owner can see it in Drive and keep it if the page goes.
 const SETTINGS_FILE_NAME = 'Matagot settings.json';

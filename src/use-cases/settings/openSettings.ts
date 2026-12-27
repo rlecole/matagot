@@ -1,9 +1,7 @@
-import { type SavedSettings, savedSettingsOf } from '@/domain/settingsFile';
-import type { SettingsStore, StoredSettings } from './settingsStore';
+import { type SavedSettings, type StoredSettings, savedSettingsOf } from '@/domain/settingsFile';
+import type { SettingsStore } from './settingsStore';
 
-type OpenedSettings = Exclude<StoredSettings, { kind: 'none' }> | ({ readonly kind: 'none' } & SavedSettings);
-
-export const openSettings = async (store: SettingsStore): Promise<OpenedSettings> => {
+export const openSettings = async (store: SettingsStore): Promise<StoredSettings & SavedSettings> => {
     const stored = await store.load();
-    return stored.kind === 'none' ? { kind: 'none', ...savedSettingsOf(stored) } : stored;
+    return { ...savedSettingsOf(stored), ...stored };
 };
