@@ -20,14 +20,16 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # The first five steps of `pnpm verify`, one by one so that a failure names its step.
-      # The sixth, the mutation tests on the changed files, is the mutation job.
+      # The first six steps of `pnpm verify`, one by one so that a failure names its step.
+      # The seventh, the mutation tests on the changed files, is the mutation job.
       - run: pnpm typecheck
       - run: pnpm build
       - run: pnpm lint
       - run: pnpm test
       # Contract, integration and functional tests. Start the local engines they need before this step.
       - run: pnpm test:integration
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
 
   # Mutation tests. A pull request runs them on the files of domain/ and use-cases/ it changes, which
   # keeps it fast; a merge runs them on every file.
