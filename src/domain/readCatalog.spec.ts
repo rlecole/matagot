@@ -1,12 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { DomainError } from './domainError';
-import { parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
 import { readCatalog } from './readCatalog';
 
 describe('readCatalog', () => {
     it('gives the foods of a valid catalog file', () => {
-        expect(readCatalog(shippedCatalog)).toEqual(parseFoodCatalog(shippedCatalog));
+        const guide = { columns: 'activity', rows: [{ lb: 11, low: 50 }] };
+        const file = { foods: [{ id: 'digestive-care', name: 'Digestive Care', kind: 'pellets', guide }] };
+
+        expect(readCatalog(file)).toEqual([
+            {
+                id: 'digestive-care',
+                name: 'Digestive Care',
+                kind: 'pellets',
+                guide: { columns: 'activity', rows: [{ lb: 11, grams: { low: 50 } }] },
+            },
+        ]);
     });
 
     it('gives the typed problem of an invalid catalog file', () => {
