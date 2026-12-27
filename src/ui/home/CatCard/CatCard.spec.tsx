@@ -79,6 +79,33 @@ describe('CatCard', () => {
         ]);
     });
 
+    it("offers no button on the card but the Can steppers'", () => {
+        renderCard(aCat({ pellets: PELLETS, wetFoods: [wetFood('wet-food', 2)] }));
+
+        const card = screen.getByRole('article');
+        expect(
+            within(card)
+                .getAllByRole('button')
+                .map((button) => button.getAttribute('aria-label')),
+        ).toEqual(['Less in the morning', 'More in the morning', 'Less in the evening', 'More in the evening']);
+        expect(within(card).queryByRole('textbox')).toBeNull();
+        expect(within(card).queryByRole('slider')).toBeNull();
+        expect(within(card).queryByRole('combobox')).toBeNull();
+    });
+
+    it.each([
+        { case: 'it eats no Wet food', cat: aCat({ pellets: PELLETS }) },
+        {
+            case: 'a food has no Program',
+            cat: aCat({ referenceWeightLb: 13, pellets: PELLETS, wetFoods: [wetFood('wet-food', 2)] }),
+        },
+    ])('draws no Can steppers when $case', ({ cat }) => {
+        renderCard(cat);
+
+        expect(screen.queryByRole('group')).toBeNull();
+        expect(screen.queryByRole('button')).toBeNull();
+    });
+
     it("draws the Over target warning with the Day's percentage against the Portion size", () => {
         renderCard(aCat({ portionSize: 80, pellets: PELLETS, wetFoods: [wetFood('wet-food', 4)] }));
 
