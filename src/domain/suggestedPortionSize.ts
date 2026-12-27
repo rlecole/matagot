@@ -1,7 +1,8 @@
+import type { Cat } from './cat';
 import { DomainError } from './domainError';
 import type { Food } from './food';
 import { foodIn, type FoodCatalog } from './foodCatalog';
-import { programOf } from './program';
+import { columnOf, programOf } from './program';
 
 interface SuggestionCat {
     readonly referenceWeightLb: number;
@@ -53,4 +54,33 @@ export const suggestedPortionSize = (cat: SuggestionCat, catalog: FoodCatalog): 
     }
     const average = fractionsOfProgram.reduce((sum, fraction) => sum + fraction, 0) / fractionsOfProgram.length;
     return { status: 'suggested', percent: Math.round(average * 100) };
+};
+
+// Pellets are read in the Cat's Activity level; a guide not organised by it then has no Program for them.
+const suggestionFoodsOf = (cat: Cat, catalog: FoodCatalog): SuggestionCat['foods'] | undefined => {
+    const foods: { id: string; column: string }[] = cat.pellets.map(({ foodId }) => ({
+        id: foodId,
+        column: cat.activityLevel,
+    }));
+    for (const { foodId, column: chosenColumn } of cat.wetFoods) {
+        const column = columnOf(cat, foodIn(catalog, foodId), chosenColumn);
+        if (column === undefined) {
+            return undefined;
+        }
+        foods.push({ id: foodId, column });
+    }
+    return foods;
+};
+
+// A Cat with a food that has no Program already shows an error in place of its Ration: it gets no suggestion.
+export const suggestedPortionSizeOf = (cat: Cat, catalog: FoodCatalog): SuggestedPortionSize => {
+    try {
+        const foods = suggestionFoodsOf(cat, catalog);
+        return foods === undefined ? { status: 'none' } : suggestedPortionSize({ ...cat, foods }, catalog);
+    } catch (error: unknown) {
+        if (error instanceof DomainError) {
+            return { status: 'none' };
+        }
+        throw error;
+    }
 };

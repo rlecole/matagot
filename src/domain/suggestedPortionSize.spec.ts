@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import type { Cat } from './cat';
 import type { GuideRow } from './food';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
+import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
+import { aWetFood } from './mocks/aWetFood';
 import { expectRefusalNaming } from './mocks/expectRefusalNaming';
-import { suggestedPortionSize } from './suggestedPortionSize';
+import { suggestedPortionSize, suggestedPortionSizeOf } from './suggestedPortionSize';
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
 
@@ -139,5 +142,59 @@ describe('suggestedPortionSize', () => {
         };
 
         expectRefusalNaming(/a-missing-food/, () => suggestedPortionSize(cat, CATALOG));
+    });
+});
+
+describe('suggestedPortionSizeOf', () => {
+    const catWeighing12Lb = (fields: Partial<Cat> = {}): Cat =>
+        aCat({
+            referenceWeightLb: 11,
+            measuredWeightLb: 12,
+            activityLevel: 'low',
+            pellets: [{ foodId: 'appetite-control-care', share: 100 }],
+            wetFoods: [aWetFood({ foodId: 'satiety-support', column: 'Post Weight-loss Maintenance' })],
+            ...fields,
+        });
+
+    it("reads Pellets in the Cat's Activity level and a Wet food in the column chosen for it", () => {
+        expect(suggestedPortionSizeOf(catWeighing12Lb(), CATALOG)).toEqual({ status: 'suggested', percent: 107 });
+    });
+
+    it('follows a change of guide column', () => {
+        const cat = catWeighing12Lb({ wetFoods: [aWetFood({ foodId: 'satiety-support', column: 'Weight Loss' })] });
+
+        // Pellets 61 g of 57 g, Wet food 270 g of 250 g.
+        expect(suggestedPortionSizeOf(cat, CATALOG)).toEqual({ status: 'suggested', percent: 108 });
+    });
+
+    it('follows a change of Reference weight', () => {
+        // Pellets 61 g of 65 g, Wet food 285 g of 300 g.
+        expect(suggestedPortionSizeOf(catWeighing12Lb({ referenceWeightLb: 13 }), CATALOG)).toEqual({
+            status: 'suggested',
+            percent: 94,
+        });
+    });
+
+    it("follows a change of foods, reading a Wet food organised by activity in the Cat's Activity level", () => {
+        const cat = catWeighing12Lb({
+            activityLevel: 'normal',
+            pellets: [],
+            wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', column: 'Weight Loss' })],
+        });
+
+        // Halfway between 265 g and 305 g, of 265 g.
+        expect(suggestedPortionSizeOf(cat, CATALOG)).toEqual({ status: 'suggested', percent: 108 });
+    });
+
+    it('suggests nothing for a Cat with a food that has no Program', () => {
+        const cat = catWeighing12Lb({ pellets: [{ foodId: 'a-missing-food', share: 100 }] });
+
+        expect(suggestedPortionSizeOf(cat, CATALOG)).toEqual({ status: 'none' });
+    });
+
+    it('suggests nothing for a Cat with a Wet food whose guide column is not chosen yet', () => {
+        const cat = catWeighing12Lb({ wetFoods: [aWetFood({ foodId: 'satiety-support' })] });
+
+        expect(suggestedPortionSizeOf(cat, CATALOG)).toEqual({ status: 'none' });
     });
 });
