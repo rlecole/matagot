@@ -1,0 +1,55 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { DomainError } from '@/domain/domainError';
+import { gisGoogleAccount } from './gisGoogleAccount';
+import { standInGoogle } from './mocks/standInGoogle';
+
+const CLIENT_ID = 'client-1.apps.googleusercontent.com';
+
+afterEach(() => {
+    vi.unstubAllGlobals();
+});
+
+describe('gisGoogleAccount', () => {
+    it('asks Google with the client ID for the files the page created, and nothing else', async () => {
+        const { google, asked } = standInGoogle({ token: 'token-1' });
+        vi.stubGlobal('google', google);
+
+        await gisGoogleAccount(CLIENT_ID).requestAccess();
+
+        expect(asked).toMatchObject([
+            { ['client_id']: CLIENT_ID, scope: 'https://www.googleapis.com/auth/drive.file' },
+        ]);
+    });
+
+    it('rejects with an upstream problem when Google gives no token', async () => {
+        vi.stubGlobal('google', standInGoogle({ error: 'access_denied' }).google);
+
+        await expect(gisGoogleAccount(CLIENT_ID).requestAccess()).rejects.toMatchObject({ kind: 'upstream' });
+    });
+
+    it("rejects with an upstream problem when Google's script has not put its library on the page", async () => {
+        vi.stubGlobal('google', { accounts: {} });
+
+        const access = gisGoogleAccount(CLIENT_ID).requestAccess();
+
+        await expect(access).rejects.toThrow(DomainError);
+        await expect(access).rejects.toMatchObject({ kind: 'upstream' });
+    });
+
+    it('tells a blocked window apart from a closed one, so the Owner knows what to do', async () => {
+        const problemWhen = async (windowProblem: string) => {
+            vi.stubGlobal('google', standInGoogle({ windowProblem }).google);
+            const problem: unknown = await gisGoogleAccount(CLIENT_ID)
+                .requestAccess()
+                .catch((error: unknown) => error);
+            return problem instanceof DomainError ? problem.message : undefined;
+        };
+
+        const closed = await problemWhen('popup_closed');
+        const blocked = await problemWhen('popup_failed_to_open');
+
+        expect(closed).toBeTypeOf('string');
+        expect(blocked).toBeTypeOf('string');
+        expect(blocked).not.toBe(closed);
+    });
+});

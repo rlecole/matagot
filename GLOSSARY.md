@@ -12,6 +12,10 @@ _Avoid_: User, admin
 The **Owner** proving who they are with their Google account before the page shows anything about the **Cats**.
 _Avoid_: Login, log in
 
+**Date to sign in by**:
+Six months after the latest **Sign-in**, shown on the home screen. Google deletes the page's access when the **Owner** goes longer than that without a **Sign-in**.
+_Avoid_: Expiry date
+
 **Cat**:
 One animal being fed, with its own **Reference weight**, **Activity level**, **Portion size** and **Morning share**, eating any number of kinds of **Pellets** and any number of kinds of **Wet food**. A **Cat** may eat no **Pellets** at all (wet food only, after a dental surgery for example).
 
