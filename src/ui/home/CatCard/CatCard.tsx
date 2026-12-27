@@ -19,12 +19,12 @@ interface Props {
     onStepCans: (foodId: string, meal: Meal, direction: StepDirection) => void;
 }
 
-interface NoticeProps {
+interface RationNoticeLineProps {
     notice: RationNotice;
     portionSize: number;
 }
 
-function Notice({ notice, portionSize }: NoticeProps) {
+function RationNoticeLine({ notice, portionSize }: RationNoticeLineProps) {
     const against = (percentage: number) =>
         `${percentage}% of Royal Canin's recommendation; the target is ${portionSize}%.`;
     switch (notice.kind) {
@@ -97,7 +97,7 @@ function Body({ cat, catalog, onStepCans }: Omit<Props, 'position' | 'onEdit'>) 
                     ))}
                 </div>
             )}
-            {notice && <Notice notice={notice} portionSize={cat.portionSize} />}
+            {notice && <RationNoticeLine notice={notice} portionSize={cat.portionSize} />}
         </>
     );
 }
