@@ -20,3 +20,8 @@ export const addPellets = (cat: Cat, foodId: string): Cat => {
     const kept = first !== undefined && others.length === 0 ? [{ ...first, share: WHOLE / 2 }] : cat.pellets;
     return { ...cat, pellets: lastTakesTheRest([...kept, { foodId, share: 0 }]) };
 };
+
+export const removePellets = (cat: Cat, foodId: string): Cat => ({
+    ...cat,
+    pellets: lastTakesTheRest(cat.pellets.filter((pellets) => pellets.foodId !== foodId)),
+});
