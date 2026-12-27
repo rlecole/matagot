@@ -1,12 +1,17 @@
+import type { Cat } from '@/domain/cat';
+import type { FoodCatalog } from '@/domain/foodCatalog';
 import markUrl from '@/ui/common/mark.svg';
+import { CatCard } from '../CatCard/CatCard';
 import { formatDay } from './formatDay';
 import styles from './HomeScreen.module.css';
 
 interface Props {
     today: Date;
+    cats: readonly Cat[];
+    catalog: FoodCatalog;
 }
 
-export function HomeScreen({ today }: Props) {
+export function HomeScreen({ today, cats, catalog }: Props) {
     return (
         <main className={styles.screen}>
             <header className={styles.top}>
@@ -16,6 +21,9 @@ export function HomeScreen({ today }: Props) {
                 </h1>
                 <span className={styles.date}>{formatDay(today)}</span>
             </header>
+            {cats.map((cat, position) => (
+                <CatCard key={cat.id} cat={cat} position={position} catalog={catalog} />
+            ))}
         </main>
     );
 }

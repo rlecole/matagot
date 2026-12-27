@@ -2,7 +2,10 @@ import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { Cat } from '@/domain/cat';
 import { aCat } from '@/domain/mocks/aCat';
+import { parseFoodCatalog } from '@/domain/foodCatalog';
+import shippedCatalog from '@/domain/foodCatalogFile.json';
 import { aFood } from '@/domain/mocks/aFood';
+import { SAMPLE_CATS } from '../sampleCats';
 import { CatCard } from './CatCard';
 
 // One quarter-Can of either Wet food makes 25% of its Program at 11 lb, low activity.
@@ -21,6 +24,11 @@ const wetFood = (foodId: string, eveningQuarterCans: number): Cat['wetFoods'][nu
 });
 
 const renderCard = (cat: Cat) => render(<CatCard cat={cat} position={0} catalog={CATALOG} />);
+
+const amountsAt = (meal: 'Morning' | 'Evening') =>
+    within(screen.getByRole('region', { name: meal }))
+        .getAllByRole('listitem')
+        .map(({ textContent }) => textContent);
 
 describe('CatCard', () => {
     it("shows the Cat's initial, its name and what its Ration is based on", () => {
@@ -74,5 +82,31 @@ describe('CatCard', () => {
 
         expect(screen.getByRole('alert').textContent).toMatch(/Some Pellets/);
         expect(screen.queryByRole('region')).toBeNull();
+    });
+
+    it.each([
+        {
+            name: 'Cat A',
+            morning: ['18 g Pellets Digestive Care'],
+            evening: ['12 g Pellets Digestive Care', '½ can Wet food Digestive Care Loaf in Sauce'],
+        },
+        {
+            name: 'Cat B',
+            morning: ['31 g Pellets Appetite Control Care'],
+            evening: [
+                '21 g Pellets Appetite Control Care',
+                '1 can Wet food Satiety Support Weight Management Thin Slices in Gravy',
+            ],
+        },
+    ])("serves the sample $name today's Ration from the shipped catalog", ({ name, morning, evening }) => {
+        const cat = SAMPLE_CATS.find((sample) => sample.name === name);
+        if (cat === undefined) {
+            throw new Error(`No sample Cat named ${name}.`);
+        }
+
+        render(<CatCard cat={cat} position={0} catalog={parseFoodCatalog(shippedCatalog)} />);
+
+        expect(amountsAt('Morning')).toEqual(morning);
+        expect(amountsAt('Evening')).toEqual(evening);
     });
 });
