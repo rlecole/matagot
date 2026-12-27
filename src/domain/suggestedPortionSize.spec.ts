@@ -130,18 +130,23 @@ describe('suggestedPortionSize', () => {
     });
 
     it('fails, naming the food, when a row around the Measured weight lacks the column the Cat uses', () => {
-        const rows = [aRow(10, { first: 100 }), aRow(12, { second: 120 })];
-        const cat = { referenceLb: 10, measuredLb: 11, foods: [{ id: 'a-food', column: 'first' }] };
-        let failure: unknown;
-        try {
-            suggestedPortionSize(cat, [aFood({ rows })]);
-        } catch (error: unknown) {
-            failure = error;
-        }
+        const failureFor = (rows: readonly GuideRow[], referenceLb: number): unknown => {
+            const cat = { referenceLb, measuredLb: 11, foods: [{ id: 'a-food', column: 'first' }] };
+            try {
+                suggestedPortionSize(cat, [aFood({ rows })]);
+            } catch (error: unknown) {
+                return error;
+            }
+            return undefined;
+        };
+        const upperLacks = failureFor([aRow(10, { first: 100 }), aRow(12, { second: 120 })], 10);
+        const lowerLacks = failureFor([aRow(10, { second: 100 }), aRow(12, { first: 120 })], 12);
 
-        expect(failure).toBeInstanceOf(DomainError);
-        expect(failure).toHaveProperty('kind', 'invalid');
-        expect(String(failure)).toMatch(/a-food/);
+        for (const failure of [upperLacks, lowerLacks]) {
+            expect(failure).toBeInstanceOf(DomainError);
+            expect(failure).toHaveProperty('kind', 'invalid');
+            expect(String(failure)).toMatch(/a-food/);
+        }
     });
 
     it('fails on a food with no Program even when a food listed before it is beyond the guide', () => {
