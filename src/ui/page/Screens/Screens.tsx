@@ -5,8 +5,9 @@ import type { Meal } from '@/domain/servedAt';
 import type { StepDirection } from '@/domain/stepDirection';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 import { Notice } from '@/ui/common/Notice/Notice';
+import type { SavedSettings } from '@/domain/settingsFile';
 import { UnsavedBar } from '../UnsavedBar/UnsavedBar';
-import { type SavedSettings, useTryOut } from '../useTryOut/useTryOut';
+import { useTryOut } from '../useTryOut/useTryOut';
 
 interface HomeProps {
     cats: readonly Cat[];

@@ -11,8 +11,22 @@ export interface SettingsFile {
     readonly cats: readonly Cat[];
 }
 
-// Where the Owner starts when there is no Settings file yet.
-export const EMPTY_SETTINGS_FILE: SettingsFile = { formatVersion: 1, cats: [] };
+// The Settings file as the store last read or saved it, at its Revision.
+export interface SavedSettings {
+    readonly settingsFile: SettingsFile;
+    // None until the Settings file is first saved.
+    readonly revision: string | undefined;
+}
+
+type Stored =
+    | { readonly kind: 'none' }
+    | { readonly kind: 'found'; readonly settingsFile: SettingsFile; readonly revision: string };
+
+// With no Settings file yet, the Owner starts from an empty one, created at the first save.
+export const savedSettingsOf = (stored: Stored): SavedSettings =>
+    stored.kind === 'found'
+        ? { settingsFile: stored.settingsFile, revision: stored.revision }
+        : { settingsFile: { formatVersion: 1, cats: [] }, revision: undefined };
 
 export const changeCat = (settingsFile: SettingsFile, catId: string, change: (cat: Cat) => Cat): SettingsFile => ({
     ...settingsFile,

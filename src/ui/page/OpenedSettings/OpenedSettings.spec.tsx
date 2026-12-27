@@ -5,7 +5,7 @@ import { aCat } from '@/domain/mocks/aCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { memorySettingsStore } from '@/use-cases/settings/mocks/memorySettingsStore';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
-import type { SavedSettings } from '../useTryOut/useTryOut';
+import type { SavedSettings } from '@/domain/settingsFile';
 import { OpenedSettings } from './OpenedSettings';
 
 const CATS = aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A' }), aCat({ id: 'cat-b', name: 'Cat B' })] });

@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 import { formatLongDate } from '@/ui/common/formatLongDate';
 import { Notice } from '@/ui/common/Notice/Notice';
+import type { SavedSettings } from '@/domain/settingsFile';
 import { useOpenSettings } from '../useOpenSettings/useOpenSettings';
-import type { SavedSettings } from '../useTryOut/useTryOut';
 
 interface Props {
     store: SettingsStore;

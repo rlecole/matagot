@@ -5,17 +5,11 @@ import type { FoodCatalog } from '@/domain/foodCatalog';
 import { DomainError } from '@/domain/domainError';
 import { catToAdd } from '@/domain/newCat';
 import type { Meal } from '@/domain/servedAt';
-import { addCat, changeCat, EMPTY_SETTINGS_FILE, removeCat, type SettingsFile } from '@/domain/settingsFile';
+import { addCat, changeCat, removeCat, type SavedSettings } from '@/domain/settingsFile';
 import { isTryOut } from '@/domain/tryOut';
 import { SettingsConflict, saveSettings } from '@/use-cases/settings/saveSettings';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 import type { StepDirection } from '@/domain/stepDirection';
-
-export interface SavedSettings {
-    readonly settingsFile: SettingsFile;
-    // None until the Settings file is first saved.
-    readonly revision: string | undefined;
-}
 
 const UNEXPECTED = 'The Save failed. Try again.';
 
@@ -59,9 +53,8 @@ export const useTryOut = (
     // them. Any other failure keeps the try-out on screen, for the Owner to sign in again and save it.
     const handleFailure = (error: unknown) => {
         if (error instanceof SettingsConflict) {
-            const latest = error.latest ?? { settingsFile: EMPTY_SETTINGS_FILE, revision: undefined };
-            setSaved({ settingsFile: latest.settingsFile, revision: latest.revision });
-            setTryOut(latest.settingsFile);
+            setSaved(error.latest);
+            setTryOut(error.latest.settingsFile);
             setIsChangedElsewhere(true);
         } else {
             setProblem(error instanceof DomainError ? error.message : UNEXPECTED);

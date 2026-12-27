@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { DomainError } from '@/domain/domainError';
-import { UnreadableSettingsFile } from '@/domain/settingsFile';
+import { type SavedSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
 import { openSettings } from '@/use-cases/settings/openSettings';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
-import type { SavedSettings } from '../useTryOut/useTryOut';
 
 const UNEXPECTED = 'The Settings file could not be opened. Try again.';
 
@@ -27,7 +26,7 @@ const problemOf = (error: unknown): Opening => {
 const openedFrom = async (store: SettingsStore): Promise<Opening> => {
     const opened = await openSettings(store);
     if (opened.kind === 'none') {
-        return { kind: 'none', empty: { settingsFile: opened.settingsFile, revision: undefined } };
+        return { kind: 'none', empty: { settingsFile: opened.settingsFile, revision: opened.revision } };
     }
     return {
         kind: 'opened',
