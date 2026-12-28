@@ -18,7 +18,7 @@ const UPLOADS = 'https://www.googleapis.com/upload/drive/v3/files';
 const FIND_THE_FILE = new URLSearchParams({
     q: `name = '${SETTINGS_FILE_NAME}' and trashed = false`,
     spaces: 'drive',
-    fields: 'files(id,version,modifiedTime)',
+    fields: 'files(id,headRevisionId,modifiedTime)',
 });
 // The line between the parts of an upload must appear in neither part: it grows until the text lacks it.
 const boundaryAbsentFrom = (text: string): string => {
@@ -35,20 +35,20 @@ const CHANGED_ELSEWHERE = 'The Settings file changed in Drive since it was loade
 
 interface DriveFile {
     readonly id: string;
-    // Drive's version of the file, which rises with every change, with the file's identifier: two files found
-    // by the same name never share a revision.
+    // Drive's head revision of the file, with the file's identifier: two files found by the same name never share
+    // a revision. Not Drive's `version`, which also rises for changes that leave the content as it was.
     readonly revision: string;
     readonly modifiedAt: Date;
 }
 
 const unexpectedAnswer = (): DomainError => new DomainError('upstream', 'Drive gave an answer the page cannot read.');
 
-// Drive answers a write with the file's identifier and new version, as `fields` asks.
+// Drive answers a write with the file's identifier and new head revision, as `fields` asks.
 const revisionOf = (raw: unknown): string => {
-    if (!isRecord(raw) || typeof raw.id !== 'string' || typeof raw.version !== 'string') {
+    if (!isRecord(raw) || typeof raw.id !== 'string' || typeof raw.headRevisionId !== 'string') {
         throw unexpectedAnswer();
     }
-    return `${raw.id}@${raw.version}`;
+    return `${raw.id}@${raw.headRevisionId}`;
 };
 
 const listedFileOf = (raw: unknown): DriveFile => {
@@ -174,7 +174,7 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
             `--${boundary}\r\nContent-Type: application/json\r\n\r\n${content}\r\n`,
             `--${boundary}--`,
         ].join('');
-        return call(`${UPLOADS}?uploadType=multipart&fields=id,version`, {
+        return call(`${UPLOADS}?uploadType=multipart&fields=id,headRevisionId`, {
             method: 'POST',
             headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
             body,
@@ -182,7 +182,7 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
     };
 
     const replace = async (file: DriveFile, settingsFile: SettingsFile): Promise<Response> =>
-        call(`${UPLOADS}/${encodeURIComponent(file.id)}?uploadType=media&fields=id,version`, {
+        call(`${UPLOADS}/${encodeURIComponent(file.id)}?uploadType=media&fields=id,headRevisionId`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: textOf(settingsFile),
@@ -203,7 +203,7 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
                 modifiedAt: file.modifiedAt,
             };
         },
-        // Drive's files.update takes no precondition on the version, so the check comes just before the write:
+        // Drive's files.update takes no precondition on the revision, so the check comes just before the write:
         // two devices saving within that moment can both pass it, and the later write wins.
         save: async (settingsFile, loadedRevision): Promise<string> => {
             const file = settingsFileInUse(await findFiles());
