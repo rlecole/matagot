@@ -2,21 +2,17 @@ import type { Cat } from './cat';
 import { DomainError } from './domainError';
 import { caloriesOf, caloriesOfCans } from './foodCalories';
 import { foodOf, type FoodCatalog } from './foodCatalog';
-import type { Meal } from './servedAt';
 import type { StepDirection } from './stepDirection';
-
-export const QUARTER_CANS_FIELD = { morning: 'morningQuarterCans', evening: 'eveningQuarterCans' } as const;
 
 export interface CanStep {
     readonly foodId: string;
-    readonly meal: Meal;
     readonly direction: StepDirection;
 }
 
 const quarterCansOf = ({ wetFoods }: Cat, foodId: string): number =>
     wetFoods
         .filter((wetFood) => wetFood.foodId === foodId)
-        .reduce((sum, { morningQuarterCans, eveningQuarterCans }) => sum + morningQuarterCans + eveningQuarterCans, 0);
+        .reduce((sum, { dailyQuarterCans }) => sum + dailyQuarterCans, 0);
 
 // The Pellets give up or take back the calories the Cans add or remove, each pellet food in proportion to its own
 // calories, so each keeps the same part of its grams.
@@ -38,13 +34,14 @@ const pelletsKeepingTheDay = (before: Cat, after: Cat, foodId: string, catalog: 
 
 // A Can step keeps the Day's calories as they were just before it, the Pellets never below 0 g. A food that left
 // the Food catalog has no Calorie figure: only the Cans move.
-export const stepCans = (cat: Cat, { foodId, meal, direction }: CanStep, catalog: FoodCatalog): Cat => {
-    const field = QUARTER_CANS_FIELD[meal];
+export const stepCans = (cat: Cat, { foodId, direction }: CanStep, catalog: FoodCatalog): Cat => {
     const step = direction === 'up' ? 1 : -1;
     const stepped = {
         ...cat,
         wetFoods: cat.wetFoods.map((wetFood) =>
-            wetFood.foodId === foodId ? { ...wetFood, [field]: Math.max(0, wetFood[field] + step) } : wetFood,
+            wetFood.foodId === foodId
+                ? { ...wetFood, dailyQuarterCans: Math.max(0, wetFood.dailyQuarterCans + step) }
+                : wetFood,
         ),
     };
     try {

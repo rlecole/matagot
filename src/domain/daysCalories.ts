@@ -17,9 +17,9 @@ export const caloriesOfFoods = ({ pellets, wetFoods }: ServedRation): readonly F
         foodId: food.id,
         kcal: caloriesOf(dailyGrams, food),
     })),
-    ...wetFoods.map(({ food, morningQuarterCans, eveningQuarterCans }) => ({
+    ...wetFoods.map(({ food, dailyQuarterCans }) => ({
         foodId: food.id,
-        kcal: caloriesOfCans(morningQuarterCans + eveningQuarterCans, food),
+        kcal: caloriesOfCans(dailyQuarterCans, food),
     })),
 ];
 

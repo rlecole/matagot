@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { DomainError } from '@/domain/domainError';
 import { aCat } from '@/domain/mocks/aCat';
+import { aCatWithMealCans } from '@/domain/mocks/aCatWithMealCans';
 import { aFood } from '@/domain/mocks/aFood';
 import { aFormerCat } from '@/domain/mocks/aFormerCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
+import { aWetFood } from '@/domain/mocks/aWetFood';
 import { memorySettingsStore } from './mocks/memorySettingsStore';
 import { openSettings } from './openSettings';
 import { saveSettings } from './saveSettings';
 
-const CATALOG = [aFood({ id: 'pellets', calorieFigure: 3659 })];
+// Digestive Care and Digestive Care Loaf in Sauce, by their Calorie figures.
+const CATALOG = [
+    aFood({ id: 'pellets', calorieFigure: 3659 }),
+    aFood({ id: 'loaf', kind: 'wet', calorieFigure: 806, canGrams: 85 }),
+];
 
 describe('openSettings', () => {
     it('returns the saved Settings and the revision they were loaded at', async () => {
@@ -31,10 +37,10 @@ describe('openSettings', () => {
         const { saved } = await openSettings(store, CATALOG);
 
         // 100% of the guide's 50 g at the Reference weight, at 3659 kcal/kg.
-        const { referenceWeightLb, portionSize, ...kept } = cat;
+        const { referenceWeightLb, portionSize, wetFoods, ...kept } = cat;
         expect(saved.settingsFile).toEqual(
             aSettingsFile({
-                cats: [{ ...kept, pellets: [{ foodId: 'pellets', dailyGrams: 50 }], calorieTarget: 183 }],
+                cats: [{ ...kept, wetFoods: [], pellets: [{ foodId: 'pellets', dailyGrams: 50 }], calorieTarget: 183 }],
             }),
         );
         await expect(store.load()).resolves.toMatchObject({ settingsFile: { formatVersion: 1, cats: [cat] } });
@@ -52,32 +58,49 @@ describe('openSettings', () => {
 
         const { saved } = await openSettings(store, CATALOG);
 
-        const { referenceWeightLb, portionSize, ...kept } = cat;
+        const { referenceWeightLb, portionSize, wetFoods, ...kept } = cat;
         expect(saved.settingsFile).toEqual(
             aSettingsFile({
-                cats: [{ ...kept, pellets: [{ foodId: 'pellets', dailyGrams: 50 }], calorieTarget: 190 }],
+                cats: [{ ...kept, wetFoods: [], pellets: [{ foodId: 'pellets', dailyGrams: 50 }], calorieTarget: 190 }],
             }),
         );
         await expect(store.load()).resolves.toMatchObject({ settingsFile: { formatVersion: 2, cats: [cat] } });
     });
 
-    it('opens a file of the format 3 as the current format, unwritten until the next Save', async () => {
-        const cat = aCat({ pellets: [{ foodId: 'pellets', dailyGrams: 50 }], calorieTarget: 190 });
-        const store = memorySettingsStore({
-            files: [{ modifiedAt: new Date('2026-12-01'), content: { formatVersion: 3, cats: [cat] } }],
-        });
+    it.each([3, 4] as const)(
+        'opens a file of the format %i with Cans by the day, written in the new form only at the next Save',
+        async (format) => {
+            // Cat A: 30 g of Digestive Care and half a Can in the evening, at 60% of the Pellets.
+            const cat = aCatWithMealCans({
+                morningShare: 60,
+                pellets: [{ foodId: 'pellets', dailyGrams: 30 }],
+                wetFoods: [{ foodId: 'loaf', morningQuarterCans: 0, eveningQuarterCans: 2 }],
+            });
+            const store = memorySettingsStore({
+                files: [{ modifiedAt: new Date('2026-12-01'), content: { formatVersion: format, cats: [cat] } }],
+            });
 
-        const { saved } = await openSettings(store, CATALOG);
+            const { saved } = await openSettings(store, CATALOG);
 
-        expect(saved.settingsFile).toEqual(aSettingsFile({ cats: [cat] }));
-        await expect(store.load()).resolves.toMatchObject({ settingsFile: { formatVersion: 3, cats: [cat] } });
-    });
+            const converted = aCat({
+                morningShare: 45,
+                pellets: [{ foodId: 'pellets', dailyGrams: 30 }],
+                wetFoods: [aWetFood({ foodId: 'loaf', dailyQuarterCans: 2, servingTime: 'evening' })],
+            });
+            expect(saved.settingsFile).toEqual(aSettingsFile({ cats: [converted] }));
+            await expect(store.load()).resolves.toMatchObject({ settingsFile: { formatVersion: format, cats: [cat] } });
+
+            await saveSettings(store, CATALOG, saved.settingsFile, saved.revision);
+
+            await expect(store.load()).resolves.toMatchObject({ settingsFile: aSettingsFile({ cats: [converted] }) });
+        },
+    );
 
     it('gives an empty Settings file to start from when there is none, and creates nothing', async () => {
         const store = memorySettingsStore();
 
         await expect(openSettings(store, CATALOG)).resolves.toEqual({
-            saved: { settingsFile: { formatVersion: 4, cats: [] }, revision: undefined },
+            saved: { settingsFile: { formatVersion: 5, cats: [] }, revision: undefined },
             stored: { kind: 'none' },
         });
         await expect(store.load()).resolves.toEqual({ kind: 'none' });

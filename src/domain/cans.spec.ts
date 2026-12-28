@@ -9,61 +9,51 @@ import { aWetFood } from './mocks/aWetFood';
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
 
-const eatingCans = (morningQuarterCans: number, eveningQuarterCans: number) =>
+const eatingCans = (dailyQuarterCans: number) =>
     aCat({
         wetFoods: [
-            { foodId: 'other-wet', morningQuarterCans: 1, eveningQuarterCans: 1 },
-            { foodId: 'stepped-wet', morningQuarterCans, eveningQuarterCans },
+            aWetFood({ foodId: 'other-wet', dailyQuarterCans: 2 }),
+            aWetFood({ foodId: 'stepped-wet', dailyQuarterCans, servingTime: 'both' }),
         ],
     });
 
 describe('stepCans', () => {
-    it("moves one Wet food's Cans at one Meal by a quarter-Can, the rest unchanged", () => {
-        expect(
-            stepCans(eatingCans(2, 3), { foodId: 'stepped-wet', meal: 'morning', direction: 'up' }, []).wetFoods,
-        ).toEqual([
-            { foodId: 'other-wet', morningQuarterCans: 1, eveningQuarterCans: 1 },
-            { foodId: 'stepped-wet', morningQuarterCans: 3, eveningQuarterCans: 3 },
+    it("moves one Wet food's daily Cans by a quarter-Can, its Serving time and the other Wet foods unchanged", () => {
+        expect(stepCans(eatingCans(5), { foodId: 'stepped-wet', direction: 'up' }, []).wetFoods).toEqual([
+            aWetFood({ foodId: 'other-wet', dailyQuarterCans: 2 }),
+            aWetFood({ foodId: 'stepped-wet', dailyQuarterCans: 6, servingTime: 'both' }),
         ]);
-        expect(
-            stepCans(eatingCans(2, 3), { foodId: 'stepped-wet', meal: 'evening', direction: 'down' }, []).wetFoods[1],
-        ).toEqual({
-            foodId: 'stepped-wet',
-            morningQuarterCans: 2,
-            eveningQuarterCans: 2,
+        expect(stepCans(eatingCans(5), { foodId: 'stepped-wet', direction: 'down' }, []).wetFoods[1]).toMatchObject({
+            dailyQuarterCans: 4,
         });
     });
 
     it('never goes below no Can', () => {
-        expect(
-            stepCans(eatingCans(0, 0), { foodId: 'stepped-wet', meal: 'evening', direction: 'down' }, []).wetFoods[1],
-        ).toMatchObject({
-            eveningQuarterCans: 0,
+        expect(stepCans(eatingCans(0), { foodId: 'stepped-wet', direction: 'down' }, []).wetFoods[1]).toMatchObject({
+            dailyQuarterCans: 0,
         });
     });
 
     it('has no upper limit', () => {
-        expect(
-            stepCans(eatingCans(40, 0), { foodId: 'stepped-wet', meal: 'morning', direction: 'up' }, []).wetFoods[1],
-        ).toMatchObject({
-            morningQuarterCans: 41,
+        expect(stepCans(eatingCans(40), { foodId: 'stepped-wet', direction: 'up' }, []).wetFoods[1]).toMatchObject({
+            dailyQuarterCans: 41,
         });
     });
 });
 
 describe('stepCans, for the Pellets', () => {
     const MAINTENANCE = 'Post Weight-loss Maintenance';
-    const MORE = { foodId: 'satiety-support', meal: 'evening', direction: 'up' } as const;
+    const MORE = { foodId: 'satiety-support', direction: 'up' } as const;
     const LESS = { ...MORE, direction: 'down' } as const;
     const MORE_FOR_CAT_A = { ...MORE, foodId: 'digestive-care-loaf' } as const;
 
-    const catB = (eveningQuarterCans: number, ...pellets: Cat['pellets']): Cat =>
+    const catB = (dailyQuarterCans: number, ...pellets: Cat['pellets']): Cat =>
         aCat({
             pellets,
-            wetFoods: [aWetFood({ foodId: 'satiety-support', column: MAINTENANCE, eveningQuarterCans })],
+            wetFoods: [aWetFood({ foodId: 'satiety-support', column: MAINTENANCE, dailyQuarterCans })],
         });
-    const catA = (eveningQuarterCans: number, ...pellets: Cat['pellets']): Cat =>
-        aCat({ pellets, wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', eveningQuarterCans })] });
+    const catA = (dailyQuarterCans: number, ...pellets: Cat['pellets']): Cat =>
+        aCat({ pellets, wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', dailyQuarterCans })] });
     const gramsAfter = (cat: Cat, step: CanStep) =>
         stepCans(cat, step, CATALOG).pellets.map(({ dailyGrams }) => dailyGrams);
 
@@ -128,7 +118,7 @@ describe('stepCans, for the Pellets', () => {
 
         expect(stepCans(cat, MORE, CATALOG)).toMatchObject({
             pellets: [{ dailyGrams: 52 }],
-            wetFoods: [{ eveningQuarterCans: 5 }],
+            wetFoods: [{ dailyQuarterCans: 5 }],
         });
     });
 });

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
+import { aWetFood } from '@/domain/mocks/aWetFood';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { memorySettingsStore } from '@/use-cases/settings/mocks/memorySettingsStore';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
@@ -13,12 +14,12 @@ const CATS = [
         id: 'cat-a',
         name: 'Cat A',
         morningShare: 80,
-        wetFoods: [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans: 1 }],
+        wetFoods: [aWetFood({ foodId: 'wet-food', dailyQuarterCans: 1 })],
     }),
     aCat({ id: 'cat-b', name: 'Cat B' }),
 ];
 
-// Stand-ins for the two screens: home lists the Morning shares and evening Cans, opens a Cat, steps its Cans and
+// Stand-ins for the two screens: home lists the Morning shares and daily Cans, opens a Cat, steps its Cans and
 // adds a Cat; settings shows what the Cat eats, raises its Morning share and removes the Cat.
 const renderScreens = (
     store: SettingsStore = memorySettingsStore(),
@@ -43,11 +44,9 @@ const renderScreens = (
                             <button
                                 key={`${cat.id}-${wetFood.foodId}`}
                                 type="button"
-                                onClick={() =>
-                                    stepCans(cat.id, { foodId: wetFood.foodId, meal: 'evening', direction: 'up' })
-                                }
+                                onClick={() => stepCans(cat.id, { foodId: wetFood.foodId, direction: 'up' })}
                             >
-                                {cat.name} eats {wetFood.eveningQuarterCans} quarter-Cans in the evening
+                                {cat.name} eats {wetFood.dailyQuarterCans} quarter-Cans a day
                             </button>
                         )),
                     )}
@@ -62,7 +61,7 @@ const renderScreens = (
                         {cat.morningShare}% in the morning, {cat.pellets.length + cat.wetFoods.length} foods
                     </p>
                     {cat.wetFoods.map((wetFood) => (
-                        <p key={wetFood.foodId}>{wetFood.eveningQuarterCans} quarter-Cans in the evening</p>
+                        <p key={wetFood.foodId}>{wetFood.dailyQuarterCans} quarter-Cans a day</p>
                     ))}
                     <button type="button" onClick={() => change({ ...cat, morningShare: cat.morningShare + 1 })}>
                         Raise
@@ -91,9 +90,9 @@ describe('Screens', () => {
     it("redraws the home screen with a Cat's Cans stepped", async () => {
         renderScreens();
 
-        await userEvent.click(screen.getByRole('button', { name: 'Cat A eats 1 quarter-Cans in the evening' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Cat A eats 1 quarter-Cans a day' }));
 
-        expect(screen.getByRole('button', { name: 'Cat A eats 2 quarter-Cans in the evening' })).toBeDefined();
+        expect(screen.getByRole('button', { name: 'Cat A eats 2 quarter-Cans a day' })).toBeDefined();
     });
 
     it('opens the settings of the Cat chosen on the home screen', async () => {
@@ -107,13 +106,11 @@ describe('Screens', () => {
 
     it('opens the settings on the Cans stepped on the home screen', async () => {
         renderScreens();
-        await userEvent.click(screen.getByRole('button', { name: 'Cat A eats 1 quarter-Cans in the evening' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Cat A eats 1 quarter-Cans a day' }));
 
         await userEvent.click(screen.getByRole('button', { name: /Edit Cat A/ }));
 
-        expect(screen.getByRole('main', { name: 'Settings of Cat A' }).textContent).toContain(
-            '2 quarter-Cans in the evening',
-        );
+        expect(screen.getByRole('main', { name: 'Settings of Cat A' }).textContent).toContain('2 quarter-Cans a day');
     });
 
     it('comes back home with the Try-out kept and the bar still shown', async () => {

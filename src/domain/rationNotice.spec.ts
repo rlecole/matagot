@@ -5,7 +5,7 @@ import { FoodLeftCatalog } from './foodLeftCatalog';
 import { rationNotice } from './rationNotice';
 
 const WET_FOOD = aFood({ id: 'wet-food', kind: 'wet' });
-const twoQuarterCans = [{ food: WET_FOOD, morningQuarterCans: 1, eveningQuarterCans: 1 }];
+const twoQuarterCans = [{ food: WET_FOOD, dailyQuarterCans: 2, morningQuarterCans: 1, eveningQuarterCans: 1 }];
 
 describe('rationNotice', () => {
     it('names the food when the Ration is refused for it', () => {

@@ -43,7 +43,7 @@ describe('useTryOut, for a new Cat', () => {
         // With nothing served, the plain average of 46 and 92 kcal.
         expect(result.current.settingsFile.cats[0]).toHaveProperty('calorieTarget', 69);
 
-        act(() => result.current.handleStepCans(added.id, { foodId: 'a-wet-food', meal: 'evening', direction: 'up' }));
+        act(() => result.current.handleStepCans(added.id, { foodId: 'a-wet-food', direction: 'up' }));
 
         // The Pellets stay at 0 g: the day is the Wet food alone.
         expect(result.current.settingsFile.cats[0]).toHaveProperty('calorieTarget', 92);

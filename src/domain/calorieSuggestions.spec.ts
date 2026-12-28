@@ -17,7 +17,7 @@ const catA = (fields: Partial<Cat> = {}): Cat =>
         measuredWeightLb: 11,
         activityLevel: 'low',
         pellets: [{ foodId: 'digestive-care', dailyGrams: 30 }],
-        wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', eveningQuarterCans: 2 })],
+        wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', dailyQuarterCans: 2 })],
         ...fields,
     });
 
@@ -27,7 +27,7 @@ const catB = (fields: Partial<Cat> = {}): Cat =>
         measuredWeightLb: 13,
         activityLevel: 'low',
         pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
-        wetFoods: [aWetFood({ foodId: 'satiety-support', column: MAINTENANCE, morningQuarterCans: 4 })],
+        wetFoods: [aWetFood({ foodId: 'satiety-support', column: MAINTENANCE, dailyQuarterCans: 4 })],
         ...fields,
     });
 
@@ -93,7 +93,7 @@ describe('calorieSuggestionsOf', () => {
         const aWetFoodGiving = (id: string, low: number) =>
             aFood({ id, kind: 'wet', guide: { columns: 'activity', rows: [{ lb: 11, grams: { low } }] } });
         const catalog = [aWetFoodGiving('one', 100.4), aWetFoodGiving('other', 101.4)];
-        const oneCanOf = (foodId: string) => aWetFood({ foodId, eveningQuarterCans: 4 });
+        const oneCanOf = (foodId: string) => aWetFood({ foodId, dailyQuarterCans: 4 });
         const cat = catA({ pellets: [], wetFoods: [oneCanOf('one'), oneCanOf('other')] });
 
         expect(calorieSuggestionsOf(cat, catalog).target).toEqual({ status: 'suggested', kcal: 101 });
@@ -114,7 +114,7 @@ describe('calorieSuggestionsOf', () => {
     });
 
     it('gives no suggestion when a food has no Guide calories, and leaves that food out', () => {
-        const unchosen = catB({ wetFoods: [aWetFood({ foodId: 'satiety-support', morningQuarterCans: 4 })] });
+        const unchosen = catB({ wetFoods: [aWetFood({ foodId: 'satiety-support', dailyQuarterCans: 4 })] });
 
         expect(calorieSuggestionsOf(unchosen, CATALOG)).toEqual({
             guideCalories: [{ foodId: 'appetite-control-care', kcal: 215, isEstimate: false }],

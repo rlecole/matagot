@@ -3,7 +3,7 @@ import type { CanStep } from '@/domain/cans';
 import type { GuideCalories } from '@/domain/calorieSuggestions';
 import type { Food } from '@/domain/food';
 import type { WetFoodShown } from '@/domain/wetFoods';
-import { CanSteppers } from '@/ui/common/CanSteppers/CanSteppers';
+import { CanStepper } from '@/ui/common/CanStepper/CanStepper';
 import { AddFood } from '../AddFood/AddFood';
 import { GuideCaloriesLine } from '../GuideCaloriesLine/GuideCaloriesLine';
 import { RemoveFood } from '../RemoveFood/RemoveFood';
@@ -77,9 +77,9 @@ export function WetFoodGroup({
                         </span>
                         <RemoveFood name={wetFood.name} onRemove={() => onRemoveWetFood(wetFood.foodId)} />
                     </div>
-                    <CanSteppers
-                        quarterCans={wetFood}
-                        onStep={(meal, direction) => onStepCans({ foodId: wetFood.foodId, meal, direction })}
+                    <CanStepper
+                        quarterCans={wetFood.dailyQuarterCans}
+                        onStep={(direction) => onStepCans({ foodId: wetFood.foodId, direction })}
                     />
                     <ColumnPicker wetFood={wetFood} onChooseColumn={onChooseColumn} />
                 </div>

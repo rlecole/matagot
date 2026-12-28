@@ -5,12 +5,13 @@ import type { Cat } from '@/domain/cat';
 import { DomainError } from '@/domain/domainError';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
+import { aWetFood } from '@/domain/mocks/aWetFood';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { memorySettingsStore } from '@/use-cases/settings/mocks/memorySettingsStore';
 import { useTryOut } from './useTryOut';
 
-const eatingCans = (id: string, eveningQuarterCans: number, fields: Partial<Cat> = {}): Cat =>
-    aCat({ id, wetFoods: [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans }], ...fields });
+const eatingCans = (id: string, dailyQuarterCans: number, fields: Partial<Cat> = {}): Cat =>
+    aCat({ id, wetFoods: [aWetFood({ foodId: 'wet-food', dailyQuarterCans })], ...fields });
 const SAVED = aSettingsFile({ cats: [eatingCans('cat-a', 2), eatingCans('cat-b', 2)] });
 
 const CATALOG = [
@@ -25,7 +26,7 @@ const CATALOG = [
     }),
 ];
 
-const EVENING_UP: CanStep = { foodId: 'wet-food', meal: 'evening', direction: 'up' };
+const ONE_MORE: CanStep = { foodId: 'wet-food', direction: 'up' };
 
 const signedIn = () => Promise.resolve();
 
@@ -39,7 +40,7 @@ describe('useTryOut', () => {
     it("shows a step of one Cat's Cans at once, on that Cat only", () => {
         const { result } = renderTryOut();
 
-        act(() => result.current.handleStepCans('cat-b', EVENING_UP));
+        act(() => result.current.handleStepCans('cat-b', ONE_MORE));
 
         expect(result.current.settingsFile).toEqual(
             aSettingsFile({ cats: [eatingCans('cat-a', 2), eatingCans('cat-b', 3)] }),
@@ -121,16 +122,16 @@ describe('useTryOut', () => {
         const { result } = renderTryOut();
         expect(result.current.isTryOut).toBe(false);
 
-        act(() => result.current.handleStepCans('cat-a', EVENING_UP));
+        act(() => result.current.handleStepCans('cat-a', ONE_MORE));
         expect(result.current.isTryOut).toBe(true);
 
-        act(() => result.current.handleStepCans('cat-a', { ...EVENING_UP, direction: 'down' }));
+        act(() => result.current.handleStepCans('cat-a', { ...ONE_MORE, direction: 'down' }));
         expect(result.current.isTryOut).toBe(false);
     });
 
     it('brings back the saved Settings on Cancel', () => {
         const { result } = renderTryOut();
-        act(() => result.current.handleStepCans('cat-a', EVENING_UP));
+        act(() => result.current.handleStepCans('cat-a', ONE_MORE));
 
         act(() => result.current.handleCancel());
 
@@ -141,7 +142,7 @@ describe('useTryOut', () => {
     it('stores the try-out on Save, then holds no try-out', async () => {
         const store = memorySettingsStore();
         const { result } = renderTryOut(store);
-        act(() => result.current.handleStepCans('cat-a', EVENING_UP));
+        act(() => result.current.handleStepCans('cat-a', ONE_MORE));
 
         act(() => result.current.handleSave());
 
@@ -186,7 +187,7 @@ describe('useTryOut', () => {
         const store = memorySettingsStore();
         const { result } = renderTryOut(store);
         for (const catId of ['cat-a', 'cat-b']) {
-            act(() => result.current.handleStepCans(catId, EVENING_UP));
+            act(() => result.current.handleStepCans(catId, ONE_MORE));
             act(() => result.current.handleSave());
             await waitFor(() => expect(result.current.isTryOut).toBe(false));
         }
@@ -199,7 +200,7 @@ describe('useTryOut', () => {
     it("keeps the try-out on screen when the Save fails, with the store's problem", async () => {
         const store = memorySettingsStore({ failure: 'upstream', failingCall: 'save' });
         const { result } = renderTryOut(store);
-        act(() => result.current.handleStepCans('cat-a', EVENING_UP));
+        act(() => result.current.handleStepCans('cat-a', ONE_MORE));
 
         act(() => result.current.handleSave());
         await settle();
@@ -211,7 +212,7 @@ describe('useTryOut', () => {
 
     it("drops the failed Save's problem with the try-out on Cancel", async () => {
         const { result } = renderTryOut(memorySettingsStore({ failure: 'upstream', failingCall: 'save' }));
-        act(() => result.current.handleStepCans('cat-a', EVENING_UP));
+        act(() => result.current.handleStepCans('cat-a', ONE_MORE));
         act(() => result.current.handleSave());
         await settle();
 
@@ -224,7 +225,7 @@ describe('useTryOut', () => {
         const store = memorySettingsStore({ failure: 'unauthenticated', failingCall: 'save', failures: 1 });
         const signInAgain = vi.fn(signedIn);
         const { result } = renderTryOut(store, undefined, signInAgain);
-        act(() => result.current.handleStepCans('cat-a', EVENING_UP));
+        act(() => result.current.handleStepCans('cat-a', ONE_MORE));
         act(() => result.current.handleSave());
         await settle();
 
@@ -243,7 +244,7 @@ describe('useTryOut', () => {
         const { result } = renderTryOut(store, undefined, () =>
             Promise.reject(new DomainError('upstream', 'The window was closed.')),
         );
-        act(() => result.current.handleStepCans('cat-a', EVENING_UP));
+        act(() => result.current.handleStepCans('cat-a', ONE_MORE));
 
         act(() => result.current.handleSignInAndSave());
         await settle();
@@ -268,14 +269,14 @@ describe('useTryOut', () => {
         const latest = aSettingsFile({ cats: [eatingCans('cat-a', 4)] });
         await store.save(latest, opened);
         const { result } = renderTryOut(store, opened);
-        act(() => result.current.handleStepCans('cat-a', EVENING_UP));
+        act(() => result.current.handleStepCans('cat-a', ONE_MORE));
 
         act(() => result.current.handleSave());
         await waitFor(() => expect(result.current.isChangedElsewhere).toBe(true));
 
         expect(result.current.settingsFile).toEqual(latest);
         expect(result.current.isTryOut).toBe(false);
-        act(() => result.current.handleStepCans('cat-a', EVENING_UP));
+        act(() => result.current.handleStepCans('cat-a', ONE_MORE));
         act(() => result.current.handleSave());
         await waitFor(() => expect(result.current.isTryOut).toBe(false));
         expect(result.current.isChangedElsewhere).toBe(false);
@@ -287,7 +288,7 @@ describe('useTryOut', () => {
     it('starts from no Cat, with no file to save over, when the Settings file was deleted elsewhere', async () => {
         const store = memorySettingsStore();
         const { result } = renderTryOut(store, 'revision-opened');
-        act(() => result.current.handleStepCans('cat-a', EVENING_UP));
+        act(() => result.current.handleStepCans('cat-a', ONE_MORE));
 
         act(() => result.current.handleSave());
         await waitFor(() => expect(result.current.isChangedElsewhere).toBe(true));
@@ -306,7 +307,7 @@ describe('useTryOut', () => {
         const opened = await store.load();
         store.addFile({ modifiedAt: new Date('2026-12-20'), content: 'unreadable' });
         const { result } = renderTryOut(store, opened.kind === 'found' ? opened.revision : undefined);
-        act(() => result.current.handleStepCans('cat-a', EVENING_UP));
+        act(() => result.current.handleStepCans('cat-a', ONE_MORE));
         expect(result.current.isUnreadable).toBe(false);
 
         act(() => result.current.handleSave());
@@ -318,10 +319,10 @@ describe('useTryOut', () => {
 
     it('brings back the newly saved Settings on Cancel after a Save', async () => {
         const { result } = renderTryOut();
-        act(() => result.current.handleStepCans('cat-a', EVENING_UP));
+        act(() => result.current.handleStepCans('cat-a', ONE_MORE));
         act(() => result.current.handleSave());
         await waitFor(() => expect(result.current.isTryOut).toBe(false));
-        act(() => result.current.handleStepCans('cat-a', EVENING_UP));
+        act(() => result.current.handleStepCans('cat-a', ONE_MORE));
 
         act(() => result.current.handleCancel());
 
@@ -333,11 +334,11 @@ describe('useTryOut', () => {
     it('keeps a step made while a Save is under way as a try-out once the Save is done', async () => {
         const store = memorySettingsStore();
         const { result } = renderTryOut(store);
-        act(() => result.current.handleStepCans('cat-a', EVENING_UP));
+        act(() => result.current.handleStepCans('cat-a', ONE_MORE));
 
         act(() => {
             result.current.handleSave();
-            result.current.handleStepCans('cat-b', EVENING_UP);
+            result.current.handleStepCans('cat-b', ONE_MORE);
         });
         await waitFor(async () => expect(await store.load()).toHaveProperty('kind', 'found'));
         // The store holds the Save; a macrotask lets the hook take its result in.
@@ -356,7 +357,7 @@ describe('useTryOut', () => {
         { case: 'fails', store: () => memorySettingsStore({ failure: 'upstream', failingCall: 'save' }) },
     ])('is saving from Save until the Save $case', async ({ store }) => {
         const { result } = renderTryOut(store());
-        act(() => result.current.handleStepCans('cat-a', EVENING_UP));
+        act(() => result.current.handleStepCans('cat-a', ONE_MORE));
         expect(result.current.isSaving).toBe(false);
 
         act(() => result.current.handleSave());

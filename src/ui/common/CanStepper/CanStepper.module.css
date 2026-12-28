@@ -1,20 +1,9 @@
-.meals {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 8px;
-  margin-top: 8px;
-}
-
 .stepper {
   display: flex;
   align-items: center;
   gap: 4px;
-  min-width: 0;
-}
-
-.icon {
-  width: 18px;
-  color: var(--dim);
+  max-width: 220px;
+  margin-top: 8px;
 }
 
 .round {
@@ -33,4 +22,8 @@
   min-width: 24px;
   font-variant-numeric: tabular-nums;
   text-align: center;
+}
+
+.unit {
+  color: var(--dim);
 }

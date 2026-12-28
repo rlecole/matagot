@@ -11,8 +11,7 @@ import { WetFoodGroup } from './WetFoodGroup';
 const BY_ACTIVITY = aWetFoodShown({
     foodId: 'by-activity',
     name: 'By Activity',
-    morningQuarterCans: 1,
-    eveningQuarterCans: 6,
+    dailyQuarterCans: 6,
 });
 const COLUMNS = ['Weight Loss', 'Post Weight-loss Maintenance'];
 const NAMED_COLUMNS = aWetFoodShown({ foodId: 'named-columns', name: 'Named Columns', columns: COLUMNS });
@@ -38,20 +37,19 @@ describe('WetFoodGroup', () => {
         expect(on.onRemoveWetFood.mock.calls).toEqual([['named-columns']]);
     });
 
-    it('gives each Wet food a morning and an evening Can stepper, passing on a step of its own food', async () => {
+    it('gives each Wet food one daily Can stepper, passing on a step of its own food', async () => {
         const on = handlers();
         renderGroup([BY_ACTIVITY, NAMED_COLUMNS], on);
 
         const food = screen.getByRole('group', { name: 'By Activity' });
-        expect(within(food).getByRole('group', { name: 'Morning' }).textContent).toContain('¼');
-        expect(within(food).getByRole('group', { name: 'Evening' }).textContent).toContain('1½');
-        await userEvent.click(within(food).getByRole('button', { name: 'More in the morning' }));
+        expect(food.textContent).toContain('1½');
+        await userEvent.click(within(food).getByRole('button', { name: 'More a day' }));
         const other = screen.getByRole('group', { name: 'Named Columns' });
-        await userEvent.click(within(other).getByRole('button', { name: 'Less in the evening' }));
+        await userEvent.click(within(other).getByRole('button', { name: 'Less a day' }));
 
         expect(on.onStepCans.mock.calls).toEqual([
-            [{ foodId: 'by-activity', meal: 'morning', direction: 'up' }],
-            [{ foodId: 'named-columns', meal: 'evening', direction: 'down' }],
+            [{ foodId: 'by-activity', direction: 'up' }],
+            [{ foodId: 'named-columns', direction: 'down' }],
         ]);
     });
 

@@ -54,7 +54,7 @@ describe('changeCatInTryOut, for the Calorie target', () => {
             measuredWeightLb: 13,
             pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
             wetFoods: [
-                aWetFood({ foodId: 'satiety-support', column: 'Post Weight-loss Maintenance', morningQuarterCans: 4 }),
+                aWetFood({ foodId: 'satiety-support', column: 'Post Weight-loss Maintenance', dailyQuarterCans: 4 }),
             ],
             ...fields,
         });
@@ -79,19 +79,19 @@ describe('changeCatInTryOut, for the Calorie target', () => {
     it("moves a new Cat's Calorie target with the suggestion when its Cans are stepped", () => {
         // With no Pellets served, one quarter-Can makes the day Satiety Support alone: its Guide calories, 177 kcal.
         const nothingServed = { ...unserved, pellets: [{ foodId: 'appetite-control-care', dailyGrams: 0 }] };
-        const step = { foodId: 'satiety-support', meal: 'morning', direction: 'up' } as const;
+        const step = { foodId: 'satiety-support', direction: 'up' } as const;
 
         expect(
             stepCansInTryOut(aSettingsFile({ cats: [nothingServed] }), aSettingsFile(), 'cat-b', step, SHIPPED).cats,
-        ).toMatchObject([{ calorieTarget: 177, wetFoods: [{ morningQuarterCans: 1 }] }]);
+        ).toMatchObject([{ calorieTarget: 177, wetFoods: [{ dailyQuarterCans: 1 }] }]);
     });
 
     it('steps the Cans of a saved Cat, its Pellets keeping the day: Cat B goes from 52 g to 48 g', () => {
         const saved = aSettingsFile({ cats: [catB({ calorieTarget: 222 })] });
-        const step = { foodId: 'satiety-support', meal: 'evening', direction: 'up' } as const;
+        const step = { foodId: 'satiety-support', direction: 'up' } as const;
 
         expect(stepCansInTryOut(saved, saved, 'cat-b', step, SHIPPED).cats).toMatchObject([
-            { calorieTarget: 222, pellets: [{ dailyGrams: 48 }], wetFoods: [{ eveningQuarterCans: 1 }] },
+            { calorieTarget: 222, pellets: [{ dailyGrams: 48 }], wetFoods: [{ dailyQuarterCans: 5 }] },
         ]);
     });
 

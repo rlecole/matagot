@@ -13,6 +13,7 @@ const pelletsOf = (calorieFigure: number, dailyGrams: number) => ({
 
 const wetFoodOf = (calorieFigure: number, canGrams: number, morningQuarterCans: number, eveningQuarterCans = 0) => ({
     food: aFood({ kind: 'wet', calorieFigure, canGrams }),
+    dailyQuarterCans: morningQuarterCans + eveningQuarterCans,
     morningQuarterCans,
     eveningQuarterCans,
 });

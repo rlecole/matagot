@@ -1,5 +1,6 @@
 import { QUARTERS_PER_CAN } from './canAmount';
 import type { Cat } from './cat';
+import type { CatWithMealCans } from './catWithMealCans';
 import { DomainError } from './domainError';
 import type { Food } from './food';
 import { foodOf, type FoodCatalog } from './foodCatalog';
@@ -18,7 +19,7 @@ export interface FormerCat {
     readonly morningShare: number;
     readonly calorieTarget?: number;
     readonly pellets: readonly { readonly foodId: string; readonly share: number }[];
-    readonly wetFoods: Cat['wetFoods'];
+    readonly wetFoods: CatWithMealCans['wetFoods'];
 }
 
 // The grams per day the food's guide gives at the Cat's Reference weight, in the column of its Activity level or the

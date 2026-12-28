@@ -247,7 +247,7 @@ describe('SettingsView', () => {
         renderView(settings);
 
         await userEvent.click(screen.getByRole('button', { name: 'Remove Wet 1' }));
-        await userEvent.click(screen.getByRole('button', { name: 'More in the evening' }));
+        await userEvent.click(screen.getByRole('button', { name: 'More a day' }));
         await userEvent.selectOptions(
             screen.getByRole('combobox', { name: 'Guide column' }),
             'Post Weight-loss Maintenance',
@@ -255,7 +255,7 @@ describe('SettingsView', () => {
         await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Add wet food' }), 'Other Wet');
 
         expect(settings.handleRemoveWetFood).toHaveBeenCalledWith('wet-1');
-        expect(settings.handleStepCans).toHaveBeenCalledWith({ foodId: 'wet-1', meal: 'evening', direction: 'up' });
+        expect(settings.handleStepCans).toHaveBeenCalledWith({ foodId: 'wet-1', direction: 'up' });
         expect(settings.handleChooseColumn).toHaveBeenCalledWith('wet-1', 'Post Weight-loss Maintenance');
         expect(settings.handleAddWetFood).toHaveBeenCalledWith('other-wet');
     });

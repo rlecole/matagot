@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DomainError } from './domainError';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
+import { aWetFood } from './mocks/aWetFood';
 import { readRation } from './readRation';
 
 const PELLETS = aFood({ id: 'pellets', name: 'Some Pellets' });
@@ -14,7 +15,7 @@ describe('readRation', () => {
     });
 
     it('gives the problem, naming a food missing from the Food catalog by its identifier', () => {
-        const cat = aCat({ wetFoods: [{ foodId: 'gone', morningQuarterCans: 0, eveningQuarterCans: 1 }] });
+        const cat = aCat({ wetFoods: [aWetFood({ foodId: 'gone', dailyQuarterCans: 1 })] });
 
         const problem = readRation(cat, [PELLETS]);
 
@@ -23,7 +24,7 @@ describe('readRation', () => {
     });
 
     it('names a food listed under the wrong kind by its name', () => {
-        const cat = aCat({ wetFoods: [{ foodId: 'pellets', morningQuarterCans: 0, eveningQuarterCans: 1 }] });
+        const cat = aCat({ wetFoods: [aWetFood({ foodId: 'pellets', dailyQuarterCans: 1 })] });
 
         expect(readRation(cat, [PELLETS])).toHaveProperty('foodName', 'Some Pellets');
     });

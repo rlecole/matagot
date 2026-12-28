@@ -5,6 +5,7 @@ import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
+import { aWetFood } from './mocks/aWetFood';
 import { expectRefusalNaming } from './mocks/expectRefusalNaming';
 
 const ELEVEN_AND_THIRTEEN = aFood({
@@ -46,7 +47,7 @@ describe('a Cat with a food that is not in the Food catalog', () => {
 
     it('is refused, naming the food, when Pellets are listed as a Wet food', () => {
         const pellets = aFood({ id: 'pellets', name: 'Pellets food' });
-        const cat = aCat({ wetFoods: [{ foodId: 'pellets', morningQuarterCans: 0, eveningQuarterCans: 0 }] });
+        const cat = aCat({ wetFoods: [aWetFood({ foodId: 'pellets' })] });
         expectRefusalNaming(/Pellets food/, () => activityLevelsOffered(cat, [pellets]));
     });
 });
@@ -54,9 +55,7 @@ describe('a Cat with a food that is not in the Food catalog', () => {
 describe('activityLevelsOffered', () => {
     it('offers every Activity level to a Cat with no food organised by activity', () => {
         const cat = aCat({
-            wetFoods: [
-                { foodId: 'seven-to-thirteen', column: 'Weight Loss', morningQuarterCans: 0, eveningQuarterCans: 0 },
-            ],
+            wetFoods: [aWetFood({ foodId: 'seven-to-thirteen', column: 'Weight Loss' })],
         });
         expect(activityLevelsOffered(cat, CATALOG)).toEqual(['low', 'normal', 'high']);
     });
@@ -82,7 +81,7 @@ describe('activityLevelsOffered', () => {
                 { foodId: 'high-at-thirteen-only', dailyGrams: 50 },
                 { foodId: 'no-guide', dailyGrams: 10 },
             ],
-            wetFoods: [{ foodId: 'every-level', morningQuarterCans: 0, eveningQuarterCans: 0 }],
+            wetFoods: [aWetFood({ foodId: 'every-level' })],
         });
         const catalog = [highAtThirteenOnly, everyLevel, aFood({ id: 'no-guide', guide: undefined })];
 
@@ -103,7 +102,7 @@ describe('foodsOfferedToAdd', () => {
     const cat = aCat({
         activityLevel: 'high',
         pellets: [{ foodId: 'pellets-eaten', dailyGrams: 50 }],
-        wetFoods: [{ foodId: 'wet-eaten', morningQuarterCans: 0, eveningQuarterCans: 0 }],
+        wetFoods: [aWetFood({ foodId: 'wet-eaten' })],
     });
     const idsOffered = (kind: Food['kind']): readonly string[] =>
         foodsOfferedToAdd(cat, catalog, kind).map(({ id }) => id);
