@@ -13,7 +13,7 @@ export interface GuideCalories {
     readonly isEstimate: boolean;
 }
 
-export type SuggestedCalorieTarget =
+type SuggestedCalorieTarget =
     | { readonly status: 'suggested'; readonly kcal: number }
     // No Measured weight is recorded.
     | { readonly status: 'unweighed' }
