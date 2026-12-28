@@ -47,8 +47,8 @@ stays the same when the food changes.
 
 Removing a food, or a weight row, that a Cat still eats makes that Cat's card show an error and no Ration until its
 Settings are changed. Several tests use the shipped foods and their figures (`src/domain/foodCatalog.spec.ts`,
-`src/domain/ration.spec.ts`, `src/domain/suggestedPortionSize.spec.ts`, `src/ui/home/CatCard/CatCard.spec.tsx`):
-removing or changing a food they use means updating them too.
+`src/domain/cans.spec.ts`, `src/domain/calorieSuggestions.spec.ts`, `src/ui/home/CatCard/CatCard.spec.tsx`, among
+others): removing or changing a food they use means updating them too.
 
 ## Keep the page signed in
 
