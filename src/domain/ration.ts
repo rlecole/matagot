@@ -2,7 +2,7 @@ import { QUARTERS_PER_CAN } from './canAmount';
 import type { Cat } from './cat';
 import { DomainError } from './domainError';
 import type { Food } from './food';
-import { foodIn, foodNameIn, type FoodCatalog } from './foodCatalog';
+import { foodNameIn, foodOf, type FoodCatalog } from './foodCatalog';
 import { NoProgram } from './noProgram';
 import { columnOf, programOf } from './program';
 
@@ -35,23 +35,6 @@ export interface ServedRation {
 }
 
 export type Ration = { readonly kind: 'no-food' } | ServedRation;
-
-const KIND_NAMES = { pellets: 'Pellets', wet: 'a Wet food' } as const;
-
-const isOfKind = <Kind extends Food['kind']>(food: Food, kind: Kind): food is Extract<Food, { kind: Kind }> =>
-    food.kind === kind;
-
-const foodOf = <Kind extends Food['kind']>(
-    catalog: FoodCatalog,
-    foodId: string,
-    kind: Kind,
-): Extract<Food, { kind: Kind }> => {
-    const food = foodIn(catalog, foodId);
-    if (!isOfKind(food, kind)) {
-        throw new DomainError('invalid', `${food.name} is not ${KIND_NAMES[kind]} in the Food catalog.`);
-    }
-    return food;
-};
 
 const withProgram = <Result>(catalog: FoodCatalog, foodId: string, compute: () => Result): Result => {
     try {

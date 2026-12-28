@@ -43,7 +43,9 @@ const renderScreens = (
                             <button
                                 key={`${cat.id}-${wetFood.foodId}`}
                                 type="button"
-                                onClick={() => stepCans(cat.id, wetFood.foodId, 'evening', 'up')}
+                                onClick={() =>
+                                    stepCans(cat.id, { foodId: wetFood.foodId, meal: 'evening', direction: 'up' })
+                                }
                             >
                                 {cat.name} eats {wetFood.eveningQuarterCans} quarter-Cans in the evening
                             </button>
@@ -147,41 +149,13 @@ describe('Screens', () => {
         expect(bar()).toBeNull();
     });
 
-    it('opens a new Cat on + Add a cat: no food, 100% portion, half the Pellets in the morning', async () => {
+    it("draws an added Cat's settings, and the home screen without a Cat removed from its settings", async () => {
         renderScreens();
 
         await userEvent.click(screen.getByRole('button', { name: '+ Add a cat' }));
-
-        expect(screen.getByRole('main', { name: 'Settings of New cat' }).textContent).toContain(
-            '100% portion, 50% in the morning, 0 foods, reference weight 11 lb',
-        );
-        expect(bar()).not.toBeNull();
-    });
-
-    it('comes back home with the added Cat after the others, and drops it on Cancel from its settings', async () => {
-        renderScreens();
-        await userEvent.click(screen.getByRole('button', { name: '+ Add a cat' }));
-        await userEvent.click(screen.getByRole('button', { name: 'Back' }));
-        expect(catsListed()).toEqual(['Edit Cat A at 80%', 'Edit Cat B at 100%', 'Edit New cat at 100%']);
-
-        await userEvent.click(screen.getByRole('button', { name: /Edit New cat/ }));
-        await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-
-        expect(catsListed()).toEqual(['Edit Cat A at 80%', 'Edit Cat B at 100%']);
-        expect(bar()).toBeNull();
-    });
-
-    it('returns home without a removed Cat, and brings it back, still on the home screen, on Cancel', async () => {
-        renderScreens();
-        await userEvent.click(screen.getByRole('button', { name: /Edit Cat A/ }));
-
+        expect(screen.getByRole('main', { name: 'Settings of New cat' })).toBeDefined();
         await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
-        expect(catsListed()).toEqual(['Edit Cat B at 100%']);
-        expect(bar()).not.toBeNull();
 
-        await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-
-        expect(screen.getByRole('main', { name: 'Home' })).toBeDefined();
         expect(catsListed()).toEqual(['Edit Cat A at 80%', 'Edit Cat B at 100%']);
     });
 

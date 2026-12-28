@@ -3,6 +3,7 @@ import type { Food } from '@/domain/food';
 import { MORNING_SHARE_STEP, type MorningShareEnds } from '@/domain/morningShare';
 import type { PelletsShown } from '@/domain/shares';
 import type { StepDirection } from '@/domain/stepDirection';
+import { WHOLE_PERCENT } from '@/domain/wholePercent';
 import { MEALS } from '@/ui/common/meals';
 import { AddFood } from '../AddFood/AddFood';
 import { RemoveFood } from '../RemoveFood/RemoveFood';
@@ -73,7 +74,7 @@ export function PelletsGroup({
                         aria-label="Morning share"
                         aria-describedby={endsId}
                         min={0}
-                        max={100}
+                        max={WHOLE_PERCENT}
                         step={MORNING_SHARE_STEP}
                         value={morningShare}
                         onChange={(event) => onSetMorningShare(event.target.value)}

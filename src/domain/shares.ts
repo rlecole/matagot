@@ -2,13 +2,13 @@ import type { Cat } from './cat';
 import { foodsOfferedToAdd } from './choicesOffered';
 import { foodNameIn, type FoodCatalog } from './foodCatalog';
 import type { StepDirection } from './stepDirection';
+import { WHOLE_PERCENT } from './wholePercent';
 
 type Pellets = Cat['pellets'];
 
-const WHOLE = 100;
 const STEP = 5;
 
-const totalOf = (pellets: Pellets): number => pellets.reduce((sum, { share }) => sum + share, 0);
+export const totalOf = (pellets: Pellets): number => pellets.reduce((sum, { share }) => sum + share, 0);
 
 // The last pellet food takes whatever the others leave, so the Shares always add up to 100%.
 const lastTakesTheRest = (pellets: Pellets): Pellets => {
@@ -17,12 +17,12 @@ const lastTakesTheRest = (pellets: Pellets): Pellets => {
     if (last === undefined) {
         return pellets;
     }
-    return [...others, { ...last, share: WHOLE - totalOf(others) }];
+    return [...others, { ...last, share: WHOLE_PERCENT - totalOf(others) }];
 };
 
 export const addPellets = (cat: Cat, foodId: string): Cat => {
     const [first, ...others] = cat.pellets;
-    const kept = first !== undefined && others.length === 0 ? [{ ...first, share: WHOLE / 2 }] : cat.pellets;
+    const kept = first !== undefined && others.length === 0 ? [{ ...first, share: WHOLE_PERCENT / 2 }] : cat.pellets;
     return { ...cat, pellets: lastTakesTheRest([...kept, { foodId, share: 0 }]) };
 };
 
@@ -38,7 +38,7 @@ export const removePellets = (cat: Cat, foodId: string): Cat => ({
 // Only the foods before the last have a stepper; a step the last food cannot give up stops at what it has.
 export const stepShare = (cat: Cat, foodId: string, direction: StepDirection): Cat => {
     const beforeLast = cat.pellets.slice(0, -1);
-    const room = WHOLE - totalOf(beforeLast.filter((pellets) => pellets.foodId !== foodId));
+    const room = WHOLE_PERCENT - totalOf(beforeLast.filter((pellets) => pellets.foodId !== foodId));
     const onGrid = (share: number): number =>
         direction === 'up' ? (Math.floor(share / STEP) + 1) * STEP : (Math.ceil(share / STEP) - 1) * STEP;
     const stepped = cat.pellets.map((pellets) =>

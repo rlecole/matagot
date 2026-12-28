@@ -61,13 +61,14 @@ describe('useSettingsScreen', () => {
         expect(activityLevels).toEqual(['normal']);
     });
 
-    it('offers only the values the Cat has when one of its foods left the Food catalog', () => {
-        const { referenceWeights, activityLevels } = settingsOf(
+    it('offers only the values the Cat has, and no food to add, when one of its foods left the Food catalog', () => {
+        const { referenceWeights, activityLevels, pelletsToAdd, wetFoodsToAdd } = settingsOf(
             aCat({ referenceWeightLb: 11, activityLevel: 'low', pellets: [{ foodId: 'gone', share: 100 }] }),
         );
 
         expect(referenceWeights).toEqual([11]);
         expect(activityLevels).toEqual(['low']);
+        expect([...pelletsToAdd, ...wetFoodsToAdd]).toEqual([]);
     });
 
     it('opens at the top of the page when a Cat opens, not when the open Cat changes', () => {
@@ -282,7 +283,7 @@ describe('useSettingsScreen', () => {
         const cat = aCat({ wetFoods: [WET, NAMED_WET] });
         const onChange = vi.fn();
 
-        settingsOf(cat, onChange).handleStepCans('named-wet', 'morning', 'up');
+        settingsOf(cat, onChange).handleStepCans({ foodId: 'named-wet', meal: 'morning', direction: 'up' });
 
         expect(onChange.mock.calls).toEqual([[{ ...cat, wetFoods: [WET, { ...NAMED_WET, morningQuarterCans: 1 }] }]]);
     });

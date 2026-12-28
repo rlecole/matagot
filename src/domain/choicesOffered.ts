@@ -1,6 +1,6 @@
 import type { Cat } from './cat';
 import { ACTIVITY_LEVELS, type Food } from './food';
-import { foodIn, type FoodCatalog } from './foodCatalog';
+import { foodOf, type FoodCatalog } from './foodCatalog';
 import { columnOf, hasProgram } from './program';
 
 interface FoodEaten {
@@ -9,10 +9,10 @@ interface FoodEaten {
 }
 
 const foodsEaten = (cat: Cat, catalog: FoodCatalog): readonly FoodEaten[] =>
-    [...cat.pellets, ...cat.wetFoods].map((eaten) => {
-        const food = foodIn(catalog, eaten.foodId);
-        return { food, column: columnOf(cat, food, 'column' in eaten ? eaten.column : undefined) };
-    });
+    [
+        ...cat.pellets.map(({ foodId }) => ({ food: foodOf(catalog, foodId, 'pellets'), column: undefined })),
+        ...cat.wetFoods.map(({ foodId, column }) => ({ food: foodOf(catalog, foodId, 'wet'), column })),
+    ].map(({ food, column }) => ({ food, column: columnOf(cat, food, column) }));
 
 export const referenceWeightsOffered = (cat: Cat, catalog: FoodCatalog): readonly number[] => {
     const weights = new Set(catalog.flatMap(({ guide }) => guide.rows.map(({ lb }) => lb)));
@@ -37,6 +37,6 @@ const hasProgramFor = (cat: Cat, food: Food): boolean => {
 };
 
 export const foodsOfferedToAdd = (cat: Cat, catalog: FoodCatalog, kind: Food['kind']): readonly Food[] => {
-    const eatenIds = new Set([...cat.pellets, ...cat.wetFoods].map(({ foodId }) => foodId));
+    const eatenIds = new Set(foodsEaten(cat, catalog).map(({ food }) => food.id));
     return catalog.filter((food) => food.kind === kind && !eatenIds.has(food.id) && hasProgramFor(cat, food));
 };

@@ -6,16 +6,12 @@ import type { SettingsStore } from '../settingsStore';
 // A file another program wrote: text that is not JSON, or JSON that is not Settings.
 type UnreadableContent = 'unreadable' | 'not Settings';
 
-interface HeldFile {
-    modifiedAt: Date;
-    content: SettingsFile | UnreadableContent;
-    revision: string;
-}
-
 interface StoredFile {
     readonly modifiedAt: Date;
     readonly content: SettingsFile | UnreadableContent;
 }
+
+type HeldFile = StoredFile & { readonly revision: string };
 
 // What any store under the contract suite can be set up with: the page starts with no file and nothing failing.
 export interface StoreSetup {
@@ -94,12 +90,11 @@ export const memorySettingsStore = ({
             const revision = nextRevision();
             // Stands in for the time of the save without a clock: later than every file held.
             const modifiedAt = new Date(Math.max(0, ...held.map((other) => other.modifiedAt.getTime())) + 1);
+            const saved = { modifiedAt, content: settingsFile, revision };
             if (file === undefined) {
-                held.push({ modifiedAt, content: settingsFile, revision });
+                held.push(saved);
             } else {
-                file.content = settingsFile;
-                file.revision = revision;
-                file.modifiedAt = modifiedAt;
+                held[held.indexOf(file)] = saved;
             }
             return revision;
         },

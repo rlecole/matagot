@@ -3,10 +3,14 @@ import { DomainError } from './domainError';
 import { ACTIVITY_LEVELS } from './food';
 import { isRecord } from './isRecord';
 import { isMeasuredWeight } from './measuredWeight';
+import { totalOf } from './shares';
+import { WHOLE_PERCENT } from './wholePercent';
+
+// The version of the file's format, raised when its shape changes.
+const FILE_FORMAT = 1;
 
 export interface SettingsFile {
-    // The version of the file's format, raised when its shape changes.
-    readonly formatVersion: 1;
+    readonly formatVersion: typeof FILE_FORMAT;
     // In the order the Cats are shown.
     readonly cats: readonly Cat[];
 }
@@ -34,7 +38,7 @@ export type StoredSettings = { readonly kind: 'none' } | FoundSettings;
 export const savedSettingsOf = (stored: StoredSettings): SavedSettings =>
     stored.kind === 'found'
         ? { settingsFile: stored.settingsFile, revision: stored.revision }
-        : { settingsFile: { formatVersion: 1, cats: [] }, revision: undefined };
+        : { settingsFile: { formatVersion: FILE_FORMAT, cats: [] }, revision: undefined };
 
 export const changeCat = (settingsFile: SettingsFile, catId: string, change: (cat: Cat) => Cat): SettingsFile => ({
     ...settingsFile,
@@ -51,9 +55,9 @@ export const removeCat = (settingsFile: SettingsFile, catId: string): SettingsFi
     cats: settingsFile.cats.filter(({ id }) => id !== catId),
 });
 
-// A Cat's identifier never changes once given, so a new Cat takes one no Cat of the file has.
-export const unusedCatId = (settingsFile: SettingsFile): string => {
-    const ids = new Set(settingsFile.cats.map(({ id }) => id));
+// A Cat's identifier never changes once given, so a new Cat takes one no Cat of the files has.
+export const unusedCatId = (...settingsFiles: readonly SettingsFile[]): string => {
+    const ids = new Set(settingsFiles.flatMap(({ cats }) => cats.map(({ id }) => id)));
     let number = 1;
     while (ids.has(`cat-${number}`)) {
         number += 1;
@@ -135,9 +139,9 @@ const parsePellets = (value: unknown, cat: string): Cat['pellets'] => {
             share: wholeOf(food.share, `a Share of ${cat}`, 0),
         };
     });
-    const total = pellets.reduce((sum, { share }) => sum + share, 0);
-    if (pellets.length > 0 && total !== 100) {
-        throw invalid(`the Shares of ${cat} add up to ${total}%, not 100%.`);
+    const total = totalOf(pellets);
+    if (pellets.length > 0 && total !== WHOLE_PERCENT) {
+        throw invalid(`the Shares of ${cat} add up to ${total}%, not ${WHOLE_PERCENT}%.`);
     }
     return pellets;
 };
@@ -176,8 +180,8 @@ const parseCat = (raw: unknown): Cat => {
 // The file comes from the Owner's Drive, where anything may have changed it: it is checked whole.
 export const parseSettingsFile = (raw: unknown): SettingsFile => {
     const fields = fieldsOf(raw, 'the file');
-    if (fields.formatVersion !== 1) {
-        throw invalid('the format version is not 1.');
+    if (fields.formatVersion !== FILE_FORMAT) {
+        throw invalid(`the format version is not ${FILE_FORMAT}.`);
     }
     const cats = listOf(fields.cats, 'the Cats').map(parseCat);
     const ids = cats.map(({ id }) => id);
@@ -185,5 +189,5 @@ export const parseSettingsFile = (raw: unknown): SettingsFile => {
     if (repeated !== undefined) {
         throw invalid(`${repeated} is the identifier of two Cats.`);
     }
-    return { formatVersion: 1, cats };
+    return { formatVersion: FILE_FORMAT, cats };
 };

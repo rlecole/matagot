@@ -50,11 +50,24 @@ describe('referenceWeightsOffered', () => {
     });
 });
 
-describe('a Cat whose food left the Food catalog', () => {
-    it('is refused, naming the food, when its Reference weights or Activity levels are offered', () => {
+describe('a Cat with a food that has no Program for it', () => {
+    it('is refused, naming the food, when the food left the Food catalog', () => {
         const cat = aCat({ pellets: [{ foodId: 'gone-food', share: 100 }] });
         expectRefusalNaming(/gone-food/, () => referenceWeightsOffered(cat, CATALOG));
         expectRefusalNaming(/gone-food/, () => activityLevelsOffered(cat, CATALOG));
+        expectRefusalNaming(/gone-food/, () => foodsOfferedToAdd(cat, CATALOG, 'wet'));
+    });
+
+    it('is refused, naming the food, when a food is listed under the wrong kind', () => {
+        const wetFood = aFood({ id: 'wet-food', name: 'Wet food', kind: 'wet' });
+        const cat = aCat({ pellets: [{ foodId: 'wet-food', share: 100 }] });
+        expectRefusalNaming(/Wet food/, () => referenceWeightsOffered(cat, [wetFood]));
+    });
+
+    it('is refused, naming the food, when Pellets are listed as a Wet food', () => {
+        const pellets = aFood({ id: 'pellets', name: 'Pellets food' });
+        const cat = aCat({ wetFoods: [{ foodId: 'pellets', morningQuarterCans: 0, eveningQuarterCans: 0 }] });
+        expectRefusalNaming(/Pellets food/, () => referenceWeightsOffered(cat, [pellets]));
     });
 });
 
