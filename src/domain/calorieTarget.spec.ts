@@ -9,7 +9,7 @@ import {
 import { FoodLeftCatalog } from './foodLeftCatalog';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
-import { aServedRation } from './mocks/aServedRation';
+import { aRationPellets, aRationWetFood, aServedRation } from './mocks/aServedRation';
 
 describe('calorieTargetIn', () => {
     it('reads whole kcal a day', () => {
@@ -77,14 +77,21 @@ describe('percentOfCalorieTarget', () => {
 describe('daysCaloriesAgainstTarget', () => {
     // 52 g at 3302 kcal/kg and one Can of 85 g at 590 kcal/kg: Cat B's 222 kcal.
     const CAT_B_RATION = aServedRation({
-        pellets: [{ food: aFood({ calorieFigure: 3302 }), dailyGrams: 52, morningGrams: 30, eveningGrams: 22 }],
+        pellets: [
+            aRationPellets({
+                food: aFood({ calorieFigure: 3302 }),
+                dailyGrams: 52,
+                morningGrams: 30,
+                eveningGrams: 22,
+            }),
+        ],
         wetFoods: [
-            {
+            aRationWetFood({
                 food: aFood({ kind: 'wet', calorieFigure: 590, canGrams: 85 }),
                 dailyQuarterCans: 4,
                 morningQuarterCans: 0,
                 eveningQuarterCans: 4,
-            },
+            }),
         ],
     });
 

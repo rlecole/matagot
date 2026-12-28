@@ -9,14 +9,14 @@ import { morningQuarterCansOf } from './servingTime';
 import { sum } from './sum';
 import { WHOLE_PERCENT } from './wholePercent';
 
-interface RationPellets {
+export interface RationPellets {
     readonly food: Food;
     readonly dailyGrams: number;
     readonly morningGrams: number;
     readonly eveningGrams: number;
 }
 
-interface RationWetFood {
+export interface RationWetFood {
     readonly food: Extract<Food, { readonly kind: 'wet' }>;
     readonly dailyQuarterCans: number;
     readonly morningQuarterCans: number;

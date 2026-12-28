@@ -2,21 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { daysCalories, daysCaloriesServed } from './daysCalories';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
-import { aServedRation } from './mocks/aServedRation';
+import { aRationPellets, aRationWetFood, aServedRation } from './mocks/aServedRation';
 
-const pelletsOf = (calorieFigure: number, dailyGrams: number) => ({
-    food: aFood({ calorieFigure }),
-    dailyGrams,
-    morningGrams: dailyGrams * 0.6,
-    eveningGrams: dailyGrams * 0.4,
-});
+// All of it in the morning.
+const pelletsOf = (calorieFigure: number, dailyGrams: number) =>
+    aRationPellets({ food: aFood({ calorieFigure }), dailyGrams, morningGrams: dailyGrams, eveningGrams: 0 });
 
-const wetFoodOf = (calorieFigure: number, canGrams: number, morningQuarterCans: number, eveningQuarterCans = 0) => ({
-    food: aFood({ kind: 'wet', calorieFigure, canGrams }),
-    dailyQuarterCans: morningQuarterCans + eveningQuarterCans,
-    morningQuarterCans,
-    eveningQuarterCans,
-});
+const wetFoodOf = (calorieFigure: number, canGrams: number, morningQuarterCans: number, eveningQuarterCans = 0) =>
+    aRationWetFood({
+        food: aFood({ kind: 'wet', calorieFigure, canGrams }),
+        dailyQuarterCans: morningQuarterCans + eveningQuarterCans,
+        morningQuarterCans,
+        eveningQuarterCans,
+    });
 
 describe('daysCalories', () => {
     it("adds up each Pellets food's daily grams times its Calorie figure per kg", () => {
