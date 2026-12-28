@@ -3,33 +3,19 @@ import { calorieSuggestionsOf } from './calorieSuggestions';
 import type { Cat } from './cat';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
-import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aWetFood } from './mocks/aWetFood';
+import { MAINTENANCE, workedCatA, workedCatB } from './mocks/workedCats';
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
 
-const MAINTENANCE = 'Post Weight-loss Maintenance';
+// Cat A at 11 lb and Cat B at 13 lb.
+const catA = (fields: Partial<Cat> = {}): Cat => workedCatA({ measuredWeightLb: 11, ...fields });
+const catB = (fields: Partial<Cat> = {}): Cat => workedCatB({ measuredWeightLb: 13, ...fields });
 
-// 30 g of Digestive Care and half a Can of Digestive Care Loaf in Sauce.
-const catA = (fields: Partial<Cat> = {}): Cat =>
-    aCat({
-        measuredWeightLb: 11,
-        activityLevel: 'low',
-        pellets: [{ foodId: 'digestive-care', dailyGrams: 30 }],
-        wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', dailyQuarterCans: 2 })],
-        ...fields,
-    });
-
-// 52 g of Appetite Control Care and one Can of Satiety Support, maintenance column.
-const catB = (fields: Partial<Cat> = {}): Cat =>
-    aCat({
-        measuredWeightLb: 13,
-        activityLevel: 'low',
-        pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
-        wetFoods: [aWetFood({ foodId: 'satiety-support', column: MAINTENANCE, dailyQuarterCans: 4 })],
-        ...fields,
-    });
+// A Wet food whose guide gives that many grams at 11 lb in the low column.
+const aWetFoodGiving = (id: string, low: number) =>
+    aFood({ id, kind: 'wet', guide: { columns: 'activity', rows: [{ lb: 11, grams: { low } }] } });
 
 describe('calorieSuggestionsOf', () => {
     it("gives each food's Guide calories at the Measured weight, in whole kcal", () => {
@@ -109,8 +95,6 @@ describe('calorieSuggestionsOf', () => {
 
     it('rounds the suggestion to the whole kcal, a half up', () => {
         // Two foods at 100 and 101 kcal with nothing served average 100.5 kcal.
-        const aWetFoodGiving = (id: string, low: number) =>
-            aFood({ id, kind: 'wet', guide: { columns: 'activity', rows: [{ lb: 11, grams: { low } }] } });
         const catalog = [aWetFoodGiving('one', 100), aWetFoodGiving('other', 101)];
         const cat = catA({ pellets: [], wetFoods: [aWetFood({ foodId: 'one' }), aWetFood({ foodId: 'other' })] });
 
@@ -123,8 +107,6 @@ describe('calorieSuggestionsOf', () => {
 
     it('works the suggestion out from the unrounded Guide calories', () => {
         // One Can each of foods at 100.4 and 101.4 kcal gives 100.89 kcal; their rounded 100 and 101 would give 100.49.
-        const aWetFoodGiving = (id: string, low: number) =>
-            aFood({ id, kind: 'wet', guide: { columns: 'activity', rows: [{ lb: 11, grams: { low } }] } });
         const catalog = [aWetFoodGiving('one', 100.4), aWetFoodGiving('other', 101.4)];
         const oneCanOf = (foodId: string) => aWetFood({ foodId, dailyQuarterCans: 4 });
         const cat = catA({ pellets: [], wetFoods: [oneCanOf('one'), oneCanOf('other')] });

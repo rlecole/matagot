@@ -5,6 +5,7 @@ import type { Cat } from './cat';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aWetFood } from './mocks/aWetFood';
+import { MAINTENANCE, workedCatB } from './mocks/workedCats';
 import { catToAdd, changeCatInTryOut, newCat, stepCansInTryOut } from './newCat';
 
 describe('newCat', () => {
@@ -47,21 +48,11 @@ describe('catToAdd', () => {
 
 describe('changeCatInTryOut, for the Calorie target', () => {
     const SHIPPED = parseFoodCatalog(shippedCatalog);
-    // 52 g of Appetite Control Care and one Can of Satiety Support, maintenance column, at 13 lb: suggested 205 kcal.
-    const catB = (fields: Partial<Cat> = {}): Cat =>
-        aCat({
-            id: 'cat-b',
-            measuredWeightLb: 13,
-            pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
-            wetFoods: [
-                aWetFood({ foodId: 'satiety-support', column: 'Post Weight-loss Maintenance', dailyQuarterCans: 4 }),
-            ],
-            ...fields,
-        });
+    // Cat B at 13 lb: suggested 205 kcal.
+    const catB = (fields: Partial<Cat> = {}): Cat => workedCatB({ measuredWeightLb: 13, ...fields });
+    const NO_CAN = [aWetFood({ foodId: 'satiety-support', column: MAINTENANCE })];
     // With no Can, the day is Appetite Control Care alone: its Guide calories at 13 lb, 214.6 kcal.
-    const unserved = catB({
-        wetFoods: [aWetFood({ foodId: 'satiety-support', column: 'Post Weight-loss Maintenance' })],
-    });
+    const unserved = catB({ wetFoods: NO_CAN });
 
     const shownAfter = (shown: Cat, change: Cat, saved = aSettingsFile()): Cat | undefined =>
         changeCatInTryOut(aSettingsFile({ cats: [shown] }), saved, change, SHIPPED).cats[0];
@@ -78,7 +69,7 @@ describe('changeCatInTryOut, for the Calorie target', () => {
 
     it("moves a new Cat's Calorie target with the suggestion when its Cans are stepped", () => {
         // With no Pellets served, one quarter-Can makes the day Satiety Support alone: its Guide calories, 177 kcal.
-        const nothingServed = { ...unserved, pellets: [{ foodId: 'appetite-control-care', dailyGrams: 0 }] };
+        const nothingServed = catB({ pellets: [{ foodId: 'appetite-control-care', dailyGrams: 0 }], wetFoods: NO_CAN });
         const step = { foodId: 'satiety-support', direction: 'up' } as const;
 
         expect(

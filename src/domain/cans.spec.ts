@@ -6,6 +6,7 @@ import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aCat } from './mocks/aCat';
 import { aWetFood } from './mocks/aWetFood';
+import { MAINTENANCE, workedCatA, workedCatB } from './mocks/workedCats';
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
 
@@ -42,18 +43,18 @@ describe('stepCans', () => {
 });
 
 describe('stepCans, for the Pellets', () => {
-    const MAINTENANCE = 'Post Weight-loss Maintenance';
     const MORE = { foodId: 'satiety-support', direction: 'up' } as const;
     const LESS = { ...MORE, direction: 'down' } as const;
     const MORE_FOR_CAT_A = { ...MORE, foodId: 'digestive-care-loaf' } as const;
 
+    // Cat B and Cat A of the worked cases with the daily Cans and Pellets a test gives them.
     const catB = (dailyQuarterCans: number, ...pellets: Cat['pellets']): Cat =>
-        aCat({
+        workedCatB({
             pellets,
             wetFoods: [aWetFood({ foodId: 'satiety-support', column: MAINTENANCE, dailyQuarterCans })],
         });
     const catA = (dailyQuarterCans: number, ...pellets: Cat['pellets']): Cat =>
-        aCat({ pellets, wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', dailyQuarterCans })] });
+        workedCatA({ pellets, wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', dailyQuarterCans })] });
     const gramsAfter = (cat: Cat, step: CanStep) =>
         stepCans(cat, step, CATALOG).pellets.map(({ dailyGrams }) => dailyGrams);
 
