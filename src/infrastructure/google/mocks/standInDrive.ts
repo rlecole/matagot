@@ -40,8 +40,7 @@ const driveError = (status: number, reasons: readonly string[] = ['badRequest'])
         status,
     );
 
-// `files(id,headRevisionId)` for a list, `id,headRevisionId` for one file. A field not asked for is left out,
-// as Drive does.
+// Answers only the fields asked for, as Drive does: a field not asked for is left out.
 const pick = (file: StandInFile, fields: readonly string[]): Record<string, unknown> => {
     const shown: Record<string, unknown> = {
         id: file.id,
@@ -118,6 +117,12 @@ export const standInDrive = ({ token, status, reasons }: DriveOptions) => {
         return answered;
     };
 
+    // Drive raises a file's version for a change to its metadata too, with no write of the content.
+    const raiseVersion = (id: string): void => {
+        const index = files.findIndex((file) => file.id === id);
+        files[index] = { ...files[index], version: files[index].version + 1 };
+    };
+
     const answer = (method: string, url: URL, headers: Headers, body: string): Response => {
         const path = url.pathname;
         const one = /^\/(?:upload\/)?drive\/v3\/files\/([^/]+)$/.exec(path)?.[1];
@@ -182,5 +187,5 @@ export const standInDrive = ({ token, status, reasons }: DriveOptions) => {
         return answer(request.method, new URL(request.url), request.headers, await request.text());
     };
 
-    return { fetch, files, addFile, acceptOnly };
+    return { fetch, files, addFile, acceptOnly, raiseVersion };
 };
