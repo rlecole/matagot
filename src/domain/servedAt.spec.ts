@@ -23,6 +23,15 @@ describe('servedAt', () => {
         expect(servedAt(RATION, 'morning')).toEqual({ pellets: [{ food: PELLETS, grams: 18 }], wetFoods: [] });
     });
 
+    it('serves at the evening Meal the Cans of a Wet food the morning Meal leaves: 3 quarter-Cans, 2 then 1', () => {
+        const wetFoods = [{ food: WET_FOOD, dailyQuarterCans: 3, morningQuarterCans: 2 }];
+
+        expect([
+            servedAt(aServedRation({ wetFoods }), 'morning'),
+            servedAt(aServedRation({ wetFoods }), 'evening'),
+        ]).toMatchObject([{ wetFoods: [{ quarterCans: 2 }] }, { wetFoods: [{ quarterCans: 1 }] }]);
+    });
+
     it('keeps Pellets at 0 g', () => {
         const pellets = [{ food: PELLETS, dailyGrams: 0, morningGrams: 0, eveningGrams: 0 }];
 

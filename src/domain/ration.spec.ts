@@ -18,15 +18,15 @@ const satietySupport = (dailyQuarterCans: number, servingTime: ServingTime): Cat
     aWetFood({ foodId: 'satiety-support', column: MAINTENANCE, dailyQuarterCans, servingTime }),
 ];
 
-// Each pellet food's grams at each Meal, and each Wet food's quarter-Cans at each Meal.
+// Each pellet food's grams at each Meal, and each Wet food's quarter-Cans by the day and at the morning Meal.
 const meals = (cat: Cat) => {
     const served = ration(cat, CATALOG);
     return served.kind === 'served'
         ? {
               pellets: served.pellets.map(({ morningGrams, eveningGrams }) => [morningGrams, eveningGrams]),
               wetFoods: served.wetFoods.map(({ dailyQuarterCans, morningQuarterCans }) => [
+                  dailyQuarterCans,
                   morningQuarterCans,
-                  dailyQuarterCans - morningQuarterCans,
               ]),
           }
         : served;
@@ -34,15 +34,15 @@ const meals = (cat: Cat) => {
 
 describe('ration, the Morning share of the whole day', () => {
     it('serves Cat A, converted to 45%, 18 g in the morning and 12 g with half a Can in the evening', () => {
-        expect(meals(workedCatA())).toEqual({ pellets: [[18, 12]], wetFoods: [[0, 2]] });
+        expect(meals(workedCatA())).toEqual({ pellets: [[18, 12]], wetFoods: [[2, 0]] });
     });
 
     it('serves Cat B, converted to 45%, 30 g in the morning and 22 g with one Can in the evening', () => {
-        expect(meals(workedCatB())).toEqual({ pellets: [[30, 22]], wetFoods: [[0, 4]] });
+        expect(meals(workedCatB())).toEqual({ pellets: [[30, 22]], wetFoods: [[4, 0]] });
     });
 
     it('serves Cat A at 60% 24 g in the morning and 6 g with half a Can in the evening', () => {
-        expect(meals(workedCatA({ morningShare: 60 }))).toEqual({ pellets: [[24, 6]], wetFoods: [[0, 2]] });
+        expect(meals(workedCatA({ morningShare: 60 }))).toEqual({ pellets: [[24, 6]], wetFoods: [[2, 0]] });
     });
 
     it('gives every pellet gram to the morning when the Wet food alone outweighs the evening', () => {
@@ -52,7 +52,7 @@ describe('ration, the Morning share of the whole day', () => {
             wetFoods: [catAWetFood({ dailyQuarterCans: 6 })],
         });
 
-        expect(meals(cat)).toEqual({ pellets: [[10, 0]], wetFoods: [[0, 6]] });
+        expect(meals(cat)).toEqual({ pellets: [[10, 0]], wetFoods: [[6, 0]] });
     });
 
     it('gives no pellet gram to the morning when the Wet food alone outweighs the morning', () => {
@@ -62,7 +62,7 @@ describe('ration, the Morning share of the whole day', () => {
             wetFoods: [catAWetFood({ dailyQuarterCans: 6, servingTime: 'morning' })],
         });
 
-        expect(meals(cat)).toEqual({ pellets: [[0, 10]], wetFoods: [[6, 0]] });
+        expect(meals(cat)).toEqual({ pellets: [[0, 10]], wetFoods: [[6, 6]] });
     });
 
     it('serves Cat B 56 g and three quarter-Cans at both Meals: 26 g and half a Can, then 30 g and a quarter', () => {
@@ -72,7 +72,7 @@ describe('ration, the Morning share of the whole day', () => {
             wetFoods: satietySupport(3, 'both'),
         });
 
-        expect(meals(cat)).toEqual({ pellets: [[26, 30]], wetFoods: [[2, 1]] });
+        expect(meals(cat)).toEqual({ pellets: [[26, 30]], wetFoods: [[3, 2]] });
     });
 
     it('splits each pellet food by the same part, each to the gram: 15 g and 14 g, then 11 g and 10 g', () => {
@@ -86,7 +86,7 @@ describe('ration, the Morning share of the whole day', () => {
                 [15, 11],
                 [14, 10],
             ],
-            wetFoods: [[0, 4]],
+            wetFoods: [[4, 0]],
         });
     });
 
@@ -97,7 +97,7 @@ describe('ration, the Morning share of the whole day', () => {
             wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', dailyQuarterCans: 4, servingTime: 'both' })],
         });
 
-        expect(meals(cat)).toEqual({ pellets: [], wetFoods: [[2, 2]] });
+        expect(meals(cat)).toEqual({ pellets: [], wetFoods: [[4, 2]] });
     });
 
     it('rounds a half gram up in the morning, so that the two Meals add up to the daily grams', () => {
@@ -139,7 +139,7 @@ describe('ration, the Morning share of the whole day', () => {
     it('serves Pellets at 0 g as 0 g at each Meal beside the Cans', () => {
         expect(meals(workedCatA({ pellets: [{ foodId: 'digestive-care', dailyGrams: 0 }] }))).toEqual({
             pellets: [[0, 0]],
-            wetFoods: [[0, 2]],
+            wetFoods: [[2, 0]],
         });
     });
 
