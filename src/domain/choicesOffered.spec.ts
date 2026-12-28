@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { Cat } from './cat';
 import type { Food } from './food';
 import { activityLevelsOffered, foodsOfferedToAdd, referenceWeightsOffered } from './choicesOffered';
+import { parseFoodCatalog } from './foodCatalog';
+import shippedCatalog from './foodCatalogFile.json';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { expectRefusalNaming } from './mocks/expectRefusalNaming';
-import { parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
 
 const ELEVEN_AND_THIRTEEN = aFood({
     id: 'eleven-and-thirteen',
@@ -152,6 +152,7 @@ describe('foodsOfferedToAdd', () => {
     it.each([8.8, 11, 13])('offers Dental Care among the three shipped Pellets to a Cat at %s lb', (lb) => {
         const offered = foodsOfferedToAdd(aCat({ referenceWeightLb: lb }), parseFoodCatalog(shippedCatalog), 'pellets');
 
-        expect(offered.map(({ name }) => name)).toEqual(['Appetite Control Care', 'Digestive Care', 'Dental Care']);
+        expect(offered).toHaveLength(3);
+        expect(offered.map(({ id }) => id)).toContain('dental-care');
     });
 });

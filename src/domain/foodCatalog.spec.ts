@@ -26,7 +26,7 @@ const expectInvalid = (raw: unknown, message: RegExp): void => {
 };
 
 describe('parseFoodCatalog', () => {
-    it('ships the four foods in use under their identifiers, since Settings refer to a food by it', () => {
+    it('ships the five foods in use under their identifiers, since Settings refer to a food by it', () => {
         const ids = parseFoodCatalog(shippedCatalog).map(({ id }) => id);
 
         expect(ids).toEqual(
