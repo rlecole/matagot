@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { canAmount } from '@/domain/canAmount';
 import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
+import { percentOfCalorieTarget } from '@/domain/calorieTarget';
 import { daysCalories } from '@/domain/daysCalories';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
@@ -129,6 +130,9 @@ export function CatCard({ cat, position, catalog, onEdit, onStepCans }: Props) {
                     </h2>
                     <p className={styles.basis} data-testid="basis">
                         {calories !== undefined && `${calories} kcal · `}
+                        {calories !== undefined &&
+                            cat.calorieTarget !== undefined &&
+                            `${percentOfCalorieTarget(calories, cat.calorieTarget)}% of ${cat.calorieTarget} · `}
                         {cat.portionSize}% portion · {cat.referenceWeightLb} lb · {cat.activityLevel} activity
                     </p>
                 </div>
