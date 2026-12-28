@@ -1,7 +1,7 @@
 import type { Cat } from './cat';
 import { DomainError } from './domainError';
-import type { Food } from './food';
 import { foodIn, type FoodCatalog } from './foodCatalog';
+import { guideGramsAt } from './guideGrams';
 import { columnOf, programOf } from './program';
 
 interface SuggestionCat {
@@ -25,25 +25,6 @@ export type SuggestedPortionSize =
     // No Measured weight is recorded.
     | { readonly status: 'none' };
 
-// Undefined outside the guide's rows: the page never extrapolates.
-const gramsAt = ({ name, guide }: Food, column: string, lb: number): number | undefined => {
-    const rows = guide.rows.toSorted((one, other) => one.lb - other.lb);
-    const lower = rows.findLast((row) => row.lb <= lb);
-    const upper = rows.find((row) => row.lb >= lb);
-    if (lower === undefined || upper === undefined) {
-        return undefined;
-    }
-    if (!Object.hasOwn(lower.grams, column) || !Object.hasOwn(upper.grams, column)) {
-        throw new DomainError('invalid', `${name} has a row near the Measured weight with no "${column}" figure.`);
-    }
-    const lowerGrams = lower.grams[column];
-    const upperGrams = upper.grams[column];
-    if (upper.lb === lower.lb) {
-        return lowerGrams;
-    }
-    return lowerGrams + ((upperGrams - lowerGrams) * (lb - lower.lb)) / (upper.lb - lower.lb);
-};
-
 const unavailable = (reason: NoSuggestionReason): Unavailable => ({ status: 'unavailable', reason });
 
 const whenWeighed = (
@@ -63,11 +44,12 @@ const suggestionFrom = (programs: ReturnType<typeof programsOf>, measuredWeightL
     }
     const fractionsOfProgram: number[] = [];
     for (const { food, column, program } of programs) {
-        const measuredGrams = gramsAt(food, column, measuredWeightLb);
-        if (measuredGrams === undefined) {
+        // The page extrapolates no Portion size.
+        const measured = guideGramsAt(food, column, measuredWeightLb);
+        if (measured === undefined || measured.isEstimate) {
             return { status: 'beyond-guide' };
         }
-        fractionsOfProgram.push(measuredGrams / program);
+        fractionsOfProgram.push(measured.grams / program);
     }
     const average = fractionsOfProgram.reduce((sum, fraction) => sum + fraction, 0) / fractionsOfProgram.length;
     return { status: 'suggested', percent: Math.round(average * 100) };

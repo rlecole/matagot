@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest';
+import type { GuideRow } from './food';
+import { foodIn, parseFoodCatalog } from './foodCatalog';
+import shippedCatalog from './foodCatalogFile.json';
+import { guideGramsAt } from './guideGrams';
+import { aFood } from './mocks/aFood';
+import { expectRefusalNaming } from './mocks/expectRefusalNaming';
+
+const CATALOG = parseFoodCatalog(shippedCatalog);
+const APPETITE_CONTROL_CARE = foodIn(CATALOG, 'appetite-control-care');
+const SATIETY_SUPPORT = foodIn(CATALOG, 'satiety-support');
+
+const aRow = (lb: number, grams: Record<string, number>): GuideRow => ({ lb, grams });
+const aGuide = (rows: readonly GuideRow[]) => aFood({ guide: { columns: ['first', 'second'], rows } });
+
+describe('guideGramsAt', () => {
+    it('reads the straight line between the two rows around the Measured weight, in the column given', () => {
+        // Halfway between 57 g and 65 g.
+        expect(guideGramsAt(APPETITE_CONTROL_CARE, 'low', 12)).toEqual({ grams: 61, isEstimate: false });
+    });
+
+    it('reads the row itself for a Measured weight on a row', () => {
+        expect(guideGramsAt(SATIETY_SUPPORT, 'Post Weight-loss Maintenance', 12)).toEqual({
+            grams: 285,
+            isEstimate: false,
+        });
+    });
+
+    it('reads the line from the lower row when the Measured weight is off the midpoint', () => {
+        // A quarter of the way from 200 g to 296 g.
+        expect(guideGramsAt(aGuide([aRow(10, { first: 200 }), aRow(14, { first: 296 })]), 'first', 11)).toEqual({
+            grams: 224,
+            isEstimate: false,
+        });
+    });
+
+    it('picks the rows around the Measured weight by weight, whatever their order in the guide', () => {
+        const food = aGuide([aRow(10, { first: 200 }), aRow(14, { first: 290 }), aRow(8, { first: 50 })]);
+
+        expect(guideGramsAt(food, 'first', 12)).toEqual({ grams: 245, isEstimate: false });
+    });
+
+    it('extends the line through the two lightest rows below the guide, as an estimate', () => {
+        const reading = guideGramsAt(APPETITE_CONTROL_CARE, 'low', 8);
+
+        expect(reading?.grams).toBeCloseTo(46.1, 1);
+        expect(reading?.isEstimate).toBe(true);
+    });
+
+    it('extends the line through the two heaviest rows above the guide, as an estimate', () => {
+        // Satiety Support's 11 to 13 lb line, extended to 19 lb, gives 405 g.
+        const food = aGuide([aRow(13, { first: 300 }), aRow(11, { first: 265 }), aRow(4.4, { first: 140 })]);
+
+        expect(guideGramsAt(food, 'first', 19)).toEqual({ grams: 405, isEstimate: true });
+    });
+
+    it('reads no line from a guide of one row, away from that row', () => {
+        const food = aGuide([aRow(11, { first: 50 })]);
+
+        expect(guideGramsAt(food, 'first', 11)).toEqual({ grams: 50, isEstimate: false });
+        expect(guideGramsAt(food, 'first', 12)).toBeUndefined();
+    });
+
+    it('fails, naming the food, when a row the line goes through lacks the column', () => {
+        const rows = [aRow(10, { first: 100 }), aRow(12, { second: 120 }), aRow(14, { first: 140 })];
+
+        expectRefusalNaming(/A food/, () => guideGramsAt(aGuide(rows), 'first', 11));
+        expectRefusalNaming(/A food/, () => guideGramsAt(aGuide(rows), 'first', 15));
+    });
+});
