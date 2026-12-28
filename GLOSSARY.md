@@ -52,8 +52,11 @@ Royal Canin's published table for one food, giving the grams per day when that f
 _Avoid_: Stats, program table
 
 **Food catalog**:
-The set of foods the page knows, each with its full **Feeding guide** (and its **Can** size for a **Wet food**). A **Cat** can only eat foods from it.
+The set of foods the page knows, each with its **Calorie figure**, its full **Feeding guide** (and its **Can** size for a **Wet food**). A **Cat** can only eat foods from it.
 _Avoid_: Stats, food list
+
+**Calorie figure**:
+The energy of one food as Royal Canin publishes it, in kcal ME per kg as fed. Where its sources disagree, the figure from the same source as its **Feeding guide**.
 
 **Settings**:
 Everything chosen for a **Cat**: its **Reference weight**, **Measured weight** (if recorded), **Activity level**, **Portion size**, **Morning share**, its foods with their **Shares**, and for each **Wet food** the number of **Cans** at each **Meal**. Kept apart from the **Food catalog**.
