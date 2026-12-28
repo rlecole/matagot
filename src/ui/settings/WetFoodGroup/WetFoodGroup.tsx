@@ -22,8 +22,13 @@ interface Props {
     onStepCans: (step: CanStep) => void;
 }
 
+// Fails the build when the list leaves out a Serving time.
+const everyServingTime = <const Shown extends readonly ServingTime[]>(
+    shown: Shown & (Exclude<ServingTime, Shown[number]> extends never ? unknown : never),
+): Shown => shown;
+
 // The order the picker offers them.
-const SERVING_TIMES_SHOWN = ['both', 'morning', 'evening'] as const satisfies readonly ServingTime[];
+const SERVING_TIMES_SHOWN = everyServingTime(['both', 'morning', 'evening']);
 
 const SERVING_TIME_NAMES = {
     both: 'Both meals',
