@@ -3,7 +3,7 @@ import { caloriesOfDay, caloriesOfFoods, servedOnly } from './daysCalories';
 import { caloriesOf } from './foodCalories';
 import { DomainError } from './domainError';
 import type { Food } from './food';
-import { foodIn, type FoodCatalog } from './foodCatalog';
+import { foodIn, foodOrNoneIn, type FoodCatalog } from './foodCatalog';
 import { columnOf, guideGramsAt } from './guideGrams';
 import { readRation } from './readRation';
 import { sum } from './sum';
@@ -77,7 +77,7 @@ const targetFrom = (cat: Cat, catalog: FoodCatalog, readings: readonly GuideCalo
 
 const unguidedFoodOf = (cat: Cat, catalog: FoodCatalog): Food | undefined =>
     [...cat.pellets, ...cat.wetFoods]
-        .map(({ foodId }) => catalog.find(({ id }) => id === foodId))
+        .map(({ foodId }) => foodOrNoneIn(catalog, foodId))
         .find((food) => food !== undefined && food.guide === undefined);
 
 // What Royal Canin's guides give a Cat at its Measured weight: each food's Guide calories, and the Suggested calorie

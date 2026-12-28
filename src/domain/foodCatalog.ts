@@ -86,8 +86,12 @@ export const parseFoodCatalog = (raw: unknown): FoodCatalog => {
     return foods;
 };
 
+// None for a food missing from the catalog.
+export const foodOrNoneIn = (catalog: FoodCatalog, foodId: string): Food | undefined =>
+    catalog.find(({ id }) => id === foodId);
+
 export const foodIn = (catalog: FoodCatalog, foodId: string): Food => {
-    const food = catalog.find(({ id }) => id === foodId);
+    const food = foodOrNoneIn(catalog, foodId);
     if (food === undefined) {
         throw new DomainError('invalid', `${foodId} is not in the Food catalog.`);
     }
@@ -113,4 +117,4 @@ export const foodOf = <Kind extends Food['kind']>(
 
 // A food missing from the catalog has no name there, so it goes by its identifier.
 export const foodNameIn = (catalog: FoodCatalog, foodId: string): string =>
-    catalog.find(({ id }) => id === foodId)?.name ?? foodId;
+    foodOrNoneIn(catalog, foodId)?.name ?? foodId;
