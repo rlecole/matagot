@@ -24,10 +24,10 @@ export const caloriesOfFoods = ({ pellets, wetFoods }: ServedRation): readonly F
     })),
 ];
 
-// Unrounded.
-export const caloriesOfDay = (ration: ServedRation): number => sum(caloriesOfFoods(ration).map(({ kcal }) => kcal));
+export const unroundedDaysCalories = (ration: ServedRation): number =>
+    sum(caloriesOfFoods(ration).map(({ kcal }) => kcal));
 
-export const daysCalories = (ration: ServedRation): number => Math.round(caloriesOfDay(ration));
+export const daysCalories = (ration: ServedRation): number => Math.round(unroundedDaysCalories(ration));
 
 // None when nothing is served: the Cat has no food, or a food that has left the Food catalog.
 export const servedOnly = (ration: Ration | FoodLeftCatalog): ServedRation | undefined =>

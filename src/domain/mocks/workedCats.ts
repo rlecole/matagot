@@ -9,28 +9,42 @@ import { aWetFood } from './aWetFood';
 // The guide column Cat B's Satiety Support is read in.
 export const MAINTENANCE = 'Post Weight-loss Maintenance';
 
+type WetFood = Cat['wetFoods'][number];
+
+// Half a Can of Digestive Care Loaf in Sauce in the evening.
+export const workedCatAWetFood = (fields: Partial<WetFood> = {}): WetFood =>
+    aWetFood({ foodId: 'digestive-care-loaf', dailyQuarterCans: 2, servingTime: 'evening', ...fields });
+
+// One Can of Satiety Support, maintenance column, in the evening.
+export const workedCatBWetFood = (fields: Partial<WetFood> = {}): WetFood =>
+    aWetFood({
+        foodId: 'satiety-support',
+        column: MAINTENANCE,
+        dailyQuarterCans: 4,
+        servingTime: 'evening',
+        ...fields,
+    });
+
 // Cat A and Cat B of the spec's worked cases, at the whole-day Morning share their Settings converted to.
-// Cat A: 30 g of Digestive Care and half a Can of Digestive Care Loaf in Sauce in the evening.
+// Cat A: 30 g of Digestive Care and its Wet food.
 export const workedCatA = (fields: Partial<Cat> = {}): Cat =>
     aCat({
         id: 'cat-a',
         name: 'Cat A',
         morningShare: 45,
         pellets: [{ foodId: 'digestive-care', dailyGrams: 30 }],
-        wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', dailyQuarterCans: 2, servingTime: 'evening' })],
+        wetFoods: [workedCatAWetFood()],
         ...fields,
     });
 
-// Cat B: 52 g of Appetite Control Care and one Can of Satiety Support, maintenance column, in the evening.
+// Cat B: 52 g of Appetite Control Care and its Wet food.
 export const workedCatB = (fields: Partial<Cat> = {}): Cat =>
     aCat({
         id: 'cat-b',
         name: 'Cat B',
         morningShare: 45,
         pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
-        wetFoods: [
-            aWetFood({ foodId: 'satiety-support', column: MAINTENANCE, dailyQuarterCans: 4, servingTime: 'evening' }),
-        ],
+        wetFoods: [workedCatBWetFood()],
         ...fields,
     });
 

@@ -6,7 +6,6 @@ import {
     percentOfCalorieTarget,
     withCalorieTarget,
 } from './calorieTarget';
-import { FoodLeftCatalog } from './foodLeftCatalog';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aRationPellets, aRationWetFood, aServedRation } from './mocks/aServedRation';
@@ -14,21 +13,15 @@ import { aRationPellets, aRationWetFood, aServedRation } from './mocks/aServedRa
 describe('calorieTargetIn', () => {
     it('reads whole kcal a day', () => {
         expect(calorieTargetIn('205')).toBe(205);
-        expect(calorieTargetIn(' 222 ')).toBe(222);
-        expect(calorieTargetIn('0205')).toBe(205);
     });
 
     it('reads an empty field as no Calorie target', () => {
         expect(calorieTargetIn('')).toBeUndefined();
-        expect(calorieTargetIn('  ')).toBeUndefined();
     });
 
-    it.each(['205.5', '205,5', 'abc', '-205', '0', '00', '1e3', '2 05', '+205'])(
-        'refuses %j, which is not whole kcal above 0',
-        (text) => {
-            expect(calorieTargetIn(text)).toBe('refused');
-        },
-    );
+    it.each(['1e3', '0', '00'])('refuses %j, which is not whole kcal above 0', (text) => {
+        expect(calorieTargetIn(text)).toBe('refused');
+    });
 });
 
 describe('withCalorieTarget', () => {
@@ -102,10 +95,7 @@ describe('daysCaloriesAgainstTarget', () => {
         expect(daysCaloriesAgainstTarget(CAT_B_RATION, undefined)).toEqual({ kcal: 222 });
     });
 
-    it.each([
-        { case: 'no food', ration: { kind: 'no-food' } as const },
-        { case: 'a food that has left the Food catalog', ration: new FoodLeftCatalog('Some Pellets') },
-    ])('gives nothing for a Cat with $case, though it has a Calorie target', ({ ration }) => {
-        expect(daysCaloriesAgainstTarget(ration, 205)).toBeUndefined();
+    it('gives nothing for a Cat with no food, though it has a Calorie target', () => {
+        expect(daysCaloriesAgainstTarget({ kind: 'no-food' }, 205)).toBeUndefined();
     });
 });

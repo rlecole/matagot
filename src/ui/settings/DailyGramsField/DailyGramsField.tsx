@@ -14,11 +14,11 @@ export function DailyGramsField({ name, grams, onChange }: Props) {
     return (
         <span className={styles.grams}>
             <TypedInput
-                ariaLabel={`Daily grams of ${name}`}
+                labelling={{ 'aria-label': `Daily grams of ${name}` }}
                 className={styles.input}
                 inputMode="numeric"
                 value={grams.toString()}
-                isReadAsValue={(typed) => dailyGramsIn(typed) === grams}
+                readsAsValue={(typed) => dailyGramsIn(typed) === grams}
                 onChange={onChange}
             />
             g

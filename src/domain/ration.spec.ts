@@ -1,19 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { Cat } from './cat';
 import { parseFoodCatalog } from './foodCatalog';
+import { FoodLeftCatalog } from './foodLeftCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aWetFood } from './mocks/aWetFood';
-import { expectRefusalNaming } from './mocks/expectRefusalNaming';
-import { MAINTENANCE, workedCatA, workedCatB } from './mocks/workedCats';
+import { MAINTENANCE, workedCatA, workedCatAWetFood, workedCatB } from './mocks/workedCats';
 import { ration } from './ration';
 import type { ServingTime } from './servingTime';
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
-// Cat A's Wet food, with the amounts a test gives it.
-const catAWetFood = (fields: Partial<Cat['wetFoods'][number]>): Cat['wetFoods'][number] =>
-    aWetFood({ foodId: 'digestive-care-loaf', dailyQuarterCans: 2, servingTime: 'evening', ...fields });
 const satietySupport = (dailyQuarterCans: number, servingTime: ServingTime): Cat['wetFoods'] => [
     aWetFood({ foodId: 'satiety-support', column: MAINTENANCE, dailyQuarterCans, servingTime }),
 ];
@@ -49,7 +46,7 @@ describe('ration, the Morning share of the whole day', () => {
         const cat = workedCatA({
             morningShare: 50,
             pellets: [{ foodId: 'digestive-care', dailyGrams: 10 }],
-            wetFoods: [catAWetFood({ dailyQuarterCans: 6 })],
+            wetFoods: [workedCatAWetFood({ dailyQuarterCans: 6 })],
         });
 
         expect(meals(cat)).toEqual({ pellets: [[10, 0]], wetFoods: [[6, 0]] });
@@ -59,7 +56,7 @@ describe('ration, the Morning share of the whole day', () => {
         const cat = workedCatA({
             morningShare: 50,
             pellets: [{ foodId: 'digestive-care', dailyGrams: 10 }],
-            wetFoods: [catAWetFood({ dailyQuarterCans: 6, servingTime: 'morning' })],
+            wetFoods: [workedCatAWetFood({ dailyQuarterCans: 6, servingTime: 'morning' })],
         });
 
         expect(meals(cat)).toEqual({ pellets: [[0, 10]], wetFoods: [[6, 6]] });
@@ -144,7 +141,7 @@ describe('ration, the Morning share of the whole day', () => {
     });
 
     it('keeps the daily grams of the Pellets whatever the Cans', () => {
-        const wetFoods = [catAWetFood({ dailyQuarterCans: 20 })];
+        const wetFoods = [workedCatAWetFood({ dailyQuarterCans: 20 })];
 
         expect(ration(workedCatA({ wetFoods }), CATALOG)).toMatchObject({ pellets: [{ dailyGrams: 30 }] });
     });
@@ -152,7 +149,7 @@ describe('ration, the Morning share of the whole day', () => {
 
 describe('ration', () => {
     it('serves a Wet food whose guide is organised by Activity level, whatever column is stored', () => {
-        const wetFoods = [catAWetFood({ column: 'Weight Loss' })];
+        const wetFoods = [workedCatAWetFood({ column: 'Weight Loss' })];
 
         expect(ration(workedCatA({ wetFoods }), CATALOG)).toMatchObject({ kind: 'served' });
     });
@@ -196,6 +193,6 @@ describe('ration', () => {
             wetFoods: [aWetFood({ foodId: 'digestive-care', dailyQuarterCans: 2 })],
         });
 
-        expectRefusalNaming(/Digestive Care/, () => ration(pelletsAsWet, CATALOG));
+        expect(() => ration(pelletsAsWet, CATALOG)).toThrow(new FoodLeftCatalog('Digestive Care'));
     });
 });

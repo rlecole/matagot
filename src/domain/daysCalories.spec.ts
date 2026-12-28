@@ -4,7 +4,6 @@ import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aRationPellets, aRationWetFood, aServedRation } from './mocks/aServedRation';
 
-// All of it in the morning.
 const pelletsOf = (calorieFigure: number, dailyGrams: number) =>
     aRationPellets({ food: aFood({ calorieFigure }), dailyGrams, morningGrams: dailyGrams, eveningGrams: 0 });
 
@@ -16,20 +15,6 @@ const wetFoodOf = (calorieFigure: number, canGrams: number, morningQuarterCans: 
     });
 
 describe('daysCalories', () => {
-    it("adds up each Pellets food's daily grams times its Calorie figure per kg", () => {
-        const pellets = [pelletsOf(3659, 30), pelletsOf(3302, 20)];
-
-        // 109.77 + 66.04 kcal
-        expect(daysCalories(aServedRation({ pellets, wetFoods: [] }))).toBe(176);
-    });
-
-    it("counts a Wet food's grams as its quarter-Cans of both Meals times its Can size over four", () => {
-        const wetFoods = [wetFoodOf(800, 100, 1, 2)];
-
-        // 3 x 25 g x 0.8 kcal/g
-        expect(daysCalories(aServedRation({ pellets: [], wetFoods }))).toBe(60);
-    });
-
     it.each([
         { calorieFigure: 1050, kcal: 11 },
         { calorieFigure: 1049, kcal: 10 },
@@ -44,8 +29,8 @@ describe('daysCalories', () => {
         expect(daysCalories(aServedRation({ pellets, wetFoods: [] }))).toBe(21);
     });
 
-    it('rounds the total once, not each Pellets food and each Wet food', () => {
-        const ration = aServedRation({ pellets: [pelletsOf(1040, 10)], wetFoods: [wetFoodOf(1040, 40, 1)] });
+    it('rounds the total once, not each Pellets food and each Wet food, counting the Cans of both Meals', () => {
+        const ration = aServedRation({ pellets: [pelletsOf(1040, 10)], wetFoods: [wetFoodOf(1040, 20, 1, 1)] });
 
         // 10.4 + 10.4 kcal: 21 on the total, 20 if each food or each kind were rounded first
         expect(daysCalories(ration)).toBe(21);

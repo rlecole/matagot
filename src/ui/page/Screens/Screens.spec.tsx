@@ -16,7 +16,7 @@ const CATS = [
         morningShare: 80,
         wetFoods: [aWetFood({ foodId: 'wet-food', dailyQuarterCans: 1 })],
     }),
-    aCat({ id: 'cat-b', name: 'Cat B' }),
+    aCat({ id: 'cat-b', name: 'Cat B', wetFoods: [aWetFood({ foodId: 'wet-food', dailyQuarterCans: 3 })] }),
 ];
 
 // Stand-ins for the two screens: home lists the Morning shares and daily Cans, opens a Cat, steps its Cans and
@@ -121,11 +121,11 @@ describe('Screens', () => {
 
     it("steps the open Cat's Cans from the settings screen", async () => {
         renderScreens();
-        await userEvent.click(screen.getByRole('button', { name: /Edit Cat A/ }));
+        await userEvent.click(screen.getByRole('button', { name: /Edit Cat B/ }));
 
-        await userEvent.click(screen.getByRole('button', { name: '1 quarter-Cans a day' }));
+        await userEvent.click(screen.getByRole('button', { name: '3 quarter-Cans a day' }));
 
-        expect(screen.getByRole('button', { name: '2 quarter-Cans a day' })).toBeDefined();
+        expect(screen.getByRole('button', { name: '4 quarter-Cans a day' })).toBeDefined();
     });
 
     it('comes back home with the Try-out kept and the bar still shown', async () => {

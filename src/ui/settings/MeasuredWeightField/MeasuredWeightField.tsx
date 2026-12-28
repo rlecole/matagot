@@ -18,11 +18,11 @@ export function MeasuredWeightField({ lb, inputClassName, onChange }: Props) {
             <label htmlFor={id}>Measured weight</label>
             <span className={styles.weight}>
                 <TypedInput
-                    id={id}
+                    labelling={{ id }}
                     className={`${inputClassName} ${styles.input}`}
                     inputMode="decimal"
                     value={lb?.toString() ?? ''}
-                    isReadAsValue={(typed) => measuredWeightIn(typed) === lb}
+                    readsAsValue={(typed) => measuredWeightIn(typed) === lb}
                     onChange={onChange}
                 />
                 lb

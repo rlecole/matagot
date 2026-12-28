@@ -86,7 +86,6 @@ export const parseFoodCatalog = (raw: unknown): FoodCatalog => {
     return foods;
 };
 
-// None for a food missing from the catalog.
 export const foodOrNoneIn = (catalog: FoodCatalog, foodId: string): Food | undefined =>
     catalog.find(({ id }) => id === foodId);
 

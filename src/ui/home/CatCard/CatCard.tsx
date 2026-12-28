@@ -78,7 +78,7 @@ function Body({ meals, onStepCans }: BodyProps) {
 export function CatCard({ cat, position, catalog, onEdit, onStepCans }: Props) {
     const nameId = useId();
     const meals = mealsServed(cat, catalog);
-    const day = daysCaloriesAgainstTarget(meals.kind === 'served' ? meals.ration : meals.problem, cat.calorieTarget);
+    const day = meals.kind === 'served' ? daysCaloriesAgainstTarget(meals.ration, cat.calorieTarget) : undefined;
 
     return (
         <article className={styles.card} aria-labelledby={nameId}>

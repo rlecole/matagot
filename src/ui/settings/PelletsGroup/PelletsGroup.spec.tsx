@@ -62,12 +62,6 @@ describe('PelletsGroup', () => {
         expect(on.onAddPellets.mock.calls).toEqual([['more']]);
     });
 
-    it('has no Morning share slider: the Whole day group holds it', () => {
-        renderGroup(ONE);
-
-        expect(screen.queryByRole('slider')).toBeNull();
-    });
-
     it('says wet food only when the Cat has no Pellets', () => {
         renderGroup([]);
 

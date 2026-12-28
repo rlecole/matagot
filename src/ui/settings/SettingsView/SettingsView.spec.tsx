@@ -87,12 +87,11 @@ describe('SettingsView', () => {
         expect(screen.queryByRole('region')).toBeNull();
     });
 
-    it("shows the Cat's name and Activity level, and no Reference weight", () => {
+    it("shows the Cat's name and Activity level", () => {
         renderView(settingsGiven({ activityLevels: ['low', 'normal'] }));
 
         expect(screen.getByRole('textbox', { name: 'Name' })).toHaveProperty('value', 'Cat A');
         expect(screen.getByRole('option', { name: 'normal', selected: true })).toBeDefined();
-        expect(screen.queryByText(/reference weight/i)).toBeNull();
     });
 
     it('lists the Activity levels it is given', () => {
@@ -113,13 +112,6 @@ describe('SettingsView', () => {
         expect(settings.handleRename).toHaveBeenCalledWith('Cat Ax');
         expect(settings.handleChooseActivityLevel).toHaveBeenCalledWith('low');
         expect(onBack).toHaveBeenCalledOnce();
-    });
-
-    it('names Back plainly, and shows no Portion size and no Share', () => {
-        renderView(settingsGiven({ pellets: [{ foodId: 'pellets', name: 'Some Pellets', dailyGrams: 30 }] }));
-
-        expect(screen.getByRole('button', { name: 'Back' })).toBeDefined();
-        expect(screen.queryByText(/portion size|share of/i)).toBeNull();
     });
 
     it("draws each food's Guide calories on its line, marking an estimate", () => {

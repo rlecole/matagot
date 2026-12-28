@@ -131,6 +131,15 @@ describe('parseSettingsFile', () => {
         expectUnreadable(raw);
     });
 
+    it.each([
+        ['that is not whole kcal', 205.5],
+        ['of 0 kcal', 0],
+    ])('refuses a Calorie target %s, saying it is not a whole number in its range', (_case, calorieTarget) => {
+        expect(() => parseSettingsFile(fileWithCat({ calorieTarget }))).toThrow(
+            'Settings file: the Calorie target of cat-a is not a whole number in its range.',
+        );
+    });
+
     it('accepts a Morning share of 0% and of 100%, 0 g of Pellets, no Can, and a Cat with no Pellets', () => {
         const ends = aSettingsFile({
             cats: [

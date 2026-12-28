@@ -1,5 +1,5 @@
 import type { Cat } from './cat';
-import { caloriesOfDay, caloriesOfFoods, servedOnly } from './daysCalories';
+import { caloriesOfFoods, servedOnly, unroundedDaysCalories } from './daysCalories';
 import { caloriesOf } from './foodCalories';
 import { DomainError } from './domainError';
 import type { Food } from './food';
@@ -8,9 +8,16 @@ import { columnOf, guideGramsAt } from './guideGrams';
 import { readRation } from './readRation';
 import { sum } from './sum';
 
+// In whole kcal.
 export interface GuideCalories {
     readonly foodId: string;
     readonly kcal: number;
+    readonly isEstimate: boolean;
+}
+
+interface GuideReading {
+    readonly foodId: string;
+    readonly unroundedKcal: number;
     readonly isEstimate: boolean;
 }
 
@@ -25,7 +32,7 @@ type SuggestedCalorieTarget =
     | { readonly status: 'unavailable' };
 
 export interface CalorieSuggestions {
-    // In whole kcal. A food the guide cannot be read for is left out: one missing from the Food catalog, a Wet food
+    // A food the guide cannot be read for is left out: one missing from the Food catalog, a Wet food
     // with no column chosen, a guide with no figure in its column.
     readonly guideCalories: readonly GuideCalories[];
     readonly target: SuggestedCalorieTarget;
@@ -33,14 +40,13 @@ export interface CalorieSuggestions {
 
 const UNWEIGHED: CalorieSuggestions = { guideCalories: [], target: { status: 'unweighed' } };
 
-// The food's Guide calories, unrounded.
 const readingOf = (
     cat: Cat,
     catalog: FoodCatalog,
     foodId: string,
     lb: number,
     chosenColumn?: string,
-): GuideCalories | undefined => {
+): GuideReading | undefined => {
     try {
         const food = foodIn(catalog, foodId);
         const column = columnOf(cat, food, chosenColumn);
@@ -48,7 +54,7 @@ const readingOf = (
         return (
             reading && {
                 foodId,
-                kcal: caloriesOf(reading.grams, food),
+                unroundedKcal: caloriesOf(reading.grams, food),
                 isEstimate: reading.isEstimate,
             }
         );
@@ -61,18 +67,18 @@ const readingOf = (
 };
 
 // 1 / Σ (the food's share of the Day's calories / its Guide calories), or the plain average while nothing is served.
-const targetFrom = (cat: Cat, catalog: FoodCatalog, readings: readonly GuideCalories[]): number | undefined => {
+const targetFrom = (cat: Cat, catalog: FoodCatalog, readings: readonly GuideReading[]): number | undefined => {
     const ration = servedOnly(readRation(cat, catalog));
     if (ration === undefined) {
         return undefined;
     }
     const served = caloriesOfFoods(ration);
-    const day = caloriesOfDay(ration);
+    const day = unroundedDaysCalories(ration);
     if (day === 0) {
-        return sum(readings.map(({ kcal }) => kcal)) / readings.length;
+        return sum(readings.map(({ unroundedKcal }) => unroundedKcal)) / readings.length;
     }
     const kcalOf = (foodId: string) => served.find((food) => food.foodId === foodId)?.kcal ?? 0;
-    return 1 / sum(readings.map(({ foodId, kcal }) => kcalOf(foodId) / day / kcal));
+    return 1 / sum(readings.map(({ foodId, unroundedKcal }) => kcalOf(foodId) / day / unroundedKcal));
 };
 
 const unguidedFoodOf = (cat: Cat, catalog: FoodCatalog): Food | undefined =>
@@ -92,7 +98,11 @@ export const calorieSuggestionsOf = (cat: Cat, catalog: FoodCatalog): CalorieSug
         ...cat.wetFoods.map(({ foodId, column }) => readingOf(cat, catalog, foodId, lb, column)),
     ];
     const readings = foods.filter((reading) => reading !== undefined);
-    const guideCalories = readings.map((reading) => ({ ...reading, kcal: Math.round(reading.kcal) }));
+    const guideCalories = readings.map(({ foodId, unroundedKcal, isEstimate }) => ({
+        foodId,
+        kcal: Math.round(unroundedKcal),
+        isEstimate,
+    }));
     const unguided = unguidedFoodOf(cat, catalog);
     if (unguided !== undefined) {
         return { guideCalories, target: { status: 'no-guide', foodName: unguided.name } };
