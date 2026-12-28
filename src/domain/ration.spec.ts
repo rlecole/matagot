@@ -131,6 +131,26 @@ describe('ration, the Morning share of the whole day', () => {
         expect(meals(cat)).toEqual({ pellets: [[14, 16]], wetFoods: [] });
     });
 
+    it('adds up the morning Cans of every Wet food before the Pellets make up the difference', () => {
+        // One gram of the Pellets and one quarter-Can of each Wet food is one kcal: a day of 50 kcal, 25 in the
+        // morning, of which the Cans give 4 + 6.
+        const catalog = [
+            aFood({ id: 'kcal-a-gram' }),
+            aFood({ id: 'first-can', kind: 'wet', canGrams: 4 }),
+            aFood({ id: 'second-can', kind: 'wet', canGrams: 4 }),
+        ];
+        const cat = aCat({
+            morningShare: 50,
+            pellets: [{ foodId: 'kcal-a-gram', dailyGrams: 40 }],
+            wetFoods: [
+                aWetFood({ foodId: 'first-can', dailyQuarterCans: 4, servingTime: 'morning' }),
+                aWetFood({ foodId: 'second-can', dailyQuarterCans: 6, servingTime: 'morning' }),
+            ],
+        });
+
+        expect(ration(cat, catalog)).toMatchObject({ pellets: [{ morningGrams: 15, eveningGrams: 25 }] });
+    });
+
     it('serves Pellets at 0 g as 0 g at each Meal beside the Cans', () => {
         expect(meals(catA({ pellets: [{ foodId: 'digestive-care', dailyGrams: 0 }] }))).toEqual({
             pellets: [[0, 0]],

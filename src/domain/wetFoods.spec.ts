@@ -101,6 +101,13 @@ describe('chooseServingTime', () => {
         expect(chooseServingTime(eating, 'by-activity', 'both')?.wetFoods[1]).toHaveProperty('servingTime', 'both');
     });
 
+    it('leaves the daily grams of the Pellets unchanged', () => {
+        const pellets = [{ foodId: 'pellets', dailyGrams: 52 }];
+        const cat = aCat({ pellets, wetFoods: [aWetFood({ foodId: 'by-activity', dailyQuarterCans: 2 })] });
+
+        expect(chooseServingTime(cat, 'by-activity', 'morning')?.pellets).toEqual(pellets);
+    });
+
     it('refuses a value that is not a Serving time', () => {
         expect(chooseServingTime(eating, 'by-activity', 'noon')).toBeUndefined();
     });

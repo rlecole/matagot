@@ -46,6 +46,12 @@ describe('withDailyCans', () => {
         expect(withDailyCans(eatingQuarters(47, 53), catalog).morningShare).toBe(45);
     });
 
+    it('counts the morning grams those Meals served, to the gram, a half up: 5 g at 50% served 3 g, so 60%', () => {
+        const cat = aCatWithMealCans({ morningShare: 50, pellets: [{ foodId: 'kcal-a-gram', dailyGrams: 5 }] });
+
+        expect(withDailyCans(cat, [aFood({ id: 'kcal-a-gram' })]).morningShare).toBe(60);
+    });
+
     it('keeps the Morning share of a Cat with no food, or one served no calories', () => {
         expect(withDailyCans(aCatWithMealCans({ morningShare: 60 }), CATALOG).morningShare).toBe(60);
         expect(withDailyCans({ ...eatingQuarters(0, 0), morningShare: 60 }, [KCAL_A_QUARTER]).morningShare).toBe(60);
