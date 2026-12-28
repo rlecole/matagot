@@ -125,6 +125,12 @@ describe('ration, the Morning share of the whole day', () => {
         expect(meals(cat)).toEqual({ pellets: [[13, 12]], wetFoods: [] });
     });
 
+    it('rounds an exact half gram up in the morning: 30 g of Appetite Control Care at 45% is 14 g, then 16 g', () => {
+        const cat = catB({ pellets: [{ foodId: 'appetite-control-care', dailyGrams: 30 }], wetFoods: [] });
+
+        expect(meals(cat)).toEqual({ pellets: [[14, 16]], wetFoods: [] });
+    });
+
     it('serves Pellets at 0 g as 0 g at each Meal beside the Cans', () => {
         expect(meals(catA({ pellets: [{ foodId: 'digestive-care', dailyGrams: 0 }] }))).toEqual({
             pellets: [[0, 0]],

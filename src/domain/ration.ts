@@ -1,3 +1,4 @@
+import { QUARTERS_PER_CAN } from './canAmount';
 import type { Cat } from './cat';
 import { DomainError } from './domainError';
 import type { Food } from './food';
@@ -46,27 +47,34 @@ const inCatalog = <Kind extends Food['kind']>(
 
 const sum = (values: readonly number[]): number => values.reduce((total, value) => total + value, 0);
 
-// The part of the Pellets' calories given in the morning: the morning's part of the Day's calories once its Wet food
-// is placed, never below none nor above all. Worked out in one division, so that an exact half gram stays a half.
-const morningPartOfPellets = (
+// A whole number of these for whole grams and whole quarter-Cans, as Calorie figures are whole kcal per kg: the split
+// then works on exact values, so that an exact half gram stays a half and rounds up.
+const UNITS_PER_KCAL = 1000 * QUARTERS_PER_CAN;
+const inUnits = (kcal: number): number => Math.round(kcal * UNITS_PER_KCAL);
+
+interface PelletUnits {
+    readonly morning: number;
+    readonly day: number;
+}
+
+// The Pellets' calories in the morning and over the day: the morning's part of the Day's calories once its Wet food is
+// placed, never below none nor above all.
+const pelletUnitsOf = (
     morningShare: number,
     pellets: readonly Pick<RationPellets, 'food' | 'dailyGrams'>[],
     wetFoods: readonly RationWetFood[],
-): number => {
-    const pelletCalories = sum(pellets.map(({ food, dailyGrams }) => caloriesOf(dailyGrams, food)));
-    // Pellets at 0 g have nothing to split.
-    if (pelletCalories === 0) {
-        return 0;
-    }
-    const dayCalories =
-        pelletCalories + sum(wetFoods.map(({ food, dailyQuarterCans }) => caloriesOfCans(dailyQuarterCans, food)));
-    const morningWetCalories = sum(
-        wetFoods.map(({ food, morningQuarterCans }) => caloriesOfCans(morningQuarterCans, food)),
+): PelletUnits => {
+    const pelletUnits = sum(pellets.map(({ food, dailyGrams }) => inUnits(caloriesOf(dailyGrams, food))));
+    const dayUnits =
+        pelletUnits +
+        sum(wetFoods.map(({ food, dailyQuarterCans }) => inUnits(caloriesOfCans(dailyQuarterCans, food))));
+    const morningWetUnits = sum(
+        wetFoods.map(({ food, morningQuarterCans }) => inUnits(caloriesOfCans(morningQuarterCans, food))),
     );
-    // In hundredths of a kcal, as the Morning share is in whole percents.
-    const morningPellets = dayCalories * morningShare - morningWetCalories * WHOLE_PERCENT;
-    const allPellets = pelletCalories * WHOLE_PERCENT;
-    return Math.min(Math.max(morningPellets, 0), allPellets) / allPellets;
+    // In hundredths, as the Morning share is in whole percents.
+    const morning = dayUnits * morningShare - morningWetUnits * WHOLE_PERCENT;
+    const day = pelletUnits * WHOLE_PERCENT;
+    return { morning: Math.min(Math.max(morning, 0), day), day };
 };
 
 export const ration = (cat: Cat, catalog: FoodCatalog): Ration => {
@@ -86,9 +94,11 @@ export const ration = (cat: Cat, catalog: FoodCatalog): Ration => {
         food: inCatalog(catalog, foodId, 'pellets'),
         dailyGrams,
     }));
-    const morningPart = morningPartOfPellets(cat.morningShare, daily, wetFoods);
+    const pelletUnits = pelletUnitsOf(cat.morningShare, daily, wetFoods);
     const pellets = daily.map(({ food, dailyGrams }) => {
-        const morningGrams = Math.round(dailyGrams * morningPart);
+        // Pellets at 0 g have nothing to split.
+        const morningGrams =
+            pelletUnits.day === 0 ? 0 : Math.round((dailyGrams * pelletUnits.morning) / pelletUnits.day);
         return { food, dailyGrams, morningGrams, eveningGrams: dailyGrams - morningGrams };
     });
     return { kind: 'served', pellets, wetFoods };
