@@ -220,6 +220,7 @@ describe('driveSettingsStore', () => {
         const drive = driveHolding({ modifiedTime: new Date('2026-12-01'), content: JSON.stringify(CAT_A) });
         const store = driveSettingsStore(() => 'token-1');
         const stored = await store.load();
+        expect(stored.kind).toBe('found');
         const revision = stored.kind === 'found' ? stored.revision : undefined;
         drive.touchMetadata('file-1');
 

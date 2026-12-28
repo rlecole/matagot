@@ -120,6 +120,9 @@ export const standInDrive = ({ token, status, reasons }: DriveOptions) => {
     // Drive raises a file's version for a change to its metadata too, with no write of the content.
     const touchMetadata = (id: string): void => {
         const index = files.findIndex((file) => file.id === id);
+        if (index === -1) {
+            throw new Error(`The stand-in Drive holds no file ${id}`);
+        }
         files[index] = { ...files[index], version: files[index].version + 1 };
     };
 
