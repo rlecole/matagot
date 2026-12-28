@@ -1,4 +1,7 @@
 import type { Cat } from './cat';
+import { daysCalories } from './daysCalories';
+import { FoodLeftCatalog } from './foodLeftCatalog';
+import type { Ration } from './ration';
 import { WHOLE_PERCENT } from './wholePercent';
 
 const WHOLE_KCAL = /^\d+$/;
@@ -28,3 +31,23 @@ export const changeCalorieTarget = (cat: Cat, text: string): Cat | undefined => 
 // A whole percent, a half up.
 export const percentOfCalorieTarget = (daysCalories: number, calorieTarget: number): number =>
     Math.round((daysCalories * WHOLE_PERCENT) / calorieTarget);
+
+interface DaysCaloriesShown {
+    readonly kcal: number;
+    // With a Calorie target only.
+    readonly percentOfTarget?: number;
+}
+
+// What a card says of the day: nothing when nothing is served, the Day's calories alone with no Calorie target.
+export const daysCaloriesAgainstTarget = (
+    ration: Ration | FoodLeftCatalog,
+    calorieTarget: number | undefined,
+): DaysCaloriesShown | undefined => {
+    if (ration instanceof FoodLeftCatalog || ration.kind === 'no-food') {
+        return undefined;
+    }
+    const kcal = daysCalories(ration);
+    return calorieTarget === undefined
+        ? { kcal }
+        : { kcal, percentOfTarget: percentOfCalorieTarget(kcal, calorieTarget) };
+};
