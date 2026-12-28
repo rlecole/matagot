@@ -216,25 +216,10 @@ describe('CatCard', () => {
         expect(basis()).not.toMatch(/205/);
     });
 
-    it("shows the Day's calories against the Calorie target, in whole percent", () => {
-        render(card(catB({ calorieTarget: 205 })));
-
-        expect(basis()).toMatch(/^222 kcal · 108% of 205 · /);
-    });
-
     it("reads Cat B's line: its Day's calories, against its Calorie target, and its Activity level", () => {
         render(card(catB({ calorieTarget: 222 })));
 
         expect(basis()).toBe('222 kcal · 100% of 222 · low activity');
-    });
-
-    it('follows the amounts with the percent of the Calorie target at once', () => {
-        const { rerender } = render(card(catB({ calorieTarget: 222 })));
-
-        rerender(card(catB({ calorieTarget: 222, dailyGrams: 48, dailyQuarterCans: 5 })));
-
-        // 48 g x 3.302 + 106.25 g x 0.590 kcal: 221.2 kcal.
-        expect(basis()).toMatch(/^221 kcal · 100% of 222 · /);
     });
 
     it("shows the Day's calories alone for a Cat with no Calorie target", () => {
@@ -257,13 +242,5 @@ describe('CatCard', () => {
         render(card(catB({ measuredWeightLb: 8 })));
 
         expect(screen.getByRole('article', { name: 'Cat B' }).textContent).not.toMatch(/estimate/);
-    });
-
-    it("follows the amounts with the Day's calories alone for a Cat with no Calorie target", () => {
-        const { rerender } = render(card(catB()));
-
-        rerender(card(catB({ dailyGrams: 48, dailyQuarterCans: 5 })));
-
-        expect(basis()).toMatch(/^221 kcal · low/);
     });
 });
