@@ -24,7 +24,7 @@ interface GuideReading {
 type SuggestedCalorieTarget =
     // An estimate when one of its foods' Guide calories is.
     | { readonly status: 'suggested'; readonly kcal: number; readonly isEstimate: boolean }
-    // No Measured weight is recorded.
+    // The Cat has a food and no Measured weight is recorded.
     | { readonly status: 'unweighed' }
     // One of the Cat's foods has no Feeding guide, the first one named.
     | { readonly status: 'no-guide'; readonly foodName: string }
@@ -39,6 +39,8 @@ export interface CalorieSuggestions {
 }
 
 const UNWEIGHED: CalorieSuggestions = { guideCalories: [], target: { status: 'unweighed' } };
+
+const NO_FOOD: CalorieSuggestions = { guideCalories: [], target: { status: 'unavailable' } };
 
 const readingOf = (
     cat: Cat,
@@ -89,6 +91,9 @@ const unguidedFoodOf = (cat: Cat, catalog: FoodCatalog): Food | undefined =>
 // What Royal Canin's guides give a Cat at its Measured weight: each food's Guide calories, and the Suggested calorie
 // target for its mix.
 export const calorieSuggestionsOf = (cat: Cat, catalog: FoodCatalog): CalorieSuggestions => {
+    if (cat.pellets.length === 0 && cat.wetFoods.length === 0) {
+        return NO_FOOD;
+    }
     const lb = cat.measuredWeightLb;
     if (lb === undefined) {
         return UNWEIGHED;
