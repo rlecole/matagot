@@ -1,12 +1,12 @@
 import type { Cat } from './cat';
-import { caloriesOfFoods } from './daysCalories';
+import { caloriesOfDay, caloriesOfFoods, servedOnly } from './daysCalories';
 import { caloriesOf } from './foodCalories';
 import { DomainError } from './domainError';
 import type { Food } from './food';
 import { foodIn, type FoodCatalog } from './foodCatalog';
 import { columnOf, guideGramsAt } from './guideGrams';
-import { FoodLeftCatalog } from './foodLeftCatalog';
 import { readRation } from './readRation';
+import { sum } from './sum';
 
 export interface GuideCalories {
     readonly foodId: string;
@@ -62,17 +62,17 @@ const readingOf = (
 
 // 1 / Σ (the food's share of the Day's calories / its Guide calories), or the plain average while nothing is served.
 const targetFrom = (cat: Cat, catalog: FoodCatalog, readings: readonly GuideCalories[]): number | undefined => {
-    const ration = readRation(cat, catalog);
-    if (ration instanceof FoodLeftCatalog || ration.kind === 'no-food') {
+    const ration = servedOnly(readRation(cat, catalog));
+    if (ration === undefined) {
         return undefined;
     }
     const served = caloriesOfFoods(ration);
-    const day = served.reduce((sum, { kcal }) => sum + kcal, 0);
+    const day = caloriesOfDay(ration);
     if (day === 0) {
-        return readings.reduce((sum, { kcal }) => sum + kcal, 0) / readings.length;
+        return sum(readings.map(({ kcal }) => kcal)) / readings.length;
     }
     const kcalOf = (foodId: string) => served.find((food) => food.foodId === foodId)?.kcal ?? 0;
-    return 1 / readings.reduce((sum, { foodId, kcal }) => sum + kcalOf(foodId) / day / kcal, 0);
+    return 1 / sum(readings.map(({ foodId, kcal }) => kcalOf(foodId) / day / kcal));
 };
 
 const unguidedFoodOf = (cat: Cat, catalog: FoodCatalog): Food | undefined =>

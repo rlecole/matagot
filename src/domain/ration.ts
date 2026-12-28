@@ -6,6 +6,7 @@ import { caloriesOf, caloriesOfCans } from './foodCalories';
 import { foodNameIn, foodOf, type FoodCatalog } from './foodCatalog';
 import { FoodLeftCatalog } from './foodLeftCatalog';
 import { morningQuarterCansOf } from './servingTime';
+import { sum } from './sum';
 import { WHOLE_PERCENT } from './wholePercent';
 
 interface RationPellets {
@@ -44,8 +45,6 @@ const inCatalog = <Kind extends Food['kind']>(
         throw error;
     }
 };
-
-const sum = (values: readonly number[]): number => values.reduce((total, value) => total + value, 0);
 
 // A whole number of these for whole grams and whole quarter-Cans, as Calorie figures are whole kcal per kg: the split
 // then works on exact values, so that an exact half gram stays a half and rounds up.

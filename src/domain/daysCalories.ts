@@ -2,8 +2,9 @@ import type { Cat } from './cat';
 import { caloriesOf, caloriesOfCans } from './foodCalories';
 import type { FoodCatalog } from './foodCatalog';
 import { FoodLeftCatalog } from './foodLeftCatalog';
-import type { ServedRation } from './ration';
+import type { Ration, ServedRation } from './ration';
 import { readRation } from './readRation';
+import { sum } from './sum';
 
 interface FoodKcal {
     readonly foodId: string;
@@ -23,11 +24,17 @@ export const caloriesOfFoods = ({ pellets, wetFoods }: ServedRation): readonly F
     })),
 ];
 
-export const daysCalories = (ration: ServedRation): number =>
-    Math.round(caloriesOfFoods(ration).reduce((sum, { kcal }) => sum + kcal, 0));
+// Unrounded.
+export const caloriesOfDay = (ration: ServedRation): number => sum(caloriesOfFoods(ration).map(({ kcal }) => kcal));
 
-// None for a Cat served nothing: one with no food, or with a food that has left the Food catalog.
-export const daysCaloriesOf = (cat: Cat, catalog: FoodCatalog): number | undefined => {
-    const ration = readRation(cat, catalog);
-    return ration instanceof FoodLeftCatalog || ration.kind === 'no-food' ? undefined : daysCalories(ration);
+export const daysCalories = (ration: ServedRation): number => Math.round(caloriesOfDay(ration));
+
+// None when nothing is served: the Cat has no food, or a food that has left the Food catalog.
+export const servedOnly = (ration: Ration | FoodLeftCatalog): ServedRation | undefined =>
+    ration instanceof FoodLeftCatalog || ration.kind === 'no-food' ? undefined : ration;
+
+// None for a Cat served nothing.
+export const daysCaloriesServed = (cat: Cat, catalog: FoodCatalog): number | undefined => {
+    const ration = servedOnly(readRation(cat, catalog));
+    return ration && daysCalories(ration);
 };

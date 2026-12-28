@@ -3,6 +3,7 @@ import { DomainError } from './domainError';
 import { caloriesOf, caloriesOfCans } from './foodCalories';
 import { foodOf, type FoodCatalog } from './foodCatalog';
 import type { StepDirection } from './stepDirection';
+import { sum } from './sum';
 
 export interface CanStep {
     readonly foodId: string;
@@ -10,9 +11,7 @@ export interface CanStep {
 }
 
 const quarterCansOf = ({ wetFoods }: Cat, foodId: string): number =>
-    wetFoods
-        .filter((wetFood) => wetFood.foodId === foodId)
-        .reduce((sum, { dailyQuarterCans }) => sum + dailyQuarterCans, 0);
+    sum(wetFoods.filter((wetFood) => wetFood.foodId === foodId).map(({ dailyQuarterCans }) => dailyQuarterCans));
 
 // The Pellets give up or take back the calories the Cans add or remove, each pellet food in proportion to its own
 // calories, so each keeps the same part of its grams.
@@ -20,9 +19,10 @@ const pelletsKeepingTheDay = (before: Cat, after: Cat, foodId: string, catalog: 
     const wetFood = foodOf(catalog, foodId, 'wet');
     const quarterCans = quarterCansOf(after, foodId) - quarterCansOf(before, foodId);
     const added = caloriesOfCans(quarterCans, wetFood);
-    const pelletCalories = before.pellets.reduce(
-        (sum, { foodId: pelletsId, dailyGrams }) => sum + caloriesOf(dailyGrams, foodOf(catalog, pelletsId, 'pellets')),
-        0,
+    const pelletCalories = sum(
+        before.pellets.map(({ foodId: pelletsId, dailyGrams }) =>
+            caloriesOf(dailyGrams, foodOf(catalog, pelletsId, 'pellets')),
+        ),
     );
     // Pellets at 0 g have no calories to give up or take back.
     if (pelletCalories === 0) {

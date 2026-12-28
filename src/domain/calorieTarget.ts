@@ -1,6 +1,6 @@
 import type { Cat } from './cat';
-import { daysCalories } from './daysCalories';
-import { FoodLeftCatalog } from './foodLeftCatalog';
+import { daysCalories, servedOnly } from './daysCalories';
+import type { FoodLeftCatalog } from './foodLeftCatalog';
 import type { Ration } from './ration';
 import { WHOLE_PERCENT } from './wholePercent';
 
@@ -43,10 +43,11 @@ export const daysCaloriesAgainstTarget = (
     ration: Ration | FoodLeftCatalog,
     calorieTarget: number | undefined,
 ): DaysCaloriesShown | undefined => {
-    if (ration instanceof FoodLeftCatalog || ration.kind === 'no-food') {
+    const served = servedOnly(ration);
+    if (served === undefined) {
         return undefined;
     }
-    const kcal = daysCalories(ration);
+    const kcal = daysCalories(served);
     return calorieTarget === undefined
         ? { kcal }
         : { kcal, percentOfTarget: percentOfCalorieTarget(kcal, calorieTarget) };

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { type CanStep, stepCans } from './cans';
 import type { Cat } from './cat';
-import { daysCaloriesOf } from './daysCalories';
+import { daysCaloriesServed } from './daysCalories';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aCat } from './mocks/aCat';
@@ -87,7 +87,7 @@ describe('stepCans, for the Pellets', () => {
         const stepped = stepCans(cat, MORE, CATALOG);
 
         expect(stepped.pellets).toEqual([{ foodId: 'appetite-control-care', dailyGrams: 0 }]);
-        expect([daysCaloriesOf(cat, CATALOG), daysCaloriesOf(stepped, CATALOG)]).toEqual([60, 63]);
+        expect([daysCaloriesServed(cat, CATALOG), daysCaloriesServed(stepped, CATALOG)]).toEqual([60, 63]);
     });
 
     it("keeps Pellets that are at 0 g there: Cat A's day goes from 137 to 154 kcal", () => {
@@ -95,7 +95,7 @@ describe('stepCans, for the Pellets', () => {
         const stepped = stepCans(cat, MORE_FOR_CAT_A, CATALOG);
 
         expect(stepped.pellets).toEqual([{ foodId: 'digestive-care', dailyGrams: 0 }]);
-        expect([daysCaloriesOf(cat, CATALOG), daysCaloriesOf(stepped, CATALOG)]).toEqual([137, 154]);
+        expect([daysCaloriesServed(cat, CATALOG), daysCaloriesServed(stepped, CATALOG)]).toEqual([137, 154]);
     });
 
     it('gives Pellets at 0 g nothing back when a Can is taken away: they have no calories to take back', () => {
@@ -106,7 +106,7 @@ describe('stepCans, for the Pellets', () => {
         const cat = catA(2);
         const stepped = stepCans(cat, MORE_FOR_CAT_A, CATALOG);
 
-        expect([daysCaloriesOf(cat, CATALOG), daysCaloriesOf(stepped, CATALOG)]).toEqual([34, 51]);
+        expect([daysCaloriesServed(cat, CATALOG), daysCaloriesServed(stepped, CATALOG)]).toEqual([34, 51]);
     });
 
     it('leaves the Pellets as they are when the step changes no Can', () => {

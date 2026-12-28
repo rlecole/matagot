@@ -1,5 +1,5 @@
 import { withDailyCans } from './catWithMealCans';
-import { daysCaloriesOf } from './daysCalories';
+import { daysCaloriesServed } from './daysCalories';
 import type { FoodCatalog } from './foodCatalog';
 import { formerDailyGrams } from './formerCat';
 import {
@@ -29,7 +29,7 @@ const inCurrentFormat = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): 
         if (settingsFile.formatVersion !== FORMAT_BEFORE_TARGETS) {
             return cat;
         }
-        const calorieTarget = daysCaloriesOf(cat, catalog);
+        const calorieTarget = daysCaloriesServed(cat, catalog);
         return calorieTarget === undefined || calorieTarget === 0 ? cat : { ...cat, calorieTarget };
     });
     return { formatVersion: FILE_FORMAT, cats };
