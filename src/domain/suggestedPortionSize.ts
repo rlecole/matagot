@@ -2,6 +2,7 @@ import type { Cat } from './cat';
 import { DomainError } from './domainError';
 import type { Food } from './food';
 import { foodIn, type FoodCatalog } from './foodCatalog';
+import { guideGramsAt } from './guideGrams';
 import { columnOf, programOf } from './program';
 
 interface SuggestionCat {
@@ -25,25 +26,6 @@ export type SuggestedPortionSize =
     // No Measured weight is recorded.
     | { readonly status: 'none' };
 
-// Undefined outside the guide's rows: the page never extrapolates.
-const gramsAt = ({ name, guide }: Food, column: string, lb: number): number | undefined => {
-    const rows = guide.rows.toSorted((one, other) => one.lb - other.lb);
-    const lower = rows.findLast((row) => row.lb <= lb);
-    const upper = rows.find((row) => row.lb >= lb);
-    if (lower === undefined || upper === undefined) {
-        return undefined;
-    }
-    if (!Object.hasOwn(lower.grams, column) || !Object.hasOwn(upper.grams, column)) {
-        throw new DomainError('invalid', `${name} has a row near the Measured weight with no "${column}" figure.`);
-    }
-    const lowerGrams = lower.grams[column];
-    const upperGrams = upper.grams[column];
-    if (upper.lb === lower.lb) {
-        return lowerGrams;
-    }
-    return lowerGrams + ((upperGrams - lowerGrams) * (lb - lower.lb)) / (upper.lb - lower.lb);
-};
-
 const unavailable = (reason: NoSuggestionReason): Unavailable => ({ status: 'unavailable', reason });
 
 const whenWeighed = (
@@ -57,17 +39,25 @@ const programsOf = (cat: SuggestionCat, catalog: FoodCatalog) =>
         return { food, column, program: programOf(food, cat.referenceWeightLb, column) };
     });
 
+// The page extrapolates no Portion size, so a weight outside a guide's rows reads none of them.
+const isWithinRows = ({ guide }: Food, lb: number): boolean => {
+    const weights = guide.rows.map((row) => row.lb);
+    return lb >= Math.min(...weights) && lb <= Math.max(...weights);
+};
+
 const suggestionFrom = (programs: ReturnType<typeof programsOf>, measuredWeightLb: number): SuggestedPortionSize => {
     if (programs.length === 0) {
         return unavailable('no-food');
     }
     const fractionsOfProgram: number[] = [];
     for (const { food, column, program } of programs) {
-        const measuredGrams = gramsAt(food, column, measuredWeightLb);
-        if (measuredGrams === undefined) {
+        const measured = isWithinRows(food, measuredWeightLb)
+            ? guideGramsAt(food, column, measuredWeightLb)
+            : undefined;
+        if (measured === undefined) {
             return { status: 'beyond-guide' };
         }
-        fractionsOfProgram.push(measuredGrams / program);
+        fractionsOfProgram.push(measured.grams / program);
     }
     const average = fractionsOfProgram.reduce((sum, fraction) => sum + fraction, 0) / fractionsOfProgram.length;
     return { status: 'suggested', percent: Math.round(average * 100) };

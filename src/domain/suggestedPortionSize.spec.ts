@@ -5,13 +5,12 @@ import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
+import { aGuideRow } from './mocks/aGuideRow';
 import { aWetFood } from './mocks/aWetFood';
 import { expectRefusalNaming } from './mocks/expectRefusalNaming';
 import { suggestedPortionSizeForFoods, suggestedPortionSizeOf } from './suggestedPortionSize';
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
-
-const aRow = (lb: number, grams: Record<string, number>): GuideRow => ({ lb, grams });
 
 const COLUMNS = ['first', 'second'];
 
@@ -43,7 +42,7 @@ describe('suggestedPortionSizeForFoods', () => {
     });
 
     it('reads the amount on a straight line between the two rows around it, in the column the Cat uses', () => {
-        const rows = [aRow(10, { first: 100, second: 200 }), aRow(14, { first: 110, second: 291 })];
+        const rows = [aGuideRow(10, { first: 100, second: 200 }), aGuideRow(14, { first: 110, second: 291 })];
         const catalog = [aFood({ guide: { columns: COLUMNS, rows } })];
         const cat = { referenceWeightLb: 10, measuredWeightLb: 12, foods: [{ id: 'a-food', column: 'second' }] };
 
@@ -52,7 +51,7 @@ describe('suggestedPortionSizeForFoods', () => {
     });
 
     it('reads the straight line from the lower row when the Measured weight is off the midpoint', () => {
-        const rows = [aRow(10, { first: 200 }), aRow(14, { first: 296 })];
+        const rows = [aGuideRow(10, { first: 200 }), aGuideRow(14, { first: 296 })];
         const cat = { referenceWeightLb: 10, measuredWeightLb: 11, foods: [{ id: 'a-food', column: 'first' }] };
 
         // A quarter of the way from 200 g to 296 g is 224 g: 112% of 200 g.
@@ -63,7 +62,7 @@ describe('suggestedPortionSizeForFoods', () => {
     });
 
     it('picks the rows around the Measured weight by weight, whatever their order in the guide', () => {
-        const rows = [aRow(10, { first: 200 }), aRow(14, { first: 291 }), aRow(8, { first: 50 })];
+        const rows = [aGuideRow(10, { first: 200 }), aGuideRow(14, { first: 291 }), aGuideRow(8, { first: 50 })];
         const cat = { referenceWeightLb: 10, measuredWeightLb: 12, foods: [{ id: 'a-food', column: 'first' }] };
 
         // Halfway between 200 g at 10 lb and 291 g at 14 lb is 245.5 g: 122.75% of 200 g.
@@ -103,6 +102,19 @@ describe('suggestedPortionSizeForFoods', () => {
         expect(suggestedPortionSizeForFoods(cat, CATALOG)).toEqual({ status: 'beyond-guide' });
     });
 
+    it('reports beyond the guide, not a missing figure, when the nearest rows to a weight outside it lack it', () => {
+        const rows = [aGuideRow(8, { second: 80 }), aGuideRow(9, { second: 90 }), aGuideRow(10, { first: 100 })];
+        const rowsUp = [aGuideRow(10, { first: 100 }), aGuideRow(12, { second: 120 }), aGuideRow(14, { second: 140 })];
+        const suggestionFor = (guideRows: readonly GuideRow[], measuredWeightLb: number) =>
+            suggestedPortionSizeForFoods(
+                { referenceWeightLb: 10, measuredWeightLb, foods: [{ id: 'a-food', column: 'first' }] },
+                [aFood({ guide: { columns: COLUMNS, rows: guideRows } })],
+            );
+
+        expect(suggestionFor(rows, 7)).toEqual({ status: 'beyond-guide' });
+        expect(suggestionFor(rowsUp, 15)).toEqual({ status: 'beyond-guide' });
+    });
+
     it('suggests nothing for a Cat with no Measured weight', () => {
         const unweighed = { referenceWeightLb: 11, foods: [{ id: 'digestive-care', column: 'low' }] };
 
@@ -116,7 +128,7 @@ describe('suggestedPortionSizeForFoods', () => {
     });
 
     it('fails, naming the food, when a food has no row at the Reference weight', () => {
-        const rows = [aRow(10, { first: 100 }), aRow(12, { first: 120 })];
+        const rows = [aGuideRow(10, { first: 100 }), aGuideRow(12, { first: 120 })];
         const cat = { referenceWeightLb: 11, measuredWeightLb: 11, foods: [{ id: 'a-food', column: 'first' }] };
 
         expectRefusalNaming(/A food/, () =>
@@ -131,8 +143,14 @@ describe('suggestedPortionSizeForFoods', () => {
                 [aFood({ guide: { columns: COLUMNS, rows } })],
             );
 
-        expectRefusalNaming(/A food/, suggestionFor([aRow(10, { first: 100 }), aRow(12, { second: 120 })], 10));
-        expectRefusalNaming(/A food/, suggestionFor([aRow(10, { second: 100 }), aRow(12, { first: 120 })], 12));
+        expectRefusalNaming(
+            /A food/,
+            suggestionFor([aGuideRow(10, { first: 100 }), aGuideRow(12, { second: 120 })], 10),
+        );
+        expectRefusalNaming(
+            /A food/,
+            suggestionFor([aGuideRow(10, { second: 100 }), aGuideRow(12, { first: 120 })], 12),
+        );
     });
 
     it('fails on a food with no Program even when a food listed before it is beyond the guide', () => {
@@ -182,14 +200,14 @@ describe('suggestedPortionSizeOf', () => {
     });
 
     it('gives a food with no Program as the reason for Pellets whose guide is not organised by Activity level', () => {
-        const catalog = [aFood({ id: 'a-food', guide: { columns: COLUMNS, rows: [aRow(12, { first: 50 })] } })];
+        const catalog = [aFood({ id: 'a-food', guide: { columns: COLUMNS, rows: [aGuideRow(12, { first: 50 })] } })];
         const cat = catWeighing12Lb({ pellets: [{ foodId: 'a-food', share: 100 }], wetFoods: [] });
 
         expect(suggestedPortionSizeOf(cat, catalog)).toEqual({ status: 'unavailable', reason: 'no-program' });
     });
 
     it('gives a food with no row at the Reference weight as the reason for no suggestion', () => {
-        const rows = [aRow(10, { first: 100 }), aRow(12, { first: 120 })];
+        const rows = [aGuideRow(10, { first: 100 }), aGuideRow(12, { first: 120 })];
         const catalog = [aFood({ id: 'a-food', guide: { columns: COLUMNS, rows } })];
         const cat = catWeighing12Lb({
             referenceWeightLb: 11,
@@ -201,7 +219,7 @@ describe('suggestedPortionSizeOf', () => {
     });
 
     it('gives a guide row with no figure for the column as its own reason, not a missing Program', () => {
-        const rows = [aRow(10, { first: 100 }), aRow(12, { second: 120 })];
+        const rows = [aGuideRow(10, { first: 100 }), aGuideRow(12, { second: 120 })];
         const catalog = [aFood({ id: 'a-food', guide: { columns: COLUMNS, rows } })];
         const cat = catWeighing12Lb({
             referenceWeightLb: 10,

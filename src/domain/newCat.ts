@@ -1,3 +1,5 @@
+import { calorieSuggestionsOf } from './calorieSuggestions';
+import { type CanStep, stepCans } from './cans';
 import type { Cat } from './cat';
 import { referenceWeightsOffered } from './choicesOffered';
 import { offeredOrNone } from './choicesShown';
@@ -70,10 +72,26 @@ const placedAgain = (cat: Cat, catalog: FoodCatalog): Cat => {
     };
 };
 
+const suggestedKcalOf = (cat: Cat, catalog: FoodCatalog): number | undefined => {
+    const { target } = calorieSuggestionsOf(cat, catalog);
+    return target.status === 'suggested' ? target.kcal : undefined;
+};
+
+// A Calorie target typed by hand stays while the suggestion does; with no suggestion, the Cat has no target.
+const followingSuggestion = (shown: Cat, changed: Cat, catalog: FoodCatalog): Cat => {
+    const suggested = suggestedKcalOf(changed, catalog);
+    if (suggested === suggestedKcalOf(shown, catalog)) {
+        return changed;
+    }
+    const { calorieTarget: replaced, ...untargeted } = changed;
+    return suggested === undefined ? untargeted : { ...untargeted, calorieTarget: suggested };
+};
+
 // Until its first Save, a Cat is new: when its Measured weight, Activity level or foods change, it moves to the
 // Reference weight nearest its Measured weight and to the Suggested portion size, or to 100% with no suggestion, so
 // its first ration is sensible. A Reference weight or Portion size the Owner sets stays until one of those changes
-// again. Once saved, only "Use" changes the Portion size.
+// again. Its Calorie target follows the Suggested calorie target the same way, which its Cans move too. Once saved,
+// neither follows a suggestion: only "Use" copies one in.
 export const changeCatInTryOut = (
     tryOut: SettingsFile,
     saved: SettingsFile,
@@ -81,7 +99,23 @@ export const changeCatInTryOut = (
     catalog: FoodCatalog,
 ): SettingsFile => {
     const isSaved = saved.cats.some(({ id }) => id === changed.id);
-    return changeCat(tryOut, changed.id, (shown) =>
-        isSaved || sameBasis(shown, changed) ? changed : placedAgain(changed, catalog),
-    );
+    return changeCat(tryOut, changed.id, (shown) => {
+        if (isSaved) {
+            return changed;
+        }
+        const placed = sameBasis(shown, changed) ? changed : placedAgain(changed, catalog);
+        return followingSuggestion(shown, placed, catalog);
+    });
 };
+
+// A Can step moves the Suggested calorie target, so it goes through the rule of a changed Cat.
+export const stepCansInTryOut = (
+    tryOut: SettingsFile,
+    saved: SettingsFile,
+    catId: string,
+    step: CanStep,
+    catalog: FoodCatalog,
+): SettingsFile =>
+    tryOut.cats
+        .filter(({ id }) => id === catId)
+        .reduce((file, cat) => changeCatInTryOut(file, saved, stepCans(cat, step), catalog), tryOut);

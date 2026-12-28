@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { type CalorieSuggestions, calorieSuggestionsOf } from '@/domain/calorieSuggestions';
 import { changeCalorieTarget } from '@/domain/calorieTarget';
 import { type CanStep, stepCans } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
@@ -20,6 +21,7 @@ export interface SettingsScreenValues {
     heading: string;
     meals: MealsServed;
     suggestion: SuggestedPortionSize;
+    calorieSuggestions: CalorieSuggestions;
     referenceWeights: readonly number[];
     activityLevels: readonly Cat['activityLevel'][];
     pellets: readonly PelletsShown[];
@@ -30,6 +32,8 @@ export interface SettingsScreenValues {
     handleStepPortionSize: (direction: StepDirection) => void;
     // Copies the suggestion into the Portion size as a Try-out.
     handleUseSuggestion: () => void;
+    // Copies the Suggested calorie target into the Calorie target as a Try-out.
+    handleUseCalorieSuggestion: () => void;
     handleSetMeasuredWeight: (text: string) => void;
     handleSetCalorieTarget: (text: string) => void;
     handleRename: (name: string) => void;
@@ -60,11 +64,13 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
     }, [cat.id]);
 
     const suggestion = suggestedPortionSizeOf(cat, catalog);
+    const calorieSuggestions = calorieSuggestionsOf(cat, catalog);
 
     return {
         heading: cat.name.trim() === '' ? 'Unnamed' : cat.name,
         meals: mealsServed(cat, catalog),
         suggestion,
+        calorieSuggestions,
         referenceWeights: withCurrent(
             offeredOrNone(() => referenceWeightsOffered(cat, catalog)),
             cat.referenceWeightLb,
@@ -84,6 +90,12 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
         handleUseSuggestion: () => {
             if (suggestion.status === 'suggested') {
                 onChange(setPortionSize(cat, suggestion.percent));
+            }
+        },
+        handleUseCalorieSuggestion: () => {
+            const { target } = calorieSuggestions;
+            if (target.status === 'suggested') {
+                onChange({ ...cat, calorieTarget: target.kcal });
             }
         },
         handleSetMeasuredWeight: (text) => changeUnlessRefused(onChange, changeMeasuredWeight(cat, text)),

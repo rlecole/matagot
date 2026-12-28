@@ -3,7 +3,10 @@ import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aSettingsFile } from './mocks/aSettingsFile';
 import type { Cat } from './cat';
-import { catToAdd, changeCatInTryOut, newCat } from './newCat';
+import { parseFoodCatalog } from './foodCatalog';
+import shippedCatalog from './foodCatalogFile.json';
+import { aWetFood } from './mocks/aWetFood';
+import { catToAdd, changeCatInTryOut, newCat, stepCansInTryOut } from './newCat';
 
 const CATALOG = [
     aFood({
@@ -160,5 +163,64 @@ describe('changeCatInTryOut', () => {
         const weighed = savedCat({ measuredWeightLb: 11.6 });
 
         expect(shownAfter(weighed)).toEqual(weighed);
+    });
+});
+
+describe('changeCatInTryOut, for the Calorie target', () => {
+    const SHIPPED = parseFoodCatalog(shippedCatalog);
+    // 52 g of Appetite Control Care and one Can of Satiety Support, maintenance column, at 13 lb: suggested 205 kcal.
+    const catB = (fields: Partial<Cat> = {}): Cat =>
+        aCat({
+            id: 'cat-b',
+            measuredWeightLb: 13,
+            referenceWeightLb: 13,
+            portionSize: 108,
+            pellets: [{ foodId: 'appetite-control-care', share: 100 }],
+            wetFoods: [
+                aWetFood({ foodId: 'satiety-support', column: 'Post Weight-loss Maintenance', morningQuarterCans: 4 }),
+            ],
+            ...fields,
+        });
+    // With no Can, the day is Appetite Control Care alone: its Guide calories at 13 lb, 214.6 kcal.
+    const unserved = catB({
+        wetFoods: [aWetFood({ foodId: 'satiety-support', column: 'Post Weight-loss Maintenance' })],
+    });
+
+    const shownAfter = (shown: Cat, change: Cat, saved = aSettingsFile()): Cat | undefined =>
+        changeCatInTryOut(aSettingsFile({ cats: [shown] }), saved, change, SHIPPED).cats[0];
+
+    it('moves the Calorie target of a new Cat to the Suggested calorie target when a change moves it', () => {
+        expect(shownAfter(unserved, catB())?.calorieTarget).toBe(205);
+        expect(shownAfter(catB({ calorieTarget: 205 }), unserved)?.calorieTarget).toBe(215);
+    });
+
+    it('keeps a Calorie target typed by hand while the suggestion stays, and moves it when the suggestion does', () => {
+        expect(shownAfter(catB({ calorieTarget: 205 }), catB({ calorieTarget: 230 }))?.calorieTarget).toBe(230);
+        expect(shownAfter(unserved, catB({ calorieTarget: 230 }))?.calorieTarget).toBe(205);
+    });
+
+    it("moves a new Cat's Calorie target with the suggestion when its Cans are stepped", () => {
+        const threeQuarters = catB({
+            wetFoods: [
+                aWetFood({ foodId: 'satiety-support', column: 'Post Weight-loss Maintenance', morningQuarterCans: 3 }),
+            ],
+        });
+        const step = { foodId: 'satiety-support', meal: 'morning', direction: 'up' } as const;
+
+        expect(
+            stepCansInTryOut(aSettingsFile({ cats: [threeQuarters] }), aSettingsFile(), 'cat-b', step, SHIPPED).cats,
+        ).toEqual([catB({ calorieTarget: 205 })]);
+    });
+
+    it('takes the Calorie target off a new Cat when the suggestion goes', () => {
+        const unweighed = catB({ measuredWeightLb: undefined, calorieTarget: 205 });
+
+        expect(shownAfter(catB({ calorieTarget: 205 }), unweighed)).not.toHaveProperty('calorieTarget');
+    });
+
+    it('keeps the Calorie target of a saved Cat when the suggestion moves', () => {
+        const saved = aSettingsFile({ cats: [catB({ calorieTarget: 222 })] });
+
+        expect(shownAfter(unserved, catB({ calorieTarget: 222 }), saved)?.calorieTarget).toBe(222);
     });
 });

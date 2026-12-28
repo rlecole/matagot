@@ -19,8 +19,10 @@ const settingsGiven = (fields: Partial<SettingsScreenValues> = {}): SettingsScre
     referenceWeights: [11],
     activityLevels: ['low'],
     suggestion: { status: 'none' },
+    calorieSuggestions: { guideCalories: [], target: { status: 'unavailable' } },
     handleStepPortionSize: vi.fn(),
     handleUseSuggestion: vi.fn(),
+    handleUseCalorieSuggestion: vi.fn(),
     handleSetMeasuredWeight: vi.fn(),
     handleSetCalorieTarget: vi.fn(),
     handleRename: vi.fn(),
@@ -179,6 +181,46 @@ describe('SettingsView', () => {
         renderView(settingsGiven({ suggestion: { status: 'none' } }));
 
         expect(screen.queryByRole('note')).toBeNull();
+    });
+
+    it("draws each food's Guide calories on its line, marking an estimate", () => {
+        const guideCalories = [
+            { foodId: 'pellets', kcal: 201, isEstimate: false },
+            { foodId: 'wet-1', kcal: 152, isEstimate: true },
+        ];
+        renderView(
+            settingsGiven({
+                pellets: [{ foodId: 'pellets', name: 'Some Pellets', share: 100, shown: 'none' }],
+                wetFoods: [aWetFoodShown({ foodId: 'wet-1', name: 'Wet 1' })],
+                calorieSuggestions: { guideCalories, target: { status: 'unavailable' } },
+            }),
+        );
+        const pellets = screen.getByRole('group', { name: 'Some Pellets' }).textContent;
+        const wetFood = screen.getByRole('group', { name: 'Wet 1' }).textContent;
+
+        expect(pellets).toContain('201 kcal');
+        expect(pellets).not.toMatch(/estimate/);
+        expect(wetFood).toContain('152 kcal');
+        expect(wetFood).toMatch(/estimate/);
+    });
+
+    it('draws the Suggested calorie target in the Whole day group, with a Use button it reports', async () => {
+        const target = { status: 'suggested', kcal: 205 } as const;
+        const settings = settingsGiven({ calorieSuggestions: { guideCalories: [], target } });
+        renderView(settings);
+        const wholeDay = within(screen.getByRole('group', { name: 'Whole day' }));
+
+        await userEvent.click(wholeDay.getByRole('button', { name: /Suggested calorie target/ }));
+
+        expect(wholeDay.getByRole('note').textContent).toContain('205 kcal');
+        expect(settings.handleUseCalorieSuggestion).toHaveBeenCalledOnce();
+    });
+
+    it('asks for a Measured weight in place of a Suggested calorie target', () => {
+        renderView(settingsGiven({ calorieSuggestions: { guideCalories: [], target: { status: 'unweighed' } } }));
+
+        expect(screen.getByRole('note').textContent).toMatch(/measured weight/);
+        expect(screen.queryByRole('button', { name: /Use/ })).toBeNull();
     });
 
     it("shows the Cat's Measured weight and reports what is typed in it", async () => {

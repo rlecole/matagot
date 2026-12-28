@@ -33,6 +33,8 @@ const CATALOG = [
     aFood({ id: 'heavy-wet', kind: 'wet', guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 200 } }] } }),
 ];
 const PELLETS = [{ foodId: 'pellets', share: 100 }];
+// 50 g a day at 11 lb, at 1000 kcal per kg.
+const WEIGHED_CAT = aCat({ measuredWeightLb: 11, pellets: PELLETS });
 const TWO_PELLETS = [
     { foodId: 'pellets', share: 70 },
     { foodId: 'other-pellets', share: 30 },
@@ -171,6 +173,37 @@ describe('useSettingsScreen', () => {
         settings.handleUseSuggestion();
 
         expect(settings.suggestion).toEqual({ status: 'beyond-guide' });
+        expect(onChange).not.toHaveBeenCalled();
+    });
+
+    it('gives the Suggested calorie target', () => {
+        const cat = WEIGHED_CAT;
+
+        expect(settingsOf(cat).calorieSuggestions.target).toEqual({ status: 'suggested', kcal: 50 });
+    });
+
+    it('gives the Guide calories', () => {
+        const cat = WEIGHED_CAT;
+
+        expect(settingsOf(cat).calorieSuggestions.guideCalories).toEqual([
+            { foodId: 'pellets', kcal: 50, isEstimate: false },
+        ]);
+    });
+
+    it('copies the Suggested calorie target into the Calorie target on Use', () => {
+        const cat = aCat({ measuredWeightLb: 11, pellets: PELLETS, calorieTarget: 60 });
+        const onChange = vi.fn();
+
+        settingsOf(cat, onChange).handleUseCalorieSuggestion();
+
+        expect(onChange.mock.calls).toEqual([[{ ...cat, calorieTarget: 50 }]]);
+    });
+
+    it('changes nothing on Use with no Suggested calorie target', () => {
+        const onChange = vi.fn();
+
+        settingsOf(aCat({ pellets: PELLETS }), onChange).handleUseCalorieSuggestion();
+
         expect(onChange).not.toHaveBeenCalled();
     });
 

@@ -29,6 +29,7 @@ const renderGroup = (
     render(
         <PelletsGroup
             pellets={pellets}
+            guideCalories={[]}
             pelletsToAdd={pelletsToAdd}
             morningShare={100}
             morningShareEnds={{ morning: 'all', evening: 'none' }}
