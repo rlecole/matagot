@@ -2,8 +2,9 @@ import { useId } from 'react';
 import { canAmount } from '@/domain/canAmount';
 import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
+import { daysCalories } from '@/domain/daysCalories';
 import type { FoodCatalog } from '@/domain/foodCatalog';
-import { mealsServed } from '@/domain/mealsServed';
+import { mealsServed, type MealsServed } from '@/domain/mealsServed';
 import { rationNotice, type RationNotice } from '@/domain/rationNotice';
 import { CanSteppers } from '@/ui/common/CanSteppers/CanSteppers';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
@@ -70,8 +71,13 @@ function RationNoticeLine({ notice, portionSize }: RationNoticeLineProps) {
     }
 }
 
-function Body({ cat, catalog, onStepCans }: Omit<Props, 'position' | 'onEdit'>) {
-    const meals = mealsServed(cat, catalog);
+interface BodyProps {
+    meals: MealsServed;
+    portionSize: number;
+    onStepCans: (step: CanStep) => void;
+}
+
+function Body({ meals, portionSize, onStepCans }: BodyProps) {
     const notice = rationNotice(meals.kind === 'served' ? meals.ration : meals.problem);
     return (
         <>
@@ -96,13 +102,15 @@ function Body({ cat, catalog, onStepCans }: Omit<Props, 'position' | 'onEdit'>) 
                     ))}
                 </div>
             )}
-            {notice && <RationNoticeLine notice={notice} portionSize={cat.portionSize} />}
+            {notice && <RationNoticeLine notice={notice} portionSize={portionSize} />}
         </>
     );
 }
 
 export function CatCard({ cat, position, catalog, onEdit, onStepCans }: Props) {
     const nameId = useId();
+    const meals = mealsServed(cat, catalog);
+    const ration = meals.kind === 'served' ? meals.ration : undefined;
 
     return (
         <article className={styles.card} aria-labelledby={nameId}>
@@ -120,6 +128,7 @@ export function CatCard({ cat, position, catalog, onEdit, onStepCans }: Props) {
                         {cat.name}
                     </h2>
                     <p className={styles.basis} data-testid="basis">
+                        {ration?.kind === 'served' && `${daysCalories(ration)} kcal · `}
                         {cat.portionSize}% portion · {cat.referenceWeightLb} lb · {cat.activityLevel} activity
                     </p>
                 </div>
@@ -127,7 +136,7 @@ export function CatCard({ cat, position, catalog, onEdit, onStepCans }: Props) {
                     Edit
                 </button>
             </header>
-            <Body cat={cat} catalog={catalog} onStepCans={onStepCans} />
+            <Body meals={meals} portionSize={cat.portionSize} onStepCans={onStepCans} />
         </article>
     );
 }
