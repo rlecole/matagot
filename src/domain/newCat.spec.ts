@@ -48,9 +48,9 @@ describe('catToAdd', () => {
 
 describe('changeCatInTryOut, for the Calorie target', () => {
     const SHIPPED = parseFoodCatalog(shippedCatalog);
-    // Cat B at 13 lb: suggested 205 kcal.
     const NO_CAN = [aWetFood({ foodId: 'satiety-support', column: MAINTENANCE })];
-    // With no Can, the day is Appetite Control Care alone: its Guide calories at 13 lb, 214.6 kcal.
+    // Cat B at 13 lb: suggested 205 kcal. With no Can, the day is Appetite Control Care alone:
+    // its Guide calories at 13 lb, 214.6 kcal.
     const unserved = workedCatB({ measuredWeightLb: 13, wetFoods: NO_CAN });
 
     const shownAfter = (shown: Cat, change: Cat, saved = aSettingsFile()): Cat | undefined =>

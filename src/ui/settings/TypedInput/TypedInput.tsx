@@ -6,7 +6,7 @@ interface Props {
     // Whether the text typed reads as the value set: the field then keeps it as it was typed.
     readsAsValue: (typed: string) => boolean;
     onChange: (text: string) => void;
-    // The id of the field's own label, or the name it is read by when it has none.
+    // The field's id, which its label points to, or the name it is read by when it has no label.
     labelling: { id: string } | { 'aria-label': string };
     className: string;
     inputMode: 'numeric' | 'decimal';

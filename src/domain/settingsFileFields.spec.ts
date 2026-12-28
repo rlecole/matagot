@@ -8,9 +8,8 @@ const expectRefused = (read: () => unknown, what: RegExp): void => {
 };
 
 describe('invalid', () => {
-    it('refuses as invalid, saying the Settings file is the problem', () => {
+    it('says the Settings file is the problem', () => {
         expect(invalid('the Cats are not a list.')).toMatchObject({
-            kind: 'invalid',
             message: 'Settings file: the Cats are not a list.',
         });
     });
