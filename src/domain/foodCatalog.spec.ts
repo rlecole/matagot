@@ -26,7 +26,7 @@ const expectInvalid = (raw: unknown, message: RegExp): void => {
 };
 
 describe('parseFoodCatalog', () => {
-    it('ships the four foods in use under their identifiers, since Settings refer to a food by it', () => {
+    it('ships the five foods in use under their identifiers, since Settings refer to a food by it', () => {
         const ids = parseFoodCatalog(shippedCatalog).map(({ id }) => id);
 
         expect(ids).toEqual(
@@ -44,6 +44,22 @@ describe('parseFoodCatalog', () => {
 
         expect(satiety?.guide.columns).toEqual(['Weight Loss', 'Post Weight-loss Maintenance']);
         expect(satiety?.guide.rows).toHaveLength(14);
+    });
+
+    it('ships Dental Care as Pellets, its guide by activity as Royal Canin publishes it', () => {
+        expect(parseFoodCatalog(shippedCatalog).find(({ id }) => id === 'dental-care')).toEqual({
+            id: 'dental-care',
+            name: 'Dental Care',
+            kind: 'pellets',
+            guide: {
+                columns: 'activity',
+                rows: [
+                    { lb: 8.8, grams: { low: 45, normal: 56 } },
+                    { lb: 11, grams: { low: 52, normal: 66 } },
+                    { lb: 13, grams: { low: 60, normal: 75 } },
+                ],
+            },
+        });
     });
 
     it('ships no calories for any food', () => {
