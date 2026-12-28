@@ -139,6 +139,12 @@ describe('calorieSuggestionsOf', () => {
         });
     });
 
+    it('gives no suggestion, and asks for no Measured weight, to a Cat with no food and no Measured weight', () => {
+        const cat = workedCatB({ measuredWeightLb: undefined, pellets: [], wetFoods: [] });
+
+        expect(calorieSuggestionsOf(cat, CATALOG)).toEqual({ guideCalories: [], target: { status: 'unavailable' } });
+    });
+
     it('gives no suggestion when a food has no Guide calories, and leaves that food out', () => {
         const unchosen = workedCatB({
             measuredWeightLb: 13,

@@ -102,6 +102,13 @@ describe('changeCatInTryOut, for the Calorie target', () => {
         );
     });
 
+    it('still suggests no Calorie target for a new Cat with no food, with or without a Measured weight', () => {
+        const weighed = aCat({ measuredWeightLb: 13 });
+
+        expect(shownAfter(aCat(), weighed)).not.toHaveProperty('calorieTarget');
+        expect(shownAfter(weighed, aCat())).not.toHaveProperty('calorieTarget');
+    });
+
     it('keeps the Calorie target of a saved Cat when the suggestion moves', () => {
         const saved = aSettingsFile({ cats: [workedCatB({ measuredWeightLb: 13, calorieTarget: 222 })] });
 
