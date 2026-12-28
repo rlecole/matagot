@@ -2,7 +2,7 @@ import { QUARTERS_PER_CAN } from './canAmount';
 import type { Cat } from './cat';
 import { DomainError } from './domainError';
 import type { Food } from './food';
-import { caloriesOf, caloriesOfCans } from './foodCalories';
+import { caloriesOf, caloriesOfCans, GRAMS_PER_KG } from './foodCalories';
 import { foodNameIn, foodOf, type FoodCatalog } from './foodCatalog';
 import { FoodLeftCatalog } from './foodLeftCatalog';
 import { morningQuarterCansOf } from './servingTime';
@@ -48,7 +48,7 @@ const inCatalog = <Kind extends Food['kind']>(
 
 // A whole number of these for whole grams and whole quarter-Cans, as Calorie figures are whole kcal per kg: the split
 // then works on exact values, so that an exact half gram stays a half and rounds up.
-const UNITS_PER_KCAL = 1000 * QUARTERS_PER_CAN;
+const UNITS_PER_KCAL = GRAMS_PER_KG * QUARTERS_PER_CAN;
 const inUnits = (kcal: number): number => Math.round(kcal * UNITS_PER_KCAL);
 
 interface PelletUnits {
