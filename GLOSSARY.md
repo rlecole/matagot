@@ -87,7 +87,7 @@ The daily calories a **Cat** is meant to eat, in whole kcal, set by the **Owner*
 The daily calories one food's **Feeding guide** gives a **Cat** fed that food alone, read at its **Measured weight** on the straight line between the guide's rows, and beyond them on the line through the two nearest rows, marked as an estimate.
 
 **Suggested calorie target**:
-The **Calorie target** at which a **Cat**'s day would be exactly Royal Canin's recommendation for its **Measured weight**, each food keeping its share of the **Day's calories**. Advice only: it becomes the **Calorie target** only if the **Owner** accepts it, except for a **New Cat**, which takes it until its first Save.
+The **Calorie target** at which a **Cat**'s day would be exactly Royal Canin's recommendation for its **Measured weight**, each food keeping its share of the **Day's calories**. Advice only: it becomes the **Calorie target** only if the **Owner** accepts it, except for a **New Cat**, which takes it until its first Save. Marked as an estimate when one of its foods' **Guide calories** is.
 
 **Ration notice**:
 The one line under a **Cat**'s **Meal** tiles, when there is something to say: no food chosen, or the error of a food that has left the **Food catalog**.
