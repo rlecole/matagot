@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Cat } from '@/domain/cat';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
+import { aWetFood } from '@/domain/mocks/aWetFood';
 import { newCat } from '@/domain/newCat';
 import { HomeScreen } from './HomeScreen';
 
@@ -13,7 +14,7 @@ const CATALOG = [
 ];
 const PELLETS = [{ foodId: 'pellets', dailyGrams: 50 }];
 
-const ONE_QUARTER = [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans: 1 }];
+const ONE_QUARTER = [aWetFood({ foodId: 'wet-food', dailyQuarterCans: 1 })];
 
 const renderHome = (cats: readonly Cat[], { onEdit = vi.fn(), onStepCans = vi.fn(), onAddCat = vi.fn() } = {}) =>
     render(
@@ -69,10 +70,10 @@ describe('HomeScreen', () => {
         const catB = screen.getByRole('article', { name: 'Cat B' });
 
         await userEvent.click(within(catB).getByRole('button', { name: 'Edit' }));
-        await userEvent.click(within(catB).getByRole('button', { name: 'More in the morning' }));
+        await userEvent.click(within(catB).getByRole('button', { name: 'More a day' }));
 
         expect(onEdit.mock.calls).toEqual([['cat-b']]);
-        expect(onStepCans.mock.calls).toEqual([['cat-b', { foodId: 'wet-food', meal: 'morning', direction: 'up' }]]);
+        expect(onStepCans.mock.calls).toEqual([['cat-b', { foodId: 'wet-food', direction: 'up' }]]);
     });
 
     it('reports a tap on + Add a cat', async () => {

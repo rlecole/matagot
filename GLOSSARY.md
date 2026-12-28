@@ -27,14 +27,17 @@ Dry food, measured in grams. Each pellet food a **Cat** eats has its own daily g
 _Avoid_: Dry food, kibble, croquettes
 
 **Wet food**:
-Canned food, served only in **Can** fractions. Each **Wet food** a **Cat** eats has its own number of **Cans** at each **Meal**, so it can be served in the morning, in the evening, or both.
+Canned food, served only in **Can** fractions. Each **Wet food** a **Cat** eats has its own daily number of **Cans** and its own **Serving time**.
 _Avoid_: Mou, loaf, pâté
 
 **Can**:
 One tin of a **Wet food**, of the size set for that food (85 g for both foods in use today). A **Cat**'s amount at each **Meal** is counted in quarter-can steps, with no upper limit (none, a quarter, a half, three quarters, one, one and a quarter...).
 
+**Serving time**:
+When one **Wet food** is served: at both **Meals**, split by the **Morning share** to the nearest quarter-**Can** with a half going to the morning, at the morning **Meal** only, or at the evening **Meal** only.
+
 **Can step**:
-One quarter-**Can** more or less of one **Wet food** at one **Meal**, never below none. It moves the **Pellets** to keep the **Day's calories** as they were just before it, each pellet food in proportion to its own calories, never below 0 g.
+One quarter-**Can** more or less of one **Wet food** a day, never below none. It moves the **Pellets** to keep the **Day's calories** as they were just before it, each pellet food in proportion to its own calories, never below 0 g.
 
 **Activity level**:
 Royal Canin's classification of a **Cat** as low, normal or high activity, which selects a column of a **Feeding guide** that is organised by activity. "Medium" in Royal Canin's product book means normal.
@@ -55,10 +58,10 @@ _Avoid_: Stats, food list
 The energy of one food as Royal Canin publishes it, in kcal ME per kg as fed. Where its sources disagree, the figure from the same source as its **Feeding guide**.
 
 **Settings**:
-Everything chosen for a **Cat**: its **Measured weight** (if recorded), **Activity level**, **Morning share**, its **Calorie target** (if set), its foods, with the daily grams of each **Pellets**, and for each **Wet food** the number of **Cans** at each **Meal**. Kept apart from the **Food catalog**.
+Everything chosen for a **Cat**: its **Measured weight** (if recorded), **Activity level**, **Morning share**, its **Calorie target** (if set), its foods, with the daily grams of each **Pellets**, and for each **Wet food** its daily number of **Cans** and its **Serving time**. Kept apart from the **Food catalog**.
 
 **Settings file**:
-The file named `Matagot settings.json` in the **Owner**'s Google Drive that holds the **Settings** of every **Cat**, in the order the **Cats** are shown, with the version of its format. Kept as readable text, so it outlives the page. When several exist, the most recently modified one is used and the **Owner** is told. Older formats held, for each **Cat**, a Reference weight (a row of its foods' **Feeding guides**); the oldest also held a **Portion size** (a whole percent of the guides' grams at that row for the whole day) and a **Share** for each **Pellets** (whole percents adding up to 100), and are read as the **Former Cat** and converted to daily grams of each **Pellets**. An older file opens without its Reference weights and is written in the current format at the next Save.
+The file named `Matagot settings.json` in the **Owner**'s Google Drive that holds the **Settings** of every **Cat**, in the order the **Cats** are shown, with the version of its format. Kept as readable text, so it outlives the page. When several exist, the most recently modified one is used and the **Owner** is told. Older formats held, for each **Cat**, a Reference weight (a row of its foods' **Feeding guides**); the oldest also held a **Portion size** (a whole percent of the guides' grams at that row for the whole day) and a **Share** for each **Pellets** (whole percents adding up to 100), and are read as the **Former Cat** and converted to daily grams of each **Pellets**. Older formats also held each **Wet food**'s **Cans** at each **Meal**, with a **Morning share** of the **Pellets** only: they open with each **Wet food**'s daily **Cans** and **Serving time**, and the **Morning share** of the whole day their **Meals** gave. An older file opens without its Reference weights and is written in the current format at the next Save.
 _Avoid_: Config, save file
 
 **Former Cat**:
@@ -93,5 +96,5 @@ The one line under a **Cat**'s **Meal** tiles, when there is something to say: n
 One of the two feedings of the day: morning or evening.
 
 **Morning share**:
-The part of a **Cat**'s daily **Pellets** given at the morning **Meal**, as a whole percentage; the evening **Meal** gets the rest. It concerns **Pellets** only, never **Wet food**.
+The part of a **Cat**'s **Day's calories** given at the morning **Meal**, as a whole percentage; the evening **Meal** gets the rest. The **Wet food** is placed first and the **Pellets** make up the difference; when the **Wet food** alone outweighs one **Meal**'s part, that **Meal** gets no **Pellets** and the split is as near as it can be.
 _Avoid_: Split ratio, morning ratio

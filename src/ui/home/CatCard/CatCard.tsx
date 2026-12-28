@@ -6,7 +6,7 @@ import { daysCaloriesOf } from '@/domain/daysCalories';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
 import { rationNotice, type RationNotice } from '@/domain/rationNotice';
-import { CanSteppers } from '@/ui/common/CanSteppers/CanSteppers';
+import { CanStepper } from '@/ui/common/CanStepper/CanStepper';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
 import { circleColour } from './circleColour';
 import styles from './CatCard.module.css';
@@ -63,9 +63,9 @@ function Body({ meals, onStepCans }: BodyProps) {
                             <p className={styles.food}>
                                 <b className={styles.label}>Wet food</b> {wetFood.food.name}
                             </p>
-                            <CanSteppers
-                                quarterCans={wetFood}
-                                onStep={(meal, direction) => onStepCans({ foodId: wetFood.food.id, meal, direction })}
+                            <CanStepper
+                                quarterCans={wetFood.dailyQuarterCans}
+                                onStep={(direction) => onStepCans({ foodId: wetFood.food.id, direction })}
                             />
                         </div>
                     ))}

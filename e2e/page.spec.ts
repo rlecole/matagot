@@ -1,4 +1,4 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 import { standInDrive } from '../src/infrastructure/google/mocks/standInDrive';
 
 // Stands in for Google's sign-in script, so no journey reaches Google: its token client gives a token at once,
@@ -53,6 +53,9 @@ const driveHolding = async (page: Page, settingsFile?: unknown) => {
     });
     return drive;
 };
+
+// The block of Cat A's Wet food on its card, with its daily Can stepper.
+const loafOf = (catA: Locator) => catA.getByRole('group', { name: 'Digestive Care Loaf in Sauce' });
 
 // The Owner signed in on a Drive holding Cat A: its card, and the bar that shows while a change is unsaved.
 const signedInWithCatA = async (page: Page) => {
@@ -135,34 +138,33 @@ test("the owner opens a Cat's settings, tries a change and comes back home with 
     await card.getByRole('button', { name: 'Edit' }).click();
 
     await expect(page.getByRole('heading', { level: 1, name: 'Cat A' })).toBeVisible();
-    // 40 g a day, 60% of it in the morning.
+    // 40 g a day and half a Can in the evening, Cat A's Morning share converted to 45% of the whole day.
     await page.getByRole('textbox', { name: 'Daily grams of Digestive Care' }).fill('40');
-    await expect(page.getByRole('region', { name: 'Morning' })).toContainText('24 g');
+    await expect(page.getByRole('region', { name: 'Morning' })).toContainText('22 g');
     await expect(page.getByRole('region', { name: 'Unsaved changes' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Back' }).click();
 
-    await expect(card.getByRole('region', { name: 'Morning' })).toContainText('24 g');
+    await expect(card.getByRole('region', { name: 'Morning' })).toContainText('22 g');
     await expect(page.getByRole('region', { name: 'Unsaved changes' })).toBeVisible();
 });
 
 test('the owner tries a Can amount on a card and saves it to Drive', async ({ page }) => {
     const { drive, bar, catA } = await signedInWithCatA(page);
-    const morningCans = catA.getByRole('group', { name: 'Morning' });
-    await expect(morningCans.getByText('0', { exact: true })).toBeVisible();
+    await expect(loafOf(catA).getByText('½', { exact: true })).toBeVisible();
 
-    await catA.getByRole('button', { name: 'More in the morning' }).click();
+    await catA.getByRole('button', { name: 'More a day' }).click();
     await expect(bar).toBeVisible();
     await bar.getByRole('button', { name: 'Save' }).click();
 
     await expect(bar).toBeHidden();
-    await expect(morningCans.getByText('¼', { exact: true })).toBeVisible();
-    expect(JSON.parse(drive.files[0].content)).toMatchObject({ cats: [{ wetFoods: [{ morningQuarterCans: 1 }] }] });
+    await expect(loafOf(catA).getByText('¾', { exact: true })).toBeVisible();
+    expect(JSON.parse(drive.files[0].content)).toMatchObject({ cats: [{ wetFoods: [{ dailyQuarterCans: 3 }] }] });
 });
 
 test('the owner saves twice in one visit, and both Saves reach Drive', async ({ page }) => {
     const { drive, bar, catA } = await signedInWithCatA(page);
-    const more = catA.getByRole('button', { name: 'More in the morning' });
+    const more = catA.getByRole('button', { name: 'More a day' });
 
     await more.click();
     await bar.getByRole('button', { name: 'Save' }).click();
@@ -171,23 +173,23 @@ test('the owner saves twice in one visit, and both Saves reach Drive', async ({ 
     await bar.getByRole('button', { name: 'Save' }).click();
 
     await expect(bar).toBeHidden();
-    await expect(catA.getByRole('group', { name: 'Morning' }).getByText('½', { exact: true })).toBeVisible();
-    expect(JSON.parse(drive.files[0].content)).toMatchObject({ cats: [{ wetFoods: [{ morningQuarterCans: 2 }] }] });
+    await expect(loafOf(catA).getByText('1', { exact: true })).toBeVisible();
+    expect(JSON.parse(drive.files[0].content)).toMatchObject({ cats: [{ wetFoods: [{ dailyQuarterCans: 4 }] }] });
 });
 
 test('the token runs out before a Save: the owner signs in again and the try-out is saved', async ({ page }) => {
     const { drive, bar, catA } = await signedInWithCatA(page);
-    await catA.getByRole('button', { name: 'More in the morning' }).click();
+    await catA.getByRole('button', { name: 'More a day' }).click();
     drive.acceptOnly('token-2');
 
     await bar.getByRole('button', { name: 'Save' }).click();
     await expect(bar.getByRole('alert', { name: 'Save failed' })).toBeVisible();
-    expect(JSON.parse(drive.files[0].content)).toMatchObject({ cats: [{ wetFoods: [{ morningQuarterCans: 0 }] }] });
+    expect(JSON.parse(drive.files[0].content)).toMatchObject({ cats: [{ wetFoods: [{ eveningQuarterCans: 2 }] }] });
     await bar.getByRole('button', { name: 'Sign in and try again' }).click();
 
     await expect(bar).toBeHidden();
-    await expect(catA.getByRole('group', { name: 'Morning' }).getByText('¼', { exact: true })).toBeVisible();
-    expect(JSON.parse(drive.files[0].content)).toMatchObject({ cats: [{ wetFoods: [{ morningQuarterCans: 1 }] }] });
+    await expect(loafOf(catA).getByText('¾', { exact: true })).toBeVisible();
+    expect(JSON.parse(drive.files[0].content)).toMatchObject({ cats: [{ wetFoods: [{ dailyQuarterCans: 3 }] }] });
 });
 
 // The component tests cannot drag a slider: only a real browser moves it.

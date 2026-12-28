@@ -34,6 +34,7 @@ const settingsGiven = (fields: Partial<SettingsScreenValues> = {}): SettingsScre
     handleAddWetFood: vi.fn(),
     handleRemoveWetFood: vi.fn(),
     handleChooseColumn: vi.fn(),
+    handleChooseServingTime: vi.fn(),
     handleStepCans: vi.fn(),
     ...fields,
 });
@@ -210,14 +211,32 @@ describe('SettingsView', () => {
         ]);
     });
 
-    it("passes the Pellets group the Cat's Morning share, the ends given and the matching handlers", async () => {
+    it.each([
+        { case: 'with Pellets', pellets: [{ foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 26 }] },
+        { case: 'with no Pellets', pellets: [] },
+    ])(
+        'sets the Morning share in the Whole day group for a Cat $case, in steps of 5%, both ends labelled',
+        ({ pellets }) => {
+            renderView(
+                settingsGiven({ pellets, morningShareEnds: { morning: 'morning end', evening: 'evening end' } }),
+            );
+
+            const wholeDay = within(screen.getByRole('group', { name: 'Whole day' }));
+            const slider = wholeDay.getByRole('slider', {
+                name: 'Morning share',
+                description: /morning end.*evening end/,
+            });
+            expect(slider).toMatchObject({ min: '0', max: '100', step: '5', value: '35' });
+        },
+    );
+
+    it('passes the Pellets group the pellet foods and foods to add given, and the matching handlers', async () => {
         const settings = settingsGiven({
             pellets: [
                 { foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 26 },
                 { foodId: 'pellets-2', name: 'Pellets 2', dailyGrams: 24 },
             ],
             pelletsToAdd: [aFood({ id: 'other', name: 'Other Pellets' })],
-            morningShareEnds: { morning: 'morning end', evening: 'evening end' },
         });
         renderView(settings);
 
@@ -225,8 +244,6 @@ describe('SettingsView', () => {
         await userEvent.type(screen.getByRole('textbox', { name: 'Daily grams of Pellets 1' }), '5');
         await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Add pellets' }), 'Other Pellets');
 
-        const slider = screen.getByRole('slider', { name: 'Morning share', description: /morning end.*evening end/ });
-        expect(slider).toHaveProperty('value', '35');
         expect(settings.handleRemovePellets).toHaveBeenCalledWith('pellets-2');
         expect(settings.handleSetDailyGrams).toHaveBeenCalledWith('pellets-1', '265');
         expect(settings.handleAddPellets).toHaveBeenCalledWith('other');
@@ -247,7 +264,8 @@ describe('SettingsView', () => {
         renderView(settings);
 
         await userEvent.click(screen.getByRole('button', { name: 'Remove Wet 1' }));
-        await userEvent.click(screen.getByRole('button', { name: 'More in the evening' }));
+        await userEvent.click(screen.getByRole('button', { name: 'More a day' }));
+        await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Serving time' }), 'Both meals');
         await userEvent.selectOptions(
             screen.getByRole('combobox', { name: 'Guide column' }),
             'Post Weight-loss Maintenance',
@@ -255,7 +273,8 @@ describe('SettingsView', () => {
         await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Add wet food' }), 'Other Wet');
 
         expect(settings.handleRemoveWetFood).toHaveBeenCalledWith('wet-1');
-        expect(settings.handleStepCans).toHaveBeenCalledWith({ foodId: 'wet-1', meal: 'evening', direction: 'up' });
+        expect(settings.handleStepCans).toHaveBeenCalledWith({ foodId: 'wet-1', direction: 'up' });
+        expect(settings.handleChooseServingTime).toHaveBeenCalledWith('wet-1', 'both');
         expect(settings.handleChooseColumn).toHaveBeenCalledWith('wet-1', 'Post Weight-loss Maintenance');
         expect(settings.handleAddWetFood).toHaveBeenCalledWith('other-wet');
     });

@@ -1,30 +1,31 @@
-import type { Cat } from './cat';
+import { withDailyCans } from './catWithMealCans';
 import { daysCaloriesOf } from './daysCalories';
 import type { FoodCatalog } from './foodCatalog';
 import { formerDailyGrams } from './formerCat';
 import {
     FILE_FORMAT,
     FORMAT_BEFORE_TARGETS,
-    FORMAT_WITH_REFERENCE_WEIGHTS,
+    isWithMealCans,
     type ReadSettingsFile,
     type SavedSettings,
     type SettingsFile,
     type StoredSettings,
 } from './settingsFile';
 
-// Each Cat's Reference weight is dropped. Each pellet food gets the daily grams its former Ration gave, so the bowls
-// stay as they were. A Cat of the format before Calorie targets opens at 100% of its Calorie target; one served
-// nothing opens with none.
+// Each Cat's Reference weight is dropped. Each pellet food gets the daily grams its former Ration gave, and each Wet
+// food its Cans by the day with a Serving time, the Morning share becoming the whole-day share its Meals gave, so the
+// bowls stay nearly as they were. A Cat of the format before Calorie targets opens at 100% of its Calorie target; one
+// served nothing opens with none.
 const inCurrentFormat = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): SettingsFile => {
     if (settingsFile.formatVersion === FILE_FORMAT) {
         return settingsFile;
     }
-    if (settingsFile.formatVersion === FORMAT_WITH_REFERENCE_WEIGHTS) {
-        return { formatVersion: FILE_FORMAT, cats: settingsFile.cats };
+    if (isWithMealCans(settingsFile)) {
+        return { formatVersion: FILE_FORMAT, cats: settingsFile.cats.map((cat) => withDailyCans(cat, catalog)) };
     }
     const cats = settingsFile.cats.map((former) => {
         const { referenceWeightLb: dropped, portionSize: replaced, pellets: shared, ...kept } = former;
-        const cat: Cat = { ...kept, pellets: formerDailyGrams(former, catalog) };
+        const cat = withDailyCans({ ...kept, pellets: formerDailyGrams(former, catalog) }, catalog);
         if (settingsFile.formatVersion !== FORMAT_BEFORE_TARGETS) {
             return cat;
         }

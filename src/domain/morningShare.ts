@@ -8,7 +8,7 @@ const partLabel = (part: number): string => {
     return part === WHOLE_PERCENT ? 'all' : `${part}%`;
 };
 
-// The labels at both ends of the Morning share slider: what each Meal gets of the Pellets.
+// The labels at both ends of the Morning share slider: what each Meal gets of the Day's calories.
 export interface MorningShareEnds {
     readonly morning: string;
     readonly evening: string;

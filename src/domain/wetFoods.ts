@@ -1,10 +1,12 @@
 import type { Cat } from './cat';
 import { foodsOfferedToAdd } from './choicesOffered';
 import { foodNameIn, type FoodCatalog } from './foodCatalog';
+import { servingTimeIn } from './servingTime';
 
 type WetFood = Cat['wetFoods'][number];
 
-// A food whose guide is not by activity comes with the first of its columns.
+// A Wet food comes at no Can, served in the evening; one whose guide is not by activity comes with the first of its
+// columns.
 // A food not offered to the Cat (eaten already, not a Wet food) adds nothing.
 export const addOfferedWetFood = (cat: Cat, catalog: FoodCatalog, foodId: string): Cat | undefined => {
     const food = foodsOfferedToAdd(cat, catalog, 'wet').find(({ id }) => id === foodId);
@@ -13,7 +15,7 @@ export const addOfferedWetFood = (cat: Cat, catalog: FoodCatalog, foodId: string
     }
     const columns = food.guide?.columns;
     const column = columns === 'activity' ? undefined : columns?.[0];
-    const added: WetFood = { foodId, ...(column && { column }), morningQuarterCans: 0, eveningQuarterCans: 0 };
+    const added: WetFood = { foodId, ...(column && { column }), dailyQuarterCans: 0, servingTime: 'evening' };
     return { ...cat, wetFoods: [...cat.wetFoods, added] };
 };
 
@@ -35,6 +37,18 @@ export const chooseColumn = (cat: Cat, catalog: FoodCatalog, foodId: string, col
     return {
         ...cat,
         wetFoods: cat.wetFoods.map((wetFood) => (wetFood.foodId === foodId ? { ...wetFood, column } : wetFood)),
+    };
+};
+
+// Any other value than a Serving time changes nothing.
+export const chooseServingTime = (cat: Cat, foodId: string, value: string): Cat | undefined => {
+    const servingTime = servingTimeIn(value);
+    if (servingTime === undefined) {
+        return undefined;
+    }
+    return {
+        ...cat,
+        wetFoods: cat.wetFoods.map((wetFood) => (wetFood.foodId === foodId ? { ...wetFood, servingTime } : wetFood)),
     };
 };
 

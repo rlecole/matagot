@@ -1,32 +1,26 @@
-import { QUARTERS_PER_CAN } from './canAmount';
 import type { Cat } from './cat';
-import type { Food } from './food';
+import { caloriesOf, caloriesOfCans } from './foodCalories';
 import type { FoodCatalog } from './foodCatalog';
 import { FoodLeftCatalog } from './foodLeftCatalog';
 import type { ServedRation } from './ration';
 import { readRation } from './readRation';
 
-const GRAMS_PER_KG = 1000;
-
-// Unrounded.
-export const caloriesOf = (grams: number, food: Food): number => (grams * food.calorieFigure) / GRAMS_PER_KG;
-
-interface FoodCalories {
+interface FoodKcal {
     readonly foodId: string;
     // Unrounded.
     readonly kcal: number;
 }
 
 // Each food's calories, counted on the grams served, so the figure is the day as it is on the tiles.
-export const caloriesOfFoods = ({ pellets, wetFoods }: ServedRation): readonly FoodCalories[] => [
+export const caloriesOfFoods = ({ pellets, wetFoods }: ServedRation): readonly FoodKcal[] => [
     ...pellets.map(({ food, dailyGrams }) => ({
         foodId: food.id,
         kcal: caloriesOf(dailyGrams, food),
     })),
-    ...wetFoods.map(({ food, morningQuarterCans, eveningQuarterCans }) => {
-        const grams = ((morningQuarterCans + eveningQuarterCans) * food.canGrams) / QUARTERS_PER_CAN;
-        return { foodId: food.id, kcal: caloriesOf(grams, food) };
-    }),
+    ...wetFoods.map(({ food, dailyQuarterCans }) => ({
+        foodId: food.id,
+        kcal: caloriesOfCans(dailyQuarterCans, food),
+    })),
 ];
 
 export const daysCalories = (ration: ServedRation): number =>

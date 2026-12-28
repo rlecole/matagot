@@ -1,0 +1,22 @@
+.morningShare {
+  display: block;
+  padding: 12px 0 10px;
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--dim);
+  font-size: 14px;
+}
+
+.ends b {
+  color: var(--ink);
+}
+
+.slider {
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 0;
+  accent-color: var(--accent);
+}

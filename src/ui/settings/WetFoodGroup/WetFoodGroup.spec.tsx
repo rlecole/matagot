@@ -11,8 +11,7 @@ import { WetFoodGroup } from './WetFoodGroup';
 const BY_ACTIVITY = aWetFoodShown({
     foodId: 'by-activity',
     name: 'By Activity',
-    morningQuarterCans: 1,
-    eveningQuarterCans: 6,
+    dailyQuarterCans: 6,
 });
 const COLUMNS = ['Weight Loss', 'Post Weight-loss Maintenance'];
 const NAMED_COLUMNS = aWetFoodShown({ foodId: 'named-columns', name: 'Named Columns', columns: COLUMNS });
@@ -21,6 +20,7 @@ const handlers = () => ({
     onAddWetFood: vi.fn(),
     onRemoveWetFood: vi.fn(),
     onChooseColumn: vi.fn(),
+    onChooseServingTime: vi.fn(),
     onStepCans: vi.fn(),
 });
 
@@ -38,21 +38,39 @@ describe('WetFoodGroup', () => {
         expect(on.onRemoveWetFood.mock.calls).toEqual([['named-columns']]);
     });
 
-    it('gives each Wet food a morning and an evening Can stepper, passing on a step of its own food', async () => {
+    it('gives each Wet food one daily Can stepper, passing on a step of its own food', async () => {
         const on = handlers();
         renderGroup([BY_ACTIVITY, NAMED_COLUMNS], on);
 
         const food = screen.getByRole('group', { name: 'By Activity' });
-        expect(within(food).getByRole('group', { name: 'Morning' }).textContent).toContain('¼');
-        expect(within(food).getByRole('group', { name: 'Evening' }).textContent).toContain('1½');
-        await userEvent.click(within(food).getByRole('button', { name: 'More in the morning' }));
+        expect(food.textContent).toContain('1½');
+        await userEvent.click(within(food).getByRole('button', { name: 'More a day' }));
         const other = screen.getByRole('group', { name: 'Named Columns' });
-        await userEvent.click(within(other).getByRole('button', { name: 'Less in the evening' }));
+        await userEvent.click(within(other).getByRole('button', { name: 'Less a day' }));
 
         expect(on.onStepCans.mock.calls).toEqual([
-            [{ foodId: 'by-activity', meal: 'morning', direction: 'up' }],
-            [{ foodId: 'named-columns', meal: 'evening', direction: 'down' }],
+            [{ foodId: 'by-activity', direction: 'up' }],
+            [{ foodId: 'named-columns', direction: 'down' }],
         ]);
+    });
+
+    it('gives each Wet food a Serving time picker, its own selected, and passes on the one picked', async () => {
+        const on = handlers();
+        renderGroup([BY_ACTIVITY, aWetFoodShown({ ...NAMED_COLUMNS, servingTime: 'morning' })], on);
+
+        const picker = within(screen.getByRole('group', { name: 'Named Columns' })).getByRole('combobox', {
+            name: 'Serving time',
+        });
+        expect(
+            within(picker)
+                .getAllByRole('option')
+                .map(({ textContent }) => textContent),
+        ).toEqual(['Both meals', 'Morning only', 'Evening only']);
+        expect(picker).toHaveProperty('value', 'morning');
+        expect(screen.getAllByRole('combobox', { name: 'Serving time' })).toHaveLength(2);
+        await userEvent.selectOptions(picker, 'Evening only');
+
+        expect(on.onChooseServingTime.mock.calls).toEqual([['named-columns', 'evening']]);
     });
 
     it("shows a guide column picker with the guide's own columns only for a food that gives them", async () => {
@@ -74,7 +92,11 @@ describe('WetFoodGroup', () => {
                 .map(({ textContent }) => textContent),
         ).toEqual(['Weight Loss', 'Post Weight-loss Maintenance']);
         expect(within(picker).getByRole('option', { selected: true }).textContent).toBe('Weight Loss');
-        expect(within(screen.getByRole('group', { name: 'By Activity' })).queryByRole('combobox')).toBeNull();
+        expect(
+            within(screen.getByRole('group', { name: 'By Activity' })).queryByRole('combobox', {
+                name: 'Guide column',
+            }),
+        ).toBeNull();
 
         await userEvent.selectOptions(picker, 'Post Weight-loss Maintenance');
 
