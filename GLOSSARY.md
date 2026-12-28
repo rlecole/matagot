@@ -65,6 +65,9 @@ Everything chosen for a **Cat**: its **Reference weight**, **Measured weight** (
 The file named `Matagot settings.json` in the **Owner**'s Google Drive that holds the **Settings** of every **Cat**, in the order the **Cats** are shown, with the version of its format. Kept as readable text, so it outlives the page. When several exist, the most recently modified one is used and the **Owner** is told. Older formats held, for each **Cat**, a **Portion size** (a whole percent of its **Programs** for the whole day) and a **Share** for each **Pellets** (whole percents adding up to 100); they are read as the **Former Cat** and converted to daily grams of each **Pellets**, to be written in the current format at the next Save.
 _Avoid_: Config, save file
 
+**Former Cat**:
+A **Cat** as a **Settings file** of a format before daily grams holds it (for example a **Portion size** and **Share**s for Cat A's **Pellets**). It is only read, to be converted into a **Cat**; it is never written back.
+
 **Try-out**:
 **Settings** shown on the page that differ from the saved ones: the tiles follow them at once, the **Settings file** only at Save. Cancel or a reload brings back the saved **Settings**.
 
