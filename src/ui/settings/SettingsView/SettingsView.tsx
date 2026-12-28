@@ -35,6 +35,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
         handleStepPortionSize,
         handleUseSuggestion,
         handleSetMeasuredWeight,
+        handleSetCalorieTarget,
         handleRename,
         handleChooseReferenceWeight,
         handleChooseActivityLevel,
@@ -56,6 +57,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
     const nameId = useId();
     const weightId = useId();
     const activityId = useId();
+    const targetId = useId();
 
     return (
         <main className={styles.screen}>
@@ -113,6 +115,20 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                         {WHY_NO_SUGGESTION[suggestion.reason]}
                     </p>
                 )}
+                <div>
+                    <label htmlFor={targetId}>Calorie target</label>
+                    <span className={styles.target}>
+                        <input
+                            id={targetId}
+                            className={`${styles.field} ${styles.kcal}`}
+                            type="text"
+                            inputMode="numeric"
+                            value={cat.calorieTarget ?? ''}
+                            onChange={(event) => handleSetCalorieTarget(event.target.value)}
+                        />
+                        kcal
+                    </span>
+                </div>
             </SettingsGroup>
             <PelletsGroup
                 pellets={pellets}

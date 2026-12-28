@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { changeCalorieTarget } from '@/domain/calorieTarget';
 import { type CanStep, stepCans } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import { activityLevelsOffered, foodsOfferedToAdd, referenceWeightsOffered } from '@/domain/choicesOffered';
@@ -30,6 +31,7 @@ export interface SettingsScreenValues {
     // Copies the suggestion into the Portion size as a Try-out.
     handleUseSuggestion: () => void;
     handleSetMeasuredWeight: (text: string) => void;
+    handleSetCalorieTarget: (text: string) => void;
     handleRename: (name: string) => void;
     // Each takes the value of the list it comes from.
     handleChooseReferenceWeight: (value: string) => void;
@@ -85,6 +87,7 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
             }
         },
         handleSetMeasuredWeight: (text) => changeUnlessRefused(onChange, changeMeasuredWeight(cat, text)),
+        handleSetCalorieTarget: (text) => changeUnlessRefused(onChange, changeCalorieTarget(cat, text)),
         handleRename: (name) => onChange({ ...cat, name }),
         handleChooseReferenceWeight: (value) => onChange({ ...cat, referenceWeightLb: Number(value) }),
         handleChooseActivityLevel: (value) => {
