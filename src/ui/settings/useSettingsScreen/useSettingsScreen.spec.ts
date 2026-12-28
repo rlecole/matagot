@@ -156,16 +156,15 @@ describe('useSettingsScreen', () => {
     });
 
     it('copies an estimated Suggested calorie target into the Calorie target on Use', () => {
+        // At 8 lb, beyond the guide's rows at 11 and 13 lb: 42.5 g at 1000 kcal per kg, so 43 kcal.
         const cat = aCat({ measuredWeightLb: 8, pellets: PELLETS, calorieTarget: 60 });
-        const onChange = vi.fn<(cat: Cat) => void>();
+        const onChange = vi.fn();
         const { calorieSuggestions, handleUseCalorieSuggestion } = settingsOf(cat, onChange);
 
         handleUseCalorieSuggestion();
 
-        expect(calorieSuggestions.target).toMatchObject({ status: 'suggested', isEstimate: true });
-        const kcal = calorieSuggestions.target.status === 'suggested' ? calorieSuggestions.target.kcal : undefined;
-        expect(onChange.mock.calls).toEqual([[{ ...cat, calorieTarget: kcal }]]);
-        expect(kcal).not.toBe(60);
+        expect(calorieSuggestions.target).toEqual({ status: 'suggested', kcal: 43, isEstimate: true });
+        expect(onChange.mock.calls).toEqual([[{ ...cat, calorieTarget: 43 }]]);
     });
 
     it('changes nothing on Use with no Suggested calorie target', () => {
