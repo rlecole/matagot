@@ -102,7 +102,7 @@ describe('changeCatInTryOut, for the Calorie target', () => {
         );
     });
 
-    it('gives a new Cat with no food no Calorie target, with or without a Measured weight', () => {
+    it('still suggests a new Cat with no food no Calorie target, with or without a Measured weight', () => {
         const weighed = aCat({ measuredWeightLb: 13 });
 
         expect(shownAfter(aCat(), weighed)).not.toHaveProperty('calorieTarget');
