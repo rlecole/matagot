@@ -15,6 +15,8 @@ interface FoodBase {
     // Settings refer to a food by it, so renaming a product does not break a Cat.
     readonly id: string;
     readonly name: string;
+    // kcal ME per kg, as fed.
+    readonly calorieFigure: number;
     readonly guide: FeedingGuide;
 }
 

@@ -52,8 +52,11 @@ Royal Canin's published table for one food, giving the grams per day when that f
 _Avoid_: Stats, program table
 
 **Food catalog**:
-The set of foods the page knows, each with its full **Feeding guide** (and its **Can** size for a **Wet food**). A **Cat** can only eat foods from it.
+The set of foods the page knows, each with its **Calorie figure**, its full **Feeding guide** (and its **Can** size for a **Wet food**). A **Cat** can only eat foods from it.
 _Avoid_: Stats, food list
+
+**Calorie figure**:
+The energy of one food as Royal Canin publishes it, in kcal ME per kg as fed. Where its sources disagree, the figure from the same source as its **Feeding guide**.
 
 **Settings**:
 Everything chosen for a **Cat**: its **Reference weight**, **Measured weight** (if recorded), **Activity level**, **Portion size**, **Morning share**, its foods with their **Shares**, and for each **Wet food** the number of **Cans** at each **Meal**. Kept apart from the **Food catalog**.
@@ -71,6 +74,9 @@ _Avoid_: Version (that is the format version of the **Settings file**)
 
 **Ration**:
 What a **Cat** is served in a day, worked out from its **Settings** and the **Food catalog**: the grams of each **Pellets** at each **Meal**, and the **Cans** of each **Wet food** at each **Meal**.
+
+**Day's calories**:
+The calories of everything a **Cat** is served in a day: each food's grams times its **Calorie figure**, added up, in whole kcal.
 
 **Day's percentage**:
 How much of its **Programs** a **Cat**'s day makes, as a whole percentage, set against its **Portion size**: the **Wet food**'s part plus what is left for **Pellets**, or the **Wet food**'s part alone for a **Cat** with no **Pellets**.

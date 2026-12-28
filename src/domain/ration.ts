@@ -14,7 +14,7 @@ interface RationPellets {
 }
 
 interface RationWetFood {
-    readonly food: Food;
+    readonly food: Extract<Food, { readonly kind: 'wet' }>;
     readonly morningQuarterCans: number;
     readonly eveningQuarterCans: number;
 }

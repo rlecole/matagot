@@ -53,13 +53,16 @@ const parseFood = (food: unknown): Food => {
     if (!isRecord(food) || typeof food.id !== 'string') {
         throw invalid('a food has no identifier.');
     }
-    const { id, name, kind, canGrams } = food;
+    const { id, name, kind, canGrams, calorieFigure } = food;
     if (typeof name !== 'string') {
         throw invalid(`${id} has no name.`);
     }
+    if (typeof calorieFigure !== 'number' || !(calorieFigure > 0)) {
+        throw invalid(`${id} has no Calorie figure that is a positive number of kcal per kg.`);
+    }
     const guide = parseGuide(id, food.guide);
     if (kind === 'pellets') {
-        return { id, name, kind, guide };
+        return { id, name, kind, calorieFigure, guide };
     }
     if (kind !== 'wet') {
         throw invalid(`${id} has a kind that is neither "pellets" nor "wet".`);
@@ -67,7 +70,7 @@ const parseFood = (food: unknown): Food => {
     if (typeof canGrams !== 'number') {
         throw invalid(`${id} is a Wet food with no Can size in grams.`);
     }
-    return { id, name, kind, canGrams, guide };
+    return { id, name, kind, canGrams, calorieFigure, guide };
 };
 
 export const parseFoodCatalog = (raw: unknown): FoodCatalog => {
