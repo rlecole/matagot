@@ -195,6 +195,15 @@ describe('changeCatInTryOut, for the Calorie target', () => {
         ).toMatchObject([{ calorieTarget: 177, wetFoods: [{ morningQuarterCans: 1 }] }]);
     });
 
+    it('steps the Cans of a saved Cat, its Pellets keeping the day: Cat B goes from 52 g to 48 g', () => {
+        const saved = aSettingsFile({ cats: [catB({ calorieTarget: 222 })] });
+        const step = { foodId: 'satiety-support', meal: 'evening', direction: 'up' } as const;
+
+        expect(stepCansInTryOut(saved, saved, 'cat-b', step, SHIPPED).cats).toMatchObject([
+            { calorieTarget: 222, pellets: [{ dailyGrams: 48 }], wetFoods: [{ eveningQuarterCans: 1 }] },
+        ]);
+    });
+
     it('takes the Calorie target off a new Cat when the suggestion goes', () => {
         const unweighed = catB({ measuredWeightLb: undefined, calorieTarget: 205 });
 

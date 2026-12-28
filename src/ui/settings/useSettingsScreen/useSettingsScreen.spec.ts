@@ -294,12 +294,21 @@ describe('useSettingsScreen', () => {
         ]);
     });
 
-    it('steps the Cans of the Wet food asked at the Meal asked', () => {
-        const cat = aCat({ wetFoods: [WET, NAMED_WET] });
+    it('steps the Cans of the Wet food asked at the Meal asked, the Pellets keeping the day', () => {
+        const cat = aCat({ pellets: PELLETS, wetFoods: [WET, NAMED_WET] });
         const onChange = vi.fn();
 
         settingsOf(cat, onChange).handleStepCans({ foodId: 'named-wet', meal: 'morning', direction: 'up' });
 
-        expect(onChange.mock.calls).toEqual([[{ ...cat, wetFoods: [WET, { ...NAMED_WET, morningQuarterCans: 1 }] }]]);
+        // 50 g at 1000 kcal/kg give up a quarter of an 85 g Can at 1000 kcal/kg: 28.75 g are left.
+        expect(onChange.mock.calls).toEqual([
+            [
+                {
+                    ...cat,
+                    pellets: [{ foodId: 'pellets', dailyGrams: 29 }],
+                    wetFoods: [WET, { ...NAMED_WET, morningQuarterCans: 1 }],
+                },
+            ],
+        ]);
     });
 });

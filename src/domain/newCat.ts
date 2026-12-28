@@ -106,4 +106,4 @@ export const stepCansInTryOut = (
 ): SettingsFile =>
     tryOut.cats
         .filter(({ id }) => id === catId)
-        .reduce((file, cat) => changeCatInTryOut(file, saved, stepCans(cat, step), catalog), tryOut);
+        .reduce((file, cat) => changeCatInTryOut(file, saved, stepCans(cat, step, catalog), catalog), tryOut);
