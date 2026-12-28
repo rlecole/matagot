@@ -3,6 +3,7 @@ import type { CatWithMealCans } from './catWithMealCans';
 import { DomainError } from './domainError';
 import { ACTIVITY_LEVELS } from './food';
 import type { FormerCat } from './formerCat';
+import { isCalorieTarget } from './calorieTarget';
 import { isMeasuredWeight } from './measuredWeight';
 import { SERVING_TIMES, servingTimeIn, type ServingTime } from './servingTime';
 import { type Fields, fieldsOf, invalid, listOf, numberOf, textOf, wholeOf } from './settingsFileFields';
@@ -106,6 +107,14 @@ const measuredWeightOf = (value: unknown, what: string): number => {
     return lb;
 };
 
+const calorieTargetOf = (value: unknown, what: string): number => {
+    const kcal = numberOf(value, what);
+    if (!isCalorieTarget(kcal)) {
+        throw invalid(`${what} is not whole kcal above 0.`);
+    }
+    return kcal;
+};
+
 const activityLevelOf = (value: unknown, what: string): Cat['activityLevel'] => {
     const level = ACTIVITY_LEVELS.find((known) => known === value);
     if (level === undefined) {
@@ -188,7 +197,7 @@ const parseCatFields = (fields: Fields, format: Format): Omit<Cat, 'pellets' | '
             : { ...cat, measuredWeightLb: measuredWeightOf(fields.measuredWeightLb, `the Measured weight of ${id}`) };
     return format === FORMAT_BEFORE_TARGETS || fields.calorieTarget === undefined
         ? weighed
-        : { ...weighed, calorieTarget: wholeOf(fields.calorieTarget, `the Calorie target of ${id}`, 1) };
+        : { ...weighed, calorieTarget: calorieTargetOf(fields.calorieTarget, `the Calorie target of ${id}`) };
 };
 
 const parseCat = (raw: unknown): Cat => {

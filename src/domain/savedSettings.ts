@@ -1,3 +1,4 @@
+import { isCalorieTarget } from './calorieTarget';
 import { withDailyCans } from './catWithMealCans';
 import { daysCaloriesServed } from './daysCalories';
 import type { FoodCatalog } from './foodCatalog';
@@ -34,7 +35,7 @@ const inCurrentFormat = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): 
             return cat;
         }
         const calorieTarget = daysCaloriesServed(cat, catalog);
-        return calorieTarget === undefined || calorieTarget === 0 ? cat : { ...cat, calorieTarget };
+        return calorieTarget === undefined || !isCalorieTarget(calorieTarget) ? cat : { ...cat, calorieTarget };
     });
     return { formatVersion: FILE_FORMAT, cats };
 };

@@ -5,11 +5,13 @@ import type { Ration } from './ration';
 import { clearableFieldIn, wholeNumberIn } from './typedText';
 import { WHOLE_PERCENT } from './wholePercent';
 
-// Whole kcal above 0; undefined when the field is cleared.
+export const isCalorieTarget = (kcal: number): boolean => Number.isInteger(kcal) && kcal > 0;
+
+// Undefined when the field is cleared.
 export const calorieTargetIn = (text: string): number | undefined | 'refused' =>
     clearableFieldIn(text, (trimmed) => {
         const kcal = wholeNumberIn(trimmed);
-        return kcal !== undefined && kcal > 0 ? kcal : undefined;
+        return kcal !== undefined && isCalorieTarget(kcal) ? kcal : undefined;
     });
 
 export const withCalorieTarget = (cat: Cat, kcal: number | undefined): Cat => {
