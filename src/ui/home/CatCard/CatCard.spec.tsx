@@ -185,9 +185,9 @@ describe('CatCard', () => {
     });
 
     it("reads Cat B's line: its Day's calories, against its Calorie target, and its Activity level", () => {
-        renderCard(workedCatB({ calorieTarget: 222 }), { catalog: SHIPPED_CATALOG });
+        renderCard(workedCatB({ calorieTarget: 205 }), { catalog: SHIPPED_CATALOG });
 
-        expect(basis()).toBe('222 kcal · 100% of 222 · low activity');
+        expect(basis()).toBe('222 kcal · 108% of 205 · low activity');
     });
 
     it("shows the Day's calories alone for a Cat with no Calorie target", () => {
