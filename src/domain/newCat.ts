@@ -42,14 +42,20 @@ const nearest = (lightest: number, heavier: readonly number[], measuredWeightLb:
         lightest,
     );
 
+const sameFoods = (one: Cat, other: Cat): boolean =>
+    one.pellets.length === other.pellets.length &&
+    one.pellets.every(({ foodId }, index) => other.pellets[index]?.foodId === foodId) &&
+    one.wetFoods.length === other.wetFoods.length &&
+    one.wetFoods.every(
+        ({ foodId, column }, index) =>
+            other.wetFoods[index]?.foodId === foodId && other.wetFoods[index]?.column === column,
+    );
+
 // What a new Cat's first ration is read from: the Suggested portion size depends on all of it.
-const basisOf = ({ measuredWeightLb, activityLevel, pellets, wetFoods }: Cat): string =>
-    JSON.stringify([
-        measuredWeightLb,
-        activityLevel,
-        pellets.map(({ foodId }) => foodId),
-        wetFoods.map(({ foodId, column }) => [foodId, column]),
-    ]);
+const sameBasis = (one: Cat, other: Cat): boolean =>
+    one.measuredWeightLb === other.measuredWeightLb &&
+    one.activityLevel === other.activityLevel &&
+    sameFoods(one, other);
 
 const placedAgain = (cat: Cat, catalog: FoodCatalog): Cat => {
     const [lightest, ...heavier] = offeredOrNone(() => referenceWeightsOffered(cat, catalog));
@@ -76,6 +82,6 @@ export const changeTriedCat = (
 ): SettingsFile => {
     const isSaved = saved.cats.some(({ id }) => id === changed.id);
     return changeCat(tryOut, changed.id, (shown) =>
-        isSaved || basisOf(shown) === basisOf(changed) ? changed : placedAgain(changed, catalog),
+        isSaved || sameBasis(shown, changed) ? changed : placedAgain(changed, catalog),
     );
 };
