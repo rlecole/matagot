@@ -79,7 +79,12 @@ describe('CatCard', () => {
     it('draws one block per Wet food with its daily Cans, and passes on a step of its own food', async () => {
         const onStepCans = vi.fn();
         renderCard(
-            aCat({ wetFoods: [{ ...wetFood('wet-food', 6), servingTime: 'both' }, wetFood('other-wet-food', 0)] }),
+            aCat({
+                wetFoods: [
+                    aWetFood({ foodId: 'wet-food', dailyQuarterCans: 6, servingTime: 'both' }),
+                    wetFood('other-wet-food', 0),
+                ],
+            }),
             onStepCans,
         );
 

@@ -5,14 +5,14 @@ import { FoodLeftCatalog } from './foodLeftCatalog';
 import type { ServedRation } from './ration';
 import { readRation } from './readRation';
 
-interface FoodCalories {
+interface FoodKcal {
     readonly foodId: string;
     // Unrounded.
     readonly kcal: number;
 }
 
 // Each food's calories, counted on the grams served, so the figure is the day as it is on the tiles.
-export const caloriesOfFoods = ({ pellets, wetFoods }: ServedRation): readonly FoodCalories[] => [
+export const caloriesOfFoods = ({ pellets, wetFoods }: ServedRation): readonly FoodKcal[] => [
     ...pellets.map(({ food, dailyGrams }) => ({
         foodId: food.id,
         kcal: caloriesOf(dailyGrams, food),

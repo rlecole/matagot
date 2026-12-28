@@ -113,7 +113,7 @@ describe('ration, the Morning share of the whole day', () => {
         const cat = catA({
             morningShare: 50,
             pellets: [],
-            wetFoods: [{ ...CAT_A_WET_FOOD, dailyQuarterCans: 4, servingTime: 'both' }],
+            wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', dailyQuarterCans: 4, servingTime: 'both' })],
         });
 
         expect(meals(cat)).toEqual({ pellets: [], wetFoods: [[2, 2]] });

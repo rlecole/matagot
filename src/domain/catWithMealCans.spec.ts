@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { withDailyCans } from './catWithMealCans';
+import { type CatWithMealCans, withDailyCans } from './catWithMealCans';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aCatWithMealCans } from './mocks/aCatWithMealCans';
@@ -15,18 +15,21 @@ const CAT_A = aCatWithMealCans({
     pellets: [{ foodId: 'digestive-care', dailyGrams: 30 }],
     wetFoods: [{ foodId: 'digestive-care-loaf', morningQuarterCans: 0, eveningQuarterCans: 2 }],
 });
-const CAT_B = aCatWithMealCans({
-    id: 'cat-b',
-    morningShare: 60,
-    pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
-    wetFoods: [{ foodId: 'satiety-support', column: MAINTENANCE, morningQuarterCans: 0, eveningQuarterCans: 4 }],
-});
+const catB = (fields: Partial<CatWithMealCans> = {}) =>
+    aCatWithMealCans({
+        id: 'cat-b',
+        morningShare: 60,
+        pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
+        wetFoods: [{ foodId: 'satiety-support', column: MAINTENANCE, morningQuarterCans: 0, eveningQuarterCans: 4 }],
+        ...fields,
+    });
+const CAT_B = catB();
 
 // One quarter-Can of it is one gram, and one kcal.
 const KCAL_A_QUARTER = aFood({ id: 'kcal-a-quarter', kind: 'wet', canGrams: 4, calorieFigure: 1000 });
-const eatingQuarters = (morningQuarterCans: number, eveningQuarterCans: number) =>
+const eatingQuarters = (morningQuarterCans: number, eveningQuarterCans: number, morningShare = 0) =>
     aCatWithMealCans({
-        morningShare: 0,
+        morningShare,
         wetFoods: [{ foodId: 'kcal-a-quarter', morningQuarterCans, eveningQuarterCans }],
     });
 
@@ -54,7 +57,7 @@ describe('withDailyCans', () => {
 
     it('keeps the Morning share of a Cat with no food, or one served no calories', () => {
         expect(withDailyCans(aCatWithMealCans({ morningShare: 60 }), CATALOG).morningShare).toBe(60);
-        expect(withDailyCans({ ...eatingQuarters(0, 0), morningShare: 60 }, [KCAL_A_QUARTER]).morningShare).toBe(60);
+        expect(withDailyCans(eatingQuarters(0, 0, 60), [KCAL_A_QUARTER]).morningShare).toBe(60);
     });
 
     it('keeps the Morning share of a Cat with a food that has left the Food catalog', () => {
@@ -85,8 +88,9 @@ describe('withDailyCans', () => {
 
     it('keeps everything else of the Cat', () => {
         const { wetFoods, morningShare, ...kept } = CAT_B;
+        const weighed = catB({ measuredWeightLb: 12.8, calorieTarget: 205 });
 
-        expect(withDailyCans({ ...CAT_B, measuredWeightLb: 12.8, calorieTarget: 205 }, CATALOG)).toMatchObject({
+        expect(withDailyCans(weighed, CATALOG)).toMatchObject({
             ...kept,
             measuredWeightLb: 12.8,
             calorieTarget: 205,

@@ -4,7 +4,7 @@ import { DomainError } from './domainError';
 import { ACTIVITY_LEVELS } from './food';
 import type { FormerCat } from './formerCat';
 import { isMeasuredWeight } from './measuredWeight';
-import { SERVING_TIMES } from './servingTime';
+import { SERVING_TIMES, servingTimeIn, type ServingTime } from './servingTime';
 import { type Fields, fieldsOf, invalid, listOf, numberOf, textOf, wholeOf } from './settingsFileFields';
 import { WHOLE_PERCENT } from './wholePercent';
 
@@ -135,8 +135,8 @@ const parseSharedPellets = (value: unknown, cat: string): FormerCat['pellets'] =
     return pellets;
 };
 
-const servingTimeOf = (value: unknown, what: string): Cat['wetFoods'][number]['servingTime'] => {
-    const servingTime = SERVING_TIMES.find((known) => known === value);
+const parseServingTime = (value: unknown, what: string): ServingTime => {
+    const servingTime = servingTimeIn(value);
     if (servingTime === undefined) {
         throw invalid(`${what} is not ${SERVING_TIMES.join(', ')}.`);
     }
@@ -161,7 +161,7 @@ const parseWetFoodsWith = <Cans extends object>(
 const parseWetFoods = (value: unknown, cat: string): Cat['wetFoods'] =>
     parseWetFoodsWith(value, cat, (wetFood, foodId) => ({
         dailyQuarterCans: wholeOf(wetFood.dailyQuarterCans, `the daily Cans of ${foodId} for ${cat}`, 0),
-        servingTime: servingTimeOf(wetFood.servingTime, `the Serving time of ${foodId} for ${cat}`),
+        servingTime: parseServingTime(wetFood.servingTime, `the Serving time of ${foodId} for ${cat}`),
     }));
 
 const parseMealCans = (value: unknown, cat: string): CatWithMealCans['wetFoods'] =>
@@ -197,9 +197,9 @@ const parseCat = (raw: unknown): Cat => {
     return { ...cat, pellets: parsePellets(fields.pellets, cat.id), wetFoods: parseWetFoods(fields.wetFoods, cat.id) };
 };
 
-const parseCatWithMealCans = (raw: unknown): CatWithMealCans => {
+const parseCatWithMealCans = (raw: unknown, format: Format): CatWithMealCans => {
     const fields = fieldsOf(raw, 'a Cat');
-    const cat = parseCatFields(fields, FORMAT_BEFORE_SERVING_TIMES);
+    const cat = parseCatFields(fields, format);
     return {
         ...cat,
         pellets: parsePellets(fields.pellets, cat.id),
@@ -243,7 +243,7 @@ const parseCats = (format: Format, listed: readonly unknown[]): ReadSettingsFile
             return { formatVersion: format, cats: listed.map(parseCat) };
         case FORMAT_WITH_REFERENCE_WEIGHTS:
         case FORMAT_BEFORE_SERVING_TIMES:
-            return { formatVersion: format, cats: listed.map(parseCatWithMealCans) };
+            return { formatVersion: format, cats: listed.map((cat) => parseCatWithMealCans(cat, format)) };
         case FORMAT_BEFORE_TARGETS:
         case FORMAT_BEFORE_GRAMS:
             return { formatVersion: format, cats: listed.map((cat) => parseFormerCat(cat, format)) };

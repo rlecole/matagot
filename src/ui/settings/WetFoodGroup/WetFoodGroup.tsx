@@ -2,7 +2,7 @@ import { useId } from 'react';
 import type { CanStep } from '@/domain/cans';
 import type { GuideCalories } from '@/domain/calorieSuggestions';
 import type { Food } from '@/domain/food';
-import { SERVING_TIMES, type ServingTime } from '@/domain/servingTime';
+import type { ServingTime } from '@/domain/servingTime';
 import type { WetFoodShown } from '@/domain/wetFoods';
 import { CanStepper } from '@/ui/common/CanStepper/CanStepper';
 import { AddFood } from '../AddFood/AddFood';
@@ -21,6 +21,9 @@ interface Props {
     onChooseServingTime: (foodId: string, value: string) => void;
     onStepCans: (step: CanStep) => void;
 }
+
+// The order the picker offers them.
+const SERVING_TIMES_SHOWN = ['both', 'morning', 'evening'] as const satisfies readonly ServingTime[];
 
 const SERVING_TIME_NAMES = {
     both: 'Both meals',
@@ -46,7 +49,7 @@ function ServingTimePicker({ wetFood, onChooseServingTime }: ServingTimePickerPr
                 value={wetFood.servingTime}
                 onChange={(event) => onChooseServingTime(wetFood.foodId, event.target.value)}
             >
-                {SERVING_TIMES.map((servingTime) => (
+                {SERVING_TIMES_SHOWN.map((servingTime) => (
                     <option key={servingTime} value={servingTime}>
                         {SERVING_TIME_NAMES[servingTime]}
                     </option>

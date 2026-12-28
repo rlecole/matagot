@@ -20,7 +20,7 @@ export interface CatWithMealCans extends Omit<Cat, 'wetFoods'> {
     readonly wetFoods: readonly WetFoodAtMeals[];
 }
 
-const servingTimeOf = ({ morningQuarterCans, eveningQuarterCans }: WetFoodAtMeals): ServingTime => {
+const servingTimeOfMeals = (morningQuarterCans: number, eveningQuarterCans: number): ServingTime => {
     if (morningQuarterCans === 0) {
         return 'evening';
     }
@@ -51,7 +51,8 @@ const mealCaloriesOf = (cat: CatWithMealCans, catalog: FoodCatalog): readonly Me
 ];
 
 // The part of the Day's calories its Meals gave in the morning, to the nearest 5%, a half up, so the bowls stay
-// nearly as they were. A Cat served no calories, or whose food has left the Food catalog, keeps its Morning share.
+// nearly as they were. A Cat whose Ration cannot be worked out, such as one with a food that has left the Food
+// catalog, or served no calories, keeps its Morning share.
 const wholeDayShareOf = (cat: CatWithMealCans, catalog: FoodCatalog): number => {
     try {
         const meals = mealCaloriesOf(cat, catalog);
@@ -76,6 +77,6 @@ export const withDailyCans = (cat: CatWithMealCans, catalog: FoodCatalog): Cat =
     wetFoods: cat.wetFoods.map(({ morningQuarterCans, eveningQuarterCans, ...wetFood }) => ({
         ...wetFood,
         dailyQuarterCans: morningQuarterCans + eveningQuarterCans,
-        servingTime: servingTimeOf({ ...wetFood, morningQuarterCans, eveningQuarterCans }),
+        servingTime: servingTimeOfMeals(morningQuarterCans, eveningQuarterCans),
     })),
 });

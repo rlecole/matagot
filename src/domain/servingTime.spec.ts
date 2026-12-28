@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { morningQuarterCansOf } from './servingTime';
+import { morningQuarterCansOf, servingTimeIn } from './servingTime';
 
 describe('morningQuarterCansOf', () => {
     it('gives every quarter-Can to the morning for a Wet food served at the morning Meal only', () => {
@@ -20,5 +20,15 @@ describe('morningQuarterCansOf', () => {
 
     it('gives a half quarter-Can to the morning: three quarter-Cans at 50% give half a Can', () => {
         expect(morningQuarterCansOf({ dailyQuarterCans: 3, servingTime: 'both' }, 50)).toBe(2);
+    });
+});
+
+describe('servingTimeIn', () => {
+    it('gives the Serving time a value names, and none for any other value', () => {
+        expect(servingTimeIn('both')).toBe('both');
+        expect(servingTimeIn('morning')).toBe('morning');
+        expect(servingTimeIn('evening')).toBe('evening');
+        expect(servingTimeIn('noon')).toBeUndefined();
+        expect(servingTimeIn(1)).toBeUndefined();
     });
 });

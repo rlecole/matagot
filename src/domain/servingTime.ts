@@ -1,9 +1,11 @@
 import { WHOLE_PERCENT } from './wholePercent';
 
-// In the order the settings screen offers them.
 export const SERVING_TIMES = ['both', 'morning', 'evening'] as const;
 
 export type ServingTime = (typeof SERVING_TIMES)[number];
+
+export const servingTimeIn = (value: unknown): ServingTime | undefined =>
+    SERVING_TIMES.find((known) => known === value);
 
 interface DailyCans {
     // Whole quarter-Cans.
