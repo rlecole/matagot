@@ -20,7 +20,7 @@ const CATS = [
 ];
 
 // Stand-ins for the two screens: home lists the Morning shares and daily Cans, opens a Cat, steps its Cans and
-// adds a Cat; settings shows what the Cat eats, raises its Morning share and removes the Cat.
+// adds a Cat; settings shows what the Cat eats, raises its Morning share, steps its Cans and removes the Cat.
 const renderScreens = (
     store: SettingsStore = memorySettingsStore(),
     revision?: string,
@@ -55,13 +55,19 @@ const renderScreens = (
                     </button>
                 </main>
             )}
-            settings={({ cat, change, back, remove }) => (
+            settings={({ cat, change, stepCans, back, remove }) => (
                 <main aria-label={`Settings of ${cat.name}`}>
                     <p>
                         {cat.morningShare}% in the morning, {cat.pellets.length + cat.wetFoods.length} foods
                     </p>
                     {cat.wetFoods.map((wetFood) => (
-                        <p key={wetFood.foodId}>{wetFood.dailyQuarterCans} quarter-Cans a day</p>
+                        <button
+                            key={wetFood.foodId}
+                            type="button"
+                            onClick={() => stepCans({ foodId: wetFood.foodId, direction: 'up' })}
+                        >
+                            {wetFood.dailyQuarterCans} quarter-Cans a day
+                        </button>
                     ))}
                     <button type="button" onClick={() => change({ ...cat, morningShare: cat.morningShare + 1 })}>
                         Raise
@@ -111,6 +117,15 @@ describe('Screens', () => {
         await userEvent.click(screen.getByRole('button', { name: /Edit Cat A/ }));
 
         expect(screen.getByRole('main', { name: 'Settings of Cat A' }).textContent).toContain('2 quarter-Cans a day');
+    });
+
+    it("steps the open Cat's Cans from the settings screen", async () => {
+        renderScreens();
+        await userEvent.click(screen.getByRole('button', { name: /Edit Cat A/ }));
+
+        await userEvent.click(screen.getByRole('button', { name: '1 quarter-Cans a day' }));
+
+        expect(screen.getByRole('button', { name: '2 quarter-Cans a day' })).toBeDefined();
     });
 
     it('comes back home with the Try-out kept and the bar still shown', async () => {

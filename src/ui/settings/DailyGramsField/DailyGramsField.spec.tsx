@@ -9,7 +9,7 @@ import { DailyGramsField } from './DailyGramsField';
 // Records what is typed through the settings screen's own hook, so the field gets each new figure back.
 function Recording({ initial }: { initial: number }) {
     const [cat, setCat] = useState(aCat({ pellets: [{ foodId: 'pellets', dailyGrams: initial }] }));
-    const { handleSetDailyGrams } = useSettingsScreen(cat, [], setCat);
+    const { handleSetDailyGrams } = useSettingsScreen(cat, [], setCat, vi.fn());
     return (
         <DailyGramsField
             name="Some Pellets"

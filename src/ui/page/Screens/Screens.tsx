@@ -19,6 +19,7 @@ interface HomeProps {
 interface SettingsProps {
     cat: Cat;
     change: (cat: Cat) => void;
+    stepCans: (step: CanStep) => void;
     back: () => void;
     remove: () => void;
 }
@@ -76,6 +77,7 @@ export function Screens({ store, opened, signInAgain, catalog, home, settings }:
                 : settings({
                       cat: openedCat,
                       change: handleChange,
+                      stepCans: (step) => handleStepCans(openedCat.id, step),
                       back: handleBack,
                       remove: () => handleRemoveAndShowHome(openedCat.id),
                   })}

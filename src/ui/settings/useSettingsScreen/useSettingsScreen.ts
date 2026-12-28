@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { type CalorieSuggestions, calorieSuggestionsOf } from '@/domain/calorieSuggestions';
 import { changeCalorieTarget, withCalorieTarget } from '@/domain/calorieTarget';
-import { type CanStep, stepCans } from '@/domain/cans';
+import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import { activityLevelsOffered, foodsOfferedToAdd } from '@/domain/choicesOffered';
 import { activityLevelOf, byActivityLevel, offeredOrNone, withCurrent } from '@/domain/choicesShown';
@@ -57,7 +57,13 @@ const changeUnlessRefused = (onChange: (cat: Cat) => void, changed: Cat | undefi
     }
 };
 
-export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat: Cat) => void): SettingsScreenValues {
+// A Can step goes to the Try-out as the card's does, so both screens step the Cans one way.
+export function useSettingsScreen(
+    cat: Cat,
+    catalog: FoodCatalog,
+    onChange: (cat: Cat) => void,
+    onStepCans: (step: CanStep) => void,
+): SettingsScreenValues {
     // The home screen may be scrolled down to the Cat's card; its settings start at the top.
     useEffect(() => {
         window.scrollTo(0, 0);
@@ -108,6 +114,6 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
         handleChooseColumn: (foodId, value) => changeUnlessRefused(onChange, chooseColumn(cat, catalog, foodId, value)),
         handleChooseServingTime: (foodId, value) =>
             changeUnlessRefused(onChange, chooseServingTime(cat, foodId, value)),
-        handleStepCans: (step) => onChange(stepCans(cat, step, catalog)),
+        handleStepCans: onStepCans,
     };
 }
