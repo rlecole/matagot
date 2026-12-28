@@ -102,7 +102,7 @@ describe('savedSettingsOf', () => {
         expect(savedSettingsOf(found(settingsFile), CATALOG).settingsFile).toEqual(settingsFile);
     });
 
-    it('opens a former Cat whose Ration cannot be worked out with 0 g of Pellets and no Calorie target', () => {
+    it('opens a former Cat with no food, or with a food gone from the Food catalog, with no Calorie target', () => {
         const noFood = aFormerCat({ id: 'no-food', pellets: [], wetFoods: [] });
         const unworked = aFormerCat({ id: 'unworked', pellets: [{ foodId: 'gone', share: 100 }] });
 
@@ -113,10 +113,19 @@ describe('savedSettingsOf', () => {
         );
     });
 
-    it('opens a former Cat served no calories with no Calorie target, so its next Save can be read', () => {
-        const offTheRows = aFormerCat({ referenceWeightLb: 11.5, pellets: [{ foodId: 'digestive-care', share: 100 }] });
+    it("opens a former Cat off its guides' rows with 0 g of Pellets and no Calorie target, whatever its Cans", () => {
+        const offTheRows = workedFormerCatA({ referenceWeightLb: 11.5 });
 
         const [cat] = savedSettingsOf(found({ formatVersion: 1, cats: [offTheRows] }), CATALOG).settingsFile.cats;
+
+        expect(cat?.pellets).toEqual([{ foodId: 'digestive-care', dailyGrams: 0 }]);
+        expect(cat).not.toHaveProperty('calorieTarget');
+    });
+
+    it('opens a former Cat served no calories with no Calorie target, so its next Save can be read', () => {
+        const servedNothing = aFormerCat({ portionSize: 0, pellets: [{ foodId: 'digestive-care', share: 100 }] });
+
+        const [cat] = savedSettingsOf(found({ formatVersion: 1, cats: [servedNothing] }), CATALOG).settingsFile.cats;
 
         expect(cat).toEqual(aCat({ pellets: [{ foodId: 'digestive-care', dailyGrams: 0 }] }));
     });

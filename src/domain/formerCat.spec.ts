@@ -81,7 +81,7 @@ describe('formerDailyGrams', () => {
         { case: 'has no figure in its column', foodId: 'satiety-support', column: 'Senior Care' },
         { case: 'has no column chosen', foodId: 'satiety-support', column: undefined },
         { case: 'has no Feeding guide', foodId: 'no-guide', column: undefined },
-    ])('gives every pellet food 0 g when one of the foods $case', ({ foodId, column }) => {
+    ])('gives no daily grams when one of the foods $case', ({ foodId, column }) => {
         const catalog = [
             ...CATALOG,
             aFood({
@@ -93,8 +93,6 @@ describe('formerDailyGrams', () => {
         ];
         const wetFoods = [{ foodId, ...(column && { column }), morningQuarterCans: 0, eveningQuarterCans: 2 }];
 
-        expect(formerDailyGrams(workedFormerCatA({ wetFoods }), catalog)).toEqual([
-            { foodId: 'digestive-care', dailyGrams: 0 },
-        ]);
+        expect(formerDailyGrams(workedFormerCatA({ wetFoods }), catalog)).toBeUndefined();
     });
 });
