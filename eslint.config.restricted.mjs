@@ -1,8 +1,8 @@
 // What each layer may not write: the `no-restricted-*` rules, kept out of eslint.config.mjs for its length.
 // An entry that sets `no-restricted-syntax` replaces the whole list for its files, and the last entry that
 // names a file wins. That is why each list is built from the constants below.
-export const SPECS = ['**/*.{test,spec}.{ts,tsx}'];
-const TEST_CODE = [...SPECS, '**/mocks/**'];
+export const TEST_FILES = ['**/*.{test,spec}.{ts,tsx}'];
+const TEST_CODE = [...TEST_FILES, '**/mocks/**'];
 export const SKIPPED_TEST_MESSAGE =
     'A skipped or focused test hides a failure. Fix the test, or delete it and say why.';
 // `.fails` passes while the code is wrong; `.skipIf` and `.runIf` skip on a condition nobody reads.
@@ -43,7 +43,7 @@ const HOOK_OUTSIDE_ITS_FILE = refuse(
     'ExportNamedDeclaration > VariableDeclaration > VariableDeclarator[id.name=/^use[A-Z]/]',
 );
 const TEST_DODGES = [
-    // `it.concurrent.skip`: the property rule of the spec entry only sees `it.skip`.
+    // `it.concurrent.skip`: the property rule of the test-file entry only sees `it.skip`.
     ...refuse(
         SKIPPED_TEST_MESSAGE,
         `MemberExpression[property.name=/^(${SKIPPING_PROPERTIES.join('|')})$/]` +
@@ -109,5 +109,5 @@ export const restricted = [
     restrict(['**/src/ui/**/use*/use*.ts'], LOCAL_STORAGE, ENVIRONMENT),
     restrict(['**/src/infrastructure/**'], ENVIRONMENT),
     restrict(['**/setupTests*.ts', '**/mocks/**']),
-    restrict(SPECS, TEST_DODGES),
+    restrict(TEST_FILES, TEST_DODGES),
 ];

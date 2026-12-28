@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
-// The level of a spec is in its name. The architecture rules say what each level covers and when it runs.
+// The level of a test file is in its name. The architecture rules say what each level covers and when it runs.
 const SLOW = ['src/**/*.{contract,integration,functional}.spec.{ts,tsx}'];
 const LIVE = ['src/**/*.live.spec.ts'];
 const UI = ['src/ui/**/*.spec.{ts,tsx}'];

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Runs the mutation tests on the files of domain/ and use-cases/ and the hooks of ui/ that the work changes: the
 # commits of the branch, and what is not committed yet, so `pnpm verify` judges a session before its first commit.
-# A changed spec counts as a change to the file it covers, so a weakened test is caught too.
+# A changed test file counts as a change to the file it covers, so a weakened test is caught too.
 # Usage: checkMutation.sh [base ref], run from the app's folder. `pnpm test:mutation` runs every file instead.
 # checkMutation.sh --base [base ref] runs nothing: it prints the commit the work is compared with, or nothing
 # when every file would run. checkAll.sh asks, as the same files judged from another commit are another run.
@@ -63,7 +63,7 @@ files="$(
     grep -E '^src/(domain|use-cases)/.*\.ts$|^src/ui/(.*/)?use[A-Z][^/]*\.tsx?$' |
     sed -E 's/\.(spec|test)\.tsx?$/.ts/' | grep -v '/mocks/' |
     while IFS= read -r file; do
-      # The spec of a hook can be a .tsx beside a .ts, or beside a .tsx.
+      # The test file of a hook can be a .tsx beside a .ts, or beside a .tsx.
       [ -f "$file" ] || file="${file}x"
       [ -f "$file" ] && printf '%s\n' "$file"
     done | sort -u | paste -sd, -

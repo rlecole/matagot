@@ -10,7 +10,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 import { fakes } from './eslint.config.fakes.mjs';
-import { restricted, SKIPPED_TEST_MESSAGE, SKIPPING_PROPERTIES, SPECS } from './eslint.config.restricted.mjs';
+import { restricted, SKIPPED_TEST_MESSAGE, SKIPPING_PROPERTIES, TEST_FILES } from './eslint.config.restricted.mjs';
 import { uiTests } from './eslint.config.uiTests.mjs';
 
 const maxLines = (max) => ['error', { max, skipBlankLines: true, skipComments: true }];
@@ -169,7 +169,7 @@ export default defineConfig(
         },
     },
     {
-        files: SPECS,
+        files: TEST_FILES,
         plugins: { vitest },
         rules: {
             'max-lines': maxLines(400),
