@@ -1,10 +1,10 @@
 import type { Cat } from './cat';
 import { caloriesOf, caloriesOfFoods } from './daysCalories';
 import { DomainError } from './domainError';
+import type { Food } from './food';
 import { foodIn, type FoodCatalog } from './foodCatalog';
 import { guideGramsAt } from './guideGrams';
-import { NoProgram } from './noProgram';
-import { columnOf } from './program';
+import { FoodLeftCatalog } from './foodLeftCatalog';
 import { readRation } from './readRation';
 
 export interface GuideCalories {
@@ -17,6 +17,8 @@ type SuggestedCalorieTarget =
     | { readonly status: 'suggested'; readonly kcal: number }
     // No Measured weight is recorded.
     | { readonly status: 'unweighed' }
+    // One of the Cat's foods has no Feeding guide, the first one named.
+    | { readonly status: 'no-guide'; readonly foodName: string }
     // The Cat has no food, or a food whose Guide calories cannot be read.
     | { readonly status: 'unavailable' };
 
@@ -34,6 +36,10 @@ interface UnroundedReading {
     readonly kcal: number;
     readonly isEstimate: boolean;
 }
+
+// The column read for the Cat: its Activity level, or the one chosen for a guide not organised by activity.
+const columnOf = (cat: Cat, food: Food, chosenColumn?: string): string | undefined =>
+    food.guide?.columns === 'activity' ? cat.activityLevel : chosenColumn;
 
 const readingOf = (
     cat: Cat,
@@ -64,7 +70,7 @@ const readingOf = (
 // 1 / Σ (the food's share of the Day's calories / its Guide calories), or the plain average while nothing is served.
 const targetFrom = (cat: Cat, catalog: FoodCatalog, readings: readonly UnroundedReading[]): number | undefined => {
     const ration = readRation(cat, catalog);
-    if (ration instanceof NoProgram || ration.kind === 'no-food') {
+    if (ration instanceof FoodLeftCatalog || ration.kind === 'no-food') {
         return undefined;
     }
     const served = caloriesOfFoods(ration);
@@ -75,6 +81,11 @@ const targetFrom = (cat: Cat, catalog: FoodCatalog, readings: readonly Unrounded
     const kcalOf = (foodId: string) => served.find((food) => food.foodId === foodId)?.kcal ?? 0;
     return 1 / readings.reduce((sum, { foodId, kcal }) => sum + kcalOf(foodId) / day / kcal, 0);
 };
+
+const unguidedFoodOf = (cat: Cat, catalog: FoodCatalog): Food | undefined =>
+    [...cat.pellets, ...cat.wetFoods]
+        .map(({ foodId }) => catalog.find(({ id }) => id === foodId))
+        .find((food) => food !== undefined && food.guide === undefined);
 
 // What Royal Canin's guides give a Cat at its Measured weight: each food's Guide calories, and the Suggested calorie
 // target for its mix.
@@ -88,9 +99,14 @@ export const calorieSuggestionsOf = (cat: Cat, catalog: FoodCatalog): CalorieSug
         ...cat.wetFoods.map(({ foodId, column }) => readingOf(cat, catalog, foodId, lb, column)),
     ];
     const readings = foods.filter((reading) => reading !== undefined);
+    const guideCalories = readings.map((reading) => ({ ...reading, kcal: Math.round(reading.kcal) }));
+    const unguided = unguidedFoodOf(cat, catalog);
+    if (unguided !== undefined) {
+        return { guideCalories, target: { status: 'no-guide', foodName: unguided.name } };
+    }
     const kcal = readings.length === foods.length ? targetFrom(cat, catalog, readings) : undefined;
     return {
-        guideCalories: readings.map((reading) => ({ ...reading, kcal: Math.round(reading.kcal) })),
+        guideCalories,
         target: kcal === undefined ? { status: 'unavailable' } : { status: 'suggested', kcal: Math.round(kcal) },
     };
 };

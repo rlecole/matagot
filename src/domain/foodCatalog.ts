@@ -39,7 +39,7 @@ const parseRow = (id: string, columns: readonly string[], row: unknown): GuideRo
 
 const parseGuide = (id: string, guide: unknown): FeedingGuide => {
     if (!isRecord(guide)) {
-        throw invalid(`${id} has no Feeding guide.`);
+        throw invalid(`${id} has a Feeding guide that is not an object.`);
     }
     const columns = parseColumns(id, guide.columns);
     if (!Array.isArray(guide.rows)) {
@@ -60,9 +60,9 @@ const parseFood = (food: unknown): Food => {
     if (typeof calorieFigure !== 'number' || !(calorieFigure > 0)) {
         throw invalid(`${id} has no Calorie figure that is a positive number of kcal per kg.`);
     }
-    const guide = parseGuide(id, food.guide);
+    const guided = food.guide === undefined ? {} : { guide: parseGuide(id, food.guide) };
     if (kind === 'pellets') {
-        return { id, name, kind, calorieFigure, guide };
+        return { id, name, kind, calorieFigure, ...guided };
     }
     if (kind !== 'wet') {
         throw invalid(`${id} has a kind that is neither "pellets" nor "wet".`);
@@ -70,7 +70,7 @@ const parseFood = (food: unknown): Food => {
     if (typeof canGrams !== 'number') {
         throw invalid(`${id} is a Wet food with no Can size in grams.`);
     }
-    return { id, name, kind, canGrams, calorieFigure, guide };
+    return { id, name, kind, canGrams, calorieFigure, ...guided };
 };
 
 export const parseFoodCatalog = (raw: unknown): FoodCatalog => {
@@ -99,7 +99,6 @@ const KIND_NAMES = { pellets: 'Pellets', wet: 'a Wet food' } as const;
 const isOfKind = <Kind extends Food['kind']>(food: Food, kind: Kind): food is Extract<Food, { kind: Kind }> =>
     food.kind === kind;
 
-// A food listed under the other kind has no Program for the Cat, like one missing from the catalog.
 export const foodOf = <Kind extends Food['kind']>(
     catalog: FoodCatalog,
     foodId: string,

@@ -17,7 +17,8 @@ interface FoodBase {
     readonly name: string;
     // kcal ME per kg, as fed.
     readonly calorieFigure: number;
-    readonly guide: FeedingGuide;
+    // A food may have none: its Calorie figure is then all the page knows of it.
+    readonly guide?: FeedingGuide;
 }
 
 export type Food =

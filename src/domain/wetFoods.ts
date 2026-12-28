@@ -1,20 +1,18 @@
 import type { Cat } from './cat';
 import { foodsOfferedToAdd } from './choicesOffered';
 import { foodNameIn, type FoodCatalog } from './foodCatalog';
-import { hasProgram } from './program';
 
 type WetFood = Cat['wetFoods'][number];
 
-// A food whose guide is not by activity comes with the first of its columns that gives the Cat a Program.
-// A food not offered to the Cat (eaten already, with no Program, not a Wet food) adds nothing.
+// A food whose guide is not by activity comes with the first of its columns.
+// A food not offered to the Cat (eaten already, not a Wet food) adds nothing.
 export const addOfferedWetFood = (cat: Cat, catalog: FoodCatalog, foodId: string): Cat | undefined => {
     const food = foodsOfferedToAdd(cat, catalog, 'wet').find(({ id }) => id === foodId);
     if (food === undefined) {
         return undefined;
     }
-    const { columns } = food.guide;
-    const column =
-        columns === 'activity' ? undefined : columns.find((name) => hasProgram(food, cat.referenceWeightLb, name));
+    const columns = food.guide?.columns;
+    const column = columns === 'activity' ? undefined : columns?.[0];
     const added: WetFood = { foodId, ...(column && { column }), morningQuarterCans: 0, eveningQuarterCans: 0 };
     return { ...cat, wetFoods: [...cat.wetFoods, added] };
 };
@@ -24,9 +22,9 @@ export const removeWetFood = (cat: Cat, foodId: string): Cat => ({
     wetFoods: cat.wetFoods.filter((wetFood) => wetFood.foodId !== foodId),
 });
 
-// None for a guide organised by Activity level, or a food that left the Food catalog.
+// None for a guide organised by Activity level, a food with no Feeding guide, or one that left the Food catalog.
 const namedColumnsOf = (catalog: FoodCatalog, foodId: string): readonly string[] | undefined => {
-    const columns = catalog.find(({ id }) => id === foodId)?.guide.columns;
+    const columns = catalog.find(({ id }) => id === foodId)?.guide?.columns;
     return typeof columns === 'object' ? columns : undefined;
 };
 

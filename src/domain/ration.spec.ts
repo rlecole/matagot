@@ -11,7 +11,6 @@ const CATALOG = parseFoodCatalog(shippedCatalog);
 const catA = (fields: Partial<Cat> = {}): Cat =>
     aCat({
         activityLevel: 'low',
-        referenceWeightLb: 11,
         morningShare: 60,
         pellets: [{ foodId: 'digestive-care', dailyGrams: 30 }],
         wetFoods: [{ foodId: 'digestive-care-loaf', morningQuarterCans: 0, eveningQuarterCans: 2 }],
@@ -71,15 +70,14 @@ describe('ration', () => {
         expect(ration(aCat({ pellets: [], wetFoods: [] }), CATALOG)).toEqual({ kind: 'no-food' });
     });
 
-    it('refuses, naming the food, Pellets whose guide is not organised by Activity level', () => {
+    it('serves Pellets whose guide is not organised by Activity level', () => {
         const namedPellets = aFood({
             id: 'named-pellets',
-            name: 'Named Pellets',
             guide: { columns: ['Weight Loss'], rows: [{ lb: 11, grams: { 'Weight Loss': 50 } }] },
         });
         const cat = catA({ pellets: [{ foodId: 'named-pellets', dailyGrams: 30 }] });
 
-        expectRefusalNaming(/Named Pellets/, () => ration(cat, [...CATALOG, namedPellets]));
+        expect(ration(cat, [...CATALOG, namedPellets])).toMatchObject({ pellets: [{ dailyGrams: 30 }] });
     });
 
     it('refuses, naming the food, a food the Food catalog holds as another kind', () => {

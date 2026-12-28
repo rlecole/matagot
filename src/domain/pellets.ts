@@ -25,7 +25,7 @@ export const changeDailyGrams = (cat: Cat, foodId: string, text: string): Cat | 
     };
 };
 
-// A food the Cat may not add (eaten already, with no Program, not Pellets) adds nothing.
+// A food the Cat may not add (eaten already, not Pellets) adds nothing.
 export const addOfferedPellets = (cat: Cat, catalog: FoodCatalog, foodId: string): Cat | undefined =>
     foodsOfferedToAdd(cat, catalog, 'pellets').some(({ id }) => id === foodId)
         ? { ...cat, pellets: [...cat.pellets, { foodId, dailyGrams: 0 }] }

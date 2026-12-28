@@ -16,7 +16,6 @@ const catA = (fields: Partial<Cat> = {}): Cat =>
     aCat({
         measuredWeightLb: 11,
         activityLevel: 'low',
-        referenceWeightLb: 11,
         pellets: [{ foodId: 'digestive-care', dailyGrams: 30 }],
         wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', eveningQuarterCans: 2 })],
         ...fields,
@@ -27,7 +26,6 @@ const catB = (fields: Partial<Cat> = {}): Cat =>
     aCat({
         measuredWeightLb: 13,
         activityLevel: 'low',
-        referenceWeightLb: 13,
         pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
         wetFoods: [aWetFood({ foodId: 'satiety-support', column: MAINTENANCE, morningQuarterCans: 4 })],
         ...fields,
@@ -35,7 +33,7 @@ const catB = (fields: Partial<Cat> = {}): Cat =>
 
 describe('calorieSuggestionsOf', () => {
     it("gives each food's Guide calories at the Measured weight, in whole kcal", () => {
-        const cat = catB({ measuredWeightLb: 12, referenceWeightLb: 11 });
+        const cat = catB({ measuredWeightLb: 12 });
 
         expect(calorieSuggestionsOf(cat, CATALOG).guideCalories).toEqual([
             { foodId: 'appetite-control-care', kcal: 201, isEstimate: false },
@@ -44,7 +42,7 @@ describe('calorieSuggestionsOf', () => {
     });
 
     it('marks Guide calories read beyond the guide as an estimate', () => {
-        const cat = catB({ measuredWeightLb: 8, referenceWeightLb: 11, wetFoods: [] });
+        const cat = catB({ measuredWeightLb: 8, wetFoods: [] });
 
         expect(calorieSuggestionsOf(cat, CATALOG).guideCalories).toEqual([
             { foodId: 'appetite-control-care', kcal: 152, isEstimate: true },
@@ -124,15 +122,16 @@ describe('calorieSuggestionsOf', () => {
         });
     });
 
-    it('gives no suggestion to a Cat with a food that has no Program, and keeps its Guide calories', () => {
-        const unplaced = catB({ referenceWeightLb: 12 });
+    it('gives no suggestion to Cat B with a food of another brand that has no Feeding guide, naming that food', () => {
+        const otherBrand = aFood({ id: 'other-brand', name: 'Other brand', calorieFigure: 3800, guide: undefined });
+        const cat = catB({ pellets: [...catB().pellets, { foodId: 'other-brand', dailyGrams: 10 }] });
 
-        expect(calorieSuggestionsOf(unplaced, CATALOG)).toEqual({
+        expect(calorieSuggestionsOf(cat, [...CATALOG, otherBrand])).toEqual({
             guideCalories: [
                 { foodId: 'appetite-control-care', kcal: 215, isEstimate: false },
                 { foodId: 'satiety-support', kcal: 177, isEstimate: false },
             ],
-            target: { status: 'unavailable' },
+            target: { status: 'no-guide', foodName: 'Other brand' },
         });
     });
 

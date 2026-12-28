@@ -17,13 +17,7 @@ const NAMED_COLUMNS = aFood({
         ],
     },
 });
-const CATALOG = [
-    BY_ACTIVITY,
-    NAMED_COLUMNS,
-    aFood({ id: 'heavier', kind: 'wet', guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 60 } }] } }),
-    aFood({ id: 'pellets' }),
-    aFood({ id: 'eaten', kind: 'wet' }),
-];
+const CATALOG = [BY_ACTIVITY, NAMED_COLUMNS, aFood({ id: 'pellets' }), aFood({ id: 'eaten', kind: 'wet' })];
 
 const EATEN = aWetFood({ foodId: 'eaten', morningQuarterCans: 1, eveningQuarterCans: 2 });
 
@@ -39,23 +33,23 @@ describe('addOfferedWetFood', () => {
         expect(addOfferedWetFood(aCat(), CATALOG, 'by-activity')?.wetFoods[0]).not.toHaveProperty('column');
     });
 
-    it("chooses the first column of a guide not by activity that has a Program at the Cat's Reference weight", () => {
-        expect(addOfferedWetFood(aCat({ referenceWeightLb: 11 }), CATALOG, 'named-columns')?.wetFoods).toEqual([
-            {
-                foodId: 'named-columns',
-                column: 'Post Weight-loss Maintenance',
-                morningQuarterCans: 0,
-                eveningQuarterCans: 0,
-            },
+    it('chooses the first column a guide not by activity names', () => {
+        expect(addOfferedWetFood(aCat(), CATALOG, 'named-columns')?.wetFoods).toEqual([
+            { foodId: 'named-columns', column: 'Weight Loss', morningQuarterCans: 0, eveningQuarterCans: 0 },
         ]);
-        expect(
-            addOfferedWetFood(aCat({ referenceWeightLb: 13 }), CATALOG, 'named-columns')?.wetFoods[0],
-        ).toHaveProperty('column', 'Weight Loss');
     });
 
-    it('adds nothing for a food not offered: eaten already, with no Program, Pellets or unknown', () => {
+    it('adds a food with no Feeding guide with no column at all', () => {
+        const catalog = [aFood({ id: 'no-guide', kind: 'wet', guide: undefined })];
+
+        expect(addOfferedWetFood(aCat(), catalog, 'no-guide')?.wetFoods).toEqual([
+            { foodId: 'no-guide', morningQuarterCans: 0, eveningQuarterCans: 0 },
+        ]);
+    });
+
+    it('adds nothing for a food not offered: eaten already, Pellets or unknown', () => {
         const cat = aCat({ wetFoods: [aWetFood({ foodId: 'by-activity' })] });
-        for (const foodId of ['by-activity', 'heavier', 'pellets', 'gone']) {
+        for (const foodId of ['by-activity', 'pellets', 'gone']) {
             expect(addOfferedWetFood(cat, CATALOG, foodId)).toBeUndefined();
         }
     });

@@ -25,8 +25,12 @@ const rowsAround = (rows: readonly GuideRow[], lb: number): readonly [GuideRow, 
 };
 
 // The grams per day a food's Feeding guide gives at a Measured weight, in one column, on the straight line between
-// the two rows around it. Undefined for a guide of one row away from that row: no line goes through it.
+// the two rows around it. Undefined for a food with no Feeding guide, and for a guide of one row away from that row:
+// no line goes through it.
 export const guideGramsAt = (food: Food, column: string, lb: number): GuideGrams | undefined => {
+    if (food.guide === undefined) {
+        return undefined;
+    }
     const onRow = food.guide.rows.find((row) => row.lb === lb);
     if (onRow !== undefined) {
         return { grams: gramsIn(food, onRow, column), isEstimate: false };

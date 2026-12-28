@@ -1,6 +1,7 @@
 import { DomainError } from '@/domain/domainError';
 import type { FoodCatalog } from '@/domain/foodCatalog';
-import { type SavedSettings, type SettingsFile, savedSettingsOf } from '@/domain/settingsFile';
+import { savedSettingsOf } from '@/domain/savedSettings';
+import type { SavedSettings, SettingsFile } from '@/domain/settingsFile';
 import type { SettingsStore } from './settingsStore';
 
 // The Settings file changed since it was loaded: the Owner redoes the change on the latest Settings.

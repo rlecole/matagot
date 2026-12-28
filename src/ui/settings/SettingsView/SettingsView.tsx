@@ -20,14 +20,12 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
     const {
         heading,
         meals,
-        referenceWeights,
         activityLevels,
         calorieSuggestions,
         handleUseCalorieSuggestion,
         handleSetMeasuredWeight,
         handleSetCalorieTarget,
         handleRename,
-        handleChooseReferenceWeight,
         handleChooseActivityLevel,
         pellets,
         pelletsToAdd,
@@ -44,7 +42,6 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
         handleStepCans,
     } = settings;
     const nameId = useId();
-    const weightId = useId();
     const activityId = useId();
     const targetId = useId();
 
@@ -57,10 +54,10 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                 </button>
             </header>
             <h1 className={styles.title}>{heading}</h1>
-            {meals.kind === 'no-program' ? (
+            {meals.kind === 'food-left-catalog' ? (
                 <p role="alert" className={styles.err}>
-                    <b>No ration.</b> &quot;{meals.problem.foodName}&quot; does not fit this cat. Change its weight,
-                    activity level or foods.
+                    <b>No ration.</b> &quot;{meals.problem.foodName}&quot; is no longer in the food catalog. Remove it
+                    from this cat&apos;s foods.
                 </p>
             ) : (
                 <div className={styles.meals}>
@@ -101,6 +98,11 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                         Add a measured weight for a suggestion
                     </p>
                 )}
+                {calorieSuggestions.target.status === 'no-guide' && (
+                    <p role="note" className={styles.suggestion}>
+                        No suggestion: {calorieSuggestions.target.foodName} has no feeding guide
+                    </p>
+                )}
             </SettingsGroup>
             <PelletsGroup
                 pellets={pellets}
@@ -132,21 +134,6 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                         value={cat.name}
                         onChange={(event) => handleRename(event.target.value)}
                     />
-                </div>
-                <div>
-                    <label htmlFor={weightId}>Reference weight</label>
-                    <select
-                        id={weightId}
-                        className={styles.field}
-                        value={cat.referenceWeightLb}
-                        onChange={(event) => handleChooseReferenceWeight(event.target.value)}
-                    >
-                        {referenceWeights.map((lb) => (
-                            <option key={lb} value={lb}>
-                                {lb} lb
-                            </option>
-                        ))}
-                    </select>
                 </div>
                 <MeasuredWeightField
                     lb={cat.measuredWeightLb}

@@ -46,7 +46,7 @@ describe('saveSettings', () => {
 
         const failure: unknown = await saveSettings(store, CATALOG, CAT_A, undefined).catch((error: unknown) => error);
 
-        // 100% of the 50 g Program, at 3659 kcal/kg.
+        // 100% of the guide's 50 g at the Reference weight, at 3659 kcal/kg.
         expect(failure).toHaveProperty(
             'latest.settingsFile',
             aSettingsFile({
@@ -72,7 +72,7 @@ describe('saveSettings', () => {
         );
 
         expect(failure).toBeInstanceOf(SettingsConflict);
-        expect(failure).toHaveProperty('latest', { settingsFile: { formatVersion: 3, cats: [] }, revision: undefined });
+        expect(failure).toHaveProperty('latest', { settingsFile: { formatVersion: 4, cats: [] }, revision: undefined });
     });
 
     it('passes on a Sign-in failure of the save without loading the latest Settings', async () => {

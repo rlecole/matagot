@@ -3,7 +3,6 @@ import type { ACTIVITY_LEVELS } from './food';
 export interface Cat {
     readonly id: string;
     readonly name: string;
-    readonly referenceWeightLb: number;
     readonly measuredWeightLb?: number;
     readonly activityLevel: (typeof ACTIVITY_LEVELS)[number];
     // A whole percent.

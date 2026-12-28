@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { aServedRation } from './mocks/aServedRation';
 import { aFood } from './mocks/aFood';
-import { NoProgram } from './noProgram';
+import { FoodLeftCatalog } from './foodLeftCatalog';
 import { rationNotice } from './rationNotice';
 
 const WET_FOOD = aFood({ id: 'wet-food', kind: 'wet' });
@@ -9,7 +9,10 @@ const twoQuarterCans = [{ food: WET_FOOD, morningQuarterCans: 1, eveningQuarterC
 
 describe('rationNotice', () => {
     it('names the food when the Ration is refused for it', () => {
-        expect(rationNotice(new NoProgram('Some Pellets'))).toEqual({ kind: 'no-program', foodName: 'Some Pellets' });
+        expect(rationNotice(new FoodLeftCatalog('Some Pellets'))).toEqual({
+            kind: 'food-left-catalog',
+            foodName: 'Some Pellets',
+        });
     });
 
     it('says no food is chosen for a Cat with no food', () => {

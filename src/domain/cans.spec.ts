@@ -59,7 +59,6 @@ describe('stepCans, for the Pellets', () => {
 
     const catB = (eveningQuarterCans: number, ...pellets: Cat['pellets']): Cat =>
         aCat({
-            referenceWeightLb: 13,
             pellets,
             wetFoods: [aWetFood({ foodId: 'satiety-support', column: MAINTENANCE, eveningQuarterCans })],
         });
