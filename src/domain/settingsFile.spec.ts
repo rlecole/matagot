@@ -163,10 +163,11 @@ describe('parseSettingsFile', () => {
 
     it('reads a file of the format before Calorie targets as such, with no Calorie target', () => {
         const { calorieTarget, ...untargeted } = FORMER_CAT_A;
+        const catB = aFormerCat({ ...CAT_B, pellets: [] });
 
-        expect(parseSettingsFile({ formatVersion: 1, cats: [{ ...untargeted }] })).toEqual({
+        expect(parseSettingsFile({ formatVersion: 1, cats: [{ ...untargeted }, { ...catB }] })).toEqual({
             formatVersion: 1,
-            cats: [untargeted],
+            cats: [untargeted, catB],
         });
     });
 

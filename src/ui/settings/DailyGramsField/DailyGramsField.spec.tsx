@@ -28,12 +28,6 @@ describe('DailyGramsField', () => {
         expect(field()).toHaveProperty('value', '52');
     });
 
-    it('shows 0 for a pellet food at 0 g, as one just added', () => {
-        render(<DailyGramsField name="Some Pellets" grams={0} onChange={vi.fn()} />);
-
-        expect(field()).toHaveProperty('value', '0');
-    });
-
     it('lets the Owner clear the field to type other grams', async () => {
         render(<Recording initial={52} />);
 

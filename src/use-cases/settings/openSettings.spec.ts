@@ -44,6 +44,23 @@ describe('openSettings', () => {
         await expect(store.load()).resolves.toMatchObject({ settingsFile: saved.settingsFile });
     });
 
+    it('opens a file of the format 2 converted too, and leaves it unwritten until the next Save', async () => {
+        const cat = aFormerCat({ pellets: [{ foodId: 'pellets', share: 100 }], calorieTarget: 190 });
+        const store = memorySettingsStore({
+            files: [{ modifiedAt: new Date('2026-12-01'), content: { formatVersion: 2, cats: [cat] } }],
+        });
+
+        const { saved } = await openSettings(store, CATALOG);
+
+        const { portionSize, ...kept } = cat;
+        expect(saved.settingsFile).toEqual(
+            aSettingsFile({
+                cats: [{ ...kept, pellets: [{ foodId: 'pellets', dailyGrams: 50 }], calorieTarget: 190 }],
+            }),
+        );
+        await expect(store.load()).resolves.toMatchObject({ settingsFile: { formatVersion: 2, cats: [cat] } });
+    });
+
     it('gives an empty Settings file to start from when there is none, and creates nothing', async () => {
         const store = memorySettingsStore();
 

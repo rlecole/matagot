@@ -58,7 +58,7 @@ describe('ration', () => {
             { foodId: 'digestive-care-loaf', column: 'Weight Loss', morningQuarterCans: 0, eveningQuarterCans: 2 },
         ];
 
-        expect(ration(catA({ wetFoods }), CATALOG)).toMatchObject({ pellets: [{ dailyGrams: 30 }] });
+        expect(ration(catA({ wetFoods }), CATALOG)).toMatchObject({ kind: 'served' });
     });
 
     it('gives each Wet food with its quarter-Cans at each Meal', () => {

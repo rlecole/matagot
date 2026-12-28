@@ -3,7 +3,7 @@ import { DomainError } from './domainError';
 import type { Food } from './food';
 import { foodNameIn, foodOf, type FoodCatalog } from './foodCatalog';
 import { NoProgram } from './noProgram';
-import { columnOf, programOf } from './program';
+import { columnOf, hasProgram } from './program';
 import { WHOLE_PERCENT } from './wholePercent';
 
 interface RationPellets {
@@ -27,7 +27,7 @@ export interface ServedRation {
 
 export type Ration = { readonly kind: 'no-food' } | ServedRation;
 
-// A food with no Program for the Cat still refuses its whole Ration, though no amount is worked out from it.
+// A food with no Program for the Cat refuses its whole Ration, though no amount is worked out from it.
 const withProgram = <Kind extends Food['kind']>(
     cat: Cat,
     catalog: FoodCatalog,
@@ -37,7 +37,9 @@ const withProgram = <Kind extends Food['kind']>(
 ): Extract<Food, { readonly kind: Kind }> => {
     try {
         const food = foodOf(catalog, foodId, kind);
-        programOf(food, cat.referenceWeightLb, columnOf(cat, food, chosenColumn));
+        if (!hasProgram(food, cat.referenceWeightLb, columnOf(cat, food, chosenColumn))) {
+            throw new NoProgram(foodNameIn(catalog, foodId));
+        }
         return food;
     } catch (error: unknown) {
         if (error instanceof DomainError) {

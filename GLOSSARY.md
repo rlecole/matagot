@@ -62,7 +62,7 @@ The energy of one food as Royal Canin publishes it, in kcal ME per kg as fed. Wh
 Everything chosen for a **Cat**: its **Reference weight**, **Measured weight** (if recorded), **Activity level**, **Morning share**, its **Calorie target** (if set), its foods, with the daily grams of each **Pellets**, and for each **Wet food** the number of **Cans** at each **Meal**. Kept apart from the **Food catalog**.
 
 **Settings file**:
-The file named `Matagot settings.json` in the **Owner**'s Google Drive that holds the **Settings** of every **Cat**, in the order the **Cats** are shown, with the version of its format. Kept as readable text, so it outlives the page. When several exist, the most recently modified one is used and the **Owner** is told.
+The file named `Matagot settings.json` in the **Owner**'s Google Drive that holds the **Settings** of every **Cat**, in the order the **Cats** are shown, with the version of its format. Kept as readable text, so it outlives the page. When several exist, the most recently modified one is used and the **Owner** is told. Older formats held, for each **Cat**, a **Portion size** (a whole percent of its **Programs** for the whole day) and a **Share** for each **Pellets** (whole percents adding up to 100); they are read as the **Former Cat** and converted to daily grams of each **Pellets**, to be written in the current format at the next Save.
 _Avoid_: Config, save file
 
 **Try-out**:
@@ -91,7 +91,7 @@ The **Calorie target** at which a **Cat**'s day would be exactly Royal Canin's r
 The one line under a **Cat**'s **Meal** tiles, when there is something to say: no food chosen, or the error of a food with no **Program**.
 
 **Program**:
-The daily amount one food's **Feeding guide** prescribes for one **Cat**: the reference every ration is expressed against. A **Cat** has one **Program** per food it eats.
+The daily amount one food's **Feeding guide** prescribes for one **Cat**: the figure the **Feeding guide** gives for it; it sets no amount of a ration. A **Cat** has one **Program** per food it eats.
 
 **Meal**:
 One of the two feedings of the day: morning or evening.
