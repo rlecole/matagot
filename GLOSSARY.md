@@ -17,10 +17,10 @@ Six months after the latest **Sign-in**, shown on the home screen. Google delete
 _Avoid_: Expiry date
 
 **Cat**:
-One animal being fed, with its own **Reference weight**, **Activity level**, **Calorie target** and **Morning share**, eating any number of kinds of **Pellets** and any number of kinds of **Wet food**. A **Cat** may eat no **Pellets** at all (wet food only, after a dental surgery for example).
+One animal being fed, with its own **Activity level**, **Calorie target** and **Morning share**, eating any number of kinds of **Pellets** and any number of kinds of **Wet food**. A **Cat** may eat no **Pellets** at all (wet food only, after a dental surgery for example).
 
 **New Cat**:
-A **Cat** added in a **Try-out** and not yet in the saved **Settings file**. Until its first Save, each change of its **Measured weight**, **Activity level** or foods moves it to the **Reference weight** nearest its **Measured weight**, and its **Calorie target** follows the **Suggested calorie target**. A **Reference weight** set by hand stays until one of those changes again.
+A **Cat** added in a **Try-out** and not yet in the saved **Settings file**. Until its first Save, its **Calorie target** follows the **Suggested calorie target**: each change that moves the suggestion moves the target, and a target typed by hand stays until the suggestion changes again.
 
 **Pellets**:
 Dry food, measured in grams. Each pellet food a **Cat** eats has its own daily grams, set by the **Owner**.
@@ -39,30 +39,26 @@ One quarter-**Can** more or less of one **Wet food** at one **Meal**, never belo
 **Activity level**:
 Royal Canin's classification of a **Cat** as low, normal or high activity, which selects a column of a **Feeding guide** that is organised by activity. "Medium" in Royal Canin's product book means normal.
 
-**Reference weight**:
-The weight row of the **Feeding guide** a **Cat** is assigned: a chosen row that every one of its foods publishes, not the animal's measured weight. Never say "weight" alone: say **Reference weight** or **Measured weight**.
-_Avoid_: Real weight
-
 **Measured weight**:
-What the animal weighs on a scale, optionally recorded for a **Cat** as a single latest value. It never changes a ration; it only feeds the **Guide calories**. Not to be confused with **Reference weight**.
+What the animal weighs on a scale, optionally recorded for a **Cat** as a single latest value. It never changes a ration; it only feeds the **Guide calories**. Never say "weight" alone.
 _Avoid_: Actual weight, real weight
 
 **Feeding guide**:
-Royal Canin's published table for one food, giving the grams per day when that food is the only one fed. Its rows are weights; its columns are either **Activity levels** or something else the guide names (a weight-loss phase, for example), in which case the column is chosen when the food is given to the **Cat**.
+Royal Canin's published table for one food, giving the grams per day when that food is the only one fed. Its rows are weights; its columns are either **Activity levels** or something else the guide names (a weight-loss phase, for example), in which case the column is chosen when the food is given to the **Cat**. A food may have none: its **Calorie figure** is then all the page knows of it.
 _Avoid_: Stats, program table
 
 **Food catalog**:
-The set of foods the page knows, each with its **Calorie figure**, its full **Feeding guide** (and its **Can** size for a **Wet food**). A **Cat** can only eat foods from it.
+The set of foods the page knows, each with its **Calorie figure**, its full **Feeding guide** when it has one, and its **Can** size for a **Wet food**. A **Cat** can only eat foods from it.
 _Avoid_: Stats, food list
 
 **Calorie figure**:
 The energy of one food as Royal Canin publishes it, in kcal ME per kg as fed. Where its sources disagree, the figure from the same source as its **Feeding guide**.
 
 **Settings**:
-Everything chosen for a **Cat**: its **Reference weight**, **Measured weight** (if recorded), **Activity level**, **Morning share**, its **Calorie target** (if set), its foods, with the daily grams of each **Pellets**, and for each **Wet food** the number of **Cans** at each **Meal**. Kept apart from the **Food catalog**.
+Everything chosen for a **Cat**: its **Measured weight** (if recorded), **Activity level**, **Morning share**, its **Calorie target** (if set), its foods, with the daily grams of each **Pellets**, and for each **Wet food** the number of **Cans** at each **Meal**. Kept apart from the **Food catalog**.
 
 **Settings file**:
-The file named `Matagot settings.json` in the **Owner**'s Google Drive that holds the **Settings** of every **Cat**, in the order the **Cats** are shown, with the version of its format. Kept as readable text, so it outlives the page. When several exist, the most recently modified one is used and the **Owner** is told. Older formats held, for each **Cat**, a **Portion size** (a whole percent of its **Programs** for the whole day) and a **Share** for each **Pellets** (whole percents adding up to 100); they are read as the **Former Cat** and converted to daily grams of each **Pellets**, to be written in the current format at the next Save.
+The file named `Matagot settings.json` in the **Owner**'s Google Drive that holds the **Settings** of every **Cat**, in the order the **Cats** are shown, with the version of its format. Kept as readable text, so it outlives the page. When several exist, the most recently modified one is used and the **Owner** is told. Older formats held, for each **Cat**, a Reference weight (a row of its foods' **Feeding guides**); the oldest also held a **Portion size** (a whole percent of the guides' grams at that row for the whole day) and a **Share** for each **Pellets** (whole percents adding up to 100), and are read as the **Former Cat** and converted to daily grams of each **Pellets**. An older file opens without its Reference weights and is written in the current format at the next Save.
 _Avoid_: Config, save file
 
 **Former Cat**:
@@ -91,10 +87,7 @@ The daily calories one food's **Feeding guide** gives a **Cat** fed that food al
 The **Calorie target** at which a **Cat**'s day would be exactly Royal Canin's recommendation for its **Measured weight**, each food keeping its share of the **Day's calories**. Advice only: it becomes the **Calorie target** only if the **Owner** accepts it, except for a **New Cat**, which takes it until its first Save.
 
 **Ration notice**:
-The one line under a **Cat**'s **Meal** tiles, when there is something to say: no food chosen, or the error of a food with no **Program**.
-
-**Program**:
-The daily amount one food's **Feeding guide** prescribes for one **Cat**: the figure the **Feeding guide** gives for it; it sets no amount of a ration. A **Cat** has one **Program** per food it eats.
+The one line under a **Cat**'s **Meal** tiles, when there is something to say: no food chosen, or the error of a food that has left the **Food catalog**.
 
 **Meal**:
 One of the two feedings of the day: morning or evening.
