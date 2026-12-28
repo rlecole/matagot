@@ -134,7 +134,7 @@ describe('useSettingsScreen', () => {
     it('gives the Suggested calorie target', () => {
         const cat = WEIGHED_CAT;
 
-        expect(settingsOf(cat).calorieSuggestions.target).toEqual({ status: 'suggested', kcal: 50 });
+        expect(settingsOf(cat).calorieSuggestions.target).toEqual({ status: 'suggested', kcal: 50, isEstimate: false });
     });
 
     it('gives the Guide calories', () => {

@@ -144,7 +144,7 @@ describe('SettingsView', () => {
     });
 
     it('draws the Suggested calorie target in the Whole day group, with a Use button it reports', async () => {
-        const target = { status: 'suggested', kcal: 205 } as const;
+        const target = { status: 'suggested', kcal: 205, isEstimate: false } as const;
         const settings = settingsGiven({ calorieSuggestions: { guideCalories: [], target } });
         renderView(settings);
         const wholeDay = within(screen.getByRole('group', { name: 'Whole day' }));
