@@ -131,9 +131,13 @@ describe('stepCans, for the Pellets', () => {
     });
 
     it('moves only the Cans of a Wet food missing from the Food catalog, the Pellets staying as they are', () => {
-        const cat = aCat({ wetFoods: [aWetFood({ foodId: 'gone-from-the-catalog', dailyQuarterCans: 4 })] });
+        const cat = aCat({
+            pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
+            wetFoods: [aWetFood({ foodId: 'gone-from-the-catalog', dailyQuarterCans: 4 })],
+        });
 
         expect(stepCans(cat, { foodId: 'gone-from-the-catalog', direction: 'up' }, CATALOG)).toMatchObject({
+            pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
             wetFoods: [{ dailyQuarterCans: 5 }],
         });
     });
