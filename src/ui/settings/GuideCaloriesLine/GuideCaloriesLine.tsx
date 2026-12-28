@@ -6,7 +6,6 @@ interface Props {
     guideCalories: readonly GuideCalories[];
 }
 
-// Nothing for a food its guide gives no Guide calories for.
 export function GuideCaloriesLine({ foodId, guideCalories }: Props) {
     const reading = guideCalories.find((food) => food.foodId === foodId);
     if (reading === undefined) {

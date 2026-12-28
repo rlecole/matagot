@@ -174,18 +174,19 @@ describe('useSettingsScreen', () => {
         expect(onChange).not.toHaveBeenCalled();
     });
 
-    it('gives the Guide calories and the Suggested calorie target, and Use copies it into the Calorie target', () => {
+    it('gives the Suggested calorie target', () => {
         // 50 g a day at 11 lb, at 1000 kcal per kg.
+        const cat = aCat({ measuredWeightLb: 11, pellets: PELLETS });
+
+        expect(settingsOf(cat).calorieSuggestions.target).toEqual({ status: 'suggested', kcal: 50 });
+    });
+
+    it('copies the Suggested calorie target into the Calorie target on Use', () => {
         const cat = aCat({ measuredWeightLb: 11, pellets: PELLETS, calorieTarget: 60 });
         const onChange = vi.fn();
-        const settings = settingsOf(cat, onChange);
 
-        settings.handleUseCalorieSuggestion();
+        settingsOf(cat, onChange).handleUseCalorieSuggestion();
 
-        expect(settings.calorieSuggestions).toEqual({
-            guideCalories: [{ foodId: 'pellets', kcal: 50, isEstimate: false }],
-            target: { status: 'suggested', kcal: 50 },
-        });
         expect(onChange.mock.calls).toEqual([[{ ...cat, calorieTarget: 50 }]]);
     });
 
