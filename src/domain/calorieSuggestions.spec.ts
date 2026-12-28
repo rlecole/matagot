@@ -135,6 +135,16 @@ describe('calorieSuggestionsOf', () => {
         });
     });
 
+    it('gives no suggestion to Cat B with a Wet food that has no Feeding guide, naming that food', () => {
+        const otherBrand = aFood({ id: 'other-brand-can', name: 'Other brand can', kind: 'wet', guide: undefined });
+        const cat = catB({ wetFoods: [...catB().wetFoods, aWetFood({ foodId: 'other-brand-can' })] });
+
+        expect(calorieSuggestionsOf(cat, [...CATALOG, otherBrand]).target).toEqual({
+            status: 'no-guide',
+            foodName: 'Other brand can',
+        });
+    });
+
     it('leaves out a food missing from the Food catalog', () => {
         const cat = catB({ pellets: [{ foodId: 'a-missing-food', dailyGrams: 52 }] });
 
