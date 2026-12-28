@@ -174,6 +174,29 @@ describe('useSettingsScreen', () => {
         expect(onChange).not.toHaveBeenCalled();
     });
 
+    it('gives the Guide calories and the Suggested calorie target, and Use copies it into the Calorie target', () => {
+        // 50 g a day at 11 lb, at 1000 kcal per kg.
+        const cat = aCat({ measuredWeightLb: 11, pellets: PELLETS, calorieTarget: 60 });
+        const onChange = vi.fn();
+        const settings = settingsOf(cat, onChange);
+
+        settings.handleUseCalorieSuggestion();
+
+        expect(settings.calorieSuggestions).toEqual({
+            guideCalories: [{ foodId: 'pellets', kcal: 50, isEstimate: false }],
+            target: { status: 'suggested', kcal: 50 },
+        });
+        expect(onChange.mock.calls).toEqual([[{ ...cat, calorieTarget: 50 }]]);
+    });
+
+    it('changes nothing on Use with no Suggested calorie target', () => {
+        const onChange = vi.fn();
+
+        settingsOf(aCat({ pellets: PELLETS }), onChange).handleUseCalorieSuggestion();
+
+        expect(onChange).not.toHaveBeenCalled();
+    });
+
     it("lists the Cat's pellet foods, each by name with what its Share shows", () => {
         expect(settingsOf(aCat({ pellets: PELLETS })).pellets).toEqual([
             { foodId: 'pellets', name: 'Some Pellets', share: 100, shown: 'none' },

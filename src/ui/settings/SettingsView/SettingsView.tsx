@@ -32,8 +32,10 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
         referenceWeights,
         activityLevels,
         suggestion,
+        calorieSuggestions,
         handleStepPortionSize,
         handleUseSuggestion,
+        handleUseCalorieSuggestion,
         handleSetMeasuredWeight,
         handleSetCalorieTarget,
         handleRename,
@@ -129,9 +131,28 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                         kcal
                     </span>
                 </div>
+                {calorieSuggestions.target.status === 'suggested' && (
+                    <p role="note" className={styles.suggestion}>
+                        <span>Royal Canin suggests {calorieSuggestions.target.kcal} kcal for the Measured weight</span>
+                        <button
+                            type="button"
+                            className={styles.use}
+                            aria-label="Use the Suggested calorie target"
+                            onClick={handleUseCalorieSuggestion}
+                        >
+                            Use
+                        </button>
+                    </p>
+                )}
+                {calorieSuggestions.target.status === 'unweighed' && (
+                    <p role="note" className={styles.suggestion}>
+                        Add a measured weight for a suggestion
+                    </p>
+                )}
             </SettingsGroup>
             <PelletsGroup
                 pellets={pellets}
+                guideCalories={calorieSuggestions.guideCalories}
                 pelletsToAdd={pelletsToAdd}
                 morningShare={cat.morningShare}
                 morningShareEnds={morningShareEnds}
@@ -142,6 +163,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
             />
             <WetFoodGroup
                 wetFoods={wetFoods}
+                guideCalories={calorieSuggestions.guideCalories}
                 wetFoodsToAdd={wetFoodsToAdd}
                 onAddWetFood={handleAddWetFood}
                 onRemoveWetFood={handleRemoveWetFood}

@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import type { GuideCalories } from '@/domain/calorieSuggestions';
 import type { Food } from '@/domain/food';
 import { MORNING_SHARE_STEP, type MorningShareEnds } from '@/domain/morningShare';
 import type { PelletsShown } from '@/domain/shares';
@@ -6,6 +7,7 @@ import type { StepDirection } from '@/domain/stepDirection';
 import { WHOLE_PERCENT } from '@/domain/wholePercent';
 import { MEALS } from '@/ui/common/meals';
 import { AddFood } from '../AddFood/AddFood';
+import { GuideCaloriesLine } from '../GuideCaloriesLine/GuideCaloriesLine';
 import { RemoveFood } from '../RemoveFood/RemoveFood';
 import { SettingsGroup } from '../SettingsGroup/SettingsGroup';
 import { Stepper } from '../Stepper/Stepper';
@@ -13,6 +15,7 @@ import styles from './PelletsGroup.module.css';
 
 interface Props {
     pellets: readonly PelletsShown[];
+    guideCalories: readonly GuideCalories[];
     pelletsToAdd: readonly Food[];
     morningShare: number;
     morningShareEnds: MorningShareEnds;
@@ -24,6 +27,7 @@ interface Props {
 
 export function PelletsGroup({
     pellets,
+    guideCalories,
     pelletsToAdd,
     morningShare,
     morningShareEnds,
@@ -38,7 +42,10 @@ export function PelletsGroup({
         <SettingsGroup title="Pellets">
             {pellets.map(({ foodId, name, share, shown }) => (
                 <div key={foodId} role="group" aria-label={name}>
-                    <span>{name}</span>
+                    <span>
+                        {name}
+                        <GuideCaloriesLine foodId={foodId} guideCalories={guideCalories} />
+                    </span>
                     <span className={styles.right}>
                         {shown === 'stepper' && (
                             <Stepper
