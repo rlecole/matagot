@@ -183,10 +183,11 @@ describe('SettingsView', () => {
         expect(settings.handleSetMeasuredWeight).toHaveBeenCalledWith('');
     });
 
-    it("shows the Cat's Calorie target and reports what is typed in it", async () => {
+    it("shows the Cat's Calorie target in the Whole day group and reports what is typed in it", async () => {
         const settings = settingsGiven();
         renderView(settings, vi.fn(), vi.fn(), 222);
-        const field = screen.getByRole('textbox', { name: 'Calorie target' });
+        const wholeDay = screen.getByRole('group', { name: 'Whole day' });
+        const field = within(wholeDay).getByRole('textbox', { name: 'Calorie target' });
         expect(field).toHaveProperty('value', '222');
 
         await userEvent.type(field, '5');
