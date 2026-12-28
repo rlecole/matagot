@@ -30,6 +30,32 @@ const SHIPPED_CATALOG = parseFoodCatalog(shippedCatalog);
 
 const basis = () => screen.getByTestId('basis').textContent;
 
+const card = (cat: Cat) => (
+    <CatCard cat={cat} position={0} catalog={SHIPPED_CATALOG} onEdit={vi.fn()} onStepCans={vi.fn()} />
+);
+
+// Cat B of the worked cases, at one Can of Satiety Support unless told otherwise.
+const catB = ({
+    calorieTarget,
+    eveningQuarterCans = 4,
+}: { calorieTarget?: number; eveningQuarterCans?: number } = {}) =>
+    aCat({
+        name: 'Cat B',
+        referenceWeightLb: 13,
+        portionSize: 108,
+        morningShare: 60,
+        calorieTarget,
+        pellets: [{ foodId: 'appetite-control-care', share: 100 }],
+        wetFoods: [
+            {
+                foodId: 'satiety-support',
+                column: 'Post Weight-loss Maintenance',
+                morningQuarterCans: 0,
+                eveningQuarterCans,
+            },
+        ],
+    });
+
 const amountsAt = (meal: 'Morning' | 'Evening') =>
     within(screen.getByRole('region', { name: meal }))
         .getAllByRole('listitem')
@@ -205,32 +231,51 @@ describe('CatCard', () => {
         },
     );
 
-    it("works the Day's calories out of the Cat it is given on each draw", () => {
-        const satietySupport = { foodId: 'satiety-support', column: 'Post Weight-loss Maintenance' };
-        const withCans = (eveningQuarterCans: number) =>
-            aCat({ wetFoods: [{ ...satietySupport, morningQuarterCans: 0, eveningQuarterCans }] });
-        const card = (cat: Cat) => (
-            <CatCard cat={cat} position={0} catalog={SHIPPED_CATALOG} onEdit={vi.fn()} onStepCans={vi.fn()} />
-        );
-        const { rerender } = render(card(withCans(4)));
-        // One Can of 85 g at 590 kcal/kg: 50.15 kcal.
-        expect(basis()).toMatch(/^50 kcal/);
-
-        rerender(card(withCans(5)));
-
-        // Five quarter-Cans: 62.69 kcal.
-        expect(basis()).toMatch(/^63 kcal/);
-    });
-
     it.each([
-        { case: 'no food', cat: aCat({ pellets: [], wetFoods: [] }) },
+        { case: 'no food', cat: aCat({ calorieTarget: 205, pellets: [], wetFoods: [] }) },
         {
             case: 'a food with no Program',
-            cat: aCat({ referenceWeightLb: 13, pellets: PELLETS, wetFoods: [wetFood('wet-food', 2)] }),
+            cat: aCat({
+                calorieTarget: 205,
+                referenceWeightLb: 13,
+                pellets: PELLETS,
+                wetFoods: [wetFood('wet-food', 2)],
+            }),
         },
-    ])('shows no calories for a Cat with $case', ({ cat }) => {
+    ])('shows no calories, nor the Calorie target, for a Cat with $case', ({ cat }) => {
         renderCard(cat);
 
         expect(basis()).not.toMatch(/kcal/);
+        expect(basis()).not.toMatch(/205/);
+    });
+
+    it("shows the Day's calories against the Calorie target, in whole percent", () => {
+        render(card(catB({ calorieTarget: 205 })));
+
+        expect(basis()).toMatch(/^222 kcal · 108% of 205 · /);
+    });
+
+    it('follows the Can steppers with the percent of the Calorie target at once', () => {
+        const { rerender } = render(card(catB({ calorieTarget: 222 })));
+        expect(basis()).toMatch(/^222 kcal · 100% of 222 · /);
+
+        rerender(card(catB({ calorieTarget: 222, eveningQuarterCans: 5 })));
+
+        // The Pellets fall to 47 g: 47 g x 3.302 + 106.25 g x 0.590 kcal.
+        expect(basis()).toMatch(/^218 kcal · 98% of 222 · /);
+    });
+
+    it("shows the Day's calories alone for a Cat with no Calorie target", () => {
+        render(card(catB()));
+
+        expect(basis()).toMatch(/^222 kcal · 108% portion/);
+    });
+
+    it("follows the Can steppers with the Day's calories alone for a Cat with no Calorie target", () => {
+        const { rerender } = render(card(catB()));
+
+        rerender(card(catB({ eveningQuarterCans: 5 })));
+
+        expect(basis()).toMatch(/^218 kcal · \d+% portion/);
     });
 });

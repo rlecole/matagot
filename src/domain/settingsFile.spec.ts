@@ -2,7 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { DomainError } from './domainError';
 import { aCat } from './mocks/aCat';
 import { aSettingsFile } from './mocks/aSettingsFile';
-import { addCat, changeCat, parseSettingsFile, removeCat, savedSettingsOf, unusedCatId } from './settingsFile';
+import { parseFoodCatalog } from './foodCatalog';
+import shippedCatalog from './foodCatalogFile.json';
+import {
+    addCat,
+    changeCat,
+    parseSettingsFile,
+    removeCat,
+    savedSettingsOf,
+    type ReadSettingsFile,
+    type StoredSettings,
+    unusedCatId,
+} from './settingsFile';
 
 const CAT_A = aCat({
     id: 'cat-a',
@@ -12,6 +23,7 @@ const CAT_A = aCat({
     activityLevel: 'normal',
     portionSize: 90,
     morningShare: 40,
+    calorieTarget: 205,
     pellets: [
         { foodId: 'digestive-care', share: 70 },
         { foodId: 'satiety-support', share: 30 },
@@ -28,7 +40,7 @@ const RAW_PELLETS = { foodId: 'digestive-care', share: 100 };
 const RAW_WET_FOOD = { foodId: 'digestive-care-loaf', morningQuarterCans: 2, eveningQuarterCans: 1 };
 
 const fileWithCat = (fields: Record<string, unknown>): unknown => ({
-    formatVersion: 1,
+    formatVersion: 2,
     cats: [{ ...CAT_A, ...fields }],
 });
 
@@ -52,14 +64,15 @@ describe('parseSettingsFile', () => {
 
     it.each([
         ['a file that is not an object', ['not', 'an', 'object']],
-        ['another format version', { formatVersion: 2, cats: [] }],
-        ['Cats that are not a list', { formatVersion: 1, cats: {} }],
-        ['a Cat that is not an object', { formatVersion: 1, cats: ['Cat A'] }],
-        ["a list holding a Cat's fields as a Cat", { formatVersion: 1, cats: [Object.assign([], CAT_A)] }],
+        ['another format version', { formatVersion: 3, cats: [] }],
+        ['Cats that are not a list', { formatVersion: 2, cats: {} }],
+        ['a Cat that is not an object', { formatVersion: 2, cats: ['Cat A'] }],
+        ["a list holding a Cat's fields as a Cat", { formatVersion: 2, cats: [Object.assign([], CAT_A)] }],
         [
             'two Cats with the same identifier',
-            { formatVersion: 1, cats: [CAT_A, aCat({ id: CAT_A.id, name: 'Cat B' })] },
+            { formatVersion: 2, cats: [CAT_A, aCat({ id: CAT_A.id, name: 'Cat B' })] },
         ],
+        ['a Calorie target that is not a number', fileWithCat({ calorieTarget: '205' })],
         ['a Cat with no identifier', fileWithCat({ id: undefined })],
         ['a name that is not text', fileWithCat({ name: 7 })],
         ['a Reference weight that is not a number', fileWithCat({ referenceWeightLb: '11' })],
@@ -89,6 +102,8 @@ describe('parseSettingsFile', () => {
         ['a Measured weight of 0', fileWithCat({ measuredWeightLb: 0 })],
         ['a Measured weight below 0', fileWithCat({ measuredWeightLb: -10.4 })],
         ['a Portion size that is not a whole percent', fileWithCat({ portionSize: 90.5 })],
+        ['a Calorie target that is not whole kcal', fileWithCat({ calorieTarget: 205.5 })],
+        ['a Calorie target of 0 kcal', fileWithCat({ calorieTarget: 0 })],
         ['a Morning share that is not a whole percent', fileWithCat({ morningShare: 37.5 })],
         ['a Morning share below 0%', fileWithCat({ morningShare: -5 })],
         ['a Morning share over 100%', fileWithCat({ morningShare: 105 })],
@@ -134,6 +149,36 @@ describe('parseSettingsFile', () => {
         });
 
         expect(parseSettingsFile(ends)).toEqual(ends);
+    });
+    it('reads a file of the format before Calorie targets as such, with no Calorie target', () => {
+        const { calorieTarget, ...untargeted } = CAT_A;
+
+        expect(parseSettingsFile({ formatVersion: 1, cats: [{ ...untargeted }, { ...CAT_B }] })).toEqual({
+            formatVersion: 1,
+            cats: [untargeted, CAT_B],
+        });
+    });
+
+    it('reads a Cat of the format before Calorie targets with no Calorie target, though its fields hold one', () => {
+        const { calorieTarget, ...untargeted } = CAT_A;
+
+        expect(parseSettingsFile({ formatVersion: 1, cats: [{ ...CAT_A }] })).toEqual({
+            formatVersion: 1,
+            cats: [untargeted],
+        });
+    });
+
+    it('reads a Cat of the format before Calorie targets with none, though its fields hold an invalid one', () => {
+        const { calorieTarget, ...untargeted } = CAT_A;
+
+        expect(parseSettingsFile({ formatVersion: 1, cats: [{ ...CAT_A, calorieTarget: '205' }] })).toEqual({
+            formatVersion: 1,
+            cats: [untargeted],
+        });
+    });
+
+    it('refuses a file of the format before Calorie targets as unreadable when one of its Cats is', () => {
+        expectUnreadable({ formatVersion: 1, cats: [{ ...CAT_B, morningShare: 105 }] });
     });
 });
 
@@ -187,25 +232,92 @@ describe('unusedCatId', () => {
     });
 });
 
+const CATALOG = parseFoodCatalog(shippedCatalog);
+
+// Cat A and Cat B of the spec's worked cases.
+const WORKED_CAT_A = aCat({
+    id: 'cat-a',
+    referenceWeightLb: 11,
+    portionSize: 80,
+    morningShare: 60,
+    pellets: [{ foodId: 'digestive-care', share: 100 }],
+    wetFoods: [{ foodId: 'digestive-care-loaf', morningQuarterCans: 0, eveningQuarterCans: 2 }],
+});
+const WORKED_CAT_B = aCat({
+    id: 'cat-b',
+    referenceWeightLb: 13,
+    portionSize: 108,
+    morningShare: 60,
+    pellets: [{ foodId: 'appetite-control-care', share: 100 }],
+    wetFoods: [
+        {
+            foodId: 'satiety-support',
+            column: 'Post Weight-loss Maintenance',
+            morningQuarterCans: 0,
+            eveningQuarterCans: 4,
+        },
+    ],
+});
+
+const found = (settingsFile: ReadSettingsFile): StoredSettings => ({
+    kind: 'found',
+    settingsFile,
+    revision: 'revision-1',
+    isOneOfSeveral: false,
+    modifiedAt: new Date('2026-12-01'),
+});
+
 describe('savedSettingsOf', () => {
     it('gives the Settings found with the Revision they were read at', () => {
         const settingsFile = aSettingsFile({ cats: [CAT_A] });
 
         expect(
-            savedSettingsOf({
-                kind: 'found',
-                settingsFile,
-                revision: 'revision-1',
-                isOneOfSeveral: true,
-                modifiedAt: new Date('2026-12-01'),
-            }),
+            savedSettingsOf(
+                {
+                    kind: 'found',
+                    settingsFile,
+                    revision: 'revision-1',
+                    isOneOfSeveral: true,
+                    modifiedAt: new Date('2026-12-01'),
+                },
+                CATALOG,
+            ),
         ).toEqual({ settingsFile, revision: 'revision-1' });
     });
 
     it('starts from a Settings file with no Cat and no Revision when there is no file', () => {
-        expect(savedSettingsOf({ kind: 'none' })).toEqual({
-            settingsFile: { formatVersion: 1, cats: [] },
+        expect(savedSettingsOf({ kind: 'none' }, CATALOG)).toEqual({
+            settingsFile: { formatVersion: 2, cats: [] },
             revision: undefined,
         });
+    });
+
+    it("opens a file of the format before Calorie targets with each Cat's Calorie target at its Day's calories", () => {
+        const opened = savedSettingsOf(found({ formatVersion: 1, cats: [WORKED_CAT_A, WORKED_CAT_B] }), CATALOG);
+
+        expect(opened).toEqual({
+            settingsFile: aSettingsFile({
+                cats: [
+                    { ...WORKED_CAT_A, calorieTarget: 144 },
+                    { ...WORKED_CAT_B, calorieTarget: 222 },
+                ],
+            }),
+            revision: 'revision-1',
+        });
+    });
+
+    it('opens a Cat of the current format with no Calorie target with none, though it is served', () => {
+        const settingsFile = aSettingsFile({ cats: [WORKED_CAT_B] });
+
+        expect(savedSettingsOf(found(settingsFile), CATALOG).settingsFile).toEqual(settingsFile);
+    });
+
+    it('opens a Cat of the format before Calorie targets with none when it is served nothing', () => {
+        const noFood = aCat({ id: 'no-food', pellets: [], wetFoods: [] });
+        const noProgram = aCat({ id: 'no-program', pellets: [{ foodId: 'gone', share: 100 }] });
+
+        expect(savedSettingsOf(found({ formatVersion: 1, cats: [noFood, noProgram] }), CATALOG).settingsFile).toEqual(
+            aSettingsFile({ cats: [noFood, noProgram] }),
+        );
     });
 });

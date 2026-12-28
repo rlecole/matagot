@@ -46,7 +46,7 @@ describe('driveSettingsStore', () => {
     });
 
     it('reports a file holding JSON that is not Settings as unreadable', async () => {
-        driveHolding({ modifiedTime: new Date('2026-12-01'), content: '{ "formatVersion": 1, "cats": [{}] }' });
+        driveHolding({ modifiedTime: new Date('2026-12-01'), content: '{ "formatVersion": 2, "cats": [{}] }' });
 
         await expect(driveSettingsStore(() => 'token-1').load()).rejects.toBeInstanceOf(UnreadableSettingsFile);
     });

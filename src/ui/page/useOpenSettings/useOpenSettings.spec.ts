@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { DomainError } from '@/domain/domainError';
 import { aCat } from '@/domain/mocks/aCat';
+import { aFood } from '@/domain/mocks/aFood';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { memorySettingsStore } from '@/use-cases/settings/mocks/memorySettingsStore';
 import { useOpenSettings } from './useOpenSettings';
@@ -9,9 +10,10 @@ import { useOpenSettings } from './useOpenSettings';
 const CAT_A = aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A' })] });
 const CAT_B = aSettingsFile({ cats: [aCat({ id: 'cat-b', name: 'Cat B' })] });
 const signedIn = () => Promise.resolve();
+const CATALOG = [aFood()];
 
 const openWith = (store: ReturnType<typeof memorySettingsStore>, signInAgain = signedIn) =>
-    renderHook(() => useOpenSettings(store, signInAgain));
+    renderHook(() => useOpenSettings(store, CATALOG, signInAgain));
 
 describe('useOpenSettings', () => {
     it('is opening until the store answers, then holds the Settings read with their revision', async () => {
@@ -52,7 +54,7 @@ describe('useOpenSettings', () => {
 
         expect(result.current.opening).toEqual({
             kind: 'opened',
-            saved: { settingsFile: { formatVersion: 1, cats: [] }, revision: undefined },
+            saved: { settingsFile: { formatVersion: 2, cats: [] }, revision: undefined },
         });
         await expect(store.load()).resolves.toEqual({ kind: 'none' });
     });

@@ -9,6 +9,8 @@ export interface Cat {
     // Whole percents.
     readonly portionSize: number;
     readonly morningShare: number;
+    // Whole kcal a day, above 0. It never changes an amount.
+    readonly calorieTarget?: number;
     // Shares are whole percents adding up to 100.
     readonly pellets: readonly { readonly foodId: string; readonly share: number }[];
     readonly wetFoods: readonly {

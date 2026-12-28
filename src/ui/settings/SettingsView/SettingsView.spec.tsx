@@ -22,6 +22,7 @@ const settingsGiven = (fields: Partial<SettingsScreenValues> = {}): SettingsScre
     handleStepPortionSize: vi.fn(),
     handleUseSuggestion: vi.fn(),
     handleSetMeasuredWeight: vi.fn(),
+    handleSetCalorieTarget: vi.fn(),
     handleRename: vi.fn(),
     handleChooseReferenceWeight: vi.fn(),
     handleChooseActivityLevel: vi.fn(),
@@ -41,7 +42,16 @@ const settingsGiven = (fields: Partial<SettingsScreenValues> = {}): SettingsScre
     ...fields,
 });
 
-const renderView = (settings: SettingsScreenValues, onBack = vi.fn(), onRemove = vi.fn()) =>
+interface RenderOptions {
+    onBack?: () => void;
+    onRemove?: () => void;
+    calorieTarget?: number;
+}
+
+const renderView = (
+    settings: SettingsScreenValues,
+    { onBack = vi.fn(), onRemove = vi.fn(), calorieTarget }: RenderOptions = {},
+) =>
     render(
         <SettingsView
             cat={aCat({
@@ -51,6 +61,7 @@ const renderView = (settings: SettingsScreenValues, onBack = vi.fn(), onRemove =
                 activityLevel: 'normal',
                 morningShare: 35,
                 measuredWeightLb: 12.4,
+                calorieTarget,
             })}
             settings={settings}
             onBack={onBack}
@@ -98,7 +109,7 @@ describe('SettingsView', () => {
     it('reports Lower, Raise, the name field, both lists and Back', async () => {
         const settings = settingsGiven({ referenceWeights: [11, 13], activityLevels: ['low', 'normal'] });
         const onBack = vi.fn();
-        renderView(settings, onBack);
+        renderView(settings, { onBack });
 
         await userEvent.click(screen.getByRole('button', { name: 'Lower the Portion size' }));
         await userEvent.click(screen.getByRole('button', { name: 'Raise the Portion size' }));
@@ -181,6 +192,24 @@ describe('SettingsView', () => {
         expect(settings.handleSetMeasuredWeight).toHaveBeenCalledWith('');
     });
 
+    it("shows the Cat's Calorie target in the Whole day group and reports what is typed in it", async () => {
+        const settings = settingsGiven();
+        renderView(settings, { calorieTarget: 222 });
+        const wholeDay = screen.getByRole('group', { name: 'Whole day' });
+        const field = within(wholeDay).getByRole('textbox', { name: 'Calorie target' });
+        expect(field).toHaveProperty('value', '222');
+
+        await userEvent.type(field, '5');
+
+        expect(settings.handleSetCalorieTarget).toHaveBeenCalledWith('2225');
+    });
+
+    it('shows an empty Calorie target field for a Cat with none', () => {
+        renderView(settingsGiven());
+
+        expect(screen.getByRole('textbox', { name: 'Calorie target' })).toHaveProperty('value', '');
+    });
+
     it('draws the Whole day, Pellets, Wet food and The cat groups in that order', () => {
         renderView(settingsGiven());
 
@@ -244,7 +273,7 @@ describe('SettingsView', () => {
 
     it('ends the screen with Remove, named as the heading, and reports the removal once confirmed', async () => {
         const onRemove = vi.fn();
-        renderView(settingsGiven({ heading: 'Unnamed' }), vi.fn(), onRemove);
+        renderView(settingsGiven({ heading: 'Unnamed' }), { onRemove });
 
         const last = screen.getAllByRole('button').at(-1);
         expect(last?.textContent).toBe('Remove Unnamed');

@@ -7,9 +7,9 @@ import { settingsStoreContract } from './mocks/settingsStoreContract';
 // The text a Drive file holds: Settings, or what another program may have left in their place.
 const driveText = (content: Parameters<AddFile>[0]['content']): string => {
     if (content === 'unreadable') {
-        return '{ "formatVersion": 1, "cats": ';
+        return '{ "formatVersion": 2, "cats": ';
     }
-    return content === 'not Settings' ? '{ "formatVersion": 1, "cats": [{}] }' : JSON.stringify(content);
+    return content === 'not Settings' ? '{ "formatVersion": 2, "cats": [{}] }' : JSON.stringify(content);
 };
 
 afterEach(() => {

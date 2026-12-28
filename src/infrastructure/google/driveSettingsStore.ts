@@ -3,6 +3,7 @@ import { isRecord } from '@/domain/isRecord';
 import { settingsFileInUse } from '@/domain/settingsFileInUse';
 import {
     parseSettingsFile,
+    type ReadSettingsFile,
     type SettingsFile,
     type StoredSettings,
     UnreadableSettingsFile,
@@ -95,7 +96,7 @@ const filesOf = (raw: unknown): DriveFile[] => {
 const textOf = (settingsFile: SettingsFile): string => `${JSON.stringify(settingsFile, null, 4)}\n`;
 
 // The body is read before the try: a download that breaks off is Drive's failure, not the file's.
-const readable = async (revision: string, download: Response): Promise<SettingsFile> => {
+const readable = async (revision: string, download: Response): Promise<ReadSettingsFile> => {
     const content = await bodyOf(download);
     try {
         return parseSettingsFile(JSON.parse(content));
@@ -161,7 +162,7 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
     const findFiles = async (): Promise<DriveFile[]> =>
         filesOf(await answerOf(await call(`${FILES}?${FIND_THE_FILE}`)));
 
-    const download = async ({ id, revision }: DriveFile): Promise<SettingsFile> =>
+    const download = async ({ id, revision }: DriveFile): Promise<ReadSettingsFile> =>
         readable(revision, await call(`${FILES}/${encodeURIComponent(id)}?alt=media`));
 
     const create = async (settingsFile: SettingsFile): Promise<Response> => {

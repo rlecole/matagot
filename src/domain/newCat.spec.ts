@@ -42,6 +42,10 @@ describe('newCat', () => {
         });
     });
 
+    it('starts with no Calorie target', () => {
+        expect(newCat({ id: 'cat-c', name: 'Cat C' }, CATALOG)).not.toHaveProperty('calorieTarget');
+    });
+
     it('starts at the lightest Reference weight offered when no Measured weight is recorded', () => {
         expect(newCat({ id: 'cat-c', name: 'Cat C' }, CATALOG).referenceWeightLb).toBe(7);
     });

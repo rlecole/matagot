@@ -59,7 +59,7 @@ _Avoid_: Stats, food list
 The energy of one food as Royal Canin publishes it, in kcal ME per kg as fed. Where its sources disagree, the figure from the same source as its **Feeding guide**.
 
 **Settings**:
-Everything chosen for a **Cat**: its **Reference weight**, **Measured weight** (if recorded), **Activity level**, **Portion size**, **Morning share**, its foods with their **Shares**, and for each **Wet food** the number of **Cans** at each **Meal**. Kept apart from the **Food catalog**.
+Everything chosen for a **Cat**: its **Reference weight**, **Measured weight** (if recorded), **Activity level**, **Portion size**, **Morning share**, its **Calorie target** (if set), its foods with their **Shares**, and for each **Wet food** the number of **Cans** at each **Meal**. Kept apart from the **Food catalog**.
 
 **Settings file**:
 The file named `Matagot settings.json` in the **Owner**'s Google Drive that holds the **Settings** of every **Cat**, in the order the **Cats** are shown, with the version of its format. Kept as readable text, so it outlives the page. When several exist, the most recently modified one is used and the **Owner** is told.
@@ -77,6 +77,9 @@ What a **Cat** is served in a day, worked out from its **Settings** and the **Fo
 
 **Day's calories**:
 The calories of everything a **Cat** is served in a day: each food's grams times its **Calorie figure**, added up, in whole kcal.
+
+**Calorie target**:
+The daily calories a **Cat** is meant to eat, in whole kcal, set by the **Owner** and saved in its **Settings**: the baseline its **Day's calories** are compared with. It never changes an amount. A **Cat** may have none.
 
 **Day's percentage**:
 How much of its **Programs** a **Cat**'s day makes, as a whole percentage, set against its **Portion size**: the **Wet food**'s part plus what is left for **Pellets**, or the **Wet food**'s part alone for a **Cat** with no **Pellets**.

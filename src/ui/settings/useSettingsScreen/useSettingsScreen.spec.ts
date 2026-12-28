@@ -141,6 +141,18 @@ describe('useSettingsScreen', () => {
         expect(onChange.mock.calls).toEqual([[{ ...cat, measuredWeightLb: 12.5 }]]);
     });
 
+    it('records the Calorie target typed or cleared, and leaves the Cat as it is when the target is refused', () => {
+        const cat = aCat({ calorieTarget: 222, pellets: PELLETS });
+        const onChange = vi.fn();
+        const settings = settingsOf(cat, onChange);
+
+        settings.handleSetCalorieTarget('205');
+        settings.handleSetCalorieTarget('');
+        settings.handleSetCalorieTarget('20.5');
+
+        expect(onChange.mock.calls).toEqual([[{ ...cat, calorieTarget: 205 }], [aCat({ pellets: PELLETS })]]);
+    });
+
     it('suggests a Portion size from the Measured weight, and Use copies it into the Portion size', () => {
         // Halfway between the 11 lb and 13 lb rows: 52.5 g of a 50 g Program.
         const cat = aCat({ referenceWeightLb: 11, measuredWeightLb: 12, portionSize: 80, pellets: PELLETS });

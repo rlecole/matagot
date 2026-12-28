@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { problemToShow } from '@/domain/domainError';
+import type { FoodCatalog } from '@/domain/foodCatalog';
 import { type SavedSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
 import { openSettings } from '@/use-cases/settings/openSettings';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
@@ -24,8 +25,8 @@ const problemOf = (error: unknown): Opening => {
     return { kind: 'failed', problem: problemToShow(error, UNEXPECTED) };
 };
 
-const openedFrom = async (store: SettingsStore): Promise<Opening> => {
-    const { saved, stored } = await openSettings(store);
+const openedFrom = async (store: SettingsStore, catalog: FoodCatalog): Promise<Opening> => {
+    const { saved, stored } = await openSettings(store, catalog);
     if (stored.kind === 'none') {
         return { kind: 'none', empty: saved };
     }
@@ -39,12 +40,12 @@ const showWhenOpened = (opening: Promise<Opening>, setOpening: (opening: Opening
 };
 
 // Opens the Settings file once the Owner is signed in. The file is created at the first Save, never here.
-export const useOpenSettings = (store: SettingsStore, signInAgain: () => Promise<void>) => {
+export const useOpenSettings = (store: SettingsStore, catalog: FoodCatalog, signInAgain: () => Promise<void>) => {
     const [opening, setOpening] = useState<Opening>({ kind: 'opening' });
 
     useEffect(() => {
-        showWhenOpened(openedFrom(store), setOpening);
-    }, [store]);
+        showWhenOpened(openedFrom(store, catalog), setOpening);
+    }, [store, catalog]);
 
     const handleStartEmpty = () => {
         if (opening.kind === 'none') {
@@ -55,7 +56,7 @@ export const useOpenSettings = (store: SettingsStore, signInAgain: () => Promise
     const handleSignInAndRetry = () => {
         setOpening({ kind: 'opening' });
         showWhenOpened(
-            signInAgain().then(() => openedFrom(store)),
+            signInAgain().then(() => openedFrom(store, catalog)),
             setOpening,
         );
     };

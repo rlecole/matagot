@@ -2,7 +2,8 @@ import { useId } from 'react';
 import { canAmount } from '@/domain/canAmount';
 import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
-import { daysCalories } from '@/domain/daysCalories';
+import { percentOfCalorieTarget } from '@/domain/calorieTarget';
+import { daysCaloriesOf } from '@/domain/daysCalories';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
 import { rationNotice, type RationNotice } from '@/domain/rationNotice';
@@ -110,7 +111,7 @@ function Body({ meals, portionSize, onStepCans }: BodyProps) {
 export function CatCard({ cat, position, catalog, onEdit, onStepCans }: Props) {
     const nameId = useId();
     const meals = mealsServed(cat, catalog);
-    const calories = meals.kind === 'served' && meals.ration.kind === 'served' ? daysCalories(meals.ration) : undefined;
+    const calories = daysCaloriesOf(cat, catalog);
 
     return (
         <article className={styles.card} aria-labelledby={nameId}>
@@ -129,6 +130,9 @@ export function CatCard({ cat, position, catalog, onEdit, onStepCans }: Props) {
                     </h2>
                     <p className={styles.basis} data-testid="basis">
                         {calories !== undefined && `${calories} kcal · `}
+                        {calories !== undefined &&
+                            cat.calorieTarget !== undefined &&
+                            `${percentOfCalorieTarget(calories, cat.calorieTarget)}% of ${cat.calorieTarget} · `}
                         {cat.portionSize}% portion · {cat.referenceWeightLb} lb · {cat.activityLevel} activity
                     </p>
                 </div>
