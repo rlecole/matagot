@@ -46,6 +46,22 @@ describe('parseFoodCatalog', () => {
         expect(satiety?.guide.rows).toHaveLength(14);
     });
 
+    it('ships Dental Care as Pellets, its guide by activity as Royal Canin publishes it', () => {
+        expect(parseFoodCatalog(shippedCatalog).find(({ id }) => id === 'dental-care')).toEqual({
+            id: 'dental-care',
+            name: 'Dental Care',
+            kind: 'pellets',
+            guide: {
+                columns: 'activity',
+                rows: [
+                    { lb: 8.8, grams: { low: 45, normal: 56 } },
+                    { lb: 11, grams: { low: 52, normal: 66 } },
+                    { lb: 13, grams: { low: 60, normal: 75 } },
+                ],
+            },
+        });
+    });
+
     it('ships no calories for any food', () => {
         // Any field whose name speaks of calories or energy, at any depth.
         expect(JSON.stringify(shippedCatalog)).not.toMatch(/"[^"]*(calor|kcal|kj|energy)[^"]*":/i);

@@ -51,6 +51,31 @@
             }
         },
         {
+            "id": "dental-care",
+            "name": "Dental Care",
+            "kind": "pellets",
+            "guide": {
+                "columns": "activity",
+                "rows": [
+                    {
+                        "lb": 8.8,
+                        "low": 45,
+                        "normal": 56
+                    },
+                    {
+                        "lb": 11,
+                        "low": 52,
+                        "normal": 66
+                    },
+                    {
+                        "lb": 13,
+                        "low": 60,
+                        "normal": 75
+                    }
+                ]
+            }
+        },
+        {
             "id": "digestive-care-loaf",
             "name": "Digestive Care Loaf in Sauce",
             "kind": "wet",
