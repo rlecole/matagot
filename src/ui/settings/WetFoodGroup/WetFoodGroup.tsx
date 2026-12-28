@@ -2,6 +2,7 @@ import { useId } from 'react';
 import type { CanStep } from '@/domain/cans';
 import type { GuideCalories } from '@/domain/calorieSuggestions';
 import type { Food } from '@/domain/food';
+import { SERVING_TIMES, type ServingTime } from '@/domain/servingTime';
 import type { WetFoodShown } from '@/domain/wetFoods';
 import { CanStepper } from '@/ui/common/CanStepper/CanStepper';
 import { AddFood } from '../AddFood/AddFood';
@@ -17,7 +18,42 @@ interface Props {
     onAddWetFood: (value: string) => void;
     onRemoveWetFood: (foodId: string) => void;
     onChooseColumn: (foodId: string, value: string) => void;
+    onChooseServingTime: (foodId: string, value: string) => void;
     onStepCans: (step: CanStep) => void;
+}
+
+const SERVING_TIME_NAMES = {
+    both: 'Both meals',
+    morning: 'Morning only',
+    evening: 'Evening only',
+} as const satisfies Record<ServingTime, string>;
+
+interface ServingTimePickerProps {
+    wetFood: WetFoodShown;
+    onChooseServingTime: Props['onChooseServingTime'];
+}
+
+function ServingTimePicker({ wetFood, onChooseServingTime }: ServingTimePickerProps) {
+    const servingTimeId = useId();
+    return (
+        <div className={styles.column}>
+            <label htmlFor={servingTimeId} className={styles.sub}>
+                Serving time
+            </label>
+            <select
+                id={servingTimeId}
+                className={styles.field}
+                value={wetFood.servingTime}
+                onChange={(event) => onChooseServingTime(wetFood.foodId, event.target.value)}
+            >
+                {SERVING_TIMES.map((servingTime) => (
+                    <option key={servingTime} value={servingTime}>
+                        {SERVING_TIME_NAMES[servingTime]}
+                    </option>
+                ))}
+            </select>
+        </div>
+    );
 }
 
 interface ColumnPickerProps {
@@ -64,6 +100,7 @@ export function WetFoodGroup({
     onAddWetFood,
     onRemoveWetFood,
     onChooseColumn,
+    onChooseServingTime,
     onStepCans,
 }: Props) {
     return (
@@ -81,6 +118,7 @@ export function WetFoodGroup({
                         quarterCans={wetFood.dailyQuarterCans}
                         onStep={(direction) => onStepCans({ foodId: wetFood.foodId, direction })}
                     />
+                    <ServingTimePicker wetFood={wetFood} onChooseServingTime={onChooseServingTime} />
                     <ColumnPicker wetFood={wetFood} onChooseColumn={onChooseColumn} />
                 </div>
             ))}

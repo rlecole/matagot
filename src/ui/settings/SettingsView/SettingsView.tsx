@@ -2,6 +2,7 @@ import { useId } from 'react';
 import type { Cat } from '@/domain/cat';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
 import { MeasuredWeightField } from '../MeasuredWeightField/MeasuredWeightField';
+import { MorningShareSlider } from '../MorningShareSlider/MorningShareSlider';
 import { PelletsGroup } from '../PelletsGroup/PelletsGroup';
 import { RemoveCat } from '../RemoveCat/RemoveCat';
 import { SettingsGroup } from '../SettingsGroup/SettingsGroup';
@@ -39,6 +40,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
         handleAddWetFood,
         handleRemoveWetFood,
         handleChooseColumn,
+        handleChooseServingTime,
         handleStepCans,
     } = settings;
     const nameId = useId();
@@ -103,17 +105,19 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                         No suggestion: {calorieSuggestions.target.foodName} has no feeding guide
                     </p>
                 )}
+                <MorningShareSlider
+                    morningShare={cat.morningShare}
+                    ends={morningShareEnds}
+                    onChange={handleSetMorningShare}
+                />
             </SettingsGroup>
             <PelletsGroup
                 pellets={pellets}
                 guideCalories={calorieSuggestions.guideCalories}
                 pelletsToAdd={pelletsToAdd}
-                morningShare={cat.morningShare}
-                morningShareEnds={morningShareEnds}
                 onAddPellets={handleAddPellets}
                 onRemovePellets={handleRemovePellets}
                 onSetDailyGrams={handleSetDailyGrams}
-                onSetMorningShare={handleSetMorningShare}
             />
             <WetFoodGroup
                 wetFoods={wetFoods}
@@ -122,6 +126,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                 onAddWetFood={handleAddWetFood}
                 onRemoveWetFood={handleRemoveWetFood}
                 onChooseColumn={handleChooseColumn}
+                onChooseServingTime={handleChooseServingTime}
                 onStepCans={handleStepCans}
             />
             <SettingsGroup title="The cat">

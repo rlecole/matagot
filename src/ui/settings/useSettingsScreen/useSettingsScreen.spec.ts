@@ -281,6 +281,17 @@ describe('useSettingsScreen', () => {
         ]);
     });
 
+    it('sets the Serving time picked, and leaves the Cat as it is when the value is not one', () => {
+        const cat = aCat({ wetFoods: [WET] });
+        const onChange = vi.fn();
+        const settings = settingsOf(cat, onChange);
+
+        settings.handleChooseServingTime('wet', 'both');
+        settings.handleChooseServingTime('wet', 'noon');
+
+        expect(onChange.mock.calls).toEqual([[{ ...cat, wetFoods: [{ ...WET, servingTime: 'both' }] }]]);
+    });
+
     it('steps the daily Cans of the Wet food asked, the Pellets keeping the day', () => {
         const cat = aCat({ pellets: PELLETS, wetFoods: [WET, NAMED_WET] });
         const onChange = vi.fn();

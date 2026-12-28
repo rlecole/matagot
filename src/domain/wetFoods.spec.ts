@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aWetFood } from './mocks/aWetFood';
-import { addOfferedWetFood, chooseColumn, removeWetFood, wetFoodsShown } from './wetFoods';
+import { addOfferedWetFood, chooseColumn, chooseServingTime, removeWetFood, wetFoodsShown } from './wetFoods';
 
 const BY_ACTIVITY = aFood({ id: 'by-activity', name: 'By Activity', kind: 'wet' });
 const NAMED_COLUMNS = aFood({
@@ -87,6 +87,22 @@ describe('chooseColumn', () => {
         expect(chooseColumn(eatingNamed, CATALOG, 'named-columns', 'Senior')).toBeUndefined();
         expect(chooseColumn(eatingByActivity, CATALOG, 'by-activity', 'low')).toBeUndefined();
         expect(chooseColumn(eatingNamed, CATALOG, 'gone', 'Senior Care')).toBeUndefined();
+    });
+});
+
+describe('chooseServingTime', () => {
+    const eating = aCat({ wetFoods: [EATEN, aWetFood({ foodId: 'by-activity', dailyQuarterCans: 2 })] });
+
+    it('sets the Serving time of one Wet food, its Cans and the other foods unchanged', () => {
+        expect(chooseServingTime(eating, 'by-activity', 'morning')?.wetFoods).toEqual([
+            EATEN,
+            aWetFood({ foodId: 'by-activity', dailyQuarterCans: 2, servingTime: 'morning' }),
+        ]);
+        expect(chooseServingTime(eating, 'by-activity', 'both')?.wetFoods[1]).toHaveProperty('servingTime', 'both');
+    });
+
+    it('refuses a value that is not a Serving time', () => {
+        expect(chooseServingTime(eating, 'by-activity', 'noon')).toBeUndefined();
     });
 });
 

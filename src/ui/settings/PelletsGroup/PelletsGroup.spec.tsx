@@ -18,24 +18,13 @@ const handlers = () => ({
     onAddPellets: vi.fn(),
     onRemovePellets: vi.fn(),
     onSetDailyGrams: vi.fn(),
-    onSetMorningShare: vi.fn(),
 });
 
 const renderGroup = (
     pellets: readonly PelletsShown[],
     on = handlers(),
     pelletsToAdd = [aFood({ id: 'other', name: 'Other Pellets' })],
-) =>
-    render(
-        <PelletsGroup
-            pellets={pellets}
-            guideCalories={[]}
-            pelletsToAdd={pelletsToAdd}
-            morningShare={100}
-            morningShareEnds={{ morning: 'all', evening: 'none' }}
-            {...on}
-        />,
-    );
+) => render(<PelletsGroup pellets={pellets} guideCalories={[]} pelletsToAdd={pelletsToAdd} {...on} />);
 
 describe('PelletsGroup', () => {
     it('lists each pellet food with a remove button', async () => {
@@ -73,17 +62,15 @@ describe('PelletsGroup', () => {
         expect(on.onAddPellets.mock.calls).toEqual([['more']]);
     });
 
-    it('sets the Morning share with a slider in steps of 5%, both ends labelled', () => {
+    it('has no Morning share slider: the Whole day group holds it', () => {
         renderGroup(ONE);
 
-        const slider = screen.getByRole('slider', { name: 'Morning share', description: /all.*none/ });
-        expect(slider).toMatchObject({ min: '0', max: '100', step: '5', value: '100' });
+        expect(screen.queryByRole('slider')).toBeNull();
     });
 
-    it('replaces the slider with a wet-food-only line when the Cat has no Pellets', () => {
+    it('says wet food only when the Cat has no Pellets', () => {
         renderGroup([]);
 
-        expect(screen.queryByRole('slider')).toBeNull();
         expect(screen.getByText(/wet food only/)).toBeDefined();
         expect(screen.getByRole('combobox', { name: 'Add pellets' })).toBeDefined();
     });
