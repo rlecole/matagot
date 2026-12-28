@@ -143,6 +143,24 @@ describe('SettingsView', () => {
         expect(wetFood).toMatch(/estimate/);
     });
 
+    it('draws no Guide calories line for a food the guide gives no reading for', () => {
+        const guideCalories = [{ foodId: 'pellets-1', kcal: 201, isEstimate: false }];
+        renderView(
+            settingsGiven({
+                pellets: [
+                    { foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 30 },
+                    { foodId: 'pellets-2', name: 'Pellets 2', dailyGrams: 20 },
+                ],
+                wetFoods: [aWetFoodShown({ foodId: 'wet-1', name: 'Wet 1' })],
+                calorieSuggestions: { guideCalories, target: { status: 'unavailable' } },
+            }),
+        );
+
+        expect(screen.getByRole('group', { name: 'Pellets 1' }).textContent).toContain('201 kcal');
+        expect(screen.getByRole('group', { name: 'Pellets 2' }).textContent).not.toMatch(/kcal/);
+        expect(screen.getByRole('group', { name: 'Wet 1' }).textContent).not.toMatch(/kcal/);
+    });
+
     it('draws the Suggested calorie target in the Whole day group, with a Use button it reports', async () => {
         const target = { status: 'suggested', kcal: 205, isEstimate: false } as const;
         const settings = settingsGiven({ calorieSuggestions: { guideCalories: [], target } });
@@ -161,9 +179,10 @@ describe('SettingsView', () => {
         renderView(settingsGiven({ calorieSuggestions: { guideCalories: [], target } }), { calorieTarget: 152 });
         const wholeDay = screen.getByRole('group', { name: 'Whole day' });
 
-        expect(within(wholeDay).getByRole('note').textContent).toMatch(/152 kcal.*estimate/);
+        expect(within(wholeDay).getByRole('note').textContent).toMatch(/152 kcal\W+an estimate\b/);
         // A count of 1 means the note holds the mark, so the Calorie target field carries none.
         expect(wholeDay.textContent?.match(/estimate/g)).toHaveLength(1);
+        expect(within(wholeDay).getByRole('textbox', { name: 'Calorie target' })).toHaveProperty('value', '152');
     });
 
     it('asks for a Measured weight in place of a Suggested calorie target', () => {
@@ -179,6 +198,13 @@ describe('SettingsView', () => {
 
         const wholeDay = within(screen.getByRole('group', { name: 'Whole day' }));
         expect(wholeDay.getByRole('note').textContent).toContain('Other brand');
+        expect(screen.queryByRole('button', { name: /Use/ })).toBeNull();
+    });
+
+    it('draws no suggestion line in the Whole day group when no suggestion is available', () => {
+        renderView(settingsGiven({ calorieSuggestions: { guideCalories: [], target: { status: 'unavailable' } } }));
+
+        expect(within(screen.getByRole('group', { name: 'Whole day' })).queryByRole('note')).toBeNull();
         expect(screen.queryByRole('button', { name: /Use/ })).toBeNull();
     });
 

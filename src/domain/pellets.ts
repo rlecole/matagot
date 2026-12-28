@@ -1,17 +1,10 @@
 import type { Cat } from './cat';
 import { foodsOfferedToAdd } from './choicesOffered';
 import { foodNameIn, type FoodCatalog } from './foodCatalog';
+import { clearableFieldIn, wholeNumberIn } from './typedText';
 
-const WHOLE_GRAMS = /^\d+$/;
-
-// An empty field reads as 0 g, so the Owner can clear it to type another number.
-export const dailyGramsIn = (text: string): number | 'refused' => {
-    const trimmed = text.trim();
-    if (trimmed === '') {
-        return 0;
-    }
-    return WHOLE_GRAMS.test(trimmed) ? Number(trimmed) : 'refused';
-};
+// Whole grams. An empty field reads as 0 g, so the Owner can clear it to type another number.
+export const dailyGramsIn = (text: string): number | 'refused' => clearableFieldIn(text, wholeNumberIn) ?? 0;
 
 // Undefined when the grams typed are refused: the Cat stays as it is.
 export const changeDailyGrams = (cat: Cat, foodId: string, text: string): Cat | undefined => {

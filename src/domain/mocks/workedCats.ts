@@ -1,0 +1,81 @@
+import type { Cat } from '../cat';
+import type { CatWithMealCans } from '../catWithMealCans';
+import type { FormerCat } from '../formerCat';
+import { aCat } from './aCat';
+import { aCatWithMealCans } from './aCatWithMealCans';
+import { aFormerCat } from './aFormerCat';
+import { aWetFood } from './aWetFood';
+
+// The guide column Cat B's Satiety Support is read in.
+export const MAINTENANCE = 'Post Weight-loss Maintenance';
+
+// Cat A and Cat B of the spec's worked cases, at the whole-day Morning share their Settings converted to.
+// Cat A: 30 g of Digestive Care and half a Can of Digestive Care Loaf in Sauce in the evening.
+export const workedCatA = (fields: Partial<Cat> = {}): Cat =>
+    aCat({
+        id: 'cat-a',
+        name: 'Cat A',
+        morningShare: 45,
+        pellets: [{ foodId: 'digestive-care', dailyGrams: 30 }],
+        wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', dailyQuarterCans: 2, servingTime: 'evening' })],
+        ...fields,
+    });
+
+// Cat B: 52 g of Appetite Control Care and one Can of Satiety Support, maintenance column, in the evening.
+export const workedCatB = (fields: Partial<Cat> = {}): Cat =>
+    aCat({
+        id: 'cat-b',
+        name: 'Cat B',
+        morningShare: 45,
+        pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
+        wetFoods: [
+            aWetFood({ foodId: 'satiety-support', column: MAINTENANCE, dailyQuarterCans: 4, servingTime: 'evening' }),
+        ],
+        ...fields,
+    });
+
+// As a file of the format before Serving times holds them: Cans at each Meal, a Morning share of 60% of the Pellets.
+export const workedMealCansCatA = (fields: Partial<CatWithMealCans> = {}): CatWithMealCans =>
+    aCatWithMealCans({
+        id: 'cat-a',
+        name: 'Cat A',
+        morningShare: 60,
+        pellets: [{ foodId: 'digestive-care', dailyGrams: 30 }],
+        wetFoods: [{ foodId: 'digestive-care-loaf', morningQuarterCans: 0, eveningQuarterCans: 2 }],
+        ...fields,
+    });
+
+export const workedMealCansCatB = (fields: Partial<CatWithMealCans> = {}): CatWithMealCans =>
+    aCatWithMealCans({
+        id: 'cat-b',
+        name: 'Cat B',
+        morningShare: 60,
+        pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
+        wetFoods: [{ foodId: 'satiety-support', column: MAINTENANCE, morningQuarterCans: 0, eveningQuarterCans: 4 }],
+        ...fields,
+    });
+
+// As a file of the format before daily grams holds them: a Portion size at a Reference weight, and Shares.
+export const workedFormerCatA = (fields: Partial<FormerCat> = {}): FormerCat =>
+    aFormerCat({
+        id: 'cat-a',
+        name: 'Cat A',
+        referenceWeightLb: 11,
+        portionSize: 80,
+        morningShare: 60,
+        pellets: [{ foodId: 'digestive-care', share: 100 }],
+        wetFoods: [{ foodId: 'digestive-care-loaf', morningQuarterCans: 0, eveningQuarterCans: 2 }],
+        ...fields,
+    });
+
+export const workedFormerCatB = (fields: Partial<FormerCat> = {}): FormerCat =>
+    aFormerCat({
+        id: 'cat-b',
+        name: 'Cat B',
+        referenceWeightLb: 13,
+        portionSize: 108,
+        morningShare: 60,
+        pellets: [{ foodId: 'appetite-control-care', share: 100 }],
+        wetFoods: [{ foodId: 'satiety-support', column: MAINTENANCE, morningQuarterCans: 0, eveningQuarterCans: 4 }],
+        ...fields,
+    });

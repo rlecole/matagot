@@ -8,7 +8,7 @@ const WET_FOOD = aFood({ id: 'wet-food', kind: 'wet' });
 
 const RATION = aServedRation({
     pellets: [{ food: PELLETS, dailyGrams: 30, morningGrams: 18, eveningGrams: 12 }],
-    wetFoods: [{ food: WET_FOOD, dailyQuarterCans: 2, morningQuarterCans: 0, eveningQuarterCans: 2 }],
+    wetFoods: [{ food: WET_FOOD, dailyQuarterCans: 2, morningQuarterCans: 0 }],
 });
 
 describe('servedAt', () => {
@@ -21,6 +21,15 @@ describe('servedAt', () => {
 
     it('leaves out a Wet food with no Can at the morning Meal', () => {
         expect(servedAt(RATION, 'morning')).toEqual({ pellets: [{ food: PELLETS, grams: 18 }], wetFoods: [] });
+    });
+
+    it('serves at the evening Meal the Cans of a Wet food the morning Meal leaves: 3 quarter-Cans, 2 then 1', () => {
+        const wetFoods = [{ food: WET_FOOD, dailyQuarterCans: 3, morningQuarterCans: 2 }];
+
+        expect([
+            servedAt(aServedRation({ wetFoods }), 'morning'),
+            servedAt(aServedRation({ wetFoods }), 'evening'),
+        ]).toMatchObject([{ wetFoods: [{ quarterCans: 2 }] }, { wetFoods: [{ quarterCans: 1 }] }]);
     });
 
     it('keeps Pellets at 0 g', () => {

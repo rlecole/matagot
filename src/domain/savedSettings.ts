@@ -1,5 +1,5 @@
 import { withDailyCans } from './catWithMealCans';
-import { daysCaloriesOf } from './daysCalories';
+import { daysCaloriesServed } from './daysCalories';
 import type { FoodCatalog } from './foodCatalog';
 import { formerDailyGrams } from './formerCat';
 import {
@@ -14,8 +14,10 @@ import {
 
 // Each Cat's Reference weight is dropped. Each pellet food gets the daily grams its former Ration gave, and each Wet
 // food its Cans by the day with a Serving time, the Morning share becoming the whole-day share its Meals gave, so the
-// bowls stay nearly as they were. A Cat of the format before Calorie targets opens at 100% of its Calorie target; one
-// served nothing opens with none.
+// bowls stay nearly as they were. A Cat whose former Ration cannot be worked out gets 0 g of each pellet food. A Cat
+// of the format before Calorie targets opens at 100% of its Calorie target; one served nothing, served no calories or
+// whose Ration cannot be worked out opens with none, as a Calorie target is above 0 and the Day's calories of such a
+// Cat would count its Cans alone.
 const inCurrentFormat = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): SettingsFile => {
     if (settingsFile.formatVersion === FILE_FORMAT) {
         return settingsFile;
@@ -25,12 +27,14 @@ const inCurrentFormat = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): 
     }
     const cats = settingsFile.cats.map((former) => {
         const { referenceWeightLb: dropped, portionSize: replaced, pellets: shared, ...kept } = former;
-        const cat = withDailyCans({ ...kept, pellets: formerDailyGrams(former, catalog) }, catalog);
-        if (settingsFile.formatVersion !== FORMAT_BEFORE_TARGETS) {
+        const dailyGrams = formerDailyGrams(former, catalog);
+        const pellets = dailyGrams ?? former.pellets.map(({ foodId }) => ({ foodId, dailyGrams: 0 }));
+        const cat = withDailyCans({ ...kept, pellets }, catalog);
+        if (settingsFile.formatVersion !== FORMAT_BEFORE_TARGETS || dailyGrams === undefined) {
             return cat;
         }
-        const calorieTarget = daysCaloriesOf(cat, catalog);
-        return calorieTarget === undefined ? cat : { ...cat, calorieTarget };
+        const calorieTarget = daysCaloriesServed(cat, catalog);
+        return calorieTarget === undefined || calorieTarget === 0 ? cat : { ...cat, calorieTarget };
     });
     return { formatVersion: FILE_FORMAT, cats };
 };

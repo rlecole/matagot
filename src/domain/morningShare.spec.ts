@@ -3,11 +3,11 @@ import { aCat } from './mocks/aCat';
 import { morningShareEnds, morningShareOf } from './morningShare';
 
 describe('morningShareEnds', () => {
-    it('labels each Meal with its part of the Pellets', () => {
+    it("labels each Meal with its part of the Day's calories", () => {
         expect(morningShareEnds(aCat({ morningShare: 60 }))).toEqual({ morning: '60%', evening: '40%' });
     });
 
-    it('says none for a Meal with no Pellets and all for the Meal with every one', () => {
+    it('says none for a Meal given no part of the day and all for the Meal given all of it', () => {
         expect(morningShareEnds(aCat({ morningShare: 0 }))).toEqual({ morning: 'none', evening: 'all' });
         expect(morningShareEnds(aCat({ morningShare: 100 }))).toEqual({ morning: 'all', evening: 'none' });
     });

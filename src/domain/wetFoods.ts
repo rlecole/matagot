@@ -1,6 +1,6 @@
 import type { Cat } from './cat';
 import { foodsOfferedToAdd } from './choicesOffered';
-import { foodNameIn, type FoodCatalog } from './foodCatalog';
+import { foodNameIn, foodOrNoneIn, type FoodCatalog } from './foodCatalog';
 import { servingTimeIn } from './servingTime';
 
 type WetFood = Cat['wetFoods'][number];
@@ -26,7 +26,7 @@ export const removeWetFood = (cat: Cat, foodId: string): Cat => ({
 
 // None for a guide organised by Activity level, a food with no Feeding guide, or one that left the Food catalog.
 const namedColumnsOf = (catalog: FoodCatalog, foodId: string): readonly string[] | undefined => {
-    const columns = catalog.find(({ id }) => id === foodId)?.guide?.columns;
+    const columns = foodOrNoneIn(catalog, foodId)?.guide?.columns;
     return typeof columns === 'object' ? columns : undefined;
 };
 

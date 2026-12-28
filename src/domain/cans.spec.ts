@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { type CanStep, stepCans } from './cans';
 import type { Cat } from './cat';
-import { daysCaloriesOf } from './daysCalories';
+import { daysCaloriesServed } from './daysCalories';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aCat } from './mocks/aCat';
 import { aWetFood } from './mocks/aWetFood';
+import { MAINTENANCE, workedCatA, workedCatB } from './mocks/workedCats';
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
 
@@ -42,18 +43,18 @@ describe('stepCans', () => {
 });
 
 describe('stepCans, for the Pellets', () => {
-    const MAINTENANCE = 'Post Weight-loss Maintenance';
     const MORE = { foodId: 'satiety-support', direction: 'up' } as const;
     const LESS = { ...MORE, direction: 'down' } as const;
     const MORE_FOR_CAT_A = { ...MORE, foodId: 'digestive-care-loaf' } as const;
 
+    // Cat B and Cat A of the worked cases with the daily Cans and Pellets a test gives them.
     const catB = (dailyQuarterCans: number, ...pellets: Cat['pellets']): Cat =>
-        aCat({
+        workedCatB({
             pellets,
             wetFoods: [aWetFood({ foodId: 'satiety-support', column: MAINTENANCE, dailyQuarterCans })],
         });
     const catA = (dailyQuarterCans: number, ...pellets: Cat['pellets']): Cat =>
-        aCat({ pellets, wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', dailyQuarterCans })] });
+        workedCatA({ pellets, wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', dailyQuarterCans })] });
     const gramsAfter = (cat: Cat, step: CanStep) =>
         stepCans(cat, step, CATALOG).pellets.map(({ dailyGrams }) => dailyGrams);
 
@@ -87,7 +88,7 @@ describe('stepCans, for the Pellets', () => {
         const stepped = stepCans(cat, MORE, CATALOG);
 
         expect(stepped.pellets).toEqual([{ foodId: 'appetite-control-care', dailyGrams: 0 }]);
-        expect([daysCaloriesOf(cat, CATALOG), daysCaloriesOf(stepped, CATALOG)]).toEqual([60, 63]);
+        expect([daysCaloriesServed(cat, CATALOG), daysCaloriesServed(stepped, CATALOG)]).toEqual([60, 63]);
     });
 
     it("keeps Pellets that are at 0 g there: Cat A's day goes from 137 to 154 kcal", () => {
@@ -95,7 +96,7 @@ describe('stepCans, for the Pellets', () => {
         const stepped = stepCans(cat, MORE_FOR_CAT_A, CATALOG);
 
         expect(stepped.pellets).toEqual([{ foodId: 'digestive-care', dailyGrams: 0 }]);
-        expect([daysCaloriesOf(cat, CATALOG), daysCaloriesOf(stepped, CATALOG)]).toEqual([137, 154]);
+        expect([daysCaloriesServed(cat, CATALOG), daysCaloriesServed(stepped, CATALOG)]).toEqual([137, 154]);
     });
 
     it('gives Pellets at 0 g nothing back when a Can is taken away: they have no calories to take back', () => {
@@ -106,7 +107,7 @@ describe('stepCans, for the Pellets', () => {
         const cat = catA(2);
         const stepped = stepCans(cat, MORE_FOR_CAT_A, CATALOG);
 
-        expect([daysCaloriesOf(cat, CATALOG), daysCaloriesOf(stepped, CATALOG)]).toEqual([34, 51]);
+        expect([daysCaloriesServed(cat, CATALOG), daysCaloriesServed(stepped, CATALOG)]).toEqual([34, 51]);
     });
 
     it('leaves the Pellets as they are when the step changes no Can', () => {
@@ -118,6 +119,18 @@ describe('stepCans, for the Pellets', () => {
 
         expect(stepCans(cat, MORE, CATALOG)).toMatchObject({
             pellets: [{ dailyGrams: 52 }],
+            wetFoods: [{ dailyQuarterCans: 5 }],
+        });
+    });
+
+    it('moves only the Cans of a Wet food missing from the Food catalog, the Pellets staying as they are', () => {
+        const cat = aCat({
+            pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
+            wetFoods: [aWetFood({ foodId: 'gone-from-the-catalog', dailyQuarterCans: 4 })],
+        });
+
+        expect(stepCans(cat, { foodId: 'gone-from-the-catalog', direction: 'up' }, CATALOG)).toMatchObject({
+            pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
             wetFoods: [{ dailyQuarterCans: 5 }],
         });
     });

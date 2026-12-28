@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { dailyGramsIn } from '@/domain/pellets';
+import { TypedInput } from '../TypedInput/TypedInput';
 import styles from './DailyGramsField.module.css';
 
 interface Props {
@@ -9,24 +9,17 @@ interface Props {
     onChange: (text: string) => void;
 }
 
+// A field cleared reads as 0 g and stays empty while the Owner types.
 export function DailyGramsField({ name, grams, onChange }: Props) {
-    const [typed, setTyped] = useState(grams.toString());
-    // A field cleared reads as 0 g and stays empty while the Owner types; once the grams change elsewhere, or a
-    // keystroke is refused, the field shows the grams set.
-    const shown = dailyGramsIn(typed) === grams ? typed : grams.toString();
-
     return (
         <span className={styles.grams}>
-            <input
-                aria-label={`Daily grams of ${name}`}
+            <TypedInput
+                ariaLabel={`Daily grams of ${name}`}
                 className={styles.input}
-                type="text"
                 inputMode="numeric"
-                value={shown}
-                onChange={(event) => {
-                    setTyped(event.target.value);
-                    onChange(event.target.value);
-                }}
+                value={grams.toString()}
+                isReadAsValue={(typed) => dailyGramsIn(typed) === grams}
+                onChange={onChange}
             />
             g
         </span>

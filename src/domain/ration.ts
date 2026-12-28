@@ -2,24 +2,25 @@ import { QUARTERS_PER_CAN } from './canAmount';
 import type { Cat } from './cat';
 import { DomainError } from './domainError';
 import type { Food } from './food';
-import { caloriesOf, caloriesOfCans } from './foodCalories';
+import { caloriesOf, caloriesOfCans, GRAMS_PER_KG } from './foodCalories';
 import { foodNameIn, foodOf, type FoodCatalog } from './foodCatalog';
 import { FoodLeftCatalog } from './foodLeftCatalog';
 import { morningQuarterCansOf } from './servingTime';
+import { sum } from './sum';
 import { WHOLE_PERCENT } from './wholePercent';
 
-interface RationPellets {
+export interface RationPellets {
     readonly food: Food;
     readonly dailyGrams: number;
     readonly morningGrams: number;
     readonly eveningGrams: number;
 }
 
-interface RationWetFood {
+export interface RationWetFood {
     readonly food: Extract<Food, { readonly kind: 'wet' }>;
     readonly dailyQuarterCans: number;
+    // The evening gets the rest of the day's quarter-Cans.
     readonly morningQuarterCans: number;
-    readonly eveningQuarterCans: number;
 }
 
 export interface ServedRation {
@@ -45,11 +46,9 @@ const inCatalog = <Kind extends Food['kind']>(
     }
 };
 
-const sum = (values: readonly number[]): number => values.reduce((total, value) => total + value, 0);
-
 // A whole number of these for whole grams and whole quarter-Cans, as Calorie figures are whole kcal per kg: the split
 // then works on exact values, so that an exact half gram stays a half and rounds up.
-const UNITS_PER_KCAL = 1000 * QUARTERS_PER_CAN;
+const UNITS_PER_KCAL = GRAMS_PER_KG * QUARTERS_PER_CAN;
 const inUnits = (kcal: number): number => Math.round(kcal * UNITS_PER_KCAL);
 
 interface PelletUnits {
@@ -82,12 +81,10 @@ export const ration = (cat: Cat, catalog: FoodCatalog): Ration => {
         return { kind: 'no-food' };
     }
     const wetFoods = cat.wetFoods.map((wetFood) => {
-        const morningQuarterCans = morningQuarterCansOf(wetFood, cat.morningShare);
         return {
             food: inCatalog(catalog, wetFood.foodId, 'wet'),
             dailyQuarterCans: wetFood.dailyQuarterCans,
-            morningQuarterCans,
-            eveningQuarterCans: wetFood.dailyQuarterCans - morningQuarterCans,
+            morningQuarterCans: morningQuarterCansOf(wetFood, cat.morningShare),
         };
     });
     const daily = cat.pellets.map(({ foodId, dailyGrams }) => ({

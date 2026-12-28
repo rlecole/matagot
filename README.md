@@ -3,8 +3,9 @@ Daily rations for cats
 # Matagot
 
 A static page that says what to put in each Cat's bowl at the morning and evening Meal: grams of Pellets and
-quarter-Cans of Wet food, worked out from Royal Canin's Feeding guides. It runs in the browser only, with no server, and
-is published on GitHub Pages. The words used here are defined in [GLOSSARY.md](GLOSSARY.md).
+quarter-Cans of Wet food, as the owner sets them, with the Day's calories against the Cat's Calorie target. Royal
+Canin's Feeding guides only suggest a Calorie target. It runs in the browser only, with no server, and is published on
+GitHub Pages. The words used here are defined in [GLOSSARY.md](GLOSSARY.md).
 
 ## Where things live
 

@@ -4,6 +4,7 @@ import { caloriesOf, caloriesOfCans } from './foodCalories';
 import { foodOf, type FoodCatalog } from './foodCatalog';
 import { MORNING_SHARE_STEP } from './morningShare';
 import type { ServingTime } from './servingTime';
+import { sum } from './sum';
 import { WHOLE_PERCENT } from './wholePercent';
 
 interface WetFoodAtMeals {
@@ -56,8 +57,8 @@ const mealCaloriesOf = (cat: CatWithMealCans, catalog: FoodCatalog): readonly Me
 const wholeDayShareOf = (cat: CatWithMealCans, catalog: FoodCatalog): number => {
     try {
         const meals = mealCaloriesOf(cat, catalog);
-        const morning = meals.reduce((sum, { morning: kcal }) => sum + kcal, 0);
-        const day = meals.reduce((sum, { day: kcal }) => sum + kcal, 0);
+        const morning = sum(meals.map(({ morning: kcal }) => kcal));
+        const day = sum(meals.map(({ day: kcal }) => kcal));
         if (day === 0) {
             return cat.morningShare;
         }

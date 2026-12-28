@@ -1,22 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { daysCalories, daysCaloriesOf } from './daysCalories';
+import { daysCalories, daysCaloriesServed } from './daysCalories';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
-import { aServedRation } from './mocks/aServedRation';
+import { aRationPellets, aRationWetFood, aServedRation } from './mocks/aServedRation';
 
-const pelletsOf = (calorieFigure: number, dailyGrams: number) => ({
-    food: aFood({ calorieFigure }),
-    dailyGrams,
-    morningGrams: dailyGrams * 0.6,
-    eveningGrams: dailyGrams * 0.4,
-});
+// All of it in the morning.
+const pelletsOf = (calorieFigure: number, dailyGrams: number) =>
+    aRationPellets({ food: aFood({ calorieFigure }), dailyGrams, morningGrams: dailyGrams, eveningGrams: 0 });
 
-const wetFoodOf = (calorieFigure: number, canGrams: number, morningQuarterCans: number, eveningQuarterCans = 0) => ({
-    food: aFood({ kind: 'wet', calorieFigure, canGrams }),
-    dailyQuarterCans: morningQuarterCans + eveningQuarterCans,
-    morningQuarterCans,
-    eveningQuarterCans,
-});
+const wetFoodOf = (calorieFigure: number, canGrams: number, morningQuarterCans: number, eveningQuarterCans = 0) =>
+    aRationWetFood({
+        food: aFood({ kind: 'wet', calorieFigure, canGrams }),
+        dailyQuarterCans: morningQuarterCans + eveningQuarterCans,
+        morningQuarterCans,
+    });
 
 describe('daysCalories', () => {
     it("adds up each Pellets food's daily grams times its Calorie figure per kg", () => {
@@ -55,12 +52,12 @@ describe('daysCalories', () => {
     });
 });
 
-describe('daysCaloriesOf', () => {
+describe('daysCaloriesServed', () => {
     const catalog = [aFood({ id: 'pellets', calorieFigure: 3659 })];
 
     it("gives the Day's calories of the Ration the Cat is served", () => {
         // 50 g at 3659 kcal/kg: 182.95 kcal.
-        expect(daysCaloriesOf(aCat({ pellets: [{ foodId: 'pellets', dailyGrams: 50 }] }), catalog)).toBe(183);
+        expect(daysCaloriesServed(aCat({ pellets: [{ foodId: 'pellets', dailyGrams: 50 }] }), catalog)).toBe(183);
     });
 
     it('counts a food of another brand with a Calorie figure and no Feeding guide', () => {
@@ -73,13 +70,13 @@ describe('daysCaloriesOf', () => {
         });
 
         // 182.95 kcal and 38 kcal.
-        expect(daysCaloriesOf(cat, [...catalog, otherBrand])).toBe(221);
+        expect(daysCaloriesServed(cat, [...catalog, otherBrand])).toBe(221);
     });
 
     it.each([
         { case: 'no food', cat: aCat({ pellets: [], wetFoods: [] }) },
         { case: 'a food not in the Food catalog', cat: aCat({ pellets: [{ foodId: 'gone', dailyGrams: 50 }] }) },
     ])('gives none for a Cat with $case, served nothing', ({ cat }) => {
-        expect(daysCaloriesOf(cat, catalog)).toBeUndefined();
+        expect(daysCaloriesServed(cat, catalog)).toBeUndefined();
     });
 });

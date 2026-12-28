@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { calorieTargetIn, changeCalorieTarget, percentOfCalorieTarget } from './calorieTarget';
+import {
+    calorieTargetIn,
+    changeCalorieTarget,
+    daysCaloriesAgainstTarget,
+    percentOfCalorieTarget,
+    withCalorieTarget,
+} from './calorieTarget';
+import { FoodLeftCatalog } from './foodLeftCatalog';
 import { aCat } from './mocks/aCat';
+import { aFood } from './mocks/aFood';
+import { aRationPellets, aRationWetFood, aServedRation } from './mocks/aServedRation';
 
 describe('calorieTargetIn', () => {
     it('reads whole kcal a day', () => {
@@ -20,6 +29,16 @@ describe('calorieTargetIn', () => {
             expect(calorieTargetIn(text)).toBe('refused');
         },
     );
+});
+
+describe('withCalorieTarget', () => {
+    it('gives the Cat the Calorie target, in place of the one it had', () => {
+        expect(withCalorieTarget(aCat({ calorieTarget: 222 }), 205)).toEqual(aCat({ calorieTarget: 205 }));
+    });
+
+    it('takes the Calorie target away when given none', () => {
+        expect(withCalorieTarget(aCat({ calorieTarget: 222 }), undefined)).toStrictEqual(aCat());
+    });
 });
 
 describe('changeCalorieTarget', () => {
@@ -52,5 +71,41 @@ describe('percentOfCalorieTarget', () => {
         // 12.5% and 37.5%
         expect(percentOfCalorieTarget(1, 8)).toBe(13);
         expect(percentOfCalorieTarget(3, 8)).toBe(38);
+    });
+});
+
+describe('daysCaloriesAgainstTarget', () => {
+    // 52 g at 3302 kcal/kg and one Can of 85 g at 590 kcal/kg: Cat B's 222 kcal.
+    const CAT_B_RATION = aServedRation({
+        pellets: [
+            aRationPellets({
+                food: aFood({ calorieFigure: 3302 }),
+                dailyGrams: 52,
+                morningGrams: 30,
+                eveningGrams: 22,
+            }),
+        ],
+        wetFoods: [
+            aRationWetFood({
+                food: aFood({ kind: 'wet', calorieFigure: 590, canGrams: 85 }),
+                dailyQuarterCans: 4,
+                morningQuarterCans: 0,
+            }),
+        ],
+    });
+
+    it("gives the Day's calories and their percent of the Calorie target", () => {
+        expect(daysCaloriesAgainstTarget(CAT_B_RATION, 205)).toEqual({ kcal: 222, percentOfTarget: 108 });
+    });
+
+    it("gives the Day's calories alone with no Calorie target", () => {
+        expect(daysCaloriesAgainstTarget(CAT_B_RATION, undefined)).toEqual({ kcal: 222 });
+    });
+
+    it.each([
+        { case: 'no food', ration: { kind: 'no-food' } as const },
+        { case: 'a food that has left the Food catalog', ration: new FoodLeftCatalog('Some Pellets') },
+    ])('gives nothing for a Cat with $case, though it has a Calorie target', ({ ration }) => {
+        expect(daysCaloriesAgainstTarget(ration, 205)).toBeUndefined();
     });
 });

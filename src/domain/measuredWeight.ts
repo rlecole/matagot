@@ -1,4 +1,5 @@
 import type { Cat } from './cat';
+import { clearableFieldIn } from './typedText';
 
 // A Measured weight is above 0 lb and has at most one decimal.
 export const isMeasuredWeight = (lb: number): boolean => lb > 0 && Number(lb.toFixed(1)) === lb;
@@ -10,14 +11,11 @@ const ONE_DECIMAL = /^\d+([.,]\d?)?$/;
 // Undefined when the field is cleared.
 export type MeasuredWeightTyped = number | undefined | 'refused';
 
-export const measuredWeightIn = (text: string): MeasuredWeightTyped => {
-    const trimmed = text.trim();
-    if (trimmed === '') {
-        return undefined;
-    }
-    const lb = Number(trimmed.replace(',', '.'));
-    return ONE_DECIMAL.test(trimmed) && isMeasuredWeight(lb) ? lb : 'refused';
-};
+export const measuredWeightIn = (text: string): MeasuredWeightTyped =>
+    clearableFieldIn(text, (trimmed) => {
+        const lb = Number(trimmed.replace(',', '.'));
+        return ONE_DECIMAL.test(trimmed) && isMeasuredWeight(lb) ? lb : undefined;
+    });
 
 // Undefined when the weight typed is refused: the Cat stays as it is.
 export const changeMeasuredWeight = (cat: Cat, text: string): Cat | undefined => {

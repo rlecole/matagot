@@ -93,7 +93,7 @@ const filesOf = (raw: unknown): DriveFile[] => {
 };
 
 // Readable as text, so the file outlives the page.
-const textOf = (settingsFile: SettingsFile): string => `${JSON.stringify(settingsFile, null, 4)}\n`;
+const fileContentOf = (settingsFile: SettingsFile): string => `${JSON.stringify(settingsFile, null, 4)}\n`;
 
 // The body is read before the try: a download that breaks off is Drive's failure, not the file's.
 const readable = async (revision: string, download: Response): Promise<ReadSettingsFile> => {
@@ -167,7 +167,7 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
 
     const create = async (settingsFile: SettingsFile): Promise<Response> => {
         const metadata = JSON.stringify({ name: SETTINGS_FILE_NAME, mimeType: 'application/json' });
-        const content = textOf(settingsFile);
+        const content = fileContentOf(settingsFile);
         // The metadata holds only the name and the type, so the content alone can hold the boundary.
         const boundary = boundaryAbsentFrom(content);
         const body = [
@@ -186,7 +186,7 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
         call(`${UPLOADS}/${encodeURIComponent(file.id)}?uploadType=media&fields=id,headRevisionId`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
-            body: textOf(settingsFile),
+            body: fileContentOf(settingsFile),
         });
 
     return {
