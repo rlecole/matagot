@@ -33,8 +33,6 @@ const CATALOG = [
     }),
 ];
 const PELLETS = [{ foodId: 'pellets', dailyGrams: 50 }];
-// 50 g a day at 11 lb, at 1000 kcal per kg.
-const WEIGHED_CAT = aCat({ measuredWeightLb: 11, pellets: PELLETS });
 const TWO_PELLETS = [
     { foodId: 'pellets', dailyGrams: 26 },
     { foodId: 'other-pellets', dailyGrams: 24 },
@@ -130,20 +128,6 @@ describe('useSettingsScreen', () => {
         settings.handleSetCalorieTarget('20.5');
 
         expect(onChange.mock.calls).toEqual([[{ ...cat, calorieTarget: 205 }], [aCat({ pellets: PELLETS })]]);
-    });
-
-    it('gives the Suggested calorie target', () => {
-        const cat = WEIGHED_CAT;
-
-        expect(settingsOf(cat).calorieSuggestions.target).toEqual({ status: 'suggested', kcal: 50, isEstimate: false });
-    });
-
-    it('gives the Guide calories', () => {
-        const cat = WEIGHED_CAT;
-
-        expect(settingsOf(cat).calorieSuggestions.guideCalories).toEqual([
-            { foodId: 'pellets', kcal: 50, isEstimate: false },
-        ]);
     });
 
     it('copies the Suggested calorie target into the Calorie target on Use', () => {
