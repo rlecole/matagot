@@ -7,6 +7,12 @@ import { aFormerCat } from './mocks/aFormerCat';
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
 const PROGRAM_60 = aFood({ id: 'program-60', guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 60 } }] } });
+const WET_85 = aFood({
+    id: 'wet-85',
+    kind: 'wet',
+    canGrams: 85,
+    guide: { columns: 'activity', rows: [{ lb: 11, grams: { low: 85 } }] },
+});
 
 const formerCatA = (fields: Partial<FormerCat> = {}): FormerCat =>
     aFormerCat({
@@ -51,6 +57,28 @@ describe('formerDailyGrams', () => {
 
         expect(formerDailyGrams(formerCatA({ wetFoods }), CATALOG)).toEqual([
             { foodId: 'digestive-care', dailyGrams: 10 },
+        ]);
+    });
+
+    it('counts the Cans of every Wet food in the wet part of the day', () => {
+        const wetFoods = [
+            { foodId: 'digestive-care-loaf', morningQuarterCans: 0, eveningQuarterCans: 2 },
+            { foodId: 'wet-85', morningQuarterCans: 1, eveningQuarterCans: 0 },
+        ];
+
+        // 50 x (0.80 - 42.5/215 - 21.25/85) = 17.6
+        expect(formerDailyGrams(formerCatA({ wetFoods }), [...CATALOG, WET_85])).toEqual([
+            { foodId: 'digestive-care', dailyGrams: 18 },
+        ]);
+    });
+
+    it('reads a Wet food by Activity level when its guide is organised by it, whatever column is stored', () => {
+        const wetFoods = [
+            { foodId: 'digestive-care-loaf', column: 'Weight Loss', morningQuarterCans: 0, eveningQuarterCans: 2 },
+        ];
+
+        expect(formerDailyGrams(formerCatA({ wetFoods }), CATALOG)).toEqual([
+            { foodId: 'digestive-care', dailyGrams: 30 },
         ]);
     });
 

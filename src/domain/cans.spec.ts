@@ -84,6 +84,13 @@ describe('stepCans, for the Pellets', () => {
         );
 
         expect(gramsAfter(cat, MORE)).toEqual([24, 22]);
+        // An even split of the calories, or of the grams, would give 38 g and 2 g.
+        const unevenCat = catB(
+            4,
+            { foodId: 'appetite-control-care', dailyGrams: 40 },
+            { foodId: 'dental-care', dailyGrams: 4 },
+        );
+        expect(gramsAfter(unevenCat, MORE)).toEqual([37, 4]);
     });
 
     it("stops the Pellets at 0 g, the Day's calories rising past that", () => {

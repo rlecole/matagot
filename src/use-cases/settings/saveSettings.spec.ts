@@ -47,9 +47,12 @@ describe('saveSettings', () => {
         const failure: unknown = await saveSettings(store, CATALOG, CAT_A, undefined).catch((error: unknown) => error);
 
         // 100% of the 50 g Program, at 3659 kcal/kg.
-        expect(failure).toHaveProperty('latest.settingsFile.cats', [
-            expect.objectContaining({ pellets: [{ foodId: 'pellets', dailyGrams: 50 }], calorieTarget: 183 }),
-        ]);
+        expect(failure).toHaveProperty(
+            'latest.settingsFile',
+            aSettingsFile({
+                cats: [aCat({ pellets: [{ foodId: 'pellets', dailyGrams: 50 }], calorieTarget: 183 })],
+            }),
+        );
     });
 
     it('fails as the reload does when the latest Settings cannot be loaded', async () => {
