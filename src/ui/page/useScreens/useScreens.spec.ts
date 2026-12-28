@@ -27,7 +27,7 @@ describe('useScreens', () => {
         expect(result.current.openedCat).toBeUndefined();
     });
 
-    it('opens an added Cat, and shows the home screen once Cancel drops it', () => {
+    it('opens an added Cat, and shows the home screen after Cancel', () => {
         const { result } = renderScreens();
 
         act(() => result.current.handleAddAndOpenCat());
