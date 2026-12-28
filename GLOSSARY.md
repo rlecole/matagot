@@ -75,6 +75,9 @@ _Avoid_: Version (that is the format version of the **Settings file**)
 **Ration**:
 What a **Cat** is served in a day, worked out from its **Settings** and the **Food catalog**: the grams of each **Pellets** at each **Meal**, and the **Cans** of each **Wet food** at each **Meal**.
 
+**Day's calories**:
+The calories of everything a **Cat** is served in a day: each food's grams times its **Calorie figure**, added up, in whole kcal.
+
 **Day's percentage**:
 How much of its **Programs** a **Cat**'s day makes, as a whole percentage, set against its **Portion size**: the **Wet food**'s part plus what is left for **Pellets**, or the **Wet food**'s part alone for a **Cat** with no **Pellets**.
 

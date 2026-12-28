@@ -1,6 +1,10 @@
 import type { Food } from '../food';
 
-export const aFood = (fields: Partial<Food> = {}): Food => {
+type WetFood = Extract<Food, { kind: 'wet' }>;
+
+export function aFood(fields: Partial<WetFood> & { kind: 'wet' }): WetFood;
+export function aFood(fields?: Partial<Food>): Food;
+export function aFood(fields: Partial<Food> = {}): Food {
     const base = {
         id: 'a-food',
         name: 'A food',
@@ -10,4 +14,4 @@ export const aFood = (fields: Partial<Food> = {}): Food => {
     return fields.kind === 'wet'
         ? { ...base, canGrams: 85, ...fields, kind: 'wet' }
         : { ...base, ...fields, kind: 'pellets' };
-};
+}
