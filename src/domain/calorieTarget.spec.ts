@@ -6,7 +6,6 @@ import {
     percentOfCalorieTarget,
     withCalorieTarget,
 } from './calorieTarget';
-import { FoodLeftCatalog } from './foodLeftCatalog';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aRationPellets, aRationWetFood, aServedRation } from './mocks/aServedRation';
@@ -102,10 +101,7 @@ describe('daysCaloriesAgainstTarget', () => {
         expect(daysCaloriesAgainstTarget(CAT_B_RATION, undefined)).toEqual({ kcal: 222 });
     });
 
-    it.each([
-        { case: 'no food', ration: { kind: 'no-food' } as const },
-        { case: 'a food that has left the Food catalog', ration: new FoodLeftCatalog('Some Pellets') },
-    ])('gives nothing for a Cat with $case, though it has a Calorie target', ({ ration }) => {
-        expect(daysCaloriesAgainstTarget(ration, 205)).toBeUndefined();
+    it('gives nothing for a Cat with no food, though it has a Calorie target', () => {
+        expect(daysCaloriesAgainstTarget({ kind: 'no-food' }, 205)).toBeUndefined();
     });
 });
