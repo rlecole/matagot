@@ -189,12 +189,15 @@ describe('driveSettingsStore', () => {
 
     it.each([
         ['a list with no files', {}],
-        ['a file with no identifier', { files: [{ version: '1', modifiedTime: '2026-12-01T00:00:00Z' }] }],
-        ['a file with no version', { files: [{ id: 'file-1', modifiedTime: '2026-12-01T00:00:00Z' }] }],
-        ['a file with no modification time', { files: [{ id: 'file-1', version: '1' }] }],
+        ['a file with no identifier', { files: [{ headRevisionId: 'r1', modifiedTime: '2026-12-01T00:00:00Z' }] }],
+        [
+            'a file with no head revision',
+            { files: [{ id: 'file-1', version: '2', modifiedTime: '2026-12-01T00:00:00Z' }] },
+        ],
+        ['a file with no modification time', { files: [{ id: 'file-1', headRevisionId: 'r1' }] }],
         [
             'a file with a modification time that is no date',
-            { files: [{ id: 'file-1', version: '1', modifiedTime: 'soon' }] },
+            { files: [{ id: 'file-1', headRevisionId: 'r1', modifiedTime: 'soon' }] },
         ],
     ])('fails as upstream when Drive answers the search with %s', async (_case, answer) => {
         vi.stubGlobal('fetch', async () => Response.json(answer));
@@ -202,15 +205,28 @@ describe('driveSettingsStore', () => {
         await expect(driveSettingsStore(() => 'token-1').load()).rejects.toMatchObject({ kind: 'upstream' });
     });
 
-    it('fails as upstream when Drive answers a save with no version', async () => {
+    it('fails as upstream when Drive answers a save with no head revision', async () => {
         const drive = driveHolding();
         vi.stubGlobal('fetch', async (input: string, init?: RequestInit) =>
-            init?.method === 'POST' ? Response.json({ id: 'file-1' }) : drive.fetch(input, init),
+            init?.method === 'POST' ? Response.json({ id: 'file-1', version: '2' }) : drive.fetch(input, init),
         );
 
         await expect(driveSettingsStore(() => 'token-1').save(CAT_A, undefined)).rejects.toMatchObject({
             kind: 'upstream',
         });
+    });
+
+    it('saves when only the version of the file was raised since the load, its content being as loaded', async () => {
+        const drive = driveHolding({ modifiedTime: new Date('2026-12-01'), content: JSON.stringify(CAT_A) });
+        const store = driveSettingsStore(() => 'token-1');
+        const stored = await store.load();
+        expect(stored.kind).toBe('found');
+        const revision = stored.kind === 'found' ? stored.revision : undefined;
+        drive.touchMetadata('file-1');
+
+        await store.save(CAT_B, revision);
+
+        expect(JSON.parse(drive.files[0].content)).toEqual(CAT_B);
     });
 
     it('passes on a failure to read the file before a save, rather than refusing the save', async () => {

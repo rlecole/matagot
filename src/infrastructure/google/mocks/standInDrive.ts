@@ -10,6 +10,8 @@ interface StandInFile {
     readonly space: 'drive' | 'appDataFolder';
     readonly trashed: boolean;
     readonly version: number;
+    // Unlike the version, it changes only when the content does.
+    readonly headRevisionId: string;
     readonly modifiedTime: Date;
     readonly content: string;
 }
@@ -38,11 +40,12 @@ const driveError = (status: number, reasons: readonly string[] = ['badRequest'])
         status,
     );
 
-// `files(id,version)` for a list, `id,version` for one file. A field not asked for is left out, as Drive does.
+// Answers only the fields asked for, as Drive does: a field not asked for is left out.
 const pick = (file: StandInFile, fields: readonly string[]): Record<string, unknown> => {
     const shown: Record<string, unknown> = {
         id: file.id,
         version: String(file.version),
+        headRevisionId: file.headRevisionId,
         modifiedTime: file.modifiedTime.toISOString(),
     };
     return Object.fromEntries(fields.map((field) => [field, shown[field]]));
@@ -85,6 +88,11 @@ export const standInDrive = ({ token, status, reasons }: DriveOptions) => {
         accepted = next;
     };
     const files: StandInFile[] = [];
+    let revisions = 0;
+    const nextRevisionId = (): string => {
+        revisions += 1;
+        return `head-revision-${revisions}`;
+    };
     const addFile = (file: NewFile): void => {
         files.push({
             id: `file-${files.length + 1}`,
@@ -93,12 +101,30 @@ export const standInDrive = ({ token, status, reasons }: DriveOptions) => {
             space: 'drive',
             trashed: false,
             version: 1,
+            headRevisionId: nextRevisionId(),
             ...file,
         });
     };
     // A write is later than every file held, without reading the clock.
     const nextModifiedTime = (): Date =>
         new Date(Math.max(0, ...files.map(({ modifiedTime }) => modifiedTime.getTime())) + 1000);
+
+    // Drive goes on processing an upload after it answers, and raises the file's version for it: the version
+    // a write answers with is no longer the file's at the next search, though the content is the same.
+    const answerThenProcess = (index: number, url: URL): Response => {
+        const answered = json(pick(files[index], fieldsIn(url)));
+        files[index] = { ...files[index], version: files[index].version + 1 };
+        return answered;
+    };
+
+    // Drive raises a file's version for a change to its metadata too, with no write of the content.
+    const touchMetadata = (id: string): void => {
+        const index = files.findIndex((file) => file.id === id);
+        if (index === -1) {
+            throw new Error(`The stand-in Drive holds no file ${id}`);
+        }
+        files[index] = { ...files[index], version: files[index].version + 1 };
+    };
 
     const answer = (method: string, url: URL, headers: Headers, body: string): Response => {
         const path = url.pathname;
@@ -137,12 +163,18 @@ export const standInDrive = ({ token, status, reasons }: DriveOptions) => {
                 modifiedTime: nextModifiedTime(),
                 content: parts[1],
             });
-            return json(pick(files[files.length - 1], fieldsIn(url)));
+            return answerThenProcess(files.length - 1, url);
         }
         if (method === 'PATCH' && path.startsWith('/upload/') && url.searchParams.get('uploadType') === 'media') {
             const file = files[held];
-            files[held] = { ...file, content: body, version: file.version + 1, modifiedTime: nextModifiedTime() };
-            return json(pick(files[held], fieldsIn(url)));
+            files[held] = {
+                ...file,
+                content: body,
+                version: file.version + 1,
+                headRevisionId: nextRevisionId(),
+                modifiedTime: nextModifiedTime(),
+            };
+            return answerThenProcess(held, url);
         }
         return driveError(400);
     };
@@ -158,5 +190,5 @@ export const standInDrive = ({ token, status, reasons }: DriveOptions) => {
         return answer(request.method, new URL(request.url), request.headers, await request.text());
     };
 
-    return { fetch, files, addFile, acceptOnly };
+    return { fetch, files, addFile, acceptOnly, touchMetadata };
 };

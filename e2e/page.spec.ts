@@ -160,6 +160,21 @@ test('the owner tries a Can amount on a card and saves it to Drive', async ({ pa
     expect(JSON.parse(drive.files[0].content)).toMatchObject({ cats: [{ wetFoods: [{ morningQuarterCans: 1 }] }] });
 });
 
+test('the owner saves twice in one visit, and both Saves reach Drive', async ({ page }) => {
+    const { drive, bar, catA } = await signedInWithCatA(page);
+    const more = catA.getByRole('button', { name: 'More in the morning' });
+
+    await more.click();
+    await bar.getByRole('button', { name: 'Save' }).click();
+    await expect(bar).toBeHidden();
+    await more.click();
+    await bar.getByRole('button', { name: 'Save' }).click();
+
+    await expect(bar).toBeHidden();
+    await expect(catA.getByRole('group', { name: 'Morning' }).getByText('½', { exact: true })).toBeVisible();
+    expect(JSON.parse(drive.files[0].content)).toMatchObject({ cats: [{ wetFoods: [{ morningQuarterCans: 2 }] }] });
+});
+
 test('the token runs out before a Save: the owner signs in again and the try-out is saved', async ({ page }) => {
     const { drive, bar, catA } = await signedInWithCatA(page);
     await catA.getByRole('button', { name: 'More in the morning' }).click();
