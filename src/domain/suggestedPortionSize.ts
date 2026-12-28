@@ -1,5 +1,6 @@
 import type { Cat } from './cat';
 import { DomainError } from './domainError';
+import type { Food } from './food';
 import { foodIn, type FoodCatalog } from './foodCatalog';
 import { guideGramsAt } from './guideGrams';
 import { columnOf, programOf } from './program';
@@ -38,15 +39,22 @@ const programsOf = (cat: SuggestionCat, catalog: FoodCatalog) =>
         return { food, column, program: programOf(food, cat.referenceWeightLb, column) };
     });
 
+// The page extrapolates no Portion size, so a weight outside a guide's rows reads none of them.
+const isWithinRows = ({ guide }: Food, lb: number): boolean => {
+    const weights = guide.rows.map((row) => row.lb);
+    return lb >= Math.min(...weights) && lb <= Math.max(...weights);
+};
+
 const suggestionFrom = (programs: ReturnType<typeof programsOf>, measuredWeightLb: number): SuggestedPortionSize => {
     if (programs.length === 0) {
         return unavailable('no-food');
     }
     const fractionsOfProgram: number[] = [];
     for (const { food, column, program } of programs) {
-        // The page extrapolates no Portion size.
-        const measured = guideGramsAt(food, column, measuredWeightLb);
-        if (measured === undefined || measured.isEstimate) {
+        const measured = isWithinRows(food, measuredWeightLb)
+            ? guideGramsAt(food, column, measuredWeightLb)
+            : undefined;
+        if (measured === undefined) {
             return { status: 'beyond-guide' };
         }
         fractionsOfProgram.push(measured.grams / program);

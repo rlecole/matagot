@@ -102,6 +102,19 @@ describe('suggestedPortionSizeForFoods', () => {
         expect(suggestedPortionSizeForFoods(cat, CATALOG)).toEqual({ status: 'beyond-guide' });
     });
 
+    it('reports beyond the guide, not a missing figure, when the nearest rows to a weight outside it lack it', () => {
+        const rows = [aGuideRow(8, { second: 80 }), aGuideRow(9, { second: 90 }), aGuideRow(10, { first: 100 })];
+        const rowsUp = [aGuideRow(10, { first: 100 }), aGuideRow(12, { second: 120 }), aGuideRow(14, { second: 140 })];
+        const suggestionFor = (guideRows: readonly GuideRow[], measuredWeightLb: number) =>
+            suggestedPortionSizeForFoods(
+                { referenceWeightLb: 10, measuredWeightLb, foods: [{ id: 'a-food', column: 'first' }] },
+                [aFood({ guide: { columns: COLUMNS, rows: guideRows } })],
+            );
+
+        expect(suggestionFor(rows, 7)).toEqual({ status: 'beyond-guide' });
+        expect(suggestionFor(rowsUp, 15)).toEqual({ status: 'beyond-guide' });
+    });
+
     it('suggests nothing for a Cat with no Measured weight', () => {
         const unweighed = { referenceWeightLb: 11, foods: [{ id: 'digestive-care', column: 'low' }] };
 
