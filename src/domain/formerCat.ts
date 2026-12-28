@@ -49,7 +49,8 @@ const gramsFromFigures = (cat: FormerCat, catalog: FoodCatalog): Cat['pellets'] 
 };
 
 // The daily grams of each pellet food that the former Ration gave, so the bowls stay as they were. None for a Cat
-// whose Ration could not be worked out: a food with no figure at its Reference weight.
+// whose Ration could not be worked out: a food gone from the Food catalog or of the other kind, or with no figure at
+// its Reference weight.
 export const formerDailyGrams = (cat: FormerCat, catalog: FoodCatalog): Cat['pellets'] | undefined => {
     try {
         return gramsFromFigures(cat, catalog);

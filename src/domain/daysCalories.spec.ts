@@ -4,7 +4,6 @@ import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aRationPellets, aRationWetFood, aServedRation } from './mocks/aServedRation';
 
-// All of it in the morning.
 const pelletsOf = (calorieFigure: number, dailyGrams: number) =>
     aRationPellets({ food: aFood({ calorieFigure }), dailyGrams, morningGrams: dailyGrams, eveningGrams: 0 });
 
