@@ -181,6 +181,15 @@ describe('useSettingsScreen', () => {
         expect(settingsOf(cat).calorieSuggestions.target).toEqual({ status: 'suggested', kcal: 50 });
     });
 
+    it('gives the Guide calories', () => {
+        // 50 g a day at 11 lb, at 1000 kcal per kg.
+        const cat = aCat({ measuredWeightLb: 11, pellets: PELLETS });
+
+        expect(settingsOf(cat).calorieSuggestions.guideCalories).toEqual([
+            { foodId: 'pellets', kcal: 50, isEstimate: false },
+        ]);
+    });
+
     it('copies the Suggested calorie target into the Calorie target on Use', () => {
         const cat = aCat({ measuredWeightLb: 11, pellets: PELLETS, calorieTarget: 60 });
         const onChange = vi.fn();
