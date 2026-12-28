@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Cat } from './cat';
 import { parseFoodCatalog } from './foodCatalog';
+import { FoodLeftCatalog } from './foodLeftCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aWetFood } from './mocks/aWetFood';
-import { expectRefusalNaming } from './mocks/expectRefusalNaming';
 import { MAINTENANCE, workedCatA, workedCatAWetFood, workedCatB } from './mocks/workedCats';
 import { ration } from './ration';
 import type { ServingTime } from './servingTime';
@@ -193,6 +193,6 @@ describe('ration', () => {
             wetFoods: [aWetFood({ foodId: 'digestive-care', dailyQuarterCans: 2 })],
         });
 
-        expectRefusalNaming(/Digestive Care/, () => ration(pelletsAsWet, CATALOG));
+        expect(() => ration(pelletsAsWet, CATALOG)).toThrow(new FoodLeftCatalog('Digestive Care'));
     });
 });
