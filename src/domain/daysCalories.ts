@@ -1,5 +1,6 @@
 import { QUARTERS_PER_CAN } from './canAmount';
 import type { Cat } from './cat';
+import type { Food } from './food';
 import type { FoodCatalog } from './foodCatalog';
 import { NoProgram } from './noProgram';
 import type { ServedRation } from './ration';
@@ -7,15 +8,29 @@ import { readRation } from './readRation';
 
 const GRAMS_PER_KG = 1000;
 
-// Counted on the grams served, so the figure is the day as it is on the tiles.
-export const daysCalories = ({ pellets, wetFoods }: ServedRation): number => {
-    const pelletsKcal = pellets.map(({ food, dailyGrams }) => (dailyGrams * food.calorieFigure) / GRAMS_PER_KG);
-    const wetFoodsKcal = wetFoods.map(({ food, morningQuarterCans, eveningQuarterCans }) => {
+// Unrounded.
+export const caloriesOf = (grams: number, food: Food): number => (grams * food.calorieFigure) / GRAMS_PER_KG;
+
+interface FoodCalories {
+    readonly foodId: string;
+    // Unrounded.
+    readonly kcal: number;
+}
+
+// Each food's calories, counted on the grams served, so the figure is the day as it is on the tiles.
+export const caloriesOfFoods = ({ pellets, wetFoods }: ServedRation): readonly FoodCalories[] => [
+    ...pellets.map(({ food, dailyGrams }) => ({
+        foodId: food.id,
+        kcal: caloriesOf(dailyGrams, food),
+    })),
+    ...wetFoods.map(({ food, morningQuarterCans, eveningQuarterCans }) => {
         const grams = ((morningQuarterCans + eveningQuarterCans) * food.canGrams) / QUARTERS_PER_CAN;
-        return (grams * food.calorieFigure) / GRAMS_PER_KG;
-    });
-    return Math.round([...pelletsKcal, ...wetFoodsKcal].reduce((sum, kcal) => sum + kcal, 0));
-};
+        return { foodId: food.id, kcal: caloriesOf(grams, food) };
+    }),
+];
+
+export const daysCalories = (ration: ServedRation): number =>
+    Math.round(caloriesOfFoods(ration).reduce((sum, { kcal }) => sum + kcal, 0));
 
 // None for a Cat served nothing: one with no food, or with a food that has no Program.
 export const daysCaloriesOf = (cat: Cat, catalog: FoodCatalog): number | undefined => {
