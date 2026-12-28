@@ -64,11 +64,11 @@ describe('WetFoodGroup', () => {
         expect(
             within(picker)
                 .getAllByRole('option')
-                .map((option) => option.getAttribute('value')),
-        ).toEqual(['both', 'morning', 'evening']);
+                .map(({ textContent }) => textContent),
+        ).toEqual(['Both meals', 'Morning only', 'Evening only']);
         expect(picker).toHaveProperty('value', 'morning');
         expect(screen.getAllByRole('combobox', { name: 'Serving time' })).toHaveLength(2);
-        await userEvent.selectOptions(picker, 'evening');
+        await userEvent.selectOptions(picker, 'Evening only');
 
         expect(on.onChooseServingTime.mock.calls).toEqual([['named-columns', 'evening']]);
     });
