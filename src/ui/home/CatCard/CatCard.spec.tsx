@@ -252,6 +252,13 @@ describe('CatCard', () => {
         expect(screen.queryByRole('button', { name: /Use/ })).toBeNull();
     });
 
+    it('shows no estimate mark for a Cat whose Suggested calorie target is an estimate', () => {
+        // At 8 lb, below the Appetite Control Care guide's rows.
+        render(card(catB({ measuredWeightLb: 8 })));
+
+        expect(screen.getByRole('article', { name: 'Cat B' }).textContent).not.toMatch(/estimate/);
+    });
+
     it("follows the amounts with the Day's calories alone for a Cat with no Calorie target", () => {
         const { rerender } = render(card(catB()));
 
