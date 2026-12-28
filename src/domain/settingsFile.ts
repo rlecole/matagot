@@ -110,7 +110,7 @@ const measuredWeightOf = (value: unknown, what: string): number => {
 const calorieTargetOf = (value: unknown, what: string): number => {
     const kcal = numberOf(value, what);
     if (!isCalorieTarget(kcal)) {
-        throw invalid(`${what} is not whole kcal above 0.`);
+        throw invalid(`${what} is not a whole number in its range.`);
     }
     return kcal;
 };
