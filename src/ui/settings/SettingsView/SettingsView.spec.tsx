@@ -152,7 +152,20 @@ describe('SettingsView', () => {
         await userEvent.click(wholeDay.getByRole('button', { name: /Suggested calorie target/ }));
 
         expect(wholeDay.getByRole('note').textContent).toContain('205 kcal');
+        expect(wholeDay.getByRole('note').textContent).not.toMatch(/estimate/);
         expect(settings.handleUseCalorieSuggestion).toHaveBeenCalledOnce();
+    });
+
+    it('marks the Suggested calorie target as an estimate, and not the Calorie target field', () => {
+        const target = { status: 'suggested', kcal: 152, isEstimate: true } as const;
+        renderView(settingsGiven({ calorieSuggestions: { guideCalories: [], target } }), { calorieTarget: 152 });
+        const wholeDay = screen.getByRole('group', { name: 'Whole day' });
+
+        expect(within(wholeDay).getByRole('note').textContent).toContain(
+            "152 kcal, an estimate beyond a guide's weights",
+        );
+        // The mark on the note is the only one in the group: the Calorie target field carries none.
+        expect(wholeDay.textContent?.match(/estimate/g)).toHaveLength(1);
     });
 
     it('asks for a Measured weight in place of a Suggested calorie target', () => {

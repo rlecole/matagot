@@ -84,7 +84,11 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                 </div>
                 {calorieSuggestions.target.status === 'suggested' && (
                     <p role="note" className={styles.suggestion}>
-                        <span>Royal Canin suggests {calorieSuggestions.target.kcal} kcal for the Measured weight</span>
+                        <span>
+                            Royal Canin suggests {calorieSuggestions.target.kcal} kcal
+                            {calorieSuggestions.target.isEstimate && ", an estimate beyond a guide's weights,"} for the
+                            Measured weight
+                        </span>
                         <button
                             type="button"
                             className={styles.use}
