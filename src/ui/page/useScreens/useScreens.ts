@@ -11,7 +11,8 @@ export const useScreens = (
     catalog: FoodCatalog,
     signInAgain: () => Promise<void>,
 ) => {
-    const tryOut = useTryOut(store, opened, catalog, signInAgain);
+    // Adding or removing a Cat also changes the screen shown, so the screens get both only through this hook.
+    const { handleAddCat, handleRemoveCat, ...tryOut } = useTryOut(store, opened, catalog, signInAgain);
     const [openedId, setOpenedId] = useState<string>();
 
     return {
@@ -20,10 +21,10 @@ export const useScreens = (
         openedCat: tryOut.settingsFile.cats.find(({ id }) => id === openedId),
         handleOpen: (catId: string) => setOpenedId(catId),
         handleBack: () => setOpenedId(undefined),
-        handleAddAndOpenCat: () => setOpenedId(tryOut.handleAddCat().id),
+        handleAddAndOpenCat: () => setOpenedId(handleAddCat().id),
         // Home is shown once the Cat is gone, and stays shown if Cancel brings the Cat back.
         handleRemoveAndShowHome: (catId: string) => {
-            tryOut.handleRemoveCat(catId);
+            handleRemoveCat(catId);
             setOpenedId(undefined);
         },
     };
