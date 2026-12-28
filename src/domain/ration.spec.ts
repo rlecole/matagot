@@ -67,6 +67,13 @@ describe('ration', () => {
         expect(ration(catA({ wetFoods }), [...CATALOG, named])).toMatchObject({ kind: 'served' });
     });
 
+    it('serves a Wet food whose guide is by named columns when the chosen column is not one of them', () => {
+        const named = aFood({ id: 'named-can', kind: 'wet', guide: { columns: ['Weight Loss'], rows: [] } });
+        const wetFoods = [{ foodId: 'named-can', column: 'Senior', morningQuarterCans: 0, eveningQuarterCans: 2 }];
+
+        expect(ration(catA({ wetFoods }), [...CATALOG, named])).toMatchObject({ kind: 'served' });
+    });
+
     it('gives each Wet food with its quarter-Cans at each Meal', () => {
         expect(ration(catA(), CATALOG)).toMatchObject({
             wetFoods: [{ food: { id: 'digestive-care-loaf' }, morningQuarterCans: 0, eveningQuarterCans: 2 }],
