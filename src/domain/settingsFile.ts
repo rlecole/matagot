@@ -59,10 +59,11 @@ const inCurrentFormat = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): 
     const cats = settingsFile.cats.map((former) => {
         const { portionSize: replaced, pellets: shared, ...kept } = former;
         const cat: Cat = { ...kept, pellets: formerDailyGrams(former, catalog) };
-        const calorieTarget =
-            settingsFile.formatVersion === FORMAT_BEFORE_TARGETS ? daysCaloriesOf(cat, catalog) : cat.calorieTarget;
-        const { calorieTarget: untargeted, ...withNoTarget } = cat;
-        return calorieTarget === undefined ? withNoTarget : { ...cat, calorieTarget };
+        if (settingsFile.formatVersion !== FORMAT_BEFORE_TARGETS) {
+            return cat;
+        }
+        const calorieTarget = daysCaloriesOf(cat, catalog);
+        return calorieTarget === undefined ? cat : { ...cat, calorieTarget };
     });
     return { formatVersion: FILE_FORMAT, cats };
 };
