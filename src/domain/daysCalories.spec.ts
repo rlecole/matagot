@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { daysCalories } from './daysCalories';
+import { daysCalories, daysCaloriesOf } from './daysCalories';
+import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aServedRation } from './mocks/aServedRation';
 
@@ -50,5 +51,21 @@ describe('daysCalories', () => {
 
         // 10.4 + 10.4 kcal: 21 on the total, 20 if each food or each kind were rounded first
         expect(daysCalories(ration)).toBe(21);
+    });
+});
+
+describe('daysCaloriesOf', () => {
+    const catalog = [aFood({ id: 'pellets', calorieFigure: 3659 })];
+
+    it("gives the Day's calories of the Ration the Cat is served", () => {
+        // 50 g of the 50 g Program at 3659 kcal/kg: 182.95 kcal.
+        expect(daysCaloriesOf(aCat({ pellets: [{ foodId: 'pellets', share: 100 }] }), catalog)).toBe(183);
+    });
+
+    it.each([
+        { case: 'no food', cat: aCat({ pellets: [], wetFoods: [] }) },
+        { case: 'a food with no Program', cat: aCat({ pellets: [{ foodId: 'gone', share: 100 }] }) },
+    ])('gives none for a Cat with $case, served nothing', ({ cat }) => {
+        expect(daysCaloriesOf(cat, catalog)).toBeUndefined();
     });
 });
