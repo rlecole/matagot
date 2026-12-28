@@ -38,14 +38,14 @@ describe('daysCalories', () => {
         expect(daysCalories(aServedRation({ pellets: [pelletsOf(calorieFigure, 10)], wetFoods: [] }))).toBe(kcal);
     });
 
-    it('rounds the total once, not each food', () => {
+    it('rounds the total once, not each of two Pellets foods', () => {
         const pellets = [pelletsOf(1040, 10), pelletsOf(1040, 10)];
 
         // 10.4 + 10.4 kcal: 21 on the total, 20 if each food were rounded first
         expect(daysCalories(aServedRation({ pellets, wetFoods: [] }))).toBe(21);
     });
 
-    it('rounds the total once, not each kind of food', () => {
+    it('rounds the total once, not each Pellets food and each Wet food', () => {
         const ration = aServedRation({ pellets: [pelletsOf(1040, 10)], wetFoods: [wetFoodOf(1040, 40, 1)] });
 
         // 10.4 + 10.4 kcal: 21 on the total, 20 if each food or each kind were rounded first
