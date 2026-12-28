@@ -33,6 +33,7 @@ createRoot(root).render(
                     home={({ signInBy }, signInAgain) => (
                         <OpenedSettings
                             store={SETTINGS_STORE}
+                            catalog={catalog}
                             signInAgain={signInAgain}
                             screens={(opened) => (
                                 <Screens

@@ -2,12 +2,14 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { aCat } from '@/domain/mocks/aCat';
+import { aFood } from '@/domain/mocks/aFood';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { memorySettingsStore } from '@/use-cases/settings/mocks/memorySettingsStore';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 import type { SavedSettings } from '@/domain/settingsFile';
 import { OpenedSettings } from './OpenedSettings';
 
+const CATALOG = [aFood()];
 const CATS = aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A' }), aCat({ id: 'cat-b', name: 'Cat B' })] });
 
 // Stands in for the two screens: it lists the Cats of the Settings it is given.
@@ -20,7 +22,7 @@ const screens = ({ settingsFile }: SavedSettings) => (
 );
 
 const renderOpened = (store: SettingsStore) =>
-    render(<OpenedSettings store={store} signInAgain={() => Promise.resolve()} screens={screens} />);
+    render(<OpenedSettings store={store} catalog={CATALOG} signInAgain={() => Promise.resolve()} screens={screens} />);
 
 const catsShown = () => screen.queryAllByRole('article').map((card) => card.getAttribute('aria-label'));
 

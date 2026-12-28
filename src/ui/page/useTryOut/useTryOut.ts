@@ -69,7 +69,7 @@ export const useTryOut = (
         setProblem(undefined);
         setIsChangedElsewhere(false);
         void before
-            .then(() => saveSettings(store, settingsFile, saved.revision))
+            .then(() => saveSettings(store, catalog, settingsFile, saved.revision))
             .then((revision) => setSaved({ settingsFile, revision }), handleFailure)
             .finally(() => setIsSaving(false));
     };

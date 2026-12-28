@@ -56,6 +56,13 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
             await expect(store.save(CAT_B, stored.revision)).resolves.not.toBe(stored.revision);
         });
 
+        it('loads a settings file of the format before Calorie targets as it is', async () => {
+            const beforeTargets = { formatVersion: 1, cats: [aCat({ id: 'cat-a' })] } as const;
+            const store = storeWith({ files: [{ modifiedAt: new Date('2026-12-01'), content: beforeTargets }] });
+
+            await expect(loaded(store)).resolves.toMatchObject({ settingsFile: beforeTargets });
+        });
+
         it('loads the most recently modified of several settings files, and says there are several', async () => {
             const store = storeWith({
                 files: [

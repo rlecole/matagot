@@ -1,19 +1,31 @@
 import type { Cat } from './cat';
+import { daysCaloriesOf } from './daysCalories';
 import { DomainError } from './domainError';
 import { ACTIVITY_LEVELS } from './food';
+import type { FoodCatalog } from './foodCatalog';
 import { isRecord } from './isRecord';
 import { isMeasuredWeight } from './measuredWeight';
 import { totalOf } from './shares';
 import { WHOLE_PERCENT } from './wholePercent';
 
 // The version of the file's format, raised when its shape changes.
-const FILE_FORMAT = 1;
+const FILE_FORMAT = 2;
+// The format before Cats had a Calorie target.
+const FORMAT_BEFORE_TARGETS = 1;
 
 export interface SettingsFile {
     readonly formatVersion: typeof FILE_FORMAT;
     // In the order the Cats are shown.
     readonly cats: readonly Cat[];
 }
+
+// Read as it is, and given its Calorie targets when it opens: it is written in the current format at the next Save.
+interface SettingsFileBeforeTargets {
+    readonly formatVersion: typeof FORMAT_BEFORE_TARGETS;
+    readonly cats: readonly Omit<Cat, 'calorieTarget'>[];
+}
+
+export type ReadSettingsFile = SettingsFile | SettingsFileBeforeTargets;
 
 // The Settings file as the store last read or saved it, at its Revision.
 export interface SavedSettings {
@@ -24,7 +36,7 @@ export interface SavedSettings {
 
 interface FoundSettings {
     readonly kind: 'found';
-    readonly settingsFile: SettingsFile;
+    readonly settingsFile: ReadSettingsFile;
     // The revision of the file the Settings were read at; a save is checked against it.
     readonly revision: string;
     readonly isOneOfSeveral: boolean;
@@ -34,10 +46,22 @@ interface FoundSettings {
 // What the store holds: no Settings file yet, or the one it found.
 export type StoredSettings = { readonly kind: 'none' } | FoundSettings;
 
+// Each Cat opens at 100% of its Calorie target; one served nothing opens with none.
+const withCalorieTargets = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): SettingsFile => {
+    if (settingsFile.formatVersion === FILE_FORMAT) {
+        return settingsFile;
+    }
+    const cats = settingsFile.cats.map((cat) => {
+        const calorieTarget = daysCaloriesOf(cat, catalog);
+        return calorieTarget === undefined ? cat : { ...cat, calorieTarget };
+    });
+    return { formatVersion: FILE_FORMAT, cats };
+};
+
 // With no Settings file yet, the Owner starts from an empty one, created at the first save.
-export const savedSettingsOf = (stored: StoredSettings): SavedSettings =>
+export const savedSettingsOf = (stored: StoredSettings, catalog: FoodCatalog): SavedSettings =>
     stored.kind === 'found'
-        ? { settingsFile: stored.settingsFile, revision: stored.revision }
+        ? { settingsFile: withCalorieTargets(stored.settingsFile, catalog), revision: stored.revision }
         : { settingsFile: { formatVersion: FILE_FORMAT, cats: [] }, revision: undefined };
 
 export const changeCat = (settingsFile: SettingsFile, catId: string, change: (cat: Cat) => Cat): SettingsFile => ({
@@ -159,7 +183,7 @@ const parseWetFoods = (value: unknown, cat: string): Cat['wetFoods'] =>
             : { foodId, column: textOf(wetFood.column, `the guide column of ${foodId} for ${cat}`), ...cans };
     });
 
-const parseCat = (raw: unknown): Cat => {
+const parseCat = (raw: unknown, formatVersion: ReadSettingsFile['formatVersion']): Cat => {
     const fields = fieldsOf(raw, 'a Cat');
     const id = textOf(fields.id, 'the identifier of a Cat');
     const cat: Cat = {
@@ -172,22 +196,27 @@ const parseCat = (raw: unknown): Cat => {
         pellets: parsePellets(fields.pellets, id),
         wetFoods: parseWetFoods(fields.wetFoods, id),
     };
-    return fields.measuredWeightLb === undefined
-        ? cat
-        : { ...cat, measuredWeightLb: measuredWeightOf(fields.measuredWeightLb, `the Measured weight of ${id}`) };
+    const weighed =
+        fields.measuredWeightLb === undefined
+            ? cat
+            : { ...cat, measuredWeightLb: measuredWeightOf(fields.measuredWeightLb, `the Measured weight of ${id}`) };
+    return formatVersion === FORMAT_BEFORE_TARGETS || fields.calorieTarget === undefined
+        ? weighed
+        : { ...weighed, calorieTarget: wholeOf(fields.calorieTarget, `the Calorie target of ${id}`, 1) };
 };
 
 // The file comes from the Owner's Drive, where anything may have changed it: it is checked whole.
-export const parseSettingsFile = (raw: unknown): SettingsFile => {
+export const parseSettingsFile = (raw: unknown): ReadSettingsFile => {
     const fields = fieldsOf(raw, 'the file');
-    if (fields.formatVersion !== FILE_FORMAT) {
-        throw invalid(`the format version is not ${FILE_FORMAT}.`);
+    const { formatVersion } = fields;
+    if (formatVersion !== FILE_FORMAT && formatVersion !== FORMAT_BEFORE_TARGETS) {
+        throw invalid(`the format version is not ${FORMAT_BEFORE_TARGETS} or ${FILE_FORMAT}.`);
     }
-    const cats = listOf(fields.cats, 'the Cats').map(parseCat);
+    const cats = listOf(fields.cats, 'the Cats').map((cat) => parseCat(cat, formatVersion));
     const ids = cats.map(({ id }) => id);
     const repeated = ids.find((id, index) => ids.indexOf(id) !== index);
     if (repeated !== undefined) {
         throw invalid(`${repeated} is the identifier of two Cats.`);
     }
-    return { formatVersion: FILE_FORMAT, cats };
+    return { formatVersion, cats };
 };
