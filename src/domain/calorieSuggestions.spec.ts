@@ -143,6 +143,13 @@ describe('calorieSuggestionsOf', () => {
         });
     });
 
+    it('asks for a Measured weight before naming a food with no Feeding guide', () => {
+        const otherBrand = aFood({ id: 'other-brand', name: 'Other brand', guide: undefined });
+        const cat = catB({ measuredWeightLb: undefined, pellets: [{ foodId: 'other-brand', dailyGrams: 10 }] });
+
+        expect(calorieSuggestionsOf(cat, [...CATALOG, otherBrand]).target).toEqual({ status: 'unweighed' });
+    });
+
     it('gives no suggestion to a Cat with no food', () => {
         expect(calorieSuggestionsOf(catB({ pellets: [], wetFoods: [] }), CATALOG)).toEqual({
             guideCalories: [],
