@@ -141,7 +141,7 @@ const parsePellets = (value: unknown, cat: string): Cat['pellets'] => {
     });
     const total = totalOf(pellets);
     if (pellets.length > 0 && total !== WHOLE_PERCENT) {
-        throw invalid(`the Shares of ${cat} add up to ${total}%, not 100%.`);
+        throw invalid(`the Shares of ${cat} add up to ${total}%, not ${WHOLE_PERCENT}%.`);
     }
     return pellets;
 };
