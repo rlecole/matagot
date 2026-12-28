@@ -9,6 +9,7 @@ import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+import { fakes } from './eslint.config.fakes.mjs';
 import { restricted, SKIPPED_TEST_MESSAGE, SKIPPING_PROPERTIES, SPECS } from './eslint.config.restricted.mjs';
 import { uiTests } from './eslint.config.uiTests.mjs';
 
@@ -16,6 +17,25 @@ const maxLines = (max) => ['error', { max, skipBlankLines: true, skipComments: t
 const SKIPPED_TESTS = ['describe', 'it', 'test'].flatMap((object) =>
     SKIPPING_PROPERTIES.map((property) => ({ object, property, message: SKIPPED_TEST_MESSAGE })),
 );
+
+const upstreamNamingConvention = tseslint.plugin.rules['naming-convention'];
+const FUNCTIONS = ['FunctionExpression', 'ArrowFunctionExpression'];
+// A key that holds a function is a method, however it is written: it is not exempt.
+const isDataProperty = ({ type, kind, value }) =>
+    type === 'Property' && kind === 'init' && !FUNCTIONS.includes(value.type);
+const isExemptQuotedKey = ({ type, parent }) =>
+    type === 'Literal' && (isDataProperty(parent) || parent.type === 'TSPropertySignature');
+// A quoted key of an object literal, an interface or a type literal is a name an outside API imposes. The naming
+// rule runs as it is, minus its reports on those: it has no option that tells a quoted key from a bare one.
+const namingConventionExceptQuotedKeys = {
+    ...upstreamNamingConvention,
+    create: (context) =>
+        upstreamNamingConvention.create(
+            Object.create(context, {
+                report: { value: (problem) => isExemptQuotedKey(problem.node) || context.report(problem) },
+            }),
+        ),
+};
 
 export default defineConfig(
     {
@@ -28,7 +48,7 @@ export default defineConfig(
             '**/reports/',
             '**/.stryker-tmp/',
             // Each agent worktree is a full checkout with its own checks.
-            '.claude/worktrees/',
+            '**/.claude/worktrees/',
         ],
     },
     {
@@ -40,7 +60,11 @@ export default defineConfig(
             globals: { ...globals.browser, ...globals.node },
             parserOptions: { ecmaFeatures: { jsx: true } },
         },
-        plugins: { import: importPlugin, prettier: prettierPlugin },
+        plugins: {
+            import: importPlugin,
+            prettier: prettierPlugin,
+            standards: { rules: { 'naming-convention': namingConventionExceptQuotedKeys } },
+        },
     },
     js.configs.recommended,
     prettierConfig,
@@ -64,6 +88,9 @@ export default defineConfig(
             'no-var': 'error',
             'prefer-template': 'error',
             radix: 'error',
+            // A computed key with a constant name hides the name from the naming rule. Not caught: a key held in a
+            // constant, a template literal, a cast, a concatenation, and a computed key in a type.
+            'no-useless-computed-key': 'error',
             'prefer-destructuring': ['error', { array: false, object: true }, { enforceForRenamedProperties: false }],
             'import/order': [
                 'error',
@@ -117,7 +144,7 @@ export default defineConfig(
                 'error',
                 { 'ts-expect-error': true, 'ts-ignore': true, 'ts-nocheck': true },
             ],
-            '@typescript-eslint/naming-convention': [
+            'standards/naming-convention': [
                 'warn',
                 { selector: 'default', format: ['camelCase'] },
                 { selector: 'import', format: ['camelCase', 'PascalCase'] },
@@ -175,4 +202,5 @@ export default defineConfig(
     // What each layer may not write. These entries come last: each replaces the lists of the ones above.
     ...restricted,
     ...uiTests,
+    ...fakes,
 );

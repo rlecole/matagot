@@ -1,0 +1,7 @@
+.remove {
+  padding: 0 4px;
+  background: none;
+  color: var(--dim);
+  font-size: 22px;
+  line-height: 1;
+}

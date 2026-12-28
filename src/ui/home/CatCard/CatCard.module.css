@@ -1,0 +1,106 @@
+.card {
+  margin-bottom: 16px;
+  padding: 16px;
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.04),
+    0 8px 24px -12px rgba(60, 40, 10, 0.18);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.initial {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.basis {
+  margin: 0;
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.edit {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.meals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.wetFoods {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.block {
+  padding: 10px 8px 8px 14px;
+  border-radius: 20px;
+  background: var(--soft);
+}
+
+.food {
+  margin: 0;
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.label {
+  display: block;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.line {
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+}
+
+.info {
+  background: var(--soft);
+}
+
+.warn {
+  background: var(--warn);
+  color: var(--warn-ink);
+}
+
+.err {
+  margin-top: 14px;
+  background: var(--err);
+  color: var(--err-ink);
+}

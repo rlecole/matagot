@@ -1,0 +1,9 @@
+.weight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.input {
+  width: 5em;
+}

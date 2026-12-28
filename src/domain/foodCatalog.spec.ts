@@ -1,0 +1,163 @@
+import { describe, expect, it } from 'vitest';
+import { DomainError } from './domainError';
+import { foodIn, foodNameIn, parseFoodCatalog } from './foodCatalog';
+import shippedCatalog from './foodCatalogFile.json';
+import { aFood } from './mocks/aFood';
+import { expectRefusalNaming } from './mocks/expectRefusalNaming';
+
+const aRawFood = (fields: Record<string, unknown> = {}): Record<string, unknown> => ({
+    id: 'digestive-care',
+    name: 'Digestive Care',
+    kind: 'pellets',
+    guide: { columns: 'activity', rows: [{ lb: 11, low: 50, normal: 62 }] },
+    ...fields,
+});
+
+const expectInvalid = (raw: unknown, message: RegExp): void => {
+    let failure: unknown;
+    try {
+        parseFoodCatalog(raw);
+    } catch (error: unknown) {
+        failure = error;
+    }
+    expect(failure).toBeInstanceOf(DomainError);
+    expect(failure).toHaveProperty('kind', 'invalid');
+    expect(String(failure)).toMatch(message);
+};
+
+describe('parseFoodCatalog', () => {
+    it('ships the four foods in use under their identifiers, since Settings refer to a food by it', () => {
+        const ids = parseFoodCatalog(shippedCatalog).map(({ id }) => id);
+
+        expect(ids).toEqual(
+            expect.arrayContaining([
+                'appetite-control-care',
+                'digestive-care',
+                'digestive-care-loaf',
+                'satiety-support',
+            ]),
+        );
+    });
+
+    it('ships Satiety Support with its two named columns and 14 rows', () => {
+        const satiety = parseFoodCatalog(shippedCatalog).find(({ id }) => id === 'satiety-support');
+
+        expect(satiety?.guide.columns).toEqual(['Weight Loss', 'Post Weight-loss Maintenance']);
+        expect(satiety?.guide.rows).toHaveLength(14);
+    });
+
+    it('ships no calories for any food', () => {
+        // Any field whose name speaks of calories or energy, at any depth.
+        expect(JSON.stringify(shippedCatalog)).not.toMatch(/"[^"]*(calor|kcal|kj|energy)[^"]*":/i);
+    });
+
+    it('refuses a list where an object is expected', () => {
+        const guide = { columns: 'activity', rows: [[11, 50]] };
+
+        expectInvalid({ foods: [[]] }, /a food has no identifier/);
+        expectInvalid({ foods: [aRawFood({ guide: [] })] }, /digestive-care has no Feeding guide/);
+        expectInvalid({ foods: [aRawFood({ guide })] }, /digestive-care.*row that is not an object/);
+    });
+
+    it('reads a Pellets food with its identifier and its Feeding guide by Activity level', () => {
+        const guide = { columns: 'activity', rows: [{ lb: 11, low: 50, normal: 62, high: 70 }] };
+
+        expect(parseFoodCatalog({ foods: [aRawFood({ guide })] })).toEqual([
+            {
+                id: 'digestive-care',
+                name: 'Digestive Care',
+                kind: 'pellets',
+                guide: { columns: 'activity', rows: [{ lb: 11, grams: { low: 50, normal: 62, high: 70 } }] },
+            },
+        ]);
+    });
+
+    it('reads a Wet food with its Can size, and a guide whose columns it names', () => {
+        const columns = ['Weight Loss', 'Weight Maintenance'];
+        const rows = [{ lb: 11, 'Weight Loss': 250, 'Weight Maintenance': 265 }];
+
+        expect(
+            parseFoodCatalog({ foods: [aRawFood({ kind: 'wet', canGrams: 85, guide: { columns, rows } })] }),
+        ).toEqual([
+            expect.objectContaining({
+                kind: 'wet',
+                canGrams: 85,
+                guide: { columns, rows: [{ lb: 11, grams: { 'Weight Loss': 250, 'Weight Maintenance': 265 } }] },
+            }),
+        ]);
+    });
+
+    it('refuses a catalog that is not an object with a list of foods', () => {
+        expectInvalid(null, /list of foods/);
+        expectInvalid([], /list of foods/);
+        expectInvalid({ foods: 'none' }, /list of foods/);
+    });
+
+    it('refuses a food with no identifier or no name', () => {
+        expectInvalid({ foods: ['Digestive Care'] }, /identifier/);
+        expectInvalid({ foods: [aRawFood({ id: 7 })] }, /identifier/);
+        expectInvalid({ foods: [aRawFood({ name: 7 })] }, /digestive-care has no name/);
+    });
+
+    it('refuses two foods with the same identifier, since Settings refer to a food by it', () => {
+        expectInvalid({ foods: [aRawFood(), aRawFood({ name: 'Other' })] }, /digestive-care.*twice/);
+    });
+
+    it('refuses a kind that is neither Pellets nor Wet food, and a Wet food with no Can size', () => {
+        expectInvalid({ foods: [aRawFood({ kind: 'dry' })] }, /digestive-care.*kind/);
+        expectInvalid({ foods: [aRawFood({ kind: 'wet' })] }, /digestive-care.*Can size/);
+    });
+
+    it('refuses a guide with no columns or no rows', () => {
+        const rows = [{ lb: 11, low: 50 }];
+
+        expectInvalid({ foods: [aRawFood({ guide: 'none' })] }, /digestive-care has no Feeding guide/);
+        expectInvalid({ foods: [aRawFood({ guide: { rows } })] }, /digestive-care.*columns/);
+        expectInvalid(
+            { foods: [aRawFood({ guide: { columns: ['Weight Loss', 3], rows } })] },
+            /digestive-care.*columns/,
+        );
+        expectInvalid({ foods: [aRawFood({ guide: { columns: 'activity' } })] }, /digestive-care.*rows/);
+    });
+
+    it('refuses a guide column that is neither an Activity level nor a name the guide gives', () => {
+        const byActivity = { columns: 'activity', rows: [{ lb: 11, low: 50, medium: 62 }] };
+        const named = { columns: ['Weight Loss'], rows: [{ lb: 11, 'Weight Loss': 250, low: 1 }] };
+
+        expectInvalid({ foods: [aRawFood({ guide: byActivity })] }, /digestive-care.*"medium"/);
+        expectInvalid({ foods: [aRawFood({ guide: named })] }, /digestive-care.*"low"/);
+    });
+
+    it('refuses a guide row whose weight or figures are not numbers', () => {
+        const guideOf = (rows: unknown): Record<string, unknown> => aRawFood({ guide: { columns: 'activity', rows } });
+
+        expectInvalid({ foods: [guideOf(['11 lb'])] }, /digestive-care.*row that is not an object/);
+        expectInvalid({ foods: [guideOf([{ lb: '11', low: 50 }])] }, /digestive-care.*weight/);
+        expectInvalid({ foods: [guideOf([{ lb: 11, low: '50' }])] }, /digestive-care.*"low" figure at 11 lb/);
+    });
+});
+
+describe('foodIn', () => {
+    it('gives the food of the Food catalog with that identifier', () => {
+        expect(foodIn([aFood({ id: 'other' }), aFood({ id: 'digestive-care' })], 'digestive-care')).toHaveProperty(
+            'id',
+            'digestive-care',
+        );
+    });
+
+    it('refuses, naming it, an identifier the Food catalog does not hold', () => {
+        expectRefusalNaming(/gone/, () => foodIn([aFood()], 'gone'));
+    });
+});
+
+describe('foodNameIn', () => {
+    it('gives the name of the food in the Food catalog', () => {
+        expect(foodNameIn([aFood({ id: 'digestive-care', name: 'Digestive Care' })], 'digestive-care')).toBe(
+            'Digestive Care',
+        );
+    });
+
+    it('gives the identifier of a food the Food catalog does not hold', () => {
+        expect(foodNameIn([aFood()], 'gone')).toBe('gone');
+    });
+});

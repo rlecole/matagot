@@ -33,3 +33,19 @@
   font-size: 14px;
   text-align: right;
 }
+
+.add {
+  width: 100%;
+  padding: 14px;
+  border: 2px dashed var(--line);
+  border-radius: 22px;
+  background: none;
+  color: var(--accent-ink);
+}
+
+.foot {
+  margin-top: 18px;
+  color: var(--dim);
+  font-size: 12px;
+  text-align: center;
+}

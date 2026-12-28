@@ -10,22 +10,23 @@
         "preview": "vite preview",
         "prepare": "husky",
         "test": "vitest run --project unit --project component --coverage",
-        "test:integration": "vitest run --project integration --passWithNoTests",
-        "test:live": "vitest run --project live --passWithNoTests",
+        "test:integration": "[ -z \"$(git ls-files -co --exclude-standard -- '*.contract.spec.*' '*.integration.spec.*' '*.functional.spec.*')\" ] || vitest run --config vitest.config.integration.ts --project integration --coverage",
+        "test:live": "[ -z \"$(git ls-files -co --exclude-standard -- '*.live.spec.*')\" ] || vitest run --project live",
         "test:mutation": "stryker run",
         "test:mutation:changed": "sh scripts/checkMutation.sh",
         "typecheck": "tsc -p .",
-        "lint": "eslint . --max-warnings 0 && node scripts/checkFileSize.ts && node scripts/checkConventions.ts && node scripts/checkSpecs.ts && depcruise src && knip",
-        "verify": "pnpm typecheck && pnpm build && pnpm lint && pnpm test && pnpm test:integration && pnpm test:mutation:changed",
+        "lint": "eslint . --max-warnings 0 && node scripts/checkFileSize.ts && node scripts/checkConventions.ts && node scripts/checkSpecs.ts && node scripts/checkBuilders.ts && node scripts/checkGlossary.ts && depcruise src && knip",
+        "verify": "sh scripts/checkAll.sh",
         "format": "prettier --write .",
         "test:e2e": "playwright test"
     },
     "lint-staged": {
         "*.{js,cjs,mjs,ts,tsx}": [
             "eslint --fix --max-warnings 0",
-            "node scripts/checkConventions.ts"
+            "node scripts/checkConventions.ts",
+            "prettier --write"
         ],
-        "*.{js,cjs,mjs,ts,tsx,json,html,css,md,yaml}": "prettier --write",
+        "*.{json,html,css,md,yaml}": "prettier --write",
         "*": "node scripts/checkFileSize.ts"
     },
     "devDependencies": {

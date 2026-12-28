@@ -1,0 +1,63 @@
+.screen {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 20px 14px 130px;
+}
+
+.top {
+  margin: 4px 6px 18px;
+}
+
+.back {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.title {
+  margin: 0 6px 12px;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.meals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.err {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--err);
+  color: var(--err-ink);
+  font-size: 14px;
+}
+
+.hint {
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.field {
+  max-width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--soft);
+  color: inherit;
+  font: inherit;
+  text-align: right;
+}
+
+.suggestion {
+  margin: 0;
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.use {
+  padding: 6px 14px;
+  font-size: 13px;
+}

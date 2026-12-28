@@ -1,0 +1,43 @@
+name: Checks change
+
+# Fails a pull request that changes a file defining the checks, or deletes a spec, until a person other
+# than its author adds the `checks-change-approved` label. Make this job required in the branch protection.
+#
+# `pull_request_target` runs this file and the script from the base branch, so a commit of the pull
+# request cannot rewrite either. The pull request's commits are fetched and compared, never run.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  checks-change:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      AUTHOR: ${{ github.event.pull_request.user.login }}
+      LABEL: checks-change-approved
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fetch the commits of the pull request without checking them out
+        run: git fetch --no-tags origin "pull/$PR/head:refs/remotes/pr/head"
+      - name: A new push withdraws the approval
+        if: github.event.action == 'synchronize'
+        run: gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --remove-label "$LABEL" || true
+      - name: Check the protected files
+        run: |
+          # The last time the label was added or removed, and by whom. A bot or the author cannot approve.
+          last="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/events" --paginate --jq \
+            '.[] | select((.event == "labeled" or .event == "unlabeled") and .label.name == env.LABEL)
+                 | "\(.event) \(.actor.type) \(.actor.login)"' | tail -1)"
+          case "$last" in
+            "labeled User $AUTHOR") echo "The author cannot approve a change to the checks." ;;
+            "labeled User "*) export CHECKS_CHANGE_APPROVED=true ;;
+          esac
+          sh scripts/checkProtectedFiles.sh HEAD refs/remotes/pr/head

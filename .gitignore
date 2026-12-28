@@ -7,3 +7,7 @@ reports/
 test-results/
 playwright-report/
 .claude/worktrees/
+.claude/reviews/
+.env
+.env.*
+!.env.example

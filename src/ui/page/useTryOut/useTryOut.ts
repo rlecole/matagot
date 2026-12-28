@@ -1,0 +1,100 @@
+import { useState } from 'react';
+import { type CanStep, stepCans } from '@/domain/cans';
+import type { Cat } from '@/domain/cat';
+import type { FoodCatalog } from '@/domain/foodCatalog';
+import { problemToShow } from '@/domain/domainError';
+import { catToAdd, changeCatInTryOut } from '@/domain/newCat';
+import { addCat, changeCat, removeCat, type SavedSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
+import { isTryOut } from '@/domain/tryOut';
+import { SettingsConflict, saveSettings } from '@/use-cases/settings/saveSettings';
+import type { SettingsStore } from '@/use-cases/settings/settingsStore';
+
+const UNEXPECTED = 'The Save failed. Try again.';
+
+// What the Owner changes is a try-out: shown at once, kept apart from the saved Settings until Save.
+export const useTryOut = (
+    store: SettingsStore,
+    opened: SavedSettings,
+    catalog: FoodCatalog,
+    signInAgain: () => Promise<void>,
+) => {
+    const [saved, setSaved] = useState(opened);
+    const [tryOut, setTryOut] = useState(opened.settingsFile);
+    const [isSaving, setIsSaving] = useState(false);
+    const [problem, setProblem] = useState<string>();
+    const [isChangedElsewhere, setIsChangedElsewhere] = useState(false);
+    const [isUnreadable, setIsUnreadable] = useState(false);
+
+    const handleStepCans = (catId: string, step: CanStep) => {
+        setTryOut((shown) => changeCat(shown, catId, (cat) => stepCans(cat, step)));
+    };
+
+    const handleChange = (changed: Cat) => {
+        setTryOut((shown) => changeCatInTryOut(shown, saved.settingsFile, changed, catalog));
+    };
+
+    const handleAddCat = (): Cat => {
+        const added = catToAdd(tryOut, saved.settingsFile, catalog);
+        setTryOut(addCat(tryOut, added));
+        return added;
+    };
+
+    const handleRemoveCat = (catId: string) => {
+        setTryOut((shown) => removeCat(shown, catId));
+    };
+
+    const handleCancel = () => {
+        setTryOut(saved.settingsFile);
+        setProblem(undefined);
+    };
+
+    // Refused as changed elsewhere, the latest Settings replace the try-out, so the Owner redoes the change on
+    // them; when they cannot be read, nothing is left to save. Any other failure keeps the try-out on screen,
+    // for the Owner to sign in again and save it.
+    const handleFailure = (error: unknown) => {
+        if (error instanceof UnreadableSettingsFile) {
+            setIsUnreadable(true);
+        } else if (error instanceof SettingsConflict) {
+            setSaved(error.latest);
+            setTryOut(error.latest.settingsFile);
+            setIsChangedElsewhere(true);
+        } else {
+            setProblem(problemToShow(error, UNEXPECTED));
+        }
+    };
+
+    const save = (before: Promise<void>) => {
+        const settingsFile = tryOut;
+        setIsSaving(true);
+        setProblem(undefined);
+        setIsChangedElsewhere(false);
+        void before
+            .then(() => saveSettings(store, settingsFile, saved.revision))
+            .then((revision) => setSaved({ settingsFile, revision }), handleFailure)
+            .finally(() => setIsSaving(false));
+    };
+
+    const handleSave = () => {
+        save(Promise.resolve());
+    };
+
+    const handleSignInAndSave = () => {
+        save(signInAgain());
+    };
+
+    return {
+        settingsFile: tryOut,
+        isTryOut: isTryOut(tryOut, saved.settingsFile),
+        isSaving,
+        problem,
+        isChangedElsewhere,
+        isUnreadable,
+        handleStepCans,
+        handleChange,
+        handleAddCat,
+        handleRemoveCat,
+        handleCancel,
+        handleSave,
+        handleSignInAndSave,
+    };
+};

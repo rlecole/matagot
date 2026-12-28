@@ -1,0 +1,104 @@
+#!/bin/sh
+# Fails when a branch changes a file that defines the checks, or deletes a spec, and no human has approved it.
+# Loosening a check is the quickest way to make a failing one pass, so a person decides, not the author.
+# Usage: checkProtectedFiles.sh [base ref] [head ref], run from the repository.
+# The base defaults to origin/main and the head to HEAD. CHECKS_CHANGE_APPROVED=true records the approval.
+# Works for any stack: add the names of the project's own check configs to defines_checks.
+BASE="${1:-origin/main}"
+HEAD_REF="${2:-HEAD}"
+
+if ! git rev-parse --verify --quiet "$BASE" >/dev/null; then
+  echo "Protected files: base $BASE not found, so the change cannot be checked."
+  exit 1
+fi
+MERGE_BASE="$(git merge-base "$BASE" "$HEAD_REF")" || exit 1
+
+# Succeeds when the path defines the checks: lint, types, dependency rules, tests, git hooks, CI,
+# and the docs and settings that can exempt a project from a rule.
+defines_checks() {
+  case "$1" in
+    .husky/* | */.husky/* | .github/workflows/* | */.github/workflows/*) return 0 ;;
+    .claude/standards-check | .claude/settings.json | .claude/settings.local.json | .claude/rules/*) return 0 ;;
+    */.claude/standards-check | */.claude/settings.json | */.claude/settings.local.json | */.claude/rules/*) return 0 ;;
+    scripts/check* | */scripts/check*) return 0 ;;
+  esac
+  case "${1##*/}" in
+    CLAUDE.md | CLAUDE.local.md | AGENTS.md | CODEOWNERS) return 0 ;;
+    # The glossary lists the words that scripts/checkGlossary.ts refuses.
+    GLOSSARY.md) return 0 ;;
+    .eslintrc | .eslintrc.* | eslint.config.* | .eslintignore) return 0 ;;
+    .dependency-cruiser.* | knip.json | knip.jsonc | knip.ts | knip.config.*) return 0 ;;
+    tsconfig.json | tsconfig.*.json | vitest.config.* | jest.config.*) return 0 ;;
+    vite.config.* | vitest.workspace.* | playwright.config.* | stryker.config.* | .strykerrc*) return 0 ;;
+    setupTests.* | vitest.setup.* | jest.setup.*) return 0 ;;
+    .prettierrc | .prettierrc.* | prettier.config.* | .prettierignore | pnpm-workspace.yaml) return 0 ;;
+    # ESLint, knip and the test scripts skip the files git ignores.
+    .gitignore) return 0 ;;
+    commitlint.config.* | .commitlintrc* | .lintstagedrc* | lint-staged.config.*) return 0 ;;
+    .gitleaks.toml | .gitleaksignore) return 0 ;;
+  esac
+  return 1
+}
+
+is_spec() {
+  case "$1" in
+    *.spec.* | *.test.* | *_test.* | *Test.java | *Test.kt | *Tests.cs) return 0 ;;
+    test_*.py | */test_*.py | __tests__/* | */__tests__/* | e2e/* | */e2e/*) return 0 ;;
+  esac
+  return 1
+}
+
+# Prints the keys of package.json that define the checks, as one line of JSON, at a commit.
+package_checks() {
+  git show "$1:$2" 2>/dev/null |
+    jq -cS '{scripts, "lint-staged": ."lint-staged", eslintConfig, commitlint, prettier, audit: .pnpm.auditConfig}' \
+      2>/dev/null
+}
+
+# Succeeds when package.json changed in a key that defines the checks. A dependency is not one.
+# Without jq the keys cannot be read, so any change to the file counts.
+package_checks_changed() {
+  command -v jq >/dev/null 2>&1 || return 0
+  [ "$(package_checks "$MERGE_BASE" "$1")" != "$(package_checks "$HEAD_REF" "$1")" ]
+}
+
+found=''
+note() {
+  found="$found
+  $1"
+}
+
+inspect() {
+  if defines_checks "$1"; then
+    note "$1 defines the checks"
+  elif [ "${1##*/}" = package.json ] && package_checks_changed "$1"; then
+    note "$1 changes its scripts or a check config"
+  fi
+}
+
+changes="$(git diff --name-status -M "$MERGE_BASE" "$HEAD_REF")"
+while IFS="$(printf '\t')" read -r status path renamed; do
+  [ -n "$status" ] || continue
+  # A rename lists the old path, then the new one. A moved spec is not a deleted one.
+  inspect "$path"
+  [ -z "$renamed" ] || inspect "$renamed"
+  if [ "$status" = D ] && is_spec "$path"; then
+    note "$path is a deleted spec"
+  fi
+done <<EOF
+$changes
+EOF
+
+if [ -z "$found" ]; then
+  echo 'Protected files: none changed.'
+  exit 0
+fi
+
+echo "Protected files changed:$found"
+if [ "$CHECKS_CHANGE_APPROVED" = true ]; then
+  echo 'A person approved the change.'
+  exit 0
+fi
+echo 'No person has approved this. Someone other than the author reads the change and approves it,'
+echo 'only if the task is to change the checks, not to make a failing one pass.'
+exit 1
