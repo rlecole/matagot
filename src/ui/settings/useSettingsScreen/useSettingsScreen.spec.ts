@@ -154,6 +154,19 @@ describe('useSettingsScreen', () => {
         expect(onChange.mock.calls).toEqual([[{ ...cat, calorieTarget: 50 }]]);
     });
 
+    it('copies an estimated Suggested calorie target into the Calorie target on Use', () => {
+        const cat = aCat({ measuredWeightLb: 8, pellets: PELLETS, calorieTarget: 60 });
+        const onChange = vi.fn<(cat: Cat) => void>();
+        const { calorieSuggestions, handleUseCalorieSuggestion } = settingsOf(cat, onChange);
+
+        handleUseCalorieSuggestion();
+
+        expect(calorieSuggestions.target).toMatchObject({ status: 'suggested', isEstimate: true });
+        const kcal = calorieSuggestions.target.status === 'suggested' ? calorieSuggestions.target.kcal : undefined;
+        expect(onChange.mock.calls).toEqual([[{ ...cat, calorieTarget: kcal }]]);
+        expect(kcal).not.toBe(60);
+    });
+
     it('changes nothing on Use with no Suggested calorie target', () => {
         const onChange = vi.fn();
 

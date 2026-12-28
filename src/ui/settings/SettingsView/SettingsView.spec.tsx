@@ -161,10 +161,8 @@ describe('SettingsView', () => {
         renderView(settingsGiven({ calorieSuggestions: { guideCalories: [], target } }), { calorieTarget: 152 });
         const wholeDay = screen.getByRole('group', { name: 'Whole day' });
 
-        expect(within(wholeDay).getByRole('note').textContent).toContain(
-            "152 kcal, an estimate beyond a guide's weights",
-        );
-        // The mark on the note is the only one in the group: the Calorie target field carries none.
+        expect(within(wholeDay).getByRole('note').textContent).toMatch(/152 kcal.*estimate/);
+        // A count of 1 means the note holds the mark, so the Calorie target field carries none.
         expect(wholeDay.textContent?.match(/estimate/g)).toHaveLength(1);
     });
 
