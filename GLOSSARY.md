@@ -19,6 +19,9 @@ _Avoid_: Expiry date
 **Cat**:
 One animal being fed, with its own **Reference weight**, **Activity level**, **Portion size** and **Morning share**, eating any number of kinds of **Pellets** and any number of kinds of **Wet food**. A **Cat** may eat no **Pellets** at all (wet food only, after a dental surgery for example).
 
+**New Cat**:
+A **Cat** added in a **Try-out** and not yet in the saved **Settings file**. Until its first Save, each change of its **Measured weight**, **Activity level** or foods moves it to the **Reference weight** nearest its **Measured weight** and to the **Suggested portion size**, or to 100% when there is none. A **Reference weight** or **Portion size** set by hand stays until one of those changes again.
+
 **Pellets**:
 Dry food, measured in grams.
 _Avoid_: Dry food, kibble, croquettes
@@ -89,7 +92,7 @@ The share of its **Program** a **Cat** is actually fed, as a whole percentage, c
 _Avoid_: Ratio (the word used in tickets written before "Page layout"), distribution, diet percentage
 
 **Suggested portion size**:
-The **Portion size** that would match Royal Canin's recommendation for a **Cat**'s **Measured weight**, when that weight lies within the rows of its **Feeding guides**. Advice only: it becomes the **Portion size** only if the owner accepts it.
+The **Portion size** that would match Royal Canin's recommendation for a **Cat**'s **Measured weight**, when that weight lies within the rows of its **Feeding guides**. Advice only: it becomes the **Portion size** only if the owner accepts it, except for a **New Cat**, which takes it until its first Save.
 _Avoid_: Proposed ratio, computed ratio
 
 **Meal**:
