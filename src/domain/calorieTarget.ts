@@ -2,21 +2,15 @@ import type { Cat } from './cat';
 import { daysCalories, servedOnly } from './daysCalories';
 import type { FoodLeftCatalog } from './foodLeftCatalog';
 import type { Ration } from './ration';
+import { clearableFieldIn, wholeNumberIn } from './typedText';
 import { WHOLE_PERCENT } from './wholePercent';
 
-const WHOLE_KCAL = /^\d+$/;
-
-// Undefined when the field is cleared.
-type CalorieTargetTyped = number | undefined | 'refused';
-
-export const calorieTargetIn = (text: string): CalorieTargetTyped => {
-    const trimmed = text.trim();
-    if (trimmed === '') {
-        return undefined;
-    }
-    const kcal = Number(trimmed);
-    return WHOLE_KCAL.test(trimmed) && kcal > 0 ? kcal : 'refused';
-};
+// Whole kcal above 0; undefined when the field is cleared.
+export const calorieTargetIn = (text: string): number | undefined | 'refused' =>
+    clearableFieldIn(text, (trimmed) => {
+        const kcal = wholeNumberIn(trimmed);
+        return kcal !== undefined && kcal > 0 ? kcal : undefined;
+    });
 
 export const withCalorieTarget = (cat: Cat, kcal: number | undefined): Cat => {
     const { calorieTarget: replaced, ...untargeted } = cat;
