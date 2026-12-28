@@ -19,7 +19,7 @@ const settingsGiven = (fields: Partial<SettingsScreenValues> = {}): SettingsScre
     referenceWeights: [11],
     activityLevels: ['low'],
     suggestion: { status: 'none' },
-    calorieSuggestions: { guideCalories: [], target: { status: 'none' } },
+    calorieSuggestions: { guideCalories: [], target: { status: 'unavailable' } },
     handleStepPortionSize: vi.fn(),
     handleUseSuggestion: vi.fn(),
     handleUseCalorieSuggestion: vi.fn(),
@@ -192,7 +192,7 @@ describe('SettingsView', () => {
             settingsGiven({
                 pellets: [{ foodId: 'pellets', name: 'Some Pellets', share: 100, shown: 'none' }],
                 wetFoods: [aWetFoodShown({ foodId: 'wet-1', name: 'Wet 1' })],
-                calorieSuggestions: { guideCalories, target: { status: 'none' } },
+                calorieSuggestions: { guideCalories, target: { status: 'unavailable' } },
             }),
         );
         const pellets = screen.getByRole('group', { name: 'Some Pellets' }).textContent;

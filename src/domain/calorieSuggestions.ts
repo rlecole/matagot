@@ -17,7 +17,7 @@ type SuggestedCalorieTarget =
     | { readonly status: 'suggested'; readonly kcal: number }
     // No Measured weight is recorded.
     | { readonly status: 'unweighed' }
-    | { readonly status: 'none' };
+    | { readonly status: 'unavailable' };
 
 export interface CalorieSuggestions {
     // In whole kcal. A food the guide cannot be read for is left out: one missing from the Food catalog, a Wet food
@@ -28,14 +28,19 @@ export interface CalorieSuggestions {
 
 const UNWEIGHED: CalorieSuggestions = { guideCalories: [], target: { status: 'unweighed' } };
 
-// Unrounded.
+interface UnroundedReading {
+    readonly foodId: string;
+    readonly kcal: number;
+    readonly isEstimate: boolean;
+}
+
 const readingOf = (
     cat: Cat,
     catalog: FoodCatalog,
     foodId: string,
     lb: number,
     chosenColumn?: string,
-): GuideCalories | undefined => {
+): UnroundedReading | undefined => {
     try {
         const food = foodIn(catalog, foodId);
         const column = columnOf(cat, food, chosenColumn);
@@ -56,7 +61,7 @@ const readingOf = (
 };
 
 // 1 / Σ (the food's share of the Day's calories / its Guide calories), or the plain average while nothing is served.
-const targetFrom = (cat: Cat, catalog: FoodCatalog, readings: readonly GuideCalories[]): number | undefined => {
+const targetFrom = (cat: Cat, catalog: FoodCatalog, readings: readonly UnroundedReading[]): number | undefined => {
     const ration = readRation(cat, catalog);
     if (ration instanceof NoProgram || ration.kind === 'no-food') {
         return undefined;
@@ -85,6 +90,6 @@ export const calorieSuggestionsOf = (cat: Cat, catalog: FoodCatalog): CalorieSug
     const kcal = readings.length === foods.length ? targetFrom(cat, catalog, readings) : undefined;
     return {
         guideCalories: readings.map((reading) => ({ ...reading, kcal: Math.round(reading.kcal) })),
-        target: kcal === undefined ? { status: 'none' } : { status: 'suggested', kcal: Math.round(kcal) },
+        target: kcal === undefined ? { status: 'unavailable' } : { status: 'suggested', kcal: Math.round(kcal) },
     };
 };

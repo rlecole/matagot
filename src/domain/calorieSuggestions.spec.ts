@@ -114,7 +114,7 @@ describe('calorieSuggestionsOf', () => {
     it('gives no suggestion to a Cat with no food', () => {
         expect(calorieSuggestionsOf(catB({ pellets: [], wetFoods: [] }), CATALOG)).toEqual({
             guideCalories: [],
-            target: { status: 'none' },
+            target: { status: 'unavailable' },
         });
     });
 
@@ -123,7 +123,7 @@ describe('calorieSuggestionsOf', () => {
 
         expect(calorieSuggestionsOf(unchosen, CATALOG)).toEqual({
             guideCalories: [{ foodId: 'appetite-control-care', kcal: 215, isEstimate: false }],
-            target: { status: 'none' },
+            target: { status: 'unavailable' },
         });
     });
 
@@ -135,7 +135,7 @@ describe('calorieSuggestionsOf', () => {
                 { foodId: 'appetite-control-care', kcal: 215, isEstimate: false },
                 { foodId: 'satiety-support', kcal: 177, isEstimate: false },
             ],
-            target: { status: 'none' },
+            target: { status: 'unavailable' },
         });
     });
 
