@@ -35,7 +35,7 @@ const CATALOG = [ELEVEN_AND_THIRTEEN, SEVEN_TO_THIRTEEN];
 const catEatingBoth = (activityLevel: Cat['activityLevel']): Cat =>
     aCat({
         activityLevel,
-        pellets: [{ foodId: 'eleven-and-thirteen', share: 100 }],
+        pellets: [{ foodId: 'eleven-and-thirteen', dailyGrams: 50 }],
         wetFoods: [
             { foodId: 'seven-to-thirteen', column: 'Weight Loss', morningQuarterCans: 0, eveningQuarterCans: 0 },
         ],
@@ -54,7 +54,7 @@ describe('referenceWeightsOffered', () => {
 
 describe('a Cat with a food that has no Program for it', () => {
     it('is refused, naming the food, when the food left the Food catalog', () => {
-        const cat = aCat({ pellets: [{ foodId: 'gone-food', share: 100 }] });
+        const cat = aCat({ pellets: [{ foodId: 'gone-food', dailyGrams: 50 }] });
         expectRefusalNaming(/gone-food/, () => referenceWeightsOffered(cat, CATALOG));
         expectRefusalNaming(/gone-food/, () => activityLevelsOffered(cat, CATALOG));
         expectRefusalNaming(/gone-food/, () => foodsOfferedToAdd(cat, CATALOG, 'wet'));
@@ -62,7 +62,7 @@ describe('a Cat with a food that has no Program for it', () => {
 
     it('is refused, naming the food, when a food is listed under the wrong kind', () => {
         const wetFood = aFood({ id: 'wet-food', name: 'Wet food', kind: 'wet' });
-        const cat = aCat({ pellets: [{ foodId: 'wet-food', share: 100 }] });
+        const cat = aCat({ pellets: [{ foodId: 'wet-food', dailyGrams: 50 }] });
         expectRefusalNaming(/Wet food/, () => referenceWeightsOffered(cat, [wetFood]));
     });
 
@@ -91,7 +91,7 @@ describe('activityLevelsOffered', () => {
         });
         const cat = aCat({
             referenceWeightLb: 11,
-            pellets: [{ foodId: 'low-and-normal', share: 100 }],
+            pellets: [{ foodId: 'low-and-normal', dailyGrams: 50 }],
             wetFoods: [{ foodId: 'normal-at-eleven', morningQuarterCans: 0, eveningQuarterCans: 0 }],
         });
         const lowAndNormal = aFood({
@@ -135,7 +135,7 @@ describe('foodsOfferedToAdd', () => {
     const cat = aCat({
         referenceWeightLb: 11,
         activityLevel: 'low',
-        pellets: [{ foodId: 'pellets-eaten', share: 100 }],
+        pellets: [{ foodId: 'pellets-eaten', dailyGrams: 50 }],
         wetFoods: [{ foodId: 'wet-eaten', morningQuarterCans: 0, eveningQuarterCans: 0 }],
     });
     const idsOffered = (kind: Food['kind']): readonly string[] =>

@@ -90,10 +90,6 @@
   font-size: 14px;
 }
 
-.info {
-  background: var(--soft);
-}
-
 .warn {
   background: var(--warn);
   color: var(--warn-ink);

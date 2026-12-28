@@ -28,5 +28,5 @@ export const hasProgram = (food: Food, referenceWeightLb: number, column: string
     return row !== undefined && figureIn(row, column) !== undefined;
 };
 
-export const columnOf = (cat: Cat, food: Food, chosenColumn?: string): string | undefined =>
+export const columnOf = (cat: Pick<Cat, 'activityLevel'>, food: Food, chosenColumn?: string): string | undefined =>
     food.guide.columns === 'activity' ? cat.activityLevel : chosenColumn;

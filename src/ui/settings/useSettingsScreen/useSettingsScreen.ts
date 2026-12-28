@@ -10,17 +10,13 @@ import type { FoodCatalog } from '@/domain/foodCatalog';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
 import { changeMeasuredWeight } from '@/domain/measuredWeight';
 import { type MorningShareEnds, morningShareEnds, morningShareOf } from '@/domain/morningShare';
-import { setPortionSize, stepPortionSize } from '@/domain/portionSize';
-import { addOfferedPellets, type PelletsShown, pelletsShown, removePellets, stepShare } from '@/domain/shares';
-import type { StepDirection } from '@/domain/stepDirection';
-import { type SuggestedPortionSize, suggestedPortionSizeOf } from '@/domain/suggestedPortionSize';
+import { addOfferedPellets, changeDailyGrams, type PelletsShown, pelletsShown, removePellets } from '@/domain/pellets';
 import { addOfferedWetFood, chooseColumn, removeWetFood, type WetFoodShown, wetFoodsShown } from '@/domain/wetFoods';
 
 export interface SettingsScreenValues {
     // Never empty, so the screen always has a title.
     heading: string;
     meals: MealsServed;
-    suggestion: SuggestedPortionSize;
     calorieSuggestions: CalorieSuggestions;
     referenceWeights: readonly number[];
     activityLevels: readonly Cat['activityLevel'][];
@@ -29,9 +25,6 @@ export interface SettingsScreenValues {
     morningShareEnds: MorningShareEnds;
     wetFoods: readonly WetFoodShown[];
     wetFoodsToAdd: readonly Food[];
-    handleStepPortionSize: (direction: StepDirection) => void;
-    // Copies the suggestion into the Portion size as a Try-out.
-    handleUseSuggestion: () => void;
     // Copies the Suggested calorie target into the Calorie target as a Try-out.
     handleUseCalorieSuggestion: () => void;
     handleSetMeasuredWeight: (text: string) => void;
@@ -42,7 +35,7 @@ export interface SettingsScreenValues {
     handleChooseActivityLevel: (value: string) => void;
     handleAddPellets: (value: string) => void;
     handleRemovePellets: (foodId: string) => void;
-    handleStepShare: (foodId: string, direction: StepDirection) => void;
+    handleSetDailyGrams: (foodId: string, text: string) => void;
     handleSetMorningShare: (value: string) => void;
     handleAddWetFood: (value: string) => void;
     handleRemoveWetFood: (foodId: string) => void;
@@ -50,7 +43,8 @@ export interface SettingsScreenValues {
     handleStepCans: (step: CanStep) => void;
 }
 
-// A change the rule refuses (a food not offered, a column the guide does not name) leaves the Cat as it is.
+// A change the rule refuses (a food not offered, a column the guide does not name, grams that are not whole) leaves
+// the Cat as it is.
 const changeUnlessRefused = (onChange: (cat: Cat) => void, changed: Cat | undefined): void => {
     if (changed !== undefined) {
         onChange(changed);
@@ -63,13 +57,11 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
         window.scrollTo(0, 0);
     }, [cat.id]);
 
-    const suggestion = suggestedPortionSizeOf(cat, catalog);
     const calorieSuggestions = calorieSuggestionsOf(cat, catalog);
 
     return {
         heading: cat.name.trim() === '' ? 'Unnamed' : cat.name,
         meals: mealsServed(cat, catalog),
-        suggestion,
         calorieSuggestions,
         referenceWeights: withCurrent(
             offeredOrNone(() => referenceWeightsOffered(cat, catalog)),
@@ -86,12 +78,6 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
         morningShareEnds: morningShareEnds(cat),
         wetFoods: wetFoodsShown(cat, catalog),
         wetFoodsToAdd: offeredOrNone(() => foodsOfferedToAdd(cat, catalog, 'wet')),
-        handleStepPortionSize: (direction) => onChange(stepPortionSize(cat, direction)),
-        handleUseSuggestion: () => {
-            if (suggestion.status === 'suggested') {
-                onChange(setPortionSize(cat, suggestion.percent));
-            }
-        },
         handleUseCalorieSuggestion: () => {
             const { target } = calorieSuggestions;
             if (target.status === 'suggested') {
@@ -110,7 +96,7 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
         },
         handleAddPellets: (value) => changeUnlessRefused(onChange, addOfferedPellets(cat, catalog, value)),
         handleRemovePellets: (foodId) => onChange(removePellets(cat, foodId)),
-        handleStepShare: (foodId, direction) => onChange(stepShare(cat, foodId, direction)),
+        handleSetDailyGrams: (foodId, text) => changeUnlessRefused(onChange, changeDailyGrams(cat, foodId, text)),
         handleSetMorningShare: (value) => {
             const morningShare = morningShareOf(value);
             if (morningShare !== undefined) {
@@ -120,6 +106,6 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
         handleAddWetFood: (value) => changeUnlessRefused(onChange, addOfferedWetFood(cat, catalog, value)),
         handleRemoveWetFood: (foodId) => onChange(removeWetFood(cat, foodId)),
         handleChooseColumn: (foodId, value) => changeUnlessRefused(onChange, chooseColumn(cat, catalog, foodId, value)),
-        handleStepCans: (step) => onChange(stepCans(cat, step)),
+        handleStepCans: (step) => onChange(stepCans(cat, step, catalog)),
     };
 }

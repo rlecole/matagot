@@ -32,12 +32,12 @@ const CATALOG = [
     }),
     aFood({ id: 'heavy-wet', kind: 'wet', guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 200 } }] } }),
 ];
-const PELLETS = [{ foodId: 'pellets', share: 100 }];
+const PELLETS = [{ foodId: 'pellets', dailyGrams: 50 }];
 // 50 g a day at 11 lb, at 1000 kcal per kg.
 const WEIGHED_CAT = aCat({ measuredWeightLb: 11, pellets: PELLETS });
 const TWO_PELLETS = [
-    { foodId: 'pellets', share: 70 },
-    { foodId: 'other-pellets', share: 30 },
+    { foodId: 'pellets', dailyGrams: 26 },
+    { foodId: 'other-pellets', dailyGrams: 24 },
 ];
 
 const WET = aWetFood({ foodId: 'wet' });
@@ -65,7 +65,7 @@ describe('useSettingsScreen', () => {
 
     it('offers only the values the Cat has, and no food to add, when one of its foods left the Food catalog', () => {
         const { referenceWeights, activityLevels, pelletsToAdd, wetFoodsToAdd } = settingsOf(
-            aCat({ referenceWeightLb: 11, activityLevel: 'low', pellets: [{ foodId: 'gone', share: 100 }] }),
+            aCat({ referenceWeightLb: 11, activityLevel: 'low', pellets: [{ foodId: 'gone', dailyGrams: 50 }] }),
         );
 
         expect(referenceWeights).toEqual([11]);
@@ -75,13 +75,13 @@ describe('useSettingsScreen', () => {
 
     it('opens at the top of the page when a Cat opens, not when the open Cat changes', () => {
         const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
-        const catA = aCat({ id: 'cat-a', portionSize: 80, pellets: PELLETS });
+        const catA = aCat({ id: 'cat-a', pellets: PELLETS });
         const { rerender } = renderHook(({ cat }) => useSettingsScreen(cat, CATALOG, vi.fn()), {
             initialProps: { cat: catA },
         });
         expect(scrollTo.mock.calls).toEqual([[0, 0]]);
 
-        rerender({ cat: { ...catA, portionSize: 81 } });
+        rerender({ cat: { ...catA, name: 'Renamed' } });
         expect(scrollTo).toHaveBeenCalledOnce();
 
         rerender({ cat: aCat({ id: 'cat-b', pellets: PELLETS }) });
@@ -95,17 +95,6 @@ describe('useSettingsScreen', () => {
         expect(settingsOf(aCat({ name: 'Cat A' })).heading).toBe('Cat A');
         expect(settingsOf(aCat({ name: '' })).heading).toBe('Unnamed');
         expect(settingsOf(aCat({ name: '  ' })).heading).toBe('Unnamed');
-    });
-
-    it('steps the Portion size in the direction given', () => {
-        const cat = aCat({ portionSize: 80, pellets: PELLETS });
-        const onChange = vi.fn();
-        const settings = settingsOf(cat, onChange);
-
-        settings.handleStepPortionSize('down');
-        settings.handleStepPortionSize('up');
-
-        expect(onChange.mock.calls).toEqual([[{ ...cat, portionSize: 79 }], [{ ...cat, portionSize: 81 }]]);
     });
 
     it('changes the Cat to the name, Reference weight or Activity level picked', () => {
@@ -155,27 +144,6 @@ describe('useSettingsScreen', () => {
         expect(onChange.mock.calls).toEqual([[{ ...cat, calorieTarget: 205 }], [aCat({ pellets: PELLETS })]]);
     });
 
-    it('suggests a Portion size from the Measured weight, and Use copies it into the Portion size', () => {
-        // Halfway between the 11 lb and 13 lb rows: 52.5 g of a 50 g Program.
-        const cat = aCat({ referenceWeightLb: 11, measuredWeightLb: 12, portionSize: 80, pellets: PELLETS });
-        const onChange = vi.fn();
-        const settings = settingsOf(cat, onChange);
-
-        settings.handleUseSuggestion();
-
-        expect(onChange.mock.calls).toEqual([[{ ...cat, portionSize: 105 }]]);
-    });
-
-    it('changes nothing on Use when the Measured weight is beyond the guide', () => {
-        const onChange = vi.fn();
-        const settings = settingsOf(aCat({ referenceWeightLb: 11, measuredWeightLb: 14, pellets: PELLETS }), onChange);
-
-        settings.handleUseSuggestion();
-
-        expect(settings.suggestion).toEqual({ status: 'beyond-guide' });
-        expect(onChange).not.toHaveBeenCalled();
-    });
-
     it('gives the Suggested calorie target', () => {
         const cat = WEIGHED_CAT;
 
@@ -207,9 +175,9 @@ describe('useSettingsScreen', () => {
         expect(onChange).not.toHaveBeenCalled();
     });
 
-    it("lists the Cat's pellet foods, each by name with what its Share shows", () => {
+    it("lists the Cat's pellet foods, each by name with its daily grams", () => {
         expect(settingsOf(aCat({ pellets: PELLETS })).pellets).toEqual([
-            { foodId: 'pellets', name: 'Some Pellets', share: 100, shown: 'none' },
+            { foodId: 'pellets', name: 'Some Pellets', dailyGrams: 50 },
         ]);
     });
 
@@ -227,7 +195,7 @@ describe('useSettingsScreen', () => {
         settings.handleAddPellets('heavy-pellets');
         settings.handleAddPellets('other-pellets');
 
-        expect(onChange.mock.calls).toEqual([[{ ...cat, pellets: [{ foodId: 'other-pellets', share: 100 }] }]]);
+        expect(onChange.mock.calls).toEqual([[{ ...cat, pellets: [{ foodId: 'other-pellets', dailyGrams: 0 }] }]]);
     });
 
     it('removes the pellet food asked, keeping the Morning share when it was the last', () => {
@@ -239,19 +207,21 @@ describe('useSettingsScreen', () => {
         expect(onChange.mock.calls).toEqual([[{ ...cat, pellets: [] }]]);
     });
 
-    it('steps the Share of the pellet food asked by 5%, the last one taking the rest', () => {
+    it("sets the daily grams typed for the pellet food asked, and leaves the Cat as it is when they're refused", () => {
         const cat = aCat({ pellets: TWO_PELLETS });
         const onChange = vi.fn();
+        const settings = settingsOf(cat, onChange);
 
-        settingsOf(cat, onChange).handleStepShare('pellets', 'down');
+        settings.handleSetDailyGrams('other-pellets', '30');
+        settings.handleSetDailyGrams('other-pellets', '3.5');
 
         expect(onChange.mock.calls).toEqual([
             [
                 {
                     ...cat,
                     pellets: [
-                        { foodId: 'pellets', share: 65 },
-                        { foodId: 'other-pellets', share: 35 },
+                        { foodId: 'pellets', dailyGrams: 26 },
+                        { foodId: 'other-pellets', dailyGrams: 30 },
                     ],
                 },
             ],
@@ -324,12 +294,21 @@ describe('useSettingsScreen', () => {
         ]);
     });
 
-    it('steps the Cans of the Wet food asked at the Meal asked', () => {
-        const cat = aCat({ wetFoods: [WET, NAMED_WET] });
+    it('steps the Cans of the Wet food asked at the Meal asked, the Pellets keeping the day', () => {
+        const cat = aCat({ pellets: PELLETS, wetFoods: [WET, NAMED_WET] });
         const onChange = vi.fn();
 
         settingsOf(cat, onChange).handleStepCans({ foodId: 'named-wet', meal: 'morning', direction: 'up' });
 
-        expect(onChange.mock.calls).toEqual([[{ ...cat, wetFoods: [WET, { ...NAMED_WET, morningQuarterCans: 1 }] }]]);
+        // 50 g at 1000 kcal/kg give up a quarter of an 85 g Can at 1000 kcal/kg: 28.75 g are left.
+        expect(onChange.mock.calls).toEqual([
+            [
+                {
+                    ...cat,
+                    pellets: [{ foodId: 'pellets', dailyGrams: 29 }],
+                    wetFoods: [WET, { ...NAMED_WET, morningQuarterCans: 1 }],
+                },
+            ],
+        ]);
     });
 });

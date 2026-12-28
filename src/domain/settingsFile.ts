@@ -3,15 +3,18 @@ import { daysCaloriesOf } from './daysCalories';
 import { DomainError } from './domainError';
 import { ACTIVITY_LEVELS } from './food';
 import type { FoodCatalog } from './foodCatalog';
+import { type FormerCat, formerDailyGrams } from './formerCat';
 import { isRecord } from './isRecord';
 import { isMeasuredWeight } from './measuredWeight';
-import { totalOf } from './shares';
 import { WHOLE_PERCENT } from './wholePercent';
 
 // The version of the file's format, raised when its shape changes.
-const FILE_FORMAT = 2;
+const FILE_FORMAT = 3;
 // The format with no Calorie targets.
 const FORMAT_BEFORE_TARGETS = 1;
+// The format with a Portion size and Shares in place of each pellet food's daily grams.
+const FORMAT_BEFORE_GRAMS = 2;
+const FORMER_FORMATS = [FORMAT_BEFORE_TARGETS, FORMAT_BEFORE_GRAMS] as const;
 
 export interface SettingsFile {
     readonly formatVersion: typeof FILE_FORMAT;
@@ -19,13 +22,14 @@ export interface SettingsFile {
     readonly cats: readonly Cat[];
 }
 
-// Read as it is, and given its Calorie targets when it opens: it is written in the current format at the next Save.
-interface SettingsFileBeforeTargets {
-    readonly formatVersion: typeof FORMAT_BEFORE_TARGETS;
-    readonly cats: readonly Omit<Cat, 'calorieTarget'>[];
+// Read as it is, and converted when it opens: it is written in the current format at the next Save. A file of the
+// format before Calorie targets holds none.
+interface FormerSettingsFile {
+    readonly formatVersion: (typeof FORMER_FORMATS)[number];
+    readonly cats: readonly FormerCat[];
 }
 
-export type ReadSettingsFile = SettingsFile | SettingsFileBeforeTargets;
+export type ReadSettingsFile = SettingsFile | FormerSettingsFile;
 
 // The Settings file as the store last read or saved it, at its Revision.
 export interface SavedSettings {
@@ -46,12 +50,18 @@ interface FoundSettings {
 // What the store holds: no Settings file yet, or the one it found.
 export type StoredSettings = { readonly kind: 'none' } | FoundSettings;
 
-// Each Cat opens at 100% of its Calorie target; one served nothing opens with none.
-const withCalorieTargets = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): SettingsFile => {
+// Each pellet food gets the daily grams its former Ration gave, so the bowls stay as they were. A Cat of the format
+// before Calorie targets opens at 100% of its Calorie target; one served nothing opens with none.
+const inCurrentFormat = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): SettingsFile => {
     if (settingsFile.formatVersion === FILE_FORMAT) {
         return settingsFile;
     }
-    const cats = settingsFile.cats.map((cat) => {
+    const cats = settingsFile.cats.map((former) => {
+        const { portionSize: replaced, pellets: shared, ...kept } = former;
+        const cat: Cat = { ...kept, pellets: formerDailyGrams(former, catalog) };
+        if (settingsFile.formatVersion !== FORMAT_BEFORE_TARGETS) {
+            return cat;
+        }
         const calorieTarget = daysCaloriesOf(cat, catalog);
         return calorieTarget === undefined ? cat : { ...cat, calorieTarget };
     });
@@ -61,7 +71,7 @@ const withCalorieTargets = (settingsFile: ReadSettingsFile, catalog: FoodCatalog
 // With no Settings file yet, the Owner starts from an empty one, created at the first save.
 export const savedSettingsOf = (stored: StoredSettings, catalog: FoodCatalog): SavedSettings =>
     stored.kind === 'found'
-        ? { settingsFile: withCalorieTargets(stored.settingsFile, catalog), revision: stored.revision }
+        ? { settingsFile: inCurrentFormat(stored.settingsFile, catalog), revision: stored.revision }
         : { settingsFile: { formatVersion: FILE_FORMAT, cats: [] }, revision: undefined };
 
 export const changeCat = (settingsFile: SettingsFile, catId: string, change: (cat: Cat) => Cat): SettingsFile => ({
@@ -155,15 +165,21 @@ const activityLevelOf = (value: unknown, what: string): Cat['activityLevel'] => 
     return level;
 };
 
-const parsePellets = (value: unknown, cat: string): Cat['pellets'] => {
-    const pellets = listOf(value, `${cat}'s Pellets`).map((raw) => {
-        const food = fieldsOf(raw, `one of ${cat}'s Pellets`);
-        return {
-            foodId: textOf(food.foodId, `a food identifier of ${cat}`),
-            share: wholeOf(food.share, `a Share of ${cat}`, 0),
-        };
-    });
-    const total = totalOf(pellets);
+const pelletsListOf = (value: unknown, cat: string): readonly Fields[] =>
+    listOf(value, `${cat}'s Pellets`).map((raw) => fieldsOf(raw, `one of ${cat}'s Pellets`));
+
+const parsePellets = (value: unknown, cat: string): Cat['pellets'] =>
+    pelletsListOf(value, cat).map((food) => ({
+        foodId: textOf(food.foodId, `a food identifier of ${cat}`),
+        dailyGrams: wholeOf(food.dailyGrams, `the daily grams of a pellet food of ${cat}`, 0),
+    }));
+
+const parseSharedPellets = (value: unknown, cat: string): FormerCat['pellets'] => {
+    const pellets = pelletsListOf(value, cat).map((food) => ({
+        foodId: textOf(food.foodId, `a food identifier of ${cat}`),
+        share: wholeOf(food.share, `a Share of ${cat}`, 0),
+    }));
+    const total = pellets.reduce((sum, { share }) => sum + share, 0);
     if (pellets.length > 0 && total !== WHOLE_PERCENT) {
         throw invalid(`the Shares of ${cat} add up to ${total}%, not ${WHOLE_PERCENT}%.`);
     }
@@ -183,41 +199,72 @@ const parseWetFoods = (value: unknown, cat: string): Cat['wetFoods'] =>
             : { foodId, column: textOf(wetFood.column, `the guide column of ${foodId} for ${cat}`), ...cans };
     });
 
-const parseCat = (raw: unknown, format: ReadSettingsFile['formatVersion']): Cat => {
-    const fields = fieldsOf(raw, 'a Cat');
+type Format = ReadSettingsFile['formatVersion'];
+
+// Every field but the Pellets, the same in every format but the Calorie target, which format 1 does not hold: a
+// field of that name is not read.
+const parseCatFields = (fields: Fields, format: Format): Omit<Cat, 'pellets'> => {
     const id = textOf(fields.id, 'the identifier of a Cat');
-    const cat: Cat = {
+    const cat = {
         id,
         name: textOf(fields.name, `the name of ${id}`),
         referenceWeightLb: numberOf(fields.referenceWeightLb, `the Reference weight of ${id}`),
         activityLevel: activityLevelOf(fields.activityLevel, `the Activity level of ${id}`),
-        portionSize: wholeOf(fields.portionSize, `the Portion size of ${id}`),
-        morningShare: wholeOf(fields.morningShare, `the Morning share of ${id}`, 0, 100),
-        pellets: parsePellets(fields.pellets, id),
+        morningShare: wholeOf(fields.morningShare, `the Morning share of ${id}`, 0, WHOLE_PERCENT),
         wetFoods: parseWetFoods(fields.wetFoods, id),
     };
     const weighed =
         fields.measuredWeightLb === undefined
             ? cat
             : { ...cat, measuredWeightLb: measuredWeightOf(fields.measuredWeightLb, `the Measured weight of ${id}`) };
-    // Format 1 holds no Calorie target: a field of that name is not read.
     return format === FORMAT_BEFORE_TARGETS || fields.calorieTarget === undefined
         ? weighed
         : { ...weighed, calorieTarget: wholeOf(fields.calorieTarget, `the Calorie target of ${id}`, 1) };
 };
 
-// The file comes from the Owner's Drive, where anything may have changed it: it is checked whole.
-export const parseSettingsFile = (raw: unknown): ReadSettingsFile => {
-    const fields = fieldsOf(raw, 'the file');
-    const format = fields.formatVersion;
-    if (format !== FILE_FORMAT && format !== FORMAT_BEFORE_TARGETS) {
-        throw invalid(`the format version is not ${FORMAT_BEFORE_TARGETS} or ${FILE_FORMAT}.`);
+const parseCat = (raw: unknown): Cat => {
+    const fields = fieldsOf(raw, 'a Cat');
+    const cat = parseCatFields(fields, FILE_FORMAT);
+    return { ...cat, pellets: parsePellets(fields.pellets, cat.id) };
+};
+
+const parseFormerCat = (raw: unknown, format: Format): FormerCat => {
+    const fields = fieldsOf(raw, 'a Cat');
+    const cat = parseCatFields(fields, format);
+    return {
+        ...cat,
+        portionSize: wholeOf(fields.portionSize, `the Portion size of ${cat.id}`),
+        pellets: parseSharedPellets(fields.pellets, cat.id),
+    };
+};
+
+const FORMATS: readonly Format[] = [...FORMER_FORMATS, FILE_FORMAT];
+
+const formatOf = (value: unknown): Format => {
+    const format = FORMATS.find((known) => known === value);
+    if (format === undefined) {
+        throw invalid(`the format version is not one of ${FORMATS.join(', ')}.`);
     }
-    const cats = listOf(fields.cats, 'the Cats').map((cat) => parseCat(cat, format));
+    return format;
+};
+
+const refuseRepeatedIds = (cats: readonly { readonly id: string }[]): void => {
     const ids = cats.map(({ id }) => id);
     const repeated = ids.find((id, index) => ids.indexOf(id) !== index);
     if (repeated !== undefined) {
         throw invalid(`${repeated} is the identifier of two Cats.`);
     }
-    return { formatVersion: format, cats };
+};
+
+// The file comes from the Owner's Drive, where anything may have changed it: it is checked whole.
+export const parseSettingsFile = (raw: unknown): ReadSettingsFile => {
+    const fields = fieldsOf(raw, 'the file');
+    const format = formatOf(fields.formatVersion);
+    const listed = listOf(fields.cats, 'the Cats');
+    const settingsFile: ReadSettingsFile =
+        format === FILE_FORMAT
+            ? { formatVersion: format, cats: listed.map(parseCat) }
+            : { formatVersion: format, cats: listed.map((cat) => parseFormerCat(cat, format)) };
+    refuseRepeatedIds(settingsFile.cats);
+    return settingsFile;
 };

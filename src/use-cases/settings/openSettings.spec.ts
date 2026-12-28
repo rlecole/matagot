@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DomainError } from '@/domain/domainError';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
+import { aFormerCat } from '@/domain/mocks/aFormerCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { memorySettingsStore } from './mocks/memorySettingsStore';
 import { openSettings } from './openSettings';
@@ -21,16 +22,21 @@ describe('openSettings', () => {
         });
     });
 
-    it('opens a file of the format before Calorie targets with them set, written only at the next Save', async () => {
-        const cat = aCat({ pellets: [{ foodId: 'pellets', share: 100 }] });
+    it('opens a file of a former format converted, written in the current format only at the next Save', async () => {
+        const cat = aFormerCat({ pellets: [{ foodId: 'pellets', share: 100 }] });
         const store = memorySettingsStore({
             files: [{ modifiedAt: new Date('2026-12-01'), content: { formatVersion: 1, cats: [cat] } }],
         });
 
         const { saved } = await openSettings(store, CATALOG);
 
-        // 50 g of the 50 g Program at 3659 kcal/kg.
-        expect(saved.settingsFile).toEqual(aSettingsFile({ cats: [{ ...cat, calorieTarget: 183 }] }));
+        // 100% of the 50 g Program, at 3659 kcal/kg.
+        const { portionSize, ...kept } = cat;
+        expect(saved.settingsFile).toEqual(
+            aSettingsFile({
+                cats: [{ ...kept, pellets: [{ foodId: 'pellets', dailyGrams: 50 }], calorieTarget: 183 }],
+            }),
+        );
         await expect(store.load()).resolves.toMatchObject({ settingsFile: { formatVersion: 1, cats: [cat] } });
 
         await saveSettings(store, CATALOG, saved.settingsFile, saved.revision);
@@ -38,11 +44,28 @@ describe('openSettings', () => {
         await expect(store.load()).resolves.toMatchObject({ settingsFile: saved.settingsFile });
     });
 
+    it('opens a file of the format 2 converted too, and leaves it unwritten until the next Save', async () => {
+        const cat = aFormerCat({ pellets: [{ foodId: 'pellets', share: 100 }], calorieTarget: 190 });
+        const store = memorySettingsStore({
+            files: [{ modifiedAt: new Date('2026-12-01'), content: { formatVersion: 2, cats: [cat] } }],
+        });
+
+        const { saved } = await openSettings(store, CATALOG);
+
+        const { portionSize, ...kept } = cat;
+        expect(saved.settingsFile).toEqual(
+            aSettingsFile({
+                cats: [{ ...kept, pellets: [{ foodId: 'pellets', dailyGrams: 50 }], calorieTarget: 190 }],
+            }),
+        );
+        await expect(store.load()).resolves.toMatchObject({ settingsFile: { formatVersion: 2, cats: [cat] } });
+    });
+
     it('gives an empty Settings file to start from when there is none, and creates nothing', async () => {
         const store = memorySettingsStore();
 
         await expect(openSettings(store, CATALOG)).resolves.toEqual({
-            saved: { settingsFile: { formatVersion: 2, cats: [] }, revision: undefined },
+            saved: { settingsFile: { formatVersion: 3, cats: [] }, revision: undefined },
             stored: { kind: 'none' },
         });
         await expect(store.load()).resolves.toEqual({ kind: 'none' });

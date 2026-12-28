@@ -54,7 +54,7 @@ describe('useOpenSettings', () => {
 
         expect(result.current.opening).toEqual({
             kind: 'opened',
-            saved: { settingsFile: { formatVersion: 2, cats: [] }, revision: undefined },
+            saved: { settingsFile: { formatVersion: 3, cats: [] }, revision: undefined },
         });
         await expect(store.load()).resolves.toEqual({ kind: 'none' });
     });

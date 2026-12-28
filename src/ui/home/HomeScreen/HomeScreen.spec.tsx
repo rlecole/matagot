@@ -18,7 +18,7 @@ const CATALOG = [
         guide: { columns: 'activity', rows: [{ lb: 11, grams: { low: 85 } }] },
     }),
 ];
-const PELLETS = [{ foodId: 'pellets', share: 100 }];
+const PELLETS = [{ foodId: 'pellets', dailyGrams: 50 }];
 
 const ONE_QUARTER = [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans: 1 }];
 

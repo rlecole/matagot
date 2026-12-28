@@ -1,22 +1,13 @@
 import { useId } from 'react';
 import type { Cat } from '@/domain/cat';
-import type { NoSuggestionReason } from '@/domain/suggestedPortionSize';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
 import { MeasuredWeightField } from '../MeasuredWeightField/MeasuredWeightField';
 import { PelletsGroup } from '../PelletsGroup/PelletsGroup';
 import { RemoveCat } from '../RemoveCat/RemoveCat';
 import { SettingsGroup } from '../SettingsGroup/SettingsGroup';
-import { Stepper } from '../Stepper/Stepper';
 import type { SettingsScreenValues } from '../useSettingsScreen/useSettingsScreen';
 import { WetFoodGroup } from '../WetFoodGroup/WetFoodGroup';
 import styles from './SettingsView.module.css';
-
-const WHY_NO_SUGGESTION: Record<NoSuggestionReason, string> = {
-    'no-food': 'No suggestion until the cat has a food.',
-    'no-program': 'No suggestion: one of its foods does not fit this cat.',
-    'no-column': 'No suggestion until a guide column is chosen for each wet food.',
-    'no-figure': 'No suggestion: the guide has no figure for this weight in a column its foods use.',
-};
 
 interface Props {
     cat: Cat;
@@ -31,10 +22,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
         meals,
         referenceWeights,
         activityLevels,
-        suggestion,
         calorieSuggestions,
-        handleStepPortionSize,
-        handleUseSuggestion,
         handleUseCalorieSuggestion,
         handleSetMeasuredWeight,
         handleSetCalorieTarget,
@@ -46,7 +34,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
         morningShareEnds,
         handleAddPellets,
         handleRemovePellets,
-        handleStepShare,
+        handleSetDailyGrams,
         handleSetMorningShare,
         wetFoods,
         wetFoodsToAdd,
@@ -55,7 +43,6 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
         handleChooseColumn,
         handleStepCans,
     } = settings;
-    const hintId = useId();
     const nameId = useId();
     const weightId = useId();
     const activityId = useId();
@@ -82,41 +69,6 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                 </div>
             )}
             <SettingsGroup title="Whole day">
-                <div>
-                    <span>
-                        Portion size
-                        <br />
-                        <span id={hintId} className={styles.hint}>
-                            100% = Royal Canin&apos;s recommendation
-                        </span>
-                    </span>
-                    <Stepper
-                        label="Portion size"
-                        value={`${cat.portionSize}%`}
-                        lowerLabel="Lower the Portion size"
-                        raiseLabel="Raise the Portion size"
-                        describedBy={hintId}
-                        onStep={handleStepPortionSize}
-                    />
-                </div>
-                {suggestion.status === 'suggested' && (
-                    <p role="note" className={styles.suggestion}>
-                        <span>Royal Canin suggests {suggestion.percent}% for the Measured weight</span>
-                        <button type="button" className={styles.use} onClick={handleUseSuggestion}>
-                            Use
-                        </button>
-                    </p>
-                )}
-                {suggestion.status === 'beyond-guide' && (
-                    <p role="note" className={styles.suggestion}>
-                        The Measured weight is beyond Royal Canin&apos;s guide: no suggestion.
-                    </p>
-                )}
-                {suggestion.status === 'unavailable' && (
-                    <p role="note" className={styles.suggestion}>
-                        {WHY_NO_SUGGESTION[suggestion.reason]}
-                    </p>
-                )}
                 <div>
                     <label htmlFor={targetId}>Calorie target</label>
                     <span className={styles.target}>
@@ -158,7 +110,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                 morningShareEnds={morningShareEnds}
                 onAddPellets={handleAddPellets}
                 onRemovePellets={handleRemovePellets}
-                onStepShare={handleStepShare}
+                onSetDailyGrams={handleSetDailyGrams}
                 onSetMorningShare={handleSetMorningShare}
             />
             <WetFoodGroup

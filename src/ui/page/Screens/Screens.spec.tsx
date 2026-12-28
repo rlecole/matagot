@@ -12,14 +12,14 @@ const CATS = [
     aCat({
         id: 'cat-a',
         name: 'Cat A',
-        portionSize: 80,
+        morningShare: 80,
         wetFoods: [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans: 1 }],
     }),
     aCat({ id: 'cat-b', name: 'Cat B' }),
 ];
 
-// Stand-ins for the two screens: home lists the Portion sizes and evening Cans, opens a Cat, steps its Cans and
-// adds a Cat; settings shows what the Cat eats, raises its Portion size and removes the Cat.
+// Stand-ins for the two screens: home lists the Morning shares and evening Cans, opens a Cat, steps its Cans and
+// adds a Cat; settings shows what the Cat eats, raises its Morning share and removes the Cat.
 const renderScreens = (
     store: SettingsStore = memorySettingsStore(),
     revision?: string,
@@ -35,7 +35,7 @@ const renderScreens = (
                 <main aria-label="Home">
                     {cats.map((cat) => (
                         <button key={cat.id} type="button" onClick={() => openSettings(cat.id)}>
-                            Edit {cat.name} at {cat.portionSize}%
+                            Edit {cat.name} at {cat.morningShare}%
                         </button>
                     ))}
                     {cats.flatMap((cat) =>
@@ -59,13 +59,13 @@ const renderScreens = (
             settings={({ cat, change, back, remove }) => (
                 <main aria-label={`Settings of ${cat.name}`}>
                     <p>
-                        {cat.portionSize}% portion, {cat.morningShare}% in the morning,{' '}
-                        {cat.pellets.length + cat.wetFoods.length} foods, reference weight {cat.referenceWeightLb} lb
+                        {cat.morningShare}% in the morning, {cat.pellets.length + cat.wetFoods.length} foods, reference
+                        weight {cat.referenceWeightLb} lb
                     </p>
                     {cat.wetFoods.map((wetFood) => (
                         <p key={wetFood.foodId}>{wetFood.eveningQuarterCans} quarter-Cans in the evening</p>
                     ))}
-                    <button type="button" onClick={() => change({ ...cat, portionSize: cat.portionSize + 1 })}>
+                    <button type="button" onClick={() => change({ ...cat, morningShare: cat.morningShare + 1 })}>
                         Raise
                     </button>
                     <button type="button" onClick={back}>
@@ -156,7 +156,7 @@ describe('Screens', () => {
         expect(screen.getByRole('main', { name: 'Settings of New cat' })).toBeDefined();
         await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
 
-        expect(catsListed()).toEqual(['Edit Cat A at 80%', 'Edit Cat B at 100%']);
+        expect(catsListed()).toEqual(['Edit Cat A at 80%', 'Edit Cat B at 50%']);
     });
 
     it('keeps the new value and hides the bar once Save is done, its buttons disabled until then', async () => {
@@ -212,7 +212,7 @@ describe('Screens', () => {
     it('says to redo the change when Save is refused as changed elsewhere, with no try-out left', async () => {
         const store = memorySettingsStore();
         const opened = await store.save(aSettingsFile({ cats: CATS }), undefined);
-        await store.save(aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A', portionSize: 90 })] }), opened);
+        await store.save(aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A', morningShare: 90 })] }), opened);
         renderScreens(store, opened);
         await raiseCatA();
 

@@ -14,7 +14,8 @@ window.google = { accounts: { oauth2: {
     hasGrantedAllScopes: (response, ...scopes) => scopes.every((scope) => response.scope.split(' ').includes(scope)),
 } } };`;
 
-// The worked case of Cat A: 30 g of Pellets a day and half a Can in the evening.
+// The worked case of Cat A, in the first format of the Settings file: it opens with 30 g of Pellets a day and half a
+// Can in the evening.
 const CAT_A = {
     id: 'cat-a',
     name: 'Cat A',
@@ -134,15 +135,14 @@ test("the owner opens a Cat's settings, tries a change and comes back home with 
     await card.getByRole('button', { name: 'Edit' }).click();
 
     await expect(page.getByRole('heading', { level: 1, name: 'Cat A' })).toBeVisible();
-    const morning = page.getByRole('region', { name: 'Morning' });
-    const before = await morning.textContent();
-    await page.getByRole('button', { name: 'Raise the Portion size' }).click();
-    await expect(morning).not.toHaveText(before ?? '');
+    // 40 g a day, 60% of it in the morning.
+    await page.getByRole('textbox', { name: 'Daily grams of Digestive Care' }).fill('40');
+    await expect(page.getByRole('region', { name: 'Morning' })).toContainText('24 g');
     await expect(page.getByRole('region', { name: 'Unsaved changes' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Back' }).click();
 
-    await expect(card.getByTestId('basis')).toContainText('81%');
+    await expect(card.getByRole('region', { name: 'Morning' })).toContainText('24 g');
     await expect(page.getByRole('region', { name: 'Unsaved changes' })).toBeVisible();
 });
 
