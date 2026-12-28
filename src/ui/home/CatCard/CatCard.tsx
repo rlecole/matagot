@@ -110,7 +110,7 @@ function Body({ meals, portionSize, onStepCans }: BodyProps) {
 export function CatCard({ cat, position, catalog, onEdit, onStepCans }: Props) {
     const nameId = useId();
     const meals = mealsServed(cat, catalog);
-    const ration = meals.kind === 'served' ? meals.ration : undefined;
+    const calories = meals.kind === 'served' && meals.ration.kind === 'served' ? daysCalories(meals.ration) : undefined;
 
     return (
         <article className={styles.card} aria-labelledby={nameId}>
@@ -128,7 +128,7 @@ export function CatCard({ cat, position, catalog, onEdit, onStepCans }: Props) {
                         {cat.name}
                     </h2>
                     <p className={styles.basis} data-testid="basis">
-                        {ration?.kind === 'served' && `${daysCalories(ration)} kcal · `}
+                        {calories !== undefined && `${calories} kcal · `}
                         {cat.portionSize}% portion · {cat.referenceWeightLb} lb · {cat.activityLevel} activity
                     </p>
                 </div>

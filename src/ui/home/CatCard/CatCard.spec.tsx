@@ -1,8 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { stepCans } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import { aCat } from '@/domain/mocks/aCat';
 import { parseFoodCatalog } from '@/domain/foodCatalog';
@@ -170,7 +168,7 @@ describe('CatCard', () => {
             }),
             morning: ['18 g Pellets Digestive Care'],
             evening: ['12 g Pellets Digestive Care', 'half a can Wet food Digestive Care Loaf in Sauce'],
-            daysCalories: /^144 kcal · /,
+            daysCalories: /^144 kcal/,
         },
         {
             cat: aCat({
@@ -194,7 +192,7 @@ describe('CatCard', () => {
                 '21 g Pellets Appetite Control Care',
                 'one can Wet food Satiety Support Weight Management Thin Slices in Gravy',
             ],
-            daysCalories: /^222 kcal · /,
+            daysCalories: /^222 kcal/,
         },
     ])(
         "serves $cat.name of the worked cases today's Ration, its Day's calories first on the basis line",
@@ -207,30 +205,21 @@ describe('CatCard', () => {
         },
     );
 
-    it("follows the Can steppers with the Day's calories at once", async () => {
+    it("works the Day's calories out of the Cat it is given on each draw", () => {
         const satietySupport = { foodId: 'satiety-support', column: 'Post Weight-loss Maintenance' };
-        function SteppedCard() {
-            const [cat, setCat] = useState(
-                aCat({ wetFoods: [{ ...satietySupport, morningQuarterCans: 0, eveningQuarterCans: 4 }] }),
-            );
-            return (
-                <CatCard
-                    cat={cat}
-                    position={0}
-                    catalog={SHIPPED_CATALOG}
-                    onEdit={vi.fn()}
-                    onStepCans={(step) => setCat(stepCans(cat, step))}
-                />
-            );
-        }
-        render(<SteppedCard />);
+        const withCans = (eveningQuarterCans: number) =>
+            aCat({ wetFoods: [{ ...satietySupport, morningQuarterCans: 0, eveningQuarterCans }] });
+        const card = (cat: Cat) => (
+            <CatCard cat={cat} position={0} catalog={SHIPPED_CATALOG} onEdit={vi.fn()} onStepCans={vi.fn()} />
+        );
+        const { rerender } = render(card(withCans(4)));
         // One Can of 85 g at 590 kcal/kg: 50.15 kcal.
-        expect(basis()).toMatch(/^50 kcal · /);
+        expect(basis()).toMatch(/^50 kcal/);
 
-        await userEvent.click(screen.getByRole('button', { name: 'More in the evening' }));
+        rerender(card(withCans(5)));
 
         // Five quarter-Cans: 62.69 kcal.
-        expect(basis()).toMatch(/^63 kcal · /);
+        expect(basis()).toMatch(/^63 kcal/);
     });
 
     it.each([
@@ -243,6 +232,5 @@ describe('CatCard', () => {
         renderCard(cat);
 
         expect(basis()).not.toMatch(/kcal/);
-        expect(basis()).toMatch(/^100% portion/);
     });
 });

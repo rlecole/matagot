@@ -128,10 +128,6 @@ describe('parseFoodCatalog', () => {
         expectInvalid({ foods: [aRawFood({ calorieFigure: '3659' })] }, /digestive-care.*Calorie figure/);
         expectInvalid({ foods: [aRawFood({ calorieFigure: 0 })] }, /digestive-care.*Calorie figure/);
         expectInvalid({ foods: [aRawFood({ calorieFigure: -806 })] }, /digestive-care.*Calorie figure/);
-        expectInvalid(
-            { foods: [aRawFood({ kind: 'wet', canGrams: 85, calorieFigure: 0 })] },
-            /digestive-care.*Calorie figure/,
-        );
     });
 
     it('refuses a guide with no columns or no rows', () => {

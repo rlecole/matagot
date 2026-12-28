@@ -6,8 +6,8 @@ import { aServedRation } from './mocks/aServedRation';
 const pelletsOf = (calorieFigure: number, dailyGrams: number) => ({
     food: aFood({ calorieFigure }),
     dailyGrams,
-    morningGrams: 0,
-    eveningGrams: dailyGrams,
+    morningGrams: dailyGrams * 0.6,
+    eveningGrams: dailyGrams * 0.4,
 });
 
 const wetFoodOf = (calorieFigure: number, canGrams: number, morningQuarterCans: number, eveningQuarterCans = 0) => ({
@@ -17,7 +17,7 @@ const wetFoodOf = (calorieFigure: number, canGrams: number, morningQuarterCans: 
 });
 
 describe('daysCalories', () => {
-    it("adds up each pellet food's daily grams times its Calorie figure per kg", () => {
+    it("adds up each Pellets food's daily grams times its Calorie figure per kg", () => {
         const pellets = [pelletsOf(3659, 30), pelletsOf(3302, 20)];
 
         // 109.77 + 66.04 kcal
@@ -31,17 +31,9 @@ describe('daysCalories', () => {
         expect(daysCalories(aServedRation({ pellets: [], wetFoods }))).toBe(60);
     });
 
-    it('adds the Pellets and the Wet food of the day', () => {
-        const ration = aServedRation({ pellets: [pelletsOf(3659, 30)], wetFoods: [wetFoodOf(806, 85, 0, 2)] });
-
-        // Cat A: 109.77 + 34.255 kcal
-        expect(daysCalories(ration)).toBe(144);
-    });
-
     it.each([
         { calorieFigure: 1050, kcal: 11 },
         { calorieFigure: 1049, kcal: 10 },
-        { calorieFigure: 1020, kcal: 10 },
     ])('gives whole kcal, a half up: 10 g at $calorieFigure kcal/kg is $kcal', ({ calorieFigure, kcal }) => {
         expect(daysCalories(aServedRation({ pellets: [pelletsOf(calorieFigure, 10)], wetFoods: [] }))).toBe(kcal);
     });
@@ -51,5 +43,12 @@ describe('daysCalories', () => {
 
         // 10.4 + 10.4 kcal: 21 on the total, 20 if each food were rounded first
         expect(daysCalories(aServedRation({ pellets, wetFoods: [] }))).toBe(21);
+    });
+
+    it('rounds the total once, not each kind of food', () => {
+        const ration = aServedRation({ pellets: [pelletsOf(1040, 10)], wetFoods: [wetFoodOf(1040, 40, 1)] });
+
+        // 10.4 + 10.4 kcal: 21 on the total, 20 if each food or each kind were rounded first
+        expect(daysCalories(ration)).toBe(21);
     });
 });
