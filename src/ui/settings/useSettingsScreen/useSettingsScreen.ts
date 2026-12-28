@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { type CalorieSuggestions, calorieSuggestionsOf } from '@/domain/calorieSuggestions';
-import { changeCalorieTarget } from '@/domain/calorieTarget';
+import { changeCalorieTarget, withCalorieTarget } from '@/domain/calorieTarget';
 import { type CanStep, stepCans } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import { activityLevelsOffered, foodsOfferedToAdd } from '@/domain/choicesOffered';
@@ -82,7 +82,7 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
         handleUseCalorieSuggestion: () => {
             const { target } = calorieSuggestions;
             if (target.status === 'suggested') {
-                onChange({ ...cat, calorieTarget: target.kcal });
+                onChange(withCalorieTarget(cat, target.kcal));
             }
         },
         handleSetMeasuredWeight: (text) => changeUnlessRefused(onChange, changeMeasuredWeight(cat, text)),

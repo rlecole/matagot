@@ -18,14 +18,15 @@ export const calorieTargetIn = (text: string): CalorieTargetTyped => {
     return WHOLE_KCAL.test(trimmed) && kcal > 0 ? kcal : 'refused';
 };
 
+export const withCalorieTarget = (cat: Cat, kcal: number | undefined): Cat => {
+    const { calorieTarget: replaced, ...untargeted } = cat;
+    return kcal === undefined ? untargeted : { ...untargeted, calorieTarget: kcal };
+};
+
 // Undefined when the Calorie target typed is refused: the Cat stays as it is.
 export const changeCalorieTarget = (cat: Cat, text: string): Cat | undefined => {
     const kcal = calorieTargetIn(text);
-    if (kcal === 'refused') {
-        return undefined;
-    }
-    const { calorieTarget: replaced, ...untargeted } = cat;
-    return kcal === undefined ? untargeted : { ...untargeted, calorieTarget: kcal };
+    return kcal === 'refused' ? undefined : withCalorieTarget(cat, kcal);
 };
 
 // A whole percent, a half up.

@@ -1,4 +1,5 @@
 import { calorieSuggestionsOf } from './calorieSuggestions';
+import { withCalorieTarget } from './calorieTarget';
 import { type CanStep, stepCans } from './cans';
 import type { Cat } from './cat';
 import type { FoodCatalog } from './foodCatalog';
@@ -32,11 +33,7 @@ const suggestedKcalOf = (cat: Cat, catalog: FoodCatalog): number | undefined => 
 // A Calorie target typed by hand stays while the suggestion does; with no suggestion, the Cat has no target.
 const followingSuggestion = (shown: Cat, changed: Cat, catalog: FoodCatalog): Cat => {
     const suggested = suggestedKcalOf(changed, catalog);
-    if (suggested === suggestedKcalOf(shown, catalog)) {
-        return changed;
-    }
-    const { calorieTarget: replaced, ...untargeted } = changed;
-    return suggested === undefined ? untargeted : { ...untargeted, calorieTarget: suggested };
+    return suggested === suggestedKcalOf(shown, catalog) ? changed : withCalorieTarget(changed, suggested);
 };
 
 // Until its first Save, a Cat is new: its Calorie target follows the Suggested calorie target, which its Measured

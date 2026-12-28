@@ -4,6 +4,7 @@ import {
     changeCalorieTarget,
     daysCaloriesAgainstTarget,
     percentOfCalorieTarget,
+    withCalorieTarget,
 } from './calorieTarget';
 import { FoodLeftCatalog } from './foodLeftCatalog';
 import { aCat } from './mocks/aCat';
@@ -28,6 +29,16 @@ describe('calorieTargetIn', () => {
             expect(calorieTargetIn(text)).toBe('refused');
         },
     );
+});
+
+describe('withCalorieTarget', () => {
+    it('gives the Cat the Calorie target, in place of the one it had', () => {
+        expect(withCalorieTarget(aCat({ calorieTarget: 222 }), 205)).toEqual(aCat({ calorieTarget: 205 }));
+    });
+
+    it('takes the Calorie target away when given none', () => {
+        expect(withCalorieTarget(aCat({ calorieTarget: 222 }), undefined)).toStrictEqual(aCat());
+    });
 });
 
 describe('changeCalorieTarget', () => {
