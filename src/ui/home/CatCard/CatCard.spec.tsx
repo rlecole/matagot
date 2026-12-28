@@ -38,9 +38,11 @@ const card = (cat: Cat) => (
 const catB = ({
     calorieTarget,
     eveningQuarterCans = 4,
-}: { calorieTarget?: number; eveningQuarterCans?: number } = {}) =>
+    measuredWeightLb,
+}: { calorieTarget?: number; eveningQuarterCans?: number; measuredWeightLb?: number } = {}) =>
     aCat({
         name: 'Cat B',
+        measuredWeightLb,
         referenceWeightLb: 13,
         portionSize: 108,
         morningShare: 60,
@@ -269,6 +271,15 @@ describe('CatCard', () => {
         render(card(catB()));
 
         expect(basis()).toMatch(/^222 kcal · 108% portion/);
+    });
+
+    it('shows neither the Guide calories nor the Suggested calorie target of a weighed Cat', () => {
+        // At 13 lb: Guide calories 215 and 177 kcal, suggested 205 kcal.
+        render(card(catB({ measuredWeightLb: 13 })));
+        const shown = screen.getByRole('article', { name: 'Cat B' }).textContent;
+
+        expect(shown).not.toMatch(/215|177|205/);
+        expect(screen.queryByRole('button', { name: /Use/ })).toBeNull();
     });
 
     it("follows the Can steppers with the Day's calories alone for a Cat with no Calorie target", () => {
