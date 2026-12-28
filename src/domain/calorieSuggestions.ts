@@ -17,6 +17,7 @@ type SuggestedCalorieTarget =
     | { readonly status: 'suggested'; readonly kcal: number }
     // No Measured weight is recorded.
     | { readonly status: 'unweighed' }
+    // The Cat has no food, or a food whose Guide calories cannot be read.
     | { readonly status: 'unavailable' };
 
 export interface CalorieSuggestions {

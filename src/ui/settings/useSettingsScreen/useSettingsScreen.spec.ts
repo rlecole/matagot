@@ -33,6 +33,8 @@ const CATALOG = [
     aFood({ id: 'heavy-wet', kind: 'wet', guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 200 } }] } }),
 ];
 const PELLETS = [{ foodId: 'pellets', share: 100 }];
+// 50 g a day at 11 lb, at 1000 kcal per kg.
+const WEIGHED_CAT = aCat({ measuredWeightLb: 11, pellets: PELLETS });
 const TWO_PELLETS = [
     { foodId: 'pellets', share: 70 },
     { foodId: 'other-pellets', share: 30 },
@@ -175,15 +177,13 @@ describe('useSettingsScreen', () => {
     });
 
     it('gives the Suggested calorie target', () => {
-        // 50 g a day at 11 lb, at 1000 kcal per kg.
-        const cat = aCat({ measuredWeightLb: 11, pellets: PELLETS });
+        const cat = WEIGHED_CAT;
 
         expect(settingsOf(cat).calorieSuggestions.target).toEqual({ status: 'suggested', kcal: 50 });
     });
 
     it('gives the Guide calories', () => {
-        // 50 g a day at 11 lb, at 1000 kcal per kg.
-        const cat = aCat({ measuredWeightLb: 11, pellets: PELLETS });
+        const cat = WEIGHED_CAT;
 
         expect(settingsOf(cat).calorieSuggestions.guideCalories).toEqual([
             { foodId: 'pellets', kcal: 50, isEstimate: false },
