@@ -13,7 +13,6 @@ export const aRationWetFood = (fields: Partial<RationWetFood> = {}): RationWetFo
     food: aFood({ id: 'wet-food', kind: 'wet' }),
     dailyQuarterCans: 2,
     morningQuarterCans: 0,
-    eveningQuarterCans: 2,
     ...fields,
 });
 

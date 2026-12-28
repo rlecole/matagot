@@ -19,8 +19,8 @@ export interface RationPellets {
 export interface RationWetFood {
     readonly food: Extract<Food, { readonly kind: 'wet' }>;
     readonly dailyQuarterCans: number;
+    // The evening gets the rest of the day's quarter-Cans.
     readonly morningQuarterCans: number;
-    readonly eveningQuarterCans: number;
 }
 
 export interface ServedRation {
@@ -81,12 +81,10 @@ export const ration = (cat: Cat, catalog: FoodCatalog): Ration => {
         return { kind: 'no-food' };
     }
     const wetFoods = cat.wetFoods.map((wetFood) => {
-        const morningQuarterCans = morningQuarterCansOf(wetFood, cat.morningShare);
         return {
             food: inCatalog(catalog, wetFood.foodId, 'wet'),
             dailyQuarterCans: wetFood.dailyQuarterCans,
-            morningQuarterCans,
-            eveningQuarterCans: wetFood.dailyQuarterCans - morningQuarterCans,
+            morningQuarterCans: morningQuarterCansOf(wetFood, cat.morningShare),
         };
     });
     const daily = cat.pellets.map(({ foodId, dailyGrams }) => ({

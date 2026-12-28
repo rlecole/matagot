@@ -20,9 +20,9 @@ export const servedAt = (ration: Ration, meal: Meal): ServedAtMeal => {
             grams: meal === 'morning' ? morningGrams : eveningGrams,
         })),
         wetFoods: ration.wetFoods
-            .map(({ food, morningQuarterCans, eveningQuarterCans }) => ({
+            .map(({ food, dailyQuarterCans, morningQuarterCans }) => ({
                 food,
-                quarterCans: meal === 'morning' ? morningQuarterCans : eveningQuarterCans,
+                quarterCans: meal === 'morning' ? morningQuarterCans : dailyQuarterCans - morningQuarterCans,
             }))
             .filter(({ quarterCans }) => quarterCans > 0),
     };

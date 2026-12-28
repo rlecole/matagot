@@ -13,7 +13,6 @@ const wetFoodOf = (calorieFigure: number, canGrams: number, morningQuarterCans: 
         food: aFood({ kind: 'wet', calorieFigure, canGrams }),
         dailyQuarterCans: morningQuarterCans + eveningQuarterCans,
         morningQuarterCans,
-        eveningQuarterCans,
     });
 
 describe('daysCalories', () => {

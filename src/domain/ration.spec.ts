@@ -24,9 +24,9 @@ const meals = (cat: Cat) => {
     return served.kind === 'served'
         ? {
               pellets: served.pellets.map(({ morningGrams, eveningGrams }) => [morningGrams, eveningGrams]),
-              wetFoods: served.wetFoods.map(({ morningQuarterCans, eveningQuarterCans }) => [
+              wetFoods: served.wetFoods.map(({ dailyQuarterCans, morningQuarterCans }) => [
                   morningQuarterCans,
-                  eveningQuarterCans,
+                  dailyQuarterCans - morningQuarterCans,
               ]),
           }
         : served;

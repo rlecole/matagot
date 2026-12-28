@@ -8,7 +8,7 @@ const WET_FOOD = aFood({ id: 'wet-food', kind: 'wet' });
 
 const RATION = aServedRation({
     pellets: [{ food: PELLETS, dailyGrams: 30, morningGrams: 18, eveningGrams: 12 }],
-    wetFoods: [{ food: WET_FOOD, dailyQuarterCans: 2, morningQuarterCans: 0, eveningQuarterCans: 2 }],
+    wetFoods: [{ food: WET_FOOD, dailyQuarterCans: 2, morningQuarterCans: 0 }],
 });
 
 describe('servedAt', () => {

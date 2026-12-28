@@ -90,7 +90,6 @@ describe('daysCaloriesAgainstTarget', () => {
                 food: aFood({ kind: 'wet', calorieFigure: 590, canGrams: 85 }),
                 dailyQuarterCans: 4,
                 morningQuarterCans: 0,
-                eveningQuarterCans: 4,
             }),
         ],
     });
