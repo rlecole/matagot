@@ -1,5 +1,6 @@
 import type { Cat } from './cat';
-import { caloriesOf, caloriesOfFoods } from './daysCalories';
+import { caloriesOfFoods } from './daysCalories';
+import { caloriesOf } from './foodCalories';
 import { DomainError } from './domainError';
 import type { Food } from './food';
 import { foodIn, type FoodCatalog } from './foodCatalog';

@@ -1,7 +1,6 @@
-import { QUARTERS_PER_CAN } from './canAmount';
 import type { Cat } from './cat';
-import { caloriesOf } from './daysCalories';
 import { DomainError } from './domainError';
+import { caloriesOf, caloriesOfCans } from './foodCalories';
 import { foodOf, type FoodCatalog } from './foodCatalog';
 import type { Meal } from './servedAt';
 import type { StepDirection } from './stepDirection';
@@ -24,7 +23,7 @@ const quarterCansOf = ({ wetFoods }: Cat, foodId: string): number =>
 const pelletsKeepingTheDay = (before: Cat, after: Cat, foodId: string, catalog: FoodCatalog): Cat['pellets'] => {
     const wetFood = foodOf(catalog, foodId, 'wet');
     const quarterCans = quarterCansOf(after, foodId) - quarterCansOf(before, foodId);
-    const added = caloriesOf((quarterCans * wetFood.canGrams) / QUARTERS_PER_CAN, wetFood);
+    const added = caloriesOfCans(quarterCans, wetFood);
     const pelletCalories = before.pellets.reduce(
         (sum, { foodId: pelletsId, dailyGrams }) => sum + caloriesOf(dailyGrams, foodOf(catalog, pelletsId, 'pellets')),
         0,
