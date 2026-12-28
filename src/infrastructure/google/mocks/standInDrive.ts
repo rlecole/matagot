@@ -118,7 +118,7 @@ export const standInDrive = ({ token, status, reasons }: DriveOptions) => {
     };
 
     // Drive raises a file's version for a change to its metadata too, with no write of the content.
-    const raiseVersion = (id: string): void => {
+    const touchMetadata = (id: string): void => {
         const index = files.findIndex((file) => file.id === id);
         files[index] = { ...files[index], version: files[index].version + 1 };
     };
@@ -187,5 +187,5 @@ export const standInDrive = ({ token, status, reasons }: DriveOptions) => {
         return answer(request.method, new URL(request.url), request.headers, await request.text());
     };
 
-    return { fetch, files, addFile, acceptOnly, raiseVersion };
+    return { fetch, files, addFile, acceptOnly, touchMetadata };
 };

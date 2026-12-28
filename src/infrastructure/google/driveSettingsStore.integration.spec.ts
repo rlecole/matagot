@@ -221,7 +221,7 @@ describe('driveSettingsStore', () => {
         const store = driveSettingsStore(() => 'token-1');
         const stored = await store.load();
         const revision = stored.kind === 'found' ? stored.revision : undefined;
-        drive.raiseVersion('file-1');
+        drive.touchMetadata('file-1');
 
         await store.save(CAT_B, revision);
 
