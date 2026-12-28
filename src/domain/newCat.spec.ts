@@ -72,7 +72,9 @@ describe('catToAdd', () => {
 
 describe('changeTriedCat', () => {
     const NEW_CAT = newCat({ id: 'cat-c', name: 'Cat C' }, CATALOG);
-    const SAVED_CAT = aCat({ id: 'cat-a', referenceWeightLb: 11, pellets: [{ foodId: 'a-food', share: 100 }] });
+    const savedCat = (fields: Partial<Cat> = {}): Cat =>
+        aCat({ id: 'cat-a', referenceWeightLb: 11, pellets: [{ foodId: 'a-food', share: 100 }], ...fields });
+    const SAVED_CAT = savedCat();
     const SAVED = aSettingsFile({ cats: [SAVED_CAT] });
     const TRY_OUT = aSettingsFile({ cats: [SAVED_CAT, NEW_CAT] });
 
@@ -151,7 +153,7 @@ describe('changeTriedCat', () => {
     });
 
     it('keeps a saved Cat as changed: only Use changes its Portion size', () => {
-        const weighed = { ...SAVED_CAT, measuredWeightLb: 11.6 };
+        const weighed = savedCat({ measuredWeightLb: 11.6 });
 
         expect(shownAfter(weighed)).toEqual(weighed);
     });
