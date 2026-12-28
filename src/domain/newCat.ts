@@ -1,4 +1,5 @@
 import { calorieSuggestionsOf } from './calorieSuggestions';
+import { type CanStep, stepCans } from './cans';
 import type { Cat } from './cat';
 import { referenceWeightsOffered } from './choicesOffered';
 import { offeredOrNone } from './choicesShown';
@@ -106,3 +107,15 @@ export const changeCatInTryOut = (
         return followingSuggestion(shown, placed, catalog);
     });
 };
+
+// A Can step moves the Suggested calorie target, so it goes through the rule of a changed Cat.
+export const stepCansInTryOut = (
+    tryOut: SettingsFile,
+    saved: SettingsFile,
+    catId: string,
+    step: CanStep,
+    catalog: FoodCatalog,
+): SettingsFile =>
+    tryOut.cats
+        .filter(({ id }) => id === catId)
+        .reduce((file, cat) => changeCatInTryOut(file, saved, stepCans(cat, step), catalog), tryOut);

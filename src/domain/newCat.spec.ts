@@ -6,7 +6,7 @@ import type { Cat } from './cat';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aWetFood } from './mocks/aWetFood';
-import { catToAdd, changeCatInTryOut, newCat } from './newCat';
+import { catToAdd, changeCatInTryOut, newCat, stepCansInTryOut } from './newCat';
 
 const CATALOG = [
     aFood({
@@ -197,6 +197,19 @@ describe('changeCatInTryOut, for the Calorie target', () => {
     it('keeps a Calorie target typed by hand while the suggestion stays, and moves it when the suggestion does', () => {
         expect(shownAfter(catB({ calorieTarget: 205 }), catB({ calorieTarget: 230 }))?.calorieTarget).toBe(230);
         expect(shownAfter(unserved, catB({ calorieTarget: 230 }))?.calorieTarget).toBe(205);
+    });
+
+    it("moves a new Cat's Calorie target with the suggestion when its Cans are stepped", () => {
+        const threeQuarters = catB({
+            wetFoods: [
+                aWetFood({ foodId: 'satiety-support', column: 'Post Weight-loss Maintenance', morningQuarterCans: 3 }),
+            ],
+        });
+        const step = { foodId: 'satiety-support', meal: 'morning', direction: 'up' } as const;
+
+        expect(
+            stepCansInTryOut(aSettingsFile({ cats: [threeQuarters] }), aSettingsFile(), 'cat-b', step, SHIPPED).cats,
+        ).toEqual([catB({ calorieTarget: 205 })]);
     });
 
     it('takes the Calorie target off a new Cat when the suggestion goes', () => {
