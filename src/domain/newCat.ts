@@ -74,7 +74,7 @@ const placedAgain = (cat: Cat, catalog: FoodCatalog): Cat => {
 // Reference weight nearest its Measured weight and to the Suggested portion size, or to 100% with no suggestion, so
 // its first ration is sensible. A Reference weight or Portion size the Owner sets stays until one of those changes
 // again. Once saved, only "Use" changes the Portion size.
-export const changeTriedCat = (
+export const changeCatInTryOut = (
     tryOut: SettingsFile,
     saved: SettingsFile,
     changed: Cat,

@@ -3,7 +3,7 @@ import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aSettingsFile } from './mocks/aSettingsFile';
 import type { Cat } from './cat';
-import { catToAdd, changeTriedCat, newCat } from './newCat';
+import { catToAdd, changeCatInTryOut, newCat } from './newCat';
 
 const CATALOG = [
     aFood({
@@ -70,7 +70,7 @@ describe('catToAdd', () => {
     });
 });
 
-describe('changeTriedCat', () => {
+describe('changeCatInTryOut', () => {
     const NEW_CAT = newCat({ id: 'cat-c', name: 'Cat C' }, CATALOG);
     const savedCat = (fields: Partial<Cat> = {}): Cat =>
         aCat({ id: 'cat-a', referenceWeightLb: 11, pellets: [{ foodId: 'a-food', share: 100 }], ...fields });
@@ -79,7 +79,7 @@ describe('changeTriedCat', () => {
     const TRY_OUT = aSettingsFile({ cats: [SAVED_CAT, NEW_CAT] });
 
     const shownAfter = (change: Cat, tryOut = TRY_OUT): Cat | undefined =>
-        changeTriedCat(tryOut, SAVED, change, CATALOG).cats.find(({ id }) => id === change.id);
+        changeCatInTryOut(tryOut, SAVED, change, CATALOG).cats.find(({ id }) => id === change.id);
     const fed = (fields: Partial<Cat>): Cat => ({ ...NEW_CAT, pellets: [{ foodId: 'a-food', share: 100 }], ...fields });
 
     it('moves a new Cat with a Measured weight and a food to the nearest Reference weight and the suggestion', () => {
