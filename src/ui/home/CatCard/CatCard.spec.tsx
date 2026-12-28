@@ -1,9 +1,10 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import { aCat } from '@/domain/mocks/aCat';
-import { parseFoodCatalog } from '@/domain/foodCatalog';
+import { type FoodCatalog, parseFoodCatalog } from '@/domain/foodCatalog';
 import shippedCatalog from '@/domain/foodCatalogFile.json';
 import { aFood } from '@/domain/mocks/aFood';
 import { aWetFood } from '@/domain/mocks/aWetFood';
@@ -20,16 +21,17 @@ const PELLETS = [{ foodId: 'pellets', dailyGrams: 50 }];
 const wetFood = (foodId: string, dailyQuarterCans: number): Cat['wetFoods'][number] =>
     aWetFood({ foodId, dailyQuarterCans });
 
-const renderCard = (cat: Cat, onStepCans = vi.fn()) =>
-    render(<CatCard cat={cat} position={0} catalog={CATALOG} onEdit={vi.fn()} onStepCans={onStepCans} />);
-
 const SHIPPED_CATALOG = parseFoodCatalog(shippedCatalog);
 
-const basis = () => screen.getByTestId('basis').textContent;
+interface RenderOptions {
+    catalog?: FoodCatalog;
+    onStepCans?: (step: CanStep) => void;
+}
 
-const card = (cat: Cat) => (
-    <CatCard cat={cat} position={0} catalog={SHIPPED_CATALOG} onEdit={vi.fn()} onStepCans={vi.fn()} />
-);
+const renderCard = (cat: Cat, { catalog = CATALOG, onStepCans = vi.fn() }: RenderOptions = {}) =>
+    render(<CatCard cat={cat} position={0} catalog={catalog} onEdit={vi.fn()} onStepCans={onStepCans} />);
+
+const basis = () => screen.getByTestId('basis').textContent;
 
 // Cat B of the worked cases, at one Can of Satiety Support unless told otherwise.
 const catB = ({
@@ -85,7 +87,7 @@ describe('CatCard', () => {
                     wetFood('other-wet-food', 0),
                 ],
             }),
-            onStepCans,
+            { onStepCans },
         );
 
         const block = screen.getByRole('group', { name: 'Some Wet Food' });
@@ -178,7 +180,7 @@ describe('CatCard', () => {
     ])(
         "serves $cat.name of the worked cases today's Ration, its Day's calories first on the basis line",
         ({ cat, morning, evening, daysCalories }) => {
-            render(<CatCard cat={cat} position={0} catalog={SHIPPED_CATALOG} onEdit={vi.fn()} onStepCans={vi.fn()} />);
+            renderCard(cat, { catalog: SHIPPED_CATALOG });
 
             expect(amountsAt('Morning')).toEqual(morning);
             expect(amountsAt('Evening')).toEqual(evening);
@@ -192,7 +194,7 @@ describe('CatCard', () => {
             pellets: [{ foodId: 'digestive-care', dailyGrams: 10 }],
             wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', dailyQuarterCans: 6, servingTime: 'evening' })],
         });
-        render(card(cat));
+        renderCard(cat, { catalog: SHIPPED_CATALOG });
 
         expect(amountsAt('Morning')).toEqual(['10 g Pellets Digestive Care']);
         expect(amountsAt('Evening')).toEqual([
@@ -217,20 +219,20 @@ describe('CatCard', () => {
     });
 
     it("reads Cat B's line: its Day's calories, against its Calorie target, and its Activity level", () => {
-        render(card(catB({ calorieTarget: 222 })));
+        renderCard(catB({ calorieTarget: 222 }), { catalog: SHIPPED_CATALOG });
 
         expect(basis()).toBe('222 kcal · 100% of 222 · low activity');
     });
 
     it("shows the Day's calories alone for a Cat with no Calorie target", () => {
-        render(card(catB()));
+        renderCard(catB(), { catalog: SHIPPED_CATALOG });
 
         expect(basis()).toMatch(/^222 kcal · low/);
     });
 
     it('shows neither the Guide calories nor the Suggested calorie target of a weighed Cat', () => {
         // At 13 lb: Guide calories 215 and 177 kcal, suggested 205 kcal.
-        render(card(catB({ measuredWeightLb: 13 })));
+        renderCard(catB({ measuredWeightLb: 13 }), { catalog: SHIPPED_CATALOG });
         const shown = screen.getByRole('article', { name: 'Cat B' }).textContent;
 
         expect(shown).not.toMatch(/215|177|205/);
@@ -239,7 +241,7 @@ describe('CatCard', () => {
 
     it('shows no estimate mark for a Cat whose Suggested calorie target is an estimate', () => {
         // At 8 lb, below the Appetite Control Care guide's rows.
-        render(card(catB({ measuredWeightLb: 8 })));
+        renderCard(catB({ measuredWeightLb: 8 }), { catalog: SHIPPED_CATALOG });
 
         expect(screen.getByRole('article', { name: 'Cat B' }).textContent).not.toMatch(/estimate/);
     });
