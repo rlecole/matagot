@@ -20,7 +20,7 @@ _Avoid_: Expiry date
 One animal being fed, with its own **Reference weight**, **Activity level**, **Portion size** and **Morning share**, eating any number of kinds of **Pellets** and any number of kinds of **Wet food**. A **Cat** may eat no **Pellets** at all (wet food only, after a dental surgery for example).
 
 **New Cat**:
-A **Cat** added in a **Try-out** and not yet in the saved **Settings file**. Until its first Save, each change of its **Measured weight**, **Activity level** or foods moves it to the **Reference weight** nearest its **Measured weight** and to the **Suggested portion size**, or to 100% when there is none. A **Reference weight** or **Portion size** set by hand stays until one of those changes again.
+A **Cat** added in a **Try-out** and not yet in the saved **Settings file**. Until its first Save, each change of its **Measured weight**, **Activity level** or foods moves it to the **Reference weight** nearest its **Measured weight** and to the **Suggested portion size**, or to 100% when there is none, and its **Calorie target** follows the **Suggested calorie target**. A **Reference weight** or **Portion size** set by hand stays until one of those changes again.
 
 **Pellets**:
 Dry food, measured in grams.
@@ -44,7 +44,7 @@ The weight row of the **Feeding guide** a **Cat** is assigned: a chosen row that
 _Avoid_: Real weight
 
 **Measured weight**:
-What the animal weighs on a scale, optionally recorded for a **Cat** as a single latest value. It never changes a ration; it only feeds the **Suggested portion size**. Not to be confused with **Reference weight**.
+What the animal weighs on a scale, optionally recorded for a **Cat** as a single latest value. It never changes a ration; it only feeds the **Suggested portion size** and the **Guide calories**. Not to be confused with **Reference weight**.
 _Avoid_: Actual weight, real weight
 
 **Feeding guide**:
@@ -80,6 +80,12 @@ The calories of everything a **Cat** is served in a day: each food's grams times
 
 **Calorie target**:
 The daily calories a **Cat** is meant to eat, in whole kcal, set by the **Owner** and saved in its **Settings**: the baseline its **Day's calories** are compared with. It never changes an amount. A **Cat** may have none.
+
+**Guide calories**:
+The daily calories one food's **Feeding guide** gives a **Cat** fed that food alone, read at its **Measured weight** on the straight line between the guide's rows, and beyond them on the line through the two nearest rows, marked as an estimate.
+
+**Suggested calorie target**:
+The **Calorie target** at which a **Cat**'s day would be exactly Royal Canin's recommendation for its **Measured weight**, each food keeping its share of the **Day's calories**. Advice only: it becomes the **Calorie target** only if the **Owner** accepts it, except for a **New Cat**, which takes it until its first Save.
 
 **Day's percentage**:
 How much of its **Programs** a **Cat**'s day makes, as a whole percentage, set against its **Portion size**: the **Wet food**'s part plus what is left for **Pellets**, or the **Wet food**'s part alone for a **Cat** with no **Pellets**.
