@@ -93,6 +93,17 @@ describe('calorieSuggestionsOf', () => {
         expect(calorieSuggestionsOf(cat, catalog).target).toEqual({ status: 'suggested', kcal: 101 });
     });
 
+    it('works the suggestion out from the unrounded Guide calories', () => {
+        // One Can each of foods at 100.4 and 101.4 kcal gives 100.89 kcal; their rounded 100 and 101 would give 100.49.
+        const aWetFoodGiving = (id: string, low: number) =>
+            aFood({ id, kind: 'wet', guide: { columns: 'activity', rows: [{ lb: 11, grams: { low } }] } });
+        const catalog = [aWetFoodGiving('one', 100.4), aWetFoodGiving('other', 101.4)];
+        const oneCanOf = (foodId: string) => aWetFood({ foodId, eveningQuarterCans: 4 });
+        const cat = catA({ pellets: [], wetFoods: [oneCanOf('one'), oneCanOf('other')] });
+
+        expect(calorieSuggestionsOf(cat, catalog).target).toEqual({ status: 'suggested', kcal: 101 });
+    });
+
     it('gives no suggestion and no Guide calories with no Measured weight', () => {
         expect(calorieSuggestionsOf(catB({ measuredWeightLb: undefined }), CATALOG)).toEqual({
             guideCalories: [],
