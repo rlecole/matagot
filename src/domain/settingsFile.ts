@@ -183,7 +183,7 @@ const parseWetFoods = (value: unknown, cat: string): Cat['wetFoods'] =>
             : { foodId, column: textOf(wetFood.column, `the guide column of ${foodId} for ${cat}`), ...cans };
     });
 
-const parseCat = (raw: unknown, formatVersion: ReadSettingsFile['formatVersion']): Cat => {
+const parseCat = (raw: unknown): Cat => {
     const fields = fieldsOf(raw, 'a Cat');
     const id = textOf(fields.id, 'the identifier of a Cat');
     const cat: Cat = {
@@ -200,7 +200,7 @@ const parseCat = (raw: unknown, formatVersion: ReadSettingsFile['formatVersion']
         fields.measuredWeightLb === undefined
             ? cat
             : { ...cat, measuredWeightLb: measuredWeightOf(fields.measuredWeightLb, `the Measured weight of ${id}`) };
-    return formatVersion === FORMAT_BEFORE_TARGETS || fields.calorieTarget === undefined
+    return fields.calorieTarget === undefined
         ? weighed
         : { ...weighed, calorieTarget: wholeOf(fields.calorieTarget, `the Calorie target of ${id}`, 1) };
 };
@@ -208,15 +208,15 @@ const parseCat = (raw: unknown, formatVersion: ReadSettingsFile['formatVersion']
 // The file comes from the Owner's Drive, where anything may have changed it: it is checked whole.
 export const parseSettingsFile = (raw: unknown): ReadSettingsFile => {
     const fields = fieldsOf(raw, 'the file');
-    const { formatVersion } = fields;
-    if (formatVersion !== FILE_FORMAT && formatVersion !== FORMAT_BEFORE_TARGETS) {
+    const format = fields.formatVersion;
+    if (format !== FILE_FORMAT && format !== FORMAT_BEFORE_TARGETS) {
         throw invalid(`the format version is not ${FORMAT_BEFORE_TARGETS} or ${FILE_FORMAT}.`);
     }
-    const cats = listOf(fields.cats, 'the Cats').map((cat) => parseCat(cat, formatVersion));
+    const cats = listOf(fields.cats, 'the Cats').map(parseCat);
     const ids = cats.map(({ id }) => id);
     const repeated = ids.find((id, index) => ids.indexOf(id) !== index);
     if (repeated !== undefined) {
         throw invalid(`${repeated} is the identifier of two Cats.`);
     }
-    return { formatVersion, cats };
+    return { formatVersion: format, cats };
 };

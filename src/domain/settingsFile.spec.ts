@@ -4,13 +4,13 @@ import { aCat } from './mocks/aCat';
 import { aSettingsFile } from './mocks/aSettingsFile';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
-import type { Cat } from './cat';
 import {
     addCat,
     changeCat,
     parseSettingsFile,
     removeCat,
     savedSettingsOf,
+    type ReadSettingsFile,
     type StoredSettings,
     unusedCatId,
 } from './settingsFile';
@@ -241,9 +241,9 @@ const WORKED_CAT_B = aCat({
     ],
 });
 
-const foundBeforeTargets = (cats: readonly Cat[]): StoredSettings => ({
+const found = (settingsFile: ReadSettingsFile): StoredSettings => ({
     kind: 'found',
-    settingsFile: { formatVersion: 1, cats },
+    settingsFile,
     revision: 'revision-1',
     isOneOfSeveral: false,
     modifiedAt: new Date('2026-12-01'),
@@ -275,7 +275,7 @@ describe('savedSettingsOf', () => {
     });
 
     it("opens a file of the format before Calorie targets with each Cat's Calorie target at its Day's calories", () => {
-        const opened = savedSettingsOf(foundBeforeTargets([WORKED_CAT_A, WORKED_CAT_B]), CATALOG);
+        const opened = savedSettingsOf(found({ formatVersion: 1, cats: [WORKED_CAT_A, WORKED_CAT_B] }), CATALOG);
 
         expect(opened).toEqual({
             settingsFile: aSettingsFile({
@@ -288,11 +288,17 @@ describe('savedSettingsOf', () => {
         });
     });
 
+    it('opens a Cat of the current format with no Calorie target with none, though it is served', () => {
+        const settingsFile = aSettingsFile({ cats: [WORKED_CAT_B] });
+
+        expect(savedSettingsOf(found(settingsFile), CATALOG).settingsFile).toEqual(settingsFile);
+    });
+
     it('opens a Cat of the format before Calorie targets with none when it is served nothing', () => {
         const noFood = aCat({ id: 'no-food', pellets: [], wetFoods: [] });
         const noProgram = aCat({ id: 'no-program', pellets: [{ foodId: 'gone', share: 100 }] });
 
-        expect(savedSettingsOf(foundBeforeTargets([noFood, noProgram]), CATALOG).settingsFile).toEqual(
+        expect(savedSettingsOf(found({ formatVersion: 1, cats: [noFood, noProgram] }), CATALOG).settingsFile).toEqual(
             aSettingsFile({ cats: [noFood, noProgram] }),
         );
     });
