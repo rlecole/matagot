@@ -2,8 +2,7 @@ import type { Cat } from './cat';
 import { DomainError } from './domainError';
 import type { Food } from './food';
 import { foodNameIn, foodOf, type FoodCatalog } from './foodCatalog';
-import { NoProgram } from './noProgram';
-import { columnOf, hasProgram } from './program';
+import { FoodLeftCatalog } from './foodLeftCatalog';
 import { WHOLE_PERCENT } from './wholePercent';
 
 interface RationPellets {
@@ -27,23 +26,16 @@ export interface ServedRation {
 
 export type Ration = { readonly kind: 'no-food' } | ServedRation;
 
-// A food with no Program for the Cat refuses its whole Ration, though no amount is worked out from it.
-const withProgram = <Kind extends Food['kind']>(
-    cat: Cat,
+const inCatalog = <Kind extends Food['kind']>(
     catalog: FoodCatalog,
     foodId: string,
     kind: Kind,
-    chosenColumn?: string,
 ): Extract<Food, { readonly kind: Kind }> => {
     try {
-        const food = foodOf(catalog, foodId, kind);
-        if (!hasProgram(food, cat.referenceWeightLb, columnOf(cat, food, chosenColumn))) {
-            throw new NoProgram(foodNameIn(catalog, foodId));
-        }
-        return food;
+        return foodOf(catalog, foodId, kind);
     } catch (error: unknown) {
         if (error instanceof DomainError) {
-            throw new NoProgram(foodNameIn(catalog, foodId));
+            throw new FoodLeftCatalog(foodNameIn(catalog, foodId));
         }
         throw error;
     }
@@ -53,15 +45,15 @@ export const ration = (cat: Cat, catalog: FoodCatalog): Ration => {
     if (cat.pellets.length === 0 && cat.wetFoods.length === 0) {
         return { kind: 'no-food' };
     }
-    const wetFoods = cat.wetFoods.map(({ foodId, column, morningQuarterCans, eveningQuarterCans }) => ({
-        food: withProgram(cat, catalog, foodId, 'wet', column),
+    const wetFoods = cat.wetFoods.map(({ foodId, morningQuarterCans, eveningQuarterCans }) => ({
+        food: inCatalog(catalog, foodId, 'wet'),
         morningQuarterCans,
         eveningQuarterCans,
     }));
     const pellets = cat.pellets.map(({ foodId, dailyGrams }) => {
         const morningGrams = Math.round((dailyGrams * cat.morningShare) / WHOLE_PERCENT);
         return {
-            food: withProgram(cat, catalog, foodId, 'pellets'),
+            food: inCatalog(catalog, foodId, 'pellets'),
             dailyGrams,
             morningGrams,
             eveningGrams: dailyGrams - morningGrams,

@@ -62,9 +62,22 @@ describe('daysCaloriesOf', () => {
         expect(daysCaloriesOf(aCat({ pellets: [{ foodId: 'pellets', dailyGrams: 50 }] }), catalog)).toBe(183);
     });
 
+    it('counts a food of another brand with a Calorie figure and no Feeding guide', () => {
+        const otherBrand = aFood({ id: 'other-brand', calorieFigure: 3800, guide: undefined });
+        const cat = aCat({
+            pellets: [
+                { foodId: 'pellets', dailyGrams: 50 },
+                { foodId: 'other-brand', dailyGrams: 10 },
+            ],
+        });
+
+        // 182.95 kcal and 38 kcal.
+        expect(daysCaloriesOf(cat, [...catalog, otherBrand])).toBe(221);
+    });
+
     it.each([
         { case: 'no food', cat: aCat({ pellets: [], wetFoods: [] }) },
-        { case: 'a food with no Program', cat: aCat({ pellets: [{ foodId: 'gone', dailyGrams: 50 }] }) },
+        { case: 'a food not in the Food catalog', cat: aCat({ pellets: [{ foodId: 'gone', dailyGrams: 50 }] }) },
     ])('gives none for a Cat with $case, served nothing', ({ cat }) => {
         expect(daysCaloriesOf(cat, catalog)).toBeUndefined();
     });

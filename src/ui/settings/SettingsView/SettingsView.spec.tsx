@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { aWetFoodShown } from '@/domain/mocks/aWetFoodShown';
-import { NoProgram } from '@/domain/noProgram';
+import { FoodLeftCatalog } from '@/domain/foodLeftCatalog';
 import type { SettingsScreenValues } from '../useSettingsScreen/useSettingsScreen';
 import { SettingsView } from './SettingsView';
 
@@ -15,14 +15,12 @@ const NOTHING_SERVED = { pellets: [], wetFoods: [] };
 const settingsGiven = (fields: Partial<SettingsScreenValues> = {}): SettingsScreenValues => ({
     heading: 'Cat A',
     meals: { kind: 'served', ration: { kind: 'no-food' }, morning: NOTHING_SERVED, evening: NOTHING_SERVED },
-    referenceWeights: [11],
     activityLevels: ['low'],
     calorieSuggestions: { guideCalories: [], target: { status: 'unavailable' } },
     handleUseCalorieSuggestion: vi.fn(),
     handleSetMeasuredWeight: vi.fn(),
     handleSetCalorieTarget: vi.fn(),
     handleRename: vi.fn(),
-    handleChooseReferenceWeight: vi.fn(),
     handleChooseActivityLevel: vi.fn(),
     pellets: [],
     pelletsToAdd: [],
@@ -54,7 +52,6 @@ const renderView = (
         <SettingsView
             cat={aCat({
                 name: 'Cat A',
-                referenceWeightLb: 13,
                 activityLevel: 'normal',
                 morningShare: 35,
                 measuredWeightLb: 12.4,
@@ -80,40 +77,39 @@ describe('SettingsView', () => {
         expect(screen.queryByRole('alert')).toBeNull();
     });
 
-    it('names the food with no Program instead of drawing the tiles', () => {
-        renderView(settingsGiven({ meals: { kind: 'no-program', problem: new NoProgram('Some Pellets') } }));
+    it('names the food that has left the Food catalog instead of drawing the tiles', () => {
+        renderView(
+            settingsGiven({ meals: { kind: 'food-left-catalog', problem: new FoodLeftCatalog('Some Pellets') } }),
+        );
 
         expect(screen.getByRole('alert').textContent).toMatch(/Some Pellets/);
         expect(screen.queryByRole('region')).toBeNull();
     });
 
-    it("shows the Cat's name, Reference weight and Activity level", () => {
-        renderView(settingsGiven({ referenceWeights: [11, 13], activityLevels: ['low', 'normal'] }));
+    it("shows the Cat's name and Activity level, and no Reference weight", () => {
+        renderView(settingsGiven({ activityLevels: ['low', 'normal'] }));
 
         expect(screen.getByRole('textbox', { name: 'Name' })).toHaveProperty('value', 'Cat A');
-        expect(screen.getByRole('option', { name: '13 lb', selected: true })).toBeDefined();
         expect(screen.getByRole('option', { name: 'normal', selected: true })).toBeDefined();
+        expect(screen.queryByText(/reference weight/i)).toBeNull();
     });
 
-    it('lists the Reference weights and Activity levels it is given', () => {
-        renderView(settingsGiven({ referenceWeights: [9, 11, 13], activityLevels: ['low', 'high'] }));
+    it('lists the Activity levels it is given', () => {
+        renderView(settingsGiven({ activityLevels: ['low', 'high'] }));
 
-        expect(optionsOf('Reference weight')).toEqual(['9 lb', '11 lb', '13 lb']);
         expect(optionsOf('Activity level')).toEqual(['low', 'high']);
     });
 
-    it('reports the name field, both lists and Back', async () => {
-        const settings = settingsGiven({ referenceWeights: [11, 13], activityLevels: ['low', 'normal'] });
+    it('reports the name field, the Activity level list and Back', async () => {
+        const settings = settingsGiven({ activityLevels: ['low', 'normal'] });
         const onBack = vi.fn();
         renderView(settings, { onBack });
 
         await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'x');
-        await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Reference weight' }), '11 lb');
         await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Activity level' }), 'low');
         await userEvent.click(screen.getByRole('button', { name: 'Back' }));
 
         expect(settings.handleRename).toHaveBeenCalledWith('Cat Ax');
-        expect(settings.handleChooseReferenceWeight).toHaveBeenCalledWith('11');
         expect(settings.handleChooseActivityLevel).toHaveBeenCalledWith('low');
         expect(onBack).toHaveBeenCalledOnce();
     });
@@ -162,6 +158,15 @@ describe('SettingsView', () => {
         renderView(settingsGiven({ calorieSuggestions: { guideCalories: [], target: { status: 'unweighed' } } }));
 
         expect(screen.getByRole('note').textContent).toMatch(/measured weight/);
+        expect(screen.queryByRole('button', { name: /Use/ })).toBeNull();
+    });
+
+    it('says in the Whole day group that there is no suggestion, naming the food that has no Feeding guide', () => {
+        const target = { status: 'no-guide', foodName: 'Other brand' } as const;
+        renderView(settingsGiven({ calorieSuggestions: { guideCalories: [], target } }));
+
+        const wholeDay = within(screen.getByRole('group', { name: 'Whole day' }));
+        expect(wholeDay.getByRole('note').textContent).toContain('Other brand');
         expect(screen.queryByRole('button', { name: /Use/ })).toBeNull();
     });
 

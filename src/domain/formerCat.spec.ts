@@ -6,7 +6,7 @@ import { aFood } from './mocks/aFood';
 import { aFormerCat } from './mocks/aFormerCat';
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
-const PROGRAM_60 = aFood({ id: 'program-60', guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 60 } }] } });
+const FIGURE_60 = aFood({ id: 'figure-60', guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 60 } }] } });
 const WET_85 = aFood({
     id: 'wet-85',
     kind: 'wet',
@@ -82,15 +82,15 @@ describe('formerDailyGrams', () => {
         ]);
     });
 
-    it('gives each pellet food its own grams, from its own Program and Share', () => {
+    it('gives each pellet food its own grams, from its own figure and Share', () => {
         const pellets = [
             { foodId: 'appetite-control-care', share: 50 },
-            { foodId: 'program-60', share: 50 },
+            { foodId: 'figure-60', share: 50 },
         ];
 
-        expect(formerDailyGrams(formerCatB({ pellets }), [...CATALOG, PROGRAM_60])).toEqual([
+        expect(formerDailyGrams(formerCatB({ pellets }), [...CATALOG, FIGURE_60])).toEqual([
             { foodId: 'appetite-control-care', dailyGrams: 26 },
-            { foodId: 'program-60', dailyGrams: 24 },
+            { foodId: 'figure-60', dailyGrams: 24 },
         ]);
     });
 
@@ -102,10 +102,25 @@ describe('formerDailyGrams', () => {
         ]);
     });
 
-    it('gives every pellet food 0 g when one of the foods has no Program', () => {
-        const wetFoods = [{ foodId: 'gone-from-the-catalog', morningQuarterCans: 0, eveningQuarterCans: 2 }];
+    it.each([
+        { case: 'has left the Food catalog', foodId: 'gone-from-the-catalog', column: undefined },
+        { case: 'has no row at its Reference weight', foodId: 'twelve-only', column: undefined },
+        { case: 'has no figure in its column', foodId: 'satiety-support', column: 'Senior Care' },
+        { case: 'has no column chosen', foodId: 'satiety-support', column: undefined },
+        { case: 'has no Feeding guide', foodId: 'no-guide', column: undefined },
+    ])('gives every pellet food 0 g when one of the foods $case', ({ foodId, column }) => {
+        const catalog = [
+            ...CATALOG,
+            aFood({
+                id: 'twelve-only',
+                kind: 'wet',
+                guide: { columns: 'activity', rows: [{ lb: 12, grams: { low: 9 } }] },
+            }),
+            aFood({ id: 'no-guide', kind: 'wet', guide: undefined }),
+        ];
+        const wetFoods = [{ foodId, ...(column && { column }), morningQuarterCans: 0, eveningQuarterCans: 2 }];
 
-        expect(formerDailyGrams(formerCatA({ wetFoods }), CATALOG)).toEqual([
+        expect(formerDailyGrams(formerCatA({ wetFoods }), catalog)).toEqual([
             { foodId: 'digestive-care', dailyGrams: 0 },
         ]);
     });

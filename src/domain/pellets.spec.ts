@@ -8,12 +8,7 @@ const eating = (...grams: number[]): Cat =>
     aCat({ pellets: grams.map((dailyGrams, index) => ({ foodId: `pellets-${index + 1}`, dailyGrams })) });
 
 describe('addOfferedPellets', () => {
-    const CATALOG = [
-        aFood({ id: 'pellets-1' }),
-        aFood({ id: 'offered' }),
-        aFood({ id: 'heavier', guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 60 } }] } }),
-        aFood({ id: 'wet', kind: 'wet' }),
-    ];
+    const CATALOG = [aFood({ id: 'pellets-1' }), aFood({ id: 'offered' }), aFood({ id: 'wet', kind: 'wet' })];
 
     it('adds a pellet food offered to the Cat at 0 g, the other foods unchanged', () => {
         expect(addOfferedPellets(eating(30), CATALOG, 'offered')?.pellets).toEqual([
@@ -22,8 +17,8 @@ describe('addOfferedPellets', () => {
         ]);
     });
 
-    it('adds nothing for a food not offered: eaten already, with no Program, a Wet food or unknown', () => {
-        for (const foodId of ['pellets-1', 'heavier', 'wet', 'gone']) {
+    it('adds nothing for a food not offered: eaten already, a Wet food or unknown', () => {
+        for (const foodId of ['pellets-1', 'wet', 'gone']) {
             expect(addOfferedPellets(eating(30), CATALOG, foodId)).toBeUndefined();
         }
     });

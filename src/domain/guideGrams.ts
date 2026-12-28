@@ -1,4 +1,5 @@
 import { DomainError } from './domainError';
+import type { Cat } from './cat';
 import type { Food, GuideRow } from './food';
 
 export interface GuideGrams {
@@ -6,6 +7,10 @@ export interface GuideGrams {
     // Read on the line through the guide's two nearest rows, extended beyond them.
     readonly isEstimate: boolean;
 }
+
+// The column a guide is read in: the Cat's Activity level, or the one chosen for a guide not organised by activity.
+export const columnOf = (cat: Pick<Cat, 'activityLevel'>, food: Food, chosenColumn?: string): string | undefined =>
+    food.guide?.columns === 'activity' ? cat.activityLevel : chosenColumn;
 
 const gramsIn = ({ name }: Food, row: GuideRow, column: string): number => {
     if (!Object.hasOwn(row.grams, column)) {
@@ -25,8 +30,12 @@ const rowsAround = (rows: readonly GuideRow[], lb: number): readonly [GuideRow, 
 };
 
 // The grams per day a food's Feeding guide gives at a Measured weight, in one column, on the straight line between
-// the two rows around it. Undefined for a guide of one row away from that row: no line goes through it.
+// the two rows around it. Undefined for a food with no Feeding guide, and for a guide of one row away from that row:
+// no line goes through it.
 export const guideGramsAt = (food: Food, column: string, lb: number): GuideGrams | undefined => {
+    if (food.guide === undefined) {
+        return undefined;
+    }
     const onRow = food.guide.rows.find((row) => row.lb === lb);
     if (onRow !== undefined) {
         return { grams: gramsIn(food, onRow, column), isEstimate: false };

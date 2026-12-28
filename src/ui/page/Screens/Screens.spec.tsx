@@ -59,8 +59,7 @@ const renderScreens = (
             settings={({ cat, change, back, remove }) => (
                 <main aria-label={`Settings of ${cat.name}`}>
                     <p>
-                        {cat.morningShare}% in the morning, {cat.pellets.length + cat.wetFoods.length} foods, reference
-                        weight {cat.referenceWeightLb} lb
+                        {cat.morningShare}% in the morning, {cat.pellets.length + cat.wetFoods.length} foods
                     </p>
                     {cat.wetFoods.map((wetFood) => (
                         <p key={wetFood.foodId}>{wetFood.eveningQuarterCans} quarter-Cans in the evening</p>

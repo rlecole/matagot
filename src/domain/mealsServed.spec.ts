@@ -27,10 +27,10 @@ describe('mealsServed', () => {
         });
     });
 
-    it('gives the food with no Program instead of any Meal', () => {
-        const meals = mealsServed(aCat({ referenceWeightLb: 13, pellets: PELLETS }), CATALOG);
+    it('gives the food that has left the Food catalog instead of any Meal', () => {
+        const meals = mealsServed(aCat({ pellets: [{ foodId: 'gone', dailyGrams: 50 }] }), CATALOG);
 
-        expect(meals).toMatchObject({ kind: 'no-program', problem: { foodName: 'Some Pellets' } });
+        expect(meals).toMatchObject({ kind: 'food-left-catalog', problem: { foodName: 'gone' } });
         expect(meals).not.toHaveProperty('morning');
     });
 });

@@ -3,7 +3,7 @@ import { type CalorieSuggestions, calorieSuggestionsOf } from '@/domain/calorieS
 import { changeCalorieTarget } from '@/domain/calorieTarget';
 import { type CanStep, stepCans } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
-import { activityLevelsOffered, foodsOfferedToAdd, referenceWeightsOffered } from '@/domain/choicesOffered';
+import { activityLevelsOffered, foodsOfferedToAdd } from '@/domain/choicesOffered';
 import { activityLevelOf, byActivityLevel, offeredOrNone, withCurrent } from '@/domain/choicesShown';
 import type { Food } from '@/domain/food';
 import type { FoodCatalog } from '@/domain/foodCatalog';
@@ -18,7 +18,6 @@ export interface SettingsScreenValues {
     heading: string;
     meals: MealsServed;
     calorieSuggestions: CalorieSuggestions;
-    referenceWeights: readonly number[];
     activityLevels: readonly Cat['activityLevel'][];
     pellets: readonly PelletsShown[];
     pelletsToAdd: readonly Food[];
@@ -31,7 +30,6 @@ export interface SettingsScreenValues {
     handleSetCalorieTarget: (text: string) => void;
     handleRename: (name: string) => void;
     // Each takes the value of the list it comes from.
-    handleChooseReferenceWeight: (value: string) => void;
     handleChooseActivityLevel: (value: string) => void;
     handleAddPellets: (value: string) => void;
     handleRemovePellets: (foodId: string) => void;
@@ -63,11 +61,6 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
         heading: cat.name.trim() === '' ? 'Unnamed' : cat.name,
         meals: mealsServed(cat, catalog),
         calorieSuggestions,
-        referenceWeights: withCurrent(
-            offeredOrNone(() => referenceWeightsOffered(cat, catalog)),
-            cat.referenceWeightLb,
-            (one, other) => one - other,
-        ),
         activityLevels: withCurrent(
             offeredOrNone(() => activityLevelsOffered(cat, catalog)),
             cat.activityLevel,
@@ -87,7 +80,6 @@ export function useSettingsScreen(cat: Cat, catalog: FoodCatalog, onChange: (cat
         handleSetMeasuredWeight: (text) => changeUnlessRefused(onChange, changeMeasuredWeight(cat, text)),
         handleSetCalorieTarget: (text) => changeUnlessRefused(onChange, changeCalorieTarget(cat, text)),
         handleRename: (name) => onChange({ ...cat, name }),
-        handleChooseReferenceWeight: (value) => onChange({ ...cat, referenceWeightLb: Number(value) }),
         handleChooseActivityLevel: (value) => {
             const level = activityLevelOf(value);
             if (level !== undefined) {

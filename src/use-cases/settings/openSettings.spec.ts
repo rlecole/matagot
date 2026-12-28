@@ -30,8 +30,8 @@ describe('openSettings', () => {
 
         const { saved } = await openSettings(store, CATALOG);
 
-        // 100% of the 50 g Program, at 3659 kcal/kg.
-        const { portionSize, ...kept } = cat;
+        // 100% of the guide's 50 g at the Reference weight, at 3659 kcal/kg.
+        const { referenceWeightLb, portionSize, ...kept } = cat;
         expect(saved.settingsFile).toEqual(
             aSettingsFile({
                 cats: [{ ...kept, pellets: [{ foodId: 'pellets', dailyGrams: 50 }], calorieTarget: 183 }],
@@ -52,7 +52,7 @@ describe('openSettings', () => {
 
         const { saved } = await openSettings(store, CATALOG);
 
-        const { portionSize, ...kept } = cat;
+        const { referenceWeightLb, portionSize, ...kept } = cat;
         expect(saved.settingsFile).toEqual(
             aSettingsFile({
                 cats: [{ ...kept, pellets: [{ foodId: 'pellets', dailyGrams: 50 }], calorieTarget: 190 }],
@@ -61,11 +61,23 @@ describe('openSettings', () => {
         await expect(store.load()).resolves.toMatchObject({ settingsFile: { formatVersion: 2, cats: [cat] } });
     });
 
+    it('opens a file of the format 3 as the current format, unwritten until the next Save', async () => {
+        const cat = aCat({ pellets: [{ foodId: 'pellets', dailyGrams: 50 }], calorieTarget: 190 });
+        const store = memorySettingsStore({
+            files: [{ modifiedAt: new Date('2026-12-01'), content: { formatVersion: 3, cats: [cat] } }],
+        });
+
+        const { saved } = await openSettings(store, CATALOG);
+
+        expect(saved.settingsFile).toEqual(aSettingsFile({ cats: [cat] }));
+        await expect(store.load()).resolves.toMatchObject({ settingsFile: { formatVersion: 3, cats: [cat] } });
+    });
+
     it('gives an empty Settings file to start from when there is none, and creates nothing', async () => {
         const store = memorySettingsStore();
 
         await expect(openSettings(store, CATALOG)).resolves.toEqual({
-            saved: { settingsFile: { formatVersion: 3, cats: [] }, revision: undefined },
+            saved: { settingsFile: { formatVersion: 4, cats: [] }, revision: undefined },
             stored: { kind: 'none' },
         });
         await expect(store.load()).resolves.toEqual({ kind: 'none' });

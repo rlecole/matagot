@@ -43,8 +43,8 @@ describe('parseFoodCatalog', () => {
     it('ships Satiety Support with its two named columns and 14 rows', () => {
         const satiety = parseFoodCatalog(shippedCatalog).find(({ id }) => id === 'satiety-support');
 
-        expect(satiety?.guide.columns).toEqual(['Weight Loss', 'Post Weight-loss Maintenance']);
-        expect(satiety?.guide.rows).toHaveLength(14);
+        expect(satiety?.guide?.columns).toEqual(['Weight Loss', 'Post Weight-loss Maintenance']);
+        expect(satiety?.guide?.rows).toHaveLength(14);
     });
 
     it('ships Dental Care as Pellets, its guide by activity as Royal Canin publishes it', () => {
@@ -68,8 +68,16 @@ describe('parseFoodCatalog', () => {
         const guide = { columns: 'activity', rows: [[11, 50]] };
 
         expectInvalid({ foods: [[]] }, /a food has no identifier/);
-        expectInvalid({ foods: [aRawFood({ guide: [] })] }, /digestive-care has no Feeding guide/);
+        expectInvalid({ foods: [aRawFood({ guide: [] })] }, /digestive-care has a Feeding guide that is not an object/);
         expectInvalid({ foods: [aRawFood({ guide })] }, /digestive-care.*row that is not an object/);
+    });
+
+    it('reads a food with its Calorie figure and no Feeding guide, as another brand may come', () => {
+        const { guide: none, ...unguided } = aRawFood({ id: 'other-brand', name: 'Other brand', calorieFigure: 3800 });
+
+        expect(parseFoodCatalog({ foods: [unguided] })).toEqual([
+            { id: 'other-brand', name: 'Other brand', kind: 'pellets', calorieFigure: 3800 },
+        ]);
     });
 
     it('reads a Pellets food with its identifier and its Feeding guide by Activity level', () => {
@@ -133,7 +141,10 @@ describe('parseFoodCatalog', () => {
     it('refuses a guide with no columns or no rows', () => {
         const rows = [{ lb: 11, low: 50 }];
 
-        expectInvalid({ foods: [aRawFood({ guide: 'none' })] }, /digestive-care has no Feeding guide/);
+        expectInvalid(
+            { foods: [aRawFood({ guide: 'none' })] },
+            /digestive-care has a Feeding guide that is not an object/,
+        );
         expectInvalid({ foods: [aRawFood({ guide: { rows } })] }, /digestive-care.*columns/);
         expectInvalid(
             { foods: [aRawFood({ guide: { columns: ['Weight Loss', 3], rows } })] },

@@ -25,7 +25,7 @@ interface RationNoticeLineProps {
 
 function RationNoticeLine({ notice }: RationNoticeLineProps) {
     switch (notice.kind) {
-        case 'no-program':
+        case 'food-left-catalog':
             return (
                 <p role="alert" className={`${styles.line} ${styles.err}`}>
                     <b>No ration.</b> &quot;{notice.foodName}&quot; no longer fits the food catalog for this cat. Edit
@@ -101,7 +101,7 @@ export function CatCard({ cat, position, catalog, onEdit, onStepCans }: Props) {
                         {calories !== undefined &&
                             cat.calorieTarget !== undefined &&
                             `${percentOfCalorieTarget(calories, cat.calorieTarget)}% of ${cat.calorieTarget} · `}
-                        {cat.referenceWeightLb} lb · {cat.activityLevel} activity
+                        {cat.activityLevel} activity
                     </p>
                 </div>
                 <button type="button" className={styles.edit} onClick={onEdit}>

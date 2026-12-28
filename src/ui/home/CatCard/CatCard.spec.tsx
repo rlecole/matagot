@@ -43,7 +43,6 @@ const catB = ({
     aCat({
         name: 'Cat B',
         measuredWeightLb,
-        referenceWeightLb: 13,
         morningShare: 60,
         calorieTarget,
         pellets: [{ foodId: 'appetite-control-care', dailyGrams }],
@@ -64,17 +63,15 @@ const amountsAt = (meal: 'Morning' | 'Evening') =>
 
 describe('CatCard', () => {
     it("shows the Cat's initial, its name and what its Ration is based on", () => {
-        renderCard(aCat({ name: 'bella', referenceWeightLb: 11, activityLevel: 'low' }));
+        renderCard(aCat({ name: 'bella', activityLevel: 'low' }));
 
         const card = screen.getByRole('article', { name: 'bella' });
         expect(within(card).getByTestId('initial').textContent).toBe('B');
-        const basis = within(card).getByTestId('basis').textContent;
-        expect(basis).toContain('11 lb');
-        expect(basis).toContain('low');
+        expect(within(card).getByTestId('basis').textContent).toContain('low');
     });
 
     it('does not show the Measured weight', () => {
-        renderCard(aCat({ name: 'bella', referenceWeightLb: 11, measuredWeightLb: 12.3, pellets: PELLETS }));
+        renderCard(aCat({ name: 'bella', measuredWeightLb: 12.3, pellets: PELLETS }));
 
         expect(screen.getByRole('article', { name: 'bella' }).textContent).not.toMatch(/12[.,]3/);
     });
@@ -134,8 +131,8 @@ describe('CatCard', () => {
     it.each([
         { case: 'it eats no Wet food', cat: aCat({ pellets: PELLETS }) },
         {
-            case: 'a food has no Program',
-            cat: aCat({ referenceWeightLb: 13, pellets: PELLETS, wetFoods: [wetFood('wet-food', 2)] }),
+            case: 'a food has left the Food catalog',
+            cat: aCat({ pellets: PELLETS, wetFoods: [wetFood('wet-food', 2), wetFood('gone-food', 2)] }),
         },
     ])('draws no Can steppers when $case', ({ cat }) => {
         renderCard(cat);
@@ -157,7 +154,6 @@ describe('CatCard', () => {
         {
             cat: aCat({
                 name: 'Cat A',
-                referenceWeightLb: 11,
                 activityLevel: 'low',
                 morningShare: 60,
                 pellets: [{ foodId: 'digestive-care', dailyGrams: 30 }],
@@ -170,7 +166,6 @@ describe('CatCard', () => {
         {
             cat: aCat({
                 name: 'Cat B',
-                referenceWeightLb: 13,
                 activityLevel: 'low',
                 morningShare: 60,
                 pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
@@ -204,13 +199,8 @@ describe('CatCard', () => {
     it.each([
         { case: 'no food', cat: aCat({ calorieTarget: 205, pellets: [], wetFoods: [] }) },
         {
-            case: 'a food with no Program',
-            cat: aCat({
-                calorieTarget: 205,
-                referenceWeightLb: 13,
-                pellets: PELLETS,
-                wetFoods: [wetFood('wet-food', 2)],
-            }),
+            case: 'a food that has left the Food catalog',
+            cat: aCat({ calorieTarget: 205, pellets: PELLETS, wetFoods: [wetFood('gone-food', 2)] }),
         },
     ])('shows no calories, nor the Calorie target, for a Cat with $case', ({ cat }) => {
         renderCard(cat);
@@ -225,10 +215,10 @@ describe('CatCard', () => {
         expect(basis()).toMatch(/^222 kcal · 108% of 205 · /);
     });
 
-    it("reads Cat B's line: its Day's calories, against its Calorie target, its Reference weight and activity", () => {
+    it("reads Cat B's line: its Day's calories, against its Calorie target, and its Activity level", () => {
         render(card(catB({ calorieTarget: 222 })));
 
-        expect(basis()).toBe('222 kcal · 100% of 222 · 13 lb · low activity');
+        expect(basis()).toBe('222 kcal · 100% of 222 · low activity');
     });
 
     it('follows the amounts with the percent of the Calorie target at once', () => {
@@ -243,7 +233,7 @@ describe('CatCard', () => {
     it("shows the Day's calories alone for a Cat with no Calorie target", () => {
         render(card(catB()));
 
-        expect(basis()).toMatch(/^222 kcal · 13 lb/);
+        expect(basis()).toMatch(/^222 kcal · low/);
     });
 
     it('shows neither the Guide calories nor the Suggested calorie target of a weighed Cat', () => {
@@ -260,6 +250,6 @@ describe('CatCard', () => {
 
         rerender(card(catB({ dailyGrams: 48, eveningQuarterCans: 5 })));
 
-        expect(basis()).toMatch(/^221 kcal · 13 lb/);
+        expect(basis()).toMatch(/^221 kcal · low/);
     });
 });

@@ -34,7 +34,7 @@ export const useTryOut = (
     };
 
     const handleAddCat = (): Cat => {
-        const added = catToAdd(tryOut, saved.settingsFile, catalog);
+        const added = catToAdd(tryOut, saved.settingsFile);
         setTryOut(addCat(tryOut, added));
         return added;
     };

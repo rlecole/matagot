@@ -65,34 +65,34 @@ describe('useTryOut', () => {
             added = result.current.handleAddCat();
         });
 
-        expect(added).toMatchObject({ id: 'cat-1', name: 'New cat', referenceWeightLb: 9 });
+        expect(added).toMatchObject({ id: 'cat-1', name: 'New cat' });
         expect(result.current.settingsFile.cats.map(({ id }) => id)).toEqual(['cat-a', 'cat-b', 'cat-1']);
         expect(result.current.settingsFile.cats[2]).toBe(added);
         expect(result.current.isTryOut).toBe(true);
     });
 
-    it('moves a new Cat given a Measured weight to the nearest Reference weight until its first Save', async () => {
+    it("moves a new Cat's Calorie target to the Suggested calorie target until its first Save", async () => {
         const { result } = renderTryOut();
         let added = aCat();
         act(() => {
             added = result.current.handleAddCat();
         });
-        const weighed = (measuredWeightLb: number, referenceWeightLb: number): Cat => ({
+        const weighed = (measuredWeightLb: number): Cat => ({
             ...added,
             measuredWeightLb,
-            referenceWeightLb,
             pellets: [{ foodId: 'a-food', dailyGrams: 46 }],
         });
 
-        act(() => result.current.handleChange(weighed(12.6, 9)));
-        expect(result.current.settingsFile.cats[2]).toMatchObject({ referenceWeightLb: 13 });
-        act(() => result.current.handleChange(weighed(10.2, 13)));
-        expect(result.current.settingsFile.cats[2]).toMatchObject({ referenceWeightLb: 9 });
+        // The guide's 60 g at 13 lb and 40 g at 9 lb, at 1000 kcal per kg.
+        act(() => result.current.handleChange(weighed(13)));
+        expect(result.current.settingsFile.cats[2]).toMatchObject({ calorieTarget: 60 });
+        act(() => result.current.handleChange(weighed(9)));
+        expect(result.current.settingsFile.cats[2]).toMatchObject({ calorieTarget: 40 });
         act(() => result.current.handleSave());
         await waitFor(() => expect(result.current.isTryOut).toBe(false));
 
-        act(() => result.current.handleChange(weighed(12.6, 9)));
-        expect(result.current.settingsFile.cats[2]).toMatchObject({ referenceWeightLb: 9 });
+        act(() => result.current.handleChange({ ...weighed(13), calorieTarget: 40 }));
+        expect(result.current.settingsFile.cats[2]).toMatchObject({ calorieTarget: 40 });
     });
 
     it('gives each Cat added in one try-out its own id', () => {
