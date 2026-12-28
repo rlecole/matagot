@@ -45,4 +45,11 @@ describe('daysCalories', () => {
     ])('gives whole kcal, a half up: 10 g at $calorieFigure kcal/kg is $kcal', ({ calorieFigure, kcal }) => {
         expect(daysCalories(aServedRation({ pellets: [pelletsOf(calorieFigure, 10)], wetFoods: [] }))).toBe(kcal);
     });
+
+    it('rounds the total once, not each food', () => {
+        const pellets = [pelletsOf(1040, 10), pelletsOf(1040, 10)];
+
+        // 10.4 + 10.4 kcal: 21 on the total, 20 if each food were rounded first
+        expect(daysCalories(aServedRation({ pellets, wetFoods: [] }))).toBe(21);
+    });
 });
