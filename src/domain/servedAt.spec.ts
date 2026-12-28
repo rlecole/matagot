@@ -23,12 +23,10 @@ describe('servedAt', () => {
         expect(servedAt(RATION, 'morning')).toEqual({ pellets: [{ food: PELLETS, grams: 18 }], wetFoods: [] });
     });
 
-    it('keeps Pellets that fall to 0 g', () => {
+    it('keeps Pellets at 0 g', () => {
         const pellets = [{ food: PELLETS, dailyGrams: 0, morningGrams: 0, eveningGrams: 0 }];
 
-        expect(servedAt(aServedRation({ pellets, isOverTarget: true }), 'morning').pellets).toEqual([
-            { food: PELLETS, grams: 0 },
-        ]);
+        expect(servedAt(aServedRation({ pellets }), 'morning').pellets).toEqual([{ food: PELLETS, grams: 0 }]);
     });
 
     it('serves nothing at either Meal to a Cat with no food', () => {

@@ -2,22 +2,22 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { aFood } from '@/domain/mocks/aFood';
-import type { PelletsShown } from '@/domain/shares';
+import type { PelletsShown } from '@/domain/pellets';
 import { PelletsGroup } from './PelletsGroup';
 
-// The hook's spec owns which Shares show and which foods are offered; this spec checks that the group draws them.
+// The hook's spec owns which foods are offered; this spec checks that the group draws them.
 
-const ONE = [{ foodId: 'pellets-1', name: 'Pellets 1', share: 100, shown: 'none' }] as const;
+const ONE = [{ foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 30 }];
 const THREE = [
-    { foodId: 'pellets-1', name: 'Pellets 1', share: 50, shown: 'stepper' },
-    { foodId: 'pellets-2', name: 'Pellets 2', share: 30, shown: 'stepper' },
-    { foodId: 'pellets-3', name: 'Pellets 3', share: 20, shown: 'rest' },
-] as const;
+    { foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 26 },
+    { foodId: 'pellets-2', name: 'Pellets 2', dailyGrams: 24 },
+    { foodId: 'pellets-3', name: 'Pellets 3', dailyGrams: 0 },
+];
 
 const handlers = () => ({
     onAddPellets: vi.fn(),
     onRemovePellets: vi.fn(),
-    onStepShare: vi.fn(),
+    onSetDailyGrams: vi.fn(),
     onSetMorningShare: vi.fn(),
 });
 
@@ -48,27 +48,14 @@ describe('PelletsGroup', () => {
         expect(on.onRemovePellets.mock.calls).toEqual([['pellets-2']]);
     });
 
-    it('gives each pellet food but the last a Share stepper, the last showing the rest', async () => {
+    it('gives each pellet food its daily grams, and reports what is typed for it', async () => {
         const on = handlers();
         renderGroup(THREE, on);
 
-        await userEvent.click(screen.getByRole('button', { name: 'Raise the Share of Pellets 1' }));
-        await userEvent.click(screen.getByRole('button', { name: 'Lower the Share of Pellets 2' }));
+        await userEvent.type(screen.getByRole('textbox', { name: 'Daily grams of Pellets 1' }), '5');
 
-        expect(screen.getByRole('group', { name: 'Share of Pellets 2' }).textContent).toContain('30%');
-        expect(screen.queryByRole('group', { name: 'Share of Pellets 3' })).toBeNull();
-        expect(within(screen.getByRole('group', { name: 'Pellets 3' })).getByText('20%')).toBeDefined();
-        expect(on.onStepShare.mock.calls).toEqual([
-            ['pellets-1', 'up'],
-            ['pellets-2', 'down'],
-        ]);
-    });
-
-    it('shows no Share for the only pellet food', () => {
-        renderGroup(ONE);
-
-        expect(screen.queryByRole('group', { name: /^Share of / })).toBeNull();
-        expect(within(screen.getByRole('group', { name: 'Pellets 1' })).queryByText('100%')).toBeNull();
+        expect(screen.getByRole('textbox', { name: 'Daily grams of Pellets 2' })).toHaveProperty('value', '24');
+        expect(on.onSetDailyGrams.mock.calls).toEqual([['pellets-1', '265']]);
     });
 
     it('offers to add the pellet foods it is given and reports the one picked', async () => {

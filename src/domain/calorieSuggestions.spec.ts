@@ -17,8 +17,7 @@ const catA = (fields: Partial<Cat> = {}): Cat =>
         measuredWeightLb: 11,
         activityLevel: 'low',
         referenceWeightLb: 11,
-        portionSize: 80,
-        pellets: [{ foodId: 'digestive-care', share: 100 }],
+        pellets: [{ foodId: 'digestive-care', dailyGrams: 30 }],
         wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', eveningQuarterCans: 2 })],
         ...fields,
     });
@@ -29,8 +28,7 @@ const catB = (fields: Partial<Cat> = {}): Cat =>
         measuredWeightLb: 13,
         activityLevel: 'low',
         referenceWeightLb: 13,
-        portionSize: 108,
-        pellets: [{ foodId: 'appetite-control-care', share: 100 }],
+        pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
         wetFoods: [aWetFood({ foodId: 'satiety-support', column: MAINTENANCE, morningQuarterCans: 4 })],
         ...fields,
     });
@@ -74,9 +72,8 @@ describe('calorieSuggestionsOf', () => {
     });
 
     it("suggests the plain average of the foods' Guide calories when every amount is zero", () => {
-        // With no Can, a Portion size of 0% serves 0 g of Pellets.
         const unserved = catB({
-            portionSize: 0,
+            pellets: [{ foodId: 'appetite-control-care', dailyGrams: 0 }],
             wetFoods: [aWetFood({ foodId: 'satiety-support', column: MAINTENANCE })],
         });
 
@@ -140,7 +137,7 @@ describe('calorieSuggestionsOf', () => {
     });
 
     it('leaves out a food missing from the Food catalog', () => {
-        const cat = catB({ pellets: [{ foodId: 'a-missing-food', share: 100 }] });
+        const cat = catB({ pellets: [{ foodId: 'a-missing-food', dailyGrams: 52 }] });
 
         expect(calorieSuggestionsOf(cat, CATALOG).guideCalories).toEqual([
             { foodId: 'satiety-support', kcal: 177, isEstimate: false },

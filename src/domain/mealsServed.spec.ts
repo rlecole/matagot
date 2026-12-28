@@ -4,11 +4,11 @@ import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 
 const CATALOG = [aFood({ id: 'pellets', name: 'Some Pellets' })];
-const PELLETS = [{ foodId: 'pellets', share: 100 }];
+const PELLETS = [{ foodId: 'pellets', dailyGrams: 50 }];
 
 describe('mealsServed', () => {
     it("gives the Cat's Ration and what each Meal serves", () => {
-        const meals = mealsServed(aCat({ portionSize: 100, morningShare: 60, pellets: PELLETS }), CATALOG);
+        const meals = mealsServed(aCat({ morningShare: 60, pellets: PELLETS }), CATALOG);
 
         expect(meals).toMatchObject({
             kind: 'served',

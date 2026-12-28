@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import { parseFoodCatalog } from './foodCatalog';
+import shippedCatalog from './foodCatalogFile.json';
+import { type FormerCat, formerDailyGrams } from './formerCat';
+import { aFood } from './mocks/aFood';
+import { aFormerCat } from './mocks/aFormerCat';
+
+const CATALOG = parseFoodCatalog(shippedCatalog);
+const PROGRAM_60 = aFood({ id: 'program-60', guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 60 } }] } });
+
+const formerCatA = (fields: Partial<FormerCat> = {}): FormerCat =>
+    aFormerCat({
+        referenceWeightLb: 11,
+        activityLevel: 'low',
+        portionSize: 80,
+        morningShare: 60,
+        pellets: [{ foodId: 'digestive-care', share: 100 }],
+        wetFoods: [{ foodId: 'digestive-care-loaf', morningQuarterCans: 0, eveningQuarterCans: 2 }],
+        ...fields,
+    });
+
+const formerCatB = (fields: Partial<FormerCat> = {}): FormerCat =>
+    aFormerCat({
+        referenceWeightLb: 13,
+        activityLevel: 'low',
+        portionSize: 108,
+        morningShare: 60,
+        pellets: [{ foodId: 'appetite-control-care', share: 100 }],
+        wetFoods: [
+            {
+                foodId: 'satiety-support',
+                column: 'Post Weight-loss Maintenance',
+                morningQuarterCans: 0,
+                eveningQuarterCans: 4,
+            },
+        ],
+        ...fields,
+    });
+
+describe('formerDailyGrams', () => {
+    it("gives Cat A's Digestive Care the 30 g a day its former Ration gave", () => {
+        expect(formerDailyGrams(formerCatA(), CATALOG)).toEqual([{ foodId: 'digestive-care', dailyGrams: 30 }]);
+    });
+
+    it("gives Cat B's Appetite Control Care the 52 g a day its former Ration gave", () => {
+        expect(formerDailyGrams(formerCatB(), CATALOG)).toEqual([{ foodId: 'appetite-control-care', dailyGrams: 52 }]);
+    });
+
+    it('takes the Cans out of the Portion size first: Cat A with one and a half Cans had 10 g', () => {
+        const wetFoods = [{ foodId: 'digestive-care-loaf', morningQuarterCans: 2, eveningQuarterCans: 4 }];
+
+        expect(formerDailyGrams(formerCatA({ wetFoods }), CATALOG)).toEqual([
+            { foodId: 'digestive-care', dailyGrams: 10 },
+        ]);
+    });
+
+    it('gives each pellet food its own grams, from its own Program and Share', () => {
+        const pellets = [
+            { foodId: 'appetite-control-care', share: 50 },
+            { foodId: 'program-60', share: 50 },
+        ];
+
+        expect(formerDailyGrams(formerCatB({ pellets }), [...CATALOG, PROGRAM_60])).toEqual([
+            { foodId: 'appetite-control-care', dailyGrams: 26 },
+            { foodId: 'program-60', dailyGrams: 24 },
+        ]);
+    });
+
+    it('gives 0 g when the Wet food alone was above the Portion size', () => {
+        const wetFoods = [{ foodId: 'digestive-care-loaf', morningQuarterCans: 8, eveningQuarterCans: 12 }];
+
+        expect(formerDailyGrams(formerCatA({ wetFoods }), CATALOG)).toEqual([
+            { foodId: 'digestive-care', dailyGrams: 0 },
+        ]);
+    });
+
+    it('gives every pellet food 0 g when one of the foods has no Program', () => {
+        const wetFoods = [{ foodId: 'gone-from-the-catalog', morningQuarterCans: 0, eveningQuarterCans: 2 }];
+
+        expect(formerDailyGrams(formerCatA({ wetFoods }), CATALOG)).toEqual([
+            { foodId: 'digestive-care', dailyGrams: 0 },
+        ]);
+    });
+});

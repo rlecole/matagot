@@ -58,13 +58,13 @@ describe('daysCaloriesOf', () => {
     const catalog = [aFood({ id: 'pellets', calorieFigure: 3659 })];
 
     it("gives the Day's calories of the Ration the Cat is served", () => {
-        // 50 g of the 50 g Program at 3659 kcal/kg: 182.95 kcal.
-        expect(daysCaloriesOf(aCat({ pellets: [{ foodId: 'pellets', share: 100 }] }), catalog)).toBe(183);
+        // 50 g at 3659 kcal/kg: 182.95 kcal.
+        expect(daysCaloriesOf(aCat({ pellets: [{ foodId: 'pellets', dailyGrams: 50 }] }), catalog)).toBe(183);
     });
 
     it.each([
         { case: 'no food', cat: aCat({ pellets: [], wetFoods: [] }) },
-        { case: 'a food with no Program', cat: aCat({ pellets: [{ foodId: 'gone', share: 100 }] }) },
+        { case: 'a food with no Program', cat: aCat({ pellets: [{ foodId: 'gone', dailyGrams: 50 }] }) },
     ])('gives none for a Cat with $case, served nothing', ({ cat }) => {
         expect(daysCaloriesOf(cat, catalog)).toBeUndefined();
     });

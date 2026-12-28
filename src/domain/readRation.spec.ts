@@ -8,13 +8,13 @@ const PELLETS = aFood({ id: 'pellets', name: 'Some Pellets' });
 
 describe('readRation', () => {
     it("gives the Cat's Ration when every food has a Program", () => {
-        const cat = aCat({ pellets: [{ foodId: 'pellets', share: 100 }] });
+        const cat = aCat({ pellets: [{ foodId: 'pellets', dailyGrams: 50 }] });
 
         expect(readRation(cat, [PELLETS])).toMatchObject({ kind: 'served', pellets: [{ dailyGrams: 50 }] });
     });
 
     it('gives the problem, with the name of the food, when a food has no Program', () => {
-        const cat = aCat({ referenceWeightLb: 13, pellets: [{ foodId: 'pellets', share: 100 }] });
+        const cat = aCat({ referenceWeightLb: 13, pellets: [{ foodId: 'pellets', dailyGrams: 50 }] });
 
         const problem = readRation(cat, [PELLETS]);
 
@@ -41,7 +41,7 @@ describe('readRation', () => {
                 throw bug;
             },
         });
-        const cat = aCat({ pellets: [{ foodId: 'pellets', share: 100 }] });
+        const cat = aCat({ pellets: [{ foodId: 'pellets', dailyGrams: 50 }] });
 
         expect(() => readRation(cat, [broken])).toThrow(bug);
     });

@@ -2,15 +2,14 @@ import { useId } from 'react';
 import type { GuideCalories } from '@/domain/calorieSuggestions';
 import type { Food } from '@/domain/food';
 import { MORNING_SHARE_STEP, type MorningShareEnds } from '@/domain/morningShare';
-import type { PelletsShown } from '@/domain/shares';
-import type { StepDirection } from '@/domain/stepDirection';
+import type { PelletsShown } from '@/domain/pellets';
 import { WHOLE_PERCENT } from '@/domain/wholePercent';
 import { MEALS } from '@/ui/common/meals';
 import { AddFood } from '../AddFood/AddFood';
+import { DailyGramsField } from '../DailyGramsField/DailyGramsField';
 import { GuideCaloriesLine } from '../GuideCaloriesLine/GuideCaloriesLine';
 import { RemoveFood } from '../RemoveFood/RemoveFood';
 import { SettingsGroup } from '../SettingsGroup/SettingsGroup';
-import { Stepper } from '../Stepper/Stepper';
 import styles from './PelletsGroup.module.css';
 
 interface Props {
@@ -21,7 +20,7 @@ interface Props {
     morningShareEnds: MorningShareEnds;
     onAddPellets: (value: string) => void;
     onRemovePellets: (foodId: string) => void;
-    onStepShare: (foodId: string, direction: StepDirection) => void;
+    onSetDailyGrams: (foodId: string, text: string) => void;
     onSetMorningShare: (value: string) => void;
 }
 
@@ -33,30 +32,25 @@ export function PelletsGroup({
     morningShareEnds,
     onAddPellets,
     onRemovePellets,
-    onStepShare,
+    onSetDailyGrams,
     onSetMorningShare,
 }: Props) {
     const endsId = useId();
 
     return (
         <SettingsGroup title="Pellets">
-            {pellets.map(({ foodId, name, share, shown }) => (
+            {pellets.map(({ foodId, name, dailyGrams }) => (
                 <div key={foodId} role="group" aria-label={name}>
                     <span>
                         {name}
                         <GuideCaloriesLine foodId={foodId} guideCalories={guideCalories} />
                     </span>
                     <span className={styles.right}>
-                        {shown === 'stepper' && (
-                            <Stepper
-                                label={`Share of ${name}`}
-                                value={`${share}%`}
-                                lowerLabel={`Lower the Share of ${name}`}
-                                raiseLabel={`Raise the Share of ${name}`}
-                                onStep={(direction) => onStepShare(foodId, direction)}
-                            />
-                        )}
-                        {shown === 'rest' && <span className={styles.rest}>{share}%</span>}
+                        <DailyGramsField
+                            name={name}
+                            grams={dailyGrams}
+                            onChange={(text) => onSetDailyGrams(foodId, text)}
+                        />
                         <RemoveFood name={name} onRemove={() => onRemovePellets(foodId)} />
                     </span>
                 </div>

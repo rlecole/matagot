@@ -8,7 +8,6 @@ import shippedCatalog from '@/domain/foodCatalogFile.json';
 import { aFood } from '@/domain/mocks/aFood';
 import { CatCard } from './CatCard';
 
-// One quarter-Can of either Wet food makes 25% of its Program at 11 lb, low activity.
 const quarterIsAQuarter = { columns: 'activity', rows: [{ lb: 11, grams: { low: 85 } }] } as const;
 const CATALOG = [
     aFood({ id: 'pellets', name: 'Some Pellets' }),
@@ -16,7 +15,7 @@ const CATALOG = [
     aFood({ id: 'other-wet-food', name: 'Other Wet Food', kind: 'wet', canGrams: 85, guide: quarterIsAQuarter }),
 ];
 
-const PELLETS = [{ foodId: 'pellets', share: 100 }];
+const PELLETS = [{ foodId: 'pellets', dailyGrams: 50 }];
 const wetFood = (foodId: string, eveningQuarterCans: number): Cat['wetFoods'][number] => ({
     foodId,
     morningQuarterCans: 0,
@@ -38,16 +37,16 @@ const card = (cat: Cat) => (
 const catB = ({
     calorieTarget,
     eveningQuarterCans = 4,
+    dailyGrams = 52,
     measuredWeightLb,
-}: { calorieTarget?: number; eveningQuarterCans?: number; measuredWeightLb?: number } = {}) =>
+}: { calorieTarget?: number; eveningQuarterCans?: number; dailyGrams?: number; measuredWeightLb?: number } = {}) =>
     aCat({
         name: 'Cat B',
         measuredWeightLb,
         referenceWeightLb: 13,
-        portionSize: 108,
         morningShare: 60,
         calorieTarget,
-        pellets: [{ foodId: 'appetite-control-care', share: 100 }],
+        pellets: [{ foodId: 'appetite-control-care', dailyGrams }],
         wetFoods: [
             {
                 foodId: 'satiety-support',
@@ -65,12 +64,11 @@ const amountsAt = (meal: 'Morning' | 'Evening') =>
 
 describe('CatCard', () => {
     it("shows the Cat's initial, its name and what its Ration is based on", () => {
-        renderCard(aCat({ name: 'bella', portionSize: 80, referenceWeightLb: 11, activityLevel: 'low' }));
+        renderCard(aCat({ name: 'bella', referenceWeightLb: 11, activityLevel: 'low' }));
 
         const card = screen.getByRole('article', { name: 'bella' });
         expect(within(card).getByTestId('initial').textContent).toBe('B');
         const basis = within(card).getByTestId('basis').textContent;
-        expect(basis).toContain('80%');
         expect(basis).toContain('11 lb');
         expect(basis).toContain('low');
     });
@@ -81,8 +79,8 @@ describe('CatCard', () => {
         expect(screen.getByRole('article', { name: 'bella' }).textContent).not.toMatch(/12[.,]3/);
     });
 
-    it('shows a Morning and an Evening tile, and no line, for a day within target', () => {
-        renderCard(aCat({ portionSize: 80, pellets: PELLETS, wetFoods: [wetFood('wet-food', 2)] }));
+    it('shows a Morning and an Evening tile, and no line, for a Cat with no Pellets and many Cans', () => {
+        renderCard(aCat({ calorieTarget: 50, wetFoods: [wetFood('wet-food', 40)] }));
 
         expect(screen.getByRole('region', { name: 'Morning' })).toBeDefined();
         expect(screen.getByRole('region', { name: 'Evening' })).toBeDefined();
@@ -146,34 +144,6 @@ describe('CatCard', () => {
         expect(screen.getAllByRole('button').map(({ textContent }) => textContent)).toEqual(['Edit']);
     });
 
-    it("draws the Over target warning with the Day's percentage against the Portion size", () => {
-        renderCard(aCat({ portionSize: 80, pellets: PELLETS, wetFoods: [wetFood('wet-food', 4)] }));
-
-        expect(screen.getByRole('alert').textContent).toMatch(/100%.*80%/);
-    });
-
-    it('draws the no-Pellets line with the Nearest Can count it carries', () => {
-        renderCard(aCat({ portionSize: 80, wetFoods: [wetFood('wet-food', 2)] }));
-
-        const line = screen.getByRole('status').textContent;
-        expect(line).toMatch(/50%.*80%/);
-        expect(line).toMatch(/three quarters of a can a day.*75%/);
-    });
-
-    it('draws the no-Pellets line without a Nearest Can count when it carries none', () => {
-        renderCard(aCat({ portionSize: 80, wetFoods: [wetFood('wet-food', 1), wetFood('other-wet-food', 1)] }));
-
-        const line = screen.getByRole('status').textContent;
-        expect(line).toMatch(/50%.*80%/);
-        expect(line).not.toMatch(/a day/);
-    });
-
-    it('says the Nearest Can count is what is set when the day already serves it', () => {
-        renderCard(aCat({ portionSize: 80, wetFoods: [wetFood('wet-food', 3)] }));
-
-        expect(screen.getByRole('status').textContent).toContain('That is what is set.');
-    });
-
     it('draws both Meal tiles as Nothing, then says no food is chosen yet, for a Cat with no food', () => {
         renderCard(aCat({ pellets: [], wetFoods: [] }));
 
@@ -189,9 +159,8 @@ describe('CatCard', () => {
                 name: 'Cat A',
                 referenceWeightLb: 11,
                 activityLevel: 'low',
-                portionSize: 80,
                 morningShare: 60,
-                pellets: [{ foodId: 'digestive-care', share: 100 }],
+                pellets: [{ foodId: 'digestive-care', dailyGrams: 30 }],
                 wetFoods: [{ foodId: 'digestive-care-loaf', morningQuarterCans: 0, eveningQuarterCans: 2 }],
             }),
             morning: ['18 g Pellets Digestive Care'],
@@ -203,9 +172,8 @@ describe('CatCard', () => {
                 name: 'Cat B',
                 referenceWeightLb: 13,
                 activityLevel: 'low',
-                portionSize: 108,
                 morningShare: 60,
-                pellets: [{ foodId: 'appetite-control-care', share: 100 }],
+                pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
                 wetFoods: [
                     {
                         foodId: 'satiety-support',
@@ -257,20 +225,25 @@ describe('CatCard', () => {
         expect(basis()).toMatch(/^222 kcal · 108% of 205 · /);
     });
 
-    it('follows the Can steppers with the percent of the Calorie target at once', () => {
+    it("reads Cat B's line: its Day's calories, against its Calorie target, its Reference weight and activity", () => {
+        render(card(catB({ calorieTarget: 222 })));
+
+        expect(basis()).toBe('222 kcal · 100% of 222 · 13 lb · low activity');
+    });
+
+    it('follows the amounts with the percent of the Calorie target at once', () => {
         const { rerender } = render(card(catB({ calorieTarget: 222 })));
-        expect(basis()).toMatch(/^222 kcal · 100% of 222 · /);
 
-        rerender(card(catB({ calorieTarget: 222, eveningQuarterCans: 5 })));
+        rerender(card(catB({ calorieTarget: 222, dailyGrams: 48, eveningQuarterCans: 5 })));
 
-        // The Pellets fall to 47 g: 47 g x 3.302 + 106.25 g x 0.590 kcal.
-        expect(basis()).toMatch(/^218 kcal · 98% of 222 · /);
+        // 48 g x 3.302 + 106.25 g x 0.590 kcal: 221.2 kcal.
+        expect(basis()).toMatch(/^221 kcal · 100% of 222 · /);
     });
 
     it("shows the Day's calories alone for a Cat with no Calorie target", () => {
         render(card(catB()));
 
-        expect(basis()).toMatch(/^222 kcal · 108% portion/);
+        expect(basis()).toMatch(/^222 kcal · 13 lb/);
     });
 
     it('shows neither the Guide calories nor the Suggested calorie target of a weighed Cat', () => {
@@ -282,11 +255,11 @@ describe('CatCard', () => {
         expect(screen.queryByRole('button', { name: /Use/ })).toBeNull();
     });
 
-    it("follows the Can steppers with the Day's calories alone for a Cat with no Calorie target", () => {
+    it("follows the amounts with the Day's calories alone for a Cat with no Calorie target", () => {
         const { rerender } = render(card(catB()));
 
-        rerender(card(catB({ eveningQuarterCans: 5 })));
+        rerender(card(catB({ dailyGrams: 48, eveningQuarterCans: 5 })));
 
-        expect(basis()).toMatch(/^218 kcal · \d+% portion/);
+        expect(basis()).toMatch(/^221 kcal · 13 lb/);
     });
 });

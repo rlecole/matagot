@@ -35,11 +35,6 @@
   font-size: 14px;
 }
 
-.hint {
-  color: var(--dim);
-  font-size: 13px;
-}
-
 .field {
   max-width: 100%;
   padding: 7px 10px;

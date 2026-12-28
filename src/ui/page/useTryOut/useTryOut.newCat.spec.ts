@@ -36,14 +36,16 @@ describe('useTryOut, for a new Cat', () => {
             result.current.handleChange({
                 ...added,
                 measuredWeightLb: 10.2,
-                pellets: [{ foodId: 'a-food', share: 100 }],
-                wetFoods: [aWetFood({ eveningQuarterCans: 1 })],
+                pellets: [{ foodId: 'a-food', dailyGrams: 0 }],
+                wetFoods: [aWetFood()],
             }),
         );
-        expect(result.current.settingsFile.cats[0]).toHaveProperty('calorieTarget', 57);
+        // With nothing served, the plain average of 46 and 92 kcal.
+        expect(result.current.settingsFile.cats[0]).toHaveProperty('calorieTarget', 69);
 
         act(() => result.current.handleStepCans(added.id, { foodId: 'a-wet-food', meal: 'evening', direction: 'up' }));
 
-        expect(result.current.settingsFile.cats[0]).toHaveProperty('calorieTarget', 67);
+        // The Pellets stay at 0 g: the day is the Wet food alone.
+        expect(result.current.settingsFile.cats[0]).toHaveProperty('calorieTarget', 92);
     });
 });

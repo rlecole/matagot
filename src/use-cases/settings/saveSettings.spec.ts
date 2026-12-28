@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DomainError } from '@/domain/domainError';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
+import { aFormerCat } from '@/domain/mocks/aFormerCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { memorySettingsStore } from './mocks/memorySettingsStore';
 import { SettingsConflict, saveSettings } from './saveSettings';
@@ -37,19 +38,18 @@ describe('saveSettings', () => {
         );
     });
 
-    it('gives the latest Settings of the format before Calorie targets with them set', async () => {
-        const cat = aCat({ pellets: [{ foodId: 'pellets', share: 100 }] });
+    it('gives the latest Settings of a former format converted', async () => {
+        const cat = aFormerCat({ pellets: [{ foodId: 'pellets', share: 100 }] });
         const store = memorySettingsStore({
             files: [{ modifiedAt: new Date('2026-12-01'), content: { formatVersion: 1, cats: [cat] } }],
         });
 
         const failure: unknown = await saveSettings(store, CATALOG, CAT_A, undefined).catch((error: unknown) => error);
 
-        // 50 g of the 50 g Program at 3659 kcal/kg.
-        expect(failure).toHaveProperty(
-            'latest.settingsFile',
-            aSettingsFile({ cats: [{ ...cat, calorieTarget: 183 }] }),
-        );
+        // 100% of the 50 g Program, at 3659 kcal/kg.
+        expect(failure).toHaveProperty('latest.settingsFile.cats', [
+            expect.objectContaining({ pellets: [{ foodId: 'pellets', dailyGrams: 50 }], calorieTarget: 183 }),
+        ]);
     });
 
     it('fails as the reload does when the latest Settings cannot be loaded', async () => {
@@ -69,7 +69,7 @@ describe('saveSettings', () => {
         );
 
         expect(failure).toBeInstanceOf(SettingsConflict);
-        expect(failure).toHaveProperty('latest', { settingsFile: { formatVersion: 2, cats: [] }, revision: undefined });
+        expect(failure).toHaveProperty('latest', { settingsFile: { formatVersion: 3, cats: [] }, revision: undefined });
     });
 
     it('passes on a Sign-in failure of the save without loading the latest Settings', async () => {
