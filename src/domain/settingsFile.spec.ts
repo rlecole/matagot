@@ -159,6 +159,15 @@ describe('parseSettingsFile', () => {
         });
     });
 
+    it('reads a Cat of the format before Calorie targets with no Calorie target, though its fields hold one', () => {
+        const { calorieTarget, ...untargeted } = CAT_A;
+
+        expect(parseSettingsFile({ formatVersion: 1, cats: [{ ...CAT_A }] })).toEqual({
+            formatVersion: 1,
+            cats: [untargeted],
+        });
+    });
+
     it('refuses a file of the format before Calorie targets as unreadable when one of its Cats is', () => {
         expectUnreadable({ formatVersion: 1, cats: [{ ...CAT_B, morningShare: 105 }] });
     });
