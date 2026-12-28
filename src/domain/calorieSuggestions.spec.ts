@@ -145,6 +145,20 @@ describe('calorieSuggestionsOf', () => {
         });
     });
 
+    it('names the first of two foods that have no Feeding guide', () => {
+        const first = aFood({ id: 'first-pellets', name: 'First pellets', guide: undefined });
+        const second = aFood({ id: 'second-can', name: 'Second can', kind: 'wet', guide: undefined });
+        const cat = catB({
+            pellets: [{ foodId: 'first-pellets', dailyGrams: 52 }],
+            wetFoods: [aWetFood({ foodId: 'second-can' })],
+        });
+
+        expect(calorieSuggestionsOf(cat, [...CATALOG, first, second]).target).toEqual({
+            status: 'no-guide',
+            foodName: 'First pellets',
+        });
+    });
+
     it('leaves out a food missing from the Food catalog', () => {
         const cat = catB({ pellets: [{ foodId: 'a-missing-food', dailyGrams: 52 }] });
 

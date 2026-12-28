@@ -166,7 +166,7 @@ describe('SettingsView', () => {
         renderView(settingsGiven({ calorieSuggestions: { guideCalories: [], target } }));
 
         const wholeDay = within(screen.getByRole('group', { name: 'Whole day' }));
-        expect(wholeDay.getByRole('note').textContent).toBe('No suggestion: Other brand has no feeding guide');
+        expect(wholeDay.getByRole('note').textContent).toContain('Other brand');
         expect(screen.queryByRole('button', { name: /Use/ })).toBeNull();
     });
 

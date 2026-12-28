@@ -61,7 +61,7 @@ describe('openSettings', () => {
         await expect(store.load()).resolves.toMatchObject({ settingsFile: { formatVersion: 2, cats: [cat] } });
     });
 
-    it('opens a file of the format 3 without its Reference weights, unwritten until the next Save', async () => {
+    it('opens a file of the format 3 as the current format, unwritten until the next Save', async () => {
         const cat = aCat({ pellets: [{ foodId: 'pellets', dailyGrams: 50 }], calorieTarget: 190 });
         const store = memorySettingsStore({
             files: [{ modifiedAt: new Date('2026-12-01'), content: { formatVersion: 3, cats: [cat] } }],

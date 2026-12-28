@@ -1,4 +1,5 @@
 import { DomainError } from './domainError';
+import type { Cat } from './cat';
 import type { Food, GuideRow } from './food';
 
 export interface GuideGrams {
@@ -6,6 +7,10 @@ export interface GuideGrams {
     // Read on the line through the guide's two nearest rows, extended beyond them.
     readonly isEstimate: boolean;
 }
+
+// The column a guide is read in: the Cat's Activity level, or the one chosen for a guide not organised by activity.
+export const columnOf = (cat: Pick<Cat, 'activityLevel'>, food: Food, chosenColumn?: string): string | undefined =>
+    food.guide?.columns === 'activity' ? cat.activityLevel : chosenColumn;
 
 const gramsIn = ({ name }: Food, row: GuideRow, column: string): number => {
     if (!Object.hasOwn(row.grams, column)) {

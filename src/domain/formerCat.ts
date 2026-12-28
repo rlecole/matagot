@@ -3,10 +3,11 @@ import type { Cat } from './cat';
 import { DomainError } from './domainError';
 import type { Food } from './food';
 import { foodOf, type FoodCatalog } from './foodCatalog';
+import { columnOf } from './guideGrams';
 import { WHOLE_PERCENT } from './wholePercent';
 
-// A Cat as Settings files of formats 1 and 2 hold it: its Pellets came from a Portion size, a whole percent of its
-// Programs for the whole day, and Shares, whole percents of the Pellets adding up to 100.
+// A Cat as Settings files of formats 1 and 2 hold it: its Pellets came from a Portion size, a whole percent of the
+// figure its guides gave for the whole day, and Shares, whole percents of the Pellets adding up to 100.
 export interface FormerCat {
     readonly id: string;
     readonly name: string;
@@ -23,7 +24,7 @@ export interface FormerCat {
 // The grams per day the food's guide gives at the Cat's Reference weight, in the column of its Activity level or the
 // one chosen for the food: the figure its Portion size was a percent of. No interpolation and no nearest row.
 const figureAt = (cat: FormerCat, food: Food, chosenColumn?: string): number => {
-    const column = food.guide?.columns === 'activity' ? cat.activityLevel : chosenColumn;
+    const column = columnOf(cat, food, chosenColumn);
     const row = food.guide?.rows.find(({ lb }) => lb === cat.referenceWeightLb);
     const figure = Object.entries(row?.grams ?? {}).find(([name]) => name === column)?.[1];
     if (figure === undefined) {
@@ -32,17 +33,17 @@ const figureAt = (cat: FormerCat, food: Food, chosenColumn?: string): number => 
     return figure;
 };
 
-const gramsFromPrograms = (cat: FormerCat, catalog: FoodCatalog): Cat['pellets'] => {
+const gramsFromFigures = (cat: FormerCat, catalog: FoodCatalog): Cat['pellets'] => {
     const wetPart = cat.wetFoods.reduce((sum, { foodId, column, morningQuarterCans, eveningQuarterCans }) => {
         const food = foodOf(catalog, foodId, 'wet');
-        const program = figureAt(cat, food, column);
-        return sum + ((morningQuarterCans + eveningQuarterCans) * food.canGrams) / QUARTERS_PER_CAN / program;
+        const figure = figureAt(cat, food, column);
+        return sum + ((morningQuarterCans + eveningQuarterCans) * food.canGrams) / QUARTERS_PER_CAN / figure;
     }, 0);
     const leftForPellets = Math.max(cat.portionSize / WHOLE_PERCENT - wetPart, 0);
     return cat.pellets.map(({ foodId, share }) => {
         const food = foodOf(catalog, foodId, 'pellets');
-        const program = figureAt(cat, food);
-        return { foodId, dailyGrams: Math.round((program * leftForPellets * share) / WHOLE_PERCENT) };
+        const figure = figureAt(cat, food);
+        return { foodId, dailyGrams: Math.round((figure * leftForPellets * share) / WHOLE_PERCENT) };
     });
 };
 
@@ -50,7 +51,7 @@ const gramsFromPrograms = (cat: FormerCat, catalog: FoodCatalog): Cat['pellets']
 // Ration could not be worked out, a food with no figure at its Reference weight, gets 0 g of each.
 export const formerDailyGrams = (cat: FormerCat, catalog: FoodCatalog): Cat['pellets'] => {
     try {
-        return gramsFromPrograms(cat, catalog);
+        return gramsFromFigures(cat, catalog);
     } catch (error: unknown) {
         if (error instanceof DomainError) {
             return cat.pellets.map(({ foodId }) => ({ foodId, dailyGrams: 0 }));

@@ -29,10 +29,12 @@ interface FormerSettingsFile {
     readonly cats: readonly FormerCat[];
 }
 
-export type ReadSettingsFile =
-    | SettingsFile
-    | FormerSettingsFile
-    | { readonly formatVersion: typeof FORMAT_WITH_REFERENCE_WEIGHTS; readonly cats: readonly Cat[] };
+interface SettingsFileWithReferenceWeights {
+    readonly formatVersion: typeof FORMAT_WITH_REFERENCE_WEIGHTS;
+    readonly cats: readonly Cat[];
+}
+
+export type ReadSettingsFile = SettingsFile | FormerSettingsFile | SettingsFileWithReferenceWeights;
 
 // The Settings file as the store last read or saved it, at its Revision.
 export interface SavedSettings {

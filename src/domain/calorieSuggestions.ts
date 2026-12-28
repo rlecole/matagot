@@ -3,7 +3,7 @@ import { caloriesOf, caloriesOfFoods } from './daysCalories';
 import { DomainError } from './domainError';
 import type { Food } from './food';
 import { foodIn, type FoodCatalog } from './foodCatalog';
-import { guideGramsAt } from './guideGrams';
+import { columnOf, guideGramsAt } from './guideGrams';
 import { FoodLeftCatalog } from './foodLeftCatalog';
 import { readRation } from './readRation';
 
@@ -36,10 +36,6 @@ interface UnroundedReading {
     readonly kcal: number;
     readonly isEstimate: boolean;
 }
-
-// The column read for the Cat: its Activity level, or the one chosen for a guide not organised by activity.
-const columnOf = (cat: Cat, food: Food, chosenColumn?: string): string | undefined =>
-    food.guide?.columns === 'activity' ? cat.activityLevel : chosenColumn;
 
 const readingOf = (
     cat: Cat,

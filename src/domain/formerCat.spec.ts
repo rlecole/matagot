@@ -6,7 +6,7 @@ import { aFood } from './mocks/aFood';
 import { aFormerCat } from './mocks/aFormerCat';
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
-const PROGRAM_60 = aFood({ id: 'program-60', guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 60 } }] } });
+const FIGURE_60 = aFood({ id: 'figure-60', guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 60 } }] } });
 const WET_85 = aFood({
     id: 'wet-85',
     kind: 'wet',
@@ -82,15 +82,15 @@ describe('formerDailyGrams', () => {
         ]);
     });
 
-    it('gives each pellet food its own grams, from its own Program and Share', () => {
+    it('gives each pellet food its own grams, from its own figure and Share', () => {
         const pellets = [
             { foodId: 'appetite-control-care', share: 50 },
-            { foodId: 'program-60', share: 50 },
+            { foodId: 'figure-60', share: 50 },
         ];
 
-        expect(formerDailyGrams(formerCatB({ pellets }), [...CATALOG, PROGRAM_60])).toEqual([
+        expect(formerDailyGrams(formerCatB({ pellets }), [...CATALOG, FIGURE_60])).toEqual([
             { foodId: 'appetite-control-care', dailyGrams: 26 },
-            { foodId: 'program-60', dailyGrams: 24 },
+            { foodId: 'figure-60', dailyGrams: 24 },
         ]);
     });
 
