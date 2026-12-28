@@ -59,14 +59,39 @@ describe('calorieSuggestionsOf', () => {
     });
 
     it('suggests the Calorie target at which the day is each food’s guide, each food keeping its share', () => {
-        expect(calorieSuggestionsOf(catB(), CATALOG).target).toEqual({ status: 'suggested', kcal: 205 });
-        expect(calorieSuggestionsOf(catA(), CATALOG).target).toEqual({ status: 'suggested', kcal: 181 });
+        expect(calorieSuggestionsOf(catB(), CATALOG).target).toEqual({
+            status: 'suggested',
+            kcal: 205,
+            isEstimate: false,
+        });
+        expect(calorieSuggestionsOf(catA(), CATALOG).target).toEqual({
+            status: 'suggested',
+            kcal: 181,
+            isEstimate: false,
+        });
+    });
+
+    it('marks the suggestion as an estimate when its only food is read beyond the guide', () => {
+        const cat = catB({ measuredWeightLb: 8, wetFoods: [] });
+
+        expect(calorieSuggestionsOf(cat, CATALOG).target).toEqual({ status: 'suggested', kcal: 152, isEstimate: true });
+    });
+
+    it('marks the suggestion as an estimate when one of its two foods is read beyond the guide', () => {
+        // At 8 lb Appetite Control Care is beyond its rows, Satiety Support inside them.
+        const cat = catB({ measuredWeightLb: 8 });
+
+        expect(calorieSuggestionsOf(cat, CATALOG).target).toMatchObject({ status: 'suggested', isEstimate: true });
     });
 
     it('moves the suggestion when the mix changes', () => {
         const wetFoodOnly = catB({ pellets: [] });
 
-        expect(calorieSuggestionsOf(wetFoodOnly, CATALOG).target).toEqual({ status: 'suggested', kcal: 177 });
+        expect(calorieSuggestionsOf(wetFoodOnly, CATALOG).target).toEqual({
+            status: 'suggested',
+            kcal: 177,
+            isEstimate: false,
+        });
     });
 
     it("suggests the plain average of the foods' Guide calories when every amount is zero", () => {
@@ -75,7 +100,11 @@ describe('calorieSuggestionsOf', () => {
             wetFoods: [aWetFood({ foodId: 'satiety-support', column: MAINTENANCE })],
         });
 
-        expect(calorieSuggestionsOf(unserved, CATALOG).target).toEqual({ status: 'suggested', kcal: 196 });
+        expect(calorieSuggestionsOf(unserved, CATALOG).target).toEqual({
+            status: 'suggested',
+            kcal: 196,
+            isEstimate: false,
+        });
     });
 
     it('rounds the suggestion to the whole kcal, a half up', () => {
@@ -85,7 +114,11 @@ describe('calorieSuggestionsOf', () => {
         const catalog = [aWetFoodGiving('one', 100), aWetFoodGiving('other', 101)];
         const cat = catA({ pellets: [], wetFoods: [aWetFood({ foodId: 'one' }), aWetFood({ foodId: 'other' })] });
 
-        expect(calorieSuggestionsOf(cat, catalog).target).toEqual({ status: 'suggested', kcal: 101 });
+        expect(calorieSuggestionsOf(cat, catalog).target).toEqual({
+            status: 'suggested',
+            kcal: 101,
+            isEstimate: false,
+        });
     });
 
     it('works the suggestion out from the unrounded Guide calories', () => {
@@ -96,7 +129,11 @@ describe('calorieSuggestionsOf', () => {
         const oneCanOf = (foodId: string) => aWetFood({ foodId, dailyQuarterCans: 4 });
         const cat = catA({ pellets: [], wetFoods: [oneCanOf('one'), oneCanOf('other')] });
 
-        expect(calorieSuggestionsOf(cat, catalog).target).toEqual({ status: 'suggested', kcal: 101 });
+        expect(calorieSuggestionsOf(cat, catalog).target).toEqual({
+            status: 'suggested',
+            kcal: 101,
+            isEstimate: false,
+        });
     });
 
     it('gives no suggestion and no Guide calories with no Measured weight', () => {

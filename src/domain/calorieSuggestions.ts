@@ -15,7 +15,8 @@ export interface GuideCalories {
 }
 
 type SuggestedCalorieTarget =
-    | { readonly status: 'suggested'; readonly kcal: number }
+    // An estimate when one of its foods' Guide calories is.
+    | { readonly status: 'suggested'; readonly kcal: number; readonly isEstimate: boolean }
     // No Measured weight is recorded.
     | { readonly status: 'unweighed' }
     // One of the Cat's foods has no Feeding guide, the first one named.
@@ -104,6 +105,13 @@ export const calorieSuggestionsOf = (cat: Cat, catalog: FoodCatalog): CalorieSug
     const kcal = readings.length === foods.length ? targetFrom(cat, catalog, readings) : undefined;
     return {
         guideCalories,
-        target: kcal === undefined ? { status: 'unavailable' } : { status: 'suggested', kcal: Math.round(kcal) },
+        target:
+            kcal === undefined
+                ? { status: 'unavailable' }
+                : {
+                      status: 'suggested',
+                      kcal: Math.round(kcal),
+                      isEstimate: readings.some(({ isEstimate }) => isEstimate),
+                  },
     };
 };
