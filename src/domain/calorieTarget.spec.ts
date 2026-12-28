@@ -6,6 +6,7 @@ describe('calorieTargetIn', () => {
     it('reads whole kcal a day', () => {
         expect(calorieTargetIn('205')).toBe(205);
         expect(calorieTargetIn(' 222 ')).toBe(222);
+        expect(calorieTargetIn('0205')).toBe(205);
     });
 
     it('reads an empty field as no Calorie target', () => {

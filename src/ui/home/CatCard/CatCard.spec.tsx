@@ -270,4 +270,12 @@ describe('CatCard', () => {
 
         expect(basis()).toMatch(/^222 kcal · 108% portion/);
     });
+
+    it("follows the Can steppers with the Day's calories alone for a Cat with no Calorie target", () => {
+        const { rerender } = render(card(catB()));
+
+        rerender(card(catB({ eveningQuarterCans: 5 })));
+
+        expect(basis()).toMatch(/^218 kcal · \d+% portion/);
+    });
 });

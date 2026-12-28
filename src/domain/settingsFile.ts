@@ -10,7 +10,7 @@ import { WHOLE_PERCENT } from './wholePercent';
 
 // The version of the file's format, raised when its shape changes.
 const FILE_FORMAT = 2;
-// The format before Cats had a Calorie target.
+// The format with no Calorie targets.
 const FORMAT_BEFORE_TARGETS = 1;
 
 export interface SettingsFile {
