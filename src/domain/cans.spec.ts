@@ -98,7 +98,7 @@ describe('stepCans, for the Pellets', () => {
         const stepped = stepCans(cat, MORE, CATALOG);
 
         expect(stepped.pellets).toEqual([{ foodId: 'appetite-control-care', dailyGrams: 0 }]);
-        expect(daysCaloriesOf(stepped, CATALOG)).toBeGreaterThan(daysCaloriesOf(cat, CATALOG));
+        expect([daysCaloriesOf(cat, CATALOG), daysCaloriesOf(stepped, CATALOG)]).toEqual([60, 63]);
     });
 
     it("keeps Pellets that are at 0 g there: Cat A's day goes from 137 to 154 kcal", () => {
