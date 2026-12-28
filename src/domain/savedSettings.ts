@@ -15,7 +15,7 @@ import {
 // Each Cat's Reference weight is dropped. Each pellet food gets the daily grams its former Ration gave, and each Wet
 // food its Cans by the day with a Serving time, the Morning share becoming the whole-day share its Meals gave, so the
 // bowls stay nearly as they were. A Cat of the format before Calorie targets opens at 100% of its Calorie target; one
-// served nothing opens with none.
+// served nothing, or served no calories, opens with none, as a Calorie target is above 0.
 const inCurrentFormat = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): SettingsFile => {
     if (settingsFile.formatVersion === FILE_FORMAT) {
         return settingsFile;
@@ -30,7 +30,7 @@ const inCurrentFormat = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): 
             return cat;
         }
         const calorieTarget = daysCaloriesOf(cat, catalog);
-        return calorieTarget === undefined ? cat : { ...cat, calorieTarget };
+        return calorieTarget === undefined || calorieTarget === 0 ? cat : { ...cat, calorieTarget };
     });
     return { formatVersion: FILE_FORMAT, cats };
 };

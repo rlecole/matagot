@@ -201,4 +201,12 @@ describe('savedSettingsOf', () => {
             aSettingsFile({ cats: [inGrams(noFood, NO_WET_FOOD), inGrams(unworked, NO_WET_FOOD, 0)] }),
         );
     });
+
+    it('opens a former Cat served no calories with no Calorie target, so its next Save can be read', () => {
+        const offTheRows = aFormerCat({ referenceWeightLb: 11.5, pellets: [{ foodId: 'digestive-care', share: 100 }] });
+
+        const [cat] = savedSettingsOf(found({ formatVersion: 1, cats: [offTheRows] }), CATALOG).settingsFile.cats;
+
+        expect(cat).toEqual(inGrams(offTheRows, NO_WET_FOOD, 0));
+    });
 });
