@@ -33,19 +33,14 @@ export interface CalorieSuggestions {
 
 const UNWEIGHED: CalorieSuggestions = { guideCalories: [], target: { status: 'unweighed' } };
 
-interface UnroundedReading {
-    readonly foodId: string;
-    readonly kcal: number;
-    readonly isEstimate: boolean;
-}
-
+// The food's Guide calories, unrounded.
 const readingOf = (
     cat: Cat,
     catalog: FoodCatalog,
     foodId: string,
     lb: number,
     chosenColumn?: string,
-): UnroundedReading | undefined => {
+): GuideCalories | undefined => {
     try {
         const food = foodIn(catalog, foodId);
         const column = columnOf(cat, food, chosenColumn);
@@ -66,7 +61,7 @@ const readingOf = (
 };
 
 // 1 / Σ (the food's share of the Day's calories / its Guide calories), or the plain average while nothing is served.
-const targetFrom = (cat: Cat, catalog: FoodCatalog, readings: readonly UnroundedReading[]): number | undefined => {
+const targetFrom = (cat: Cat, catalog: FoodCatalog, readings: readonly GuideCalories[]): number | undefined => {
     const ration = readRation(cat, catalog);
     if (ration instanceof FoodLeftCatalog || ration.kind === 'no-food') {
         return undefined;
