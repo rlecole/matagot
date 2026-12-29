@@ -74,7 +74,7 @@ A **Cat** as a **Settings file** of a format before daily grams holds it (for ex
 A **Cat** as a **Settings file** of a format before **Serving times** holds it, after daily grams: each **Wet food** has its **Cans** at each **Meal**, and the **Morning share** splits only the **Pellets**. It is only read, to be converted into a **Cat**; it is never written back.
 
 **Cat with Activity level**:
-A **Cat** as a **Settings file** of a format before each food's **Guide column** holds it: one **Activity level** for all its foods whose guide is by activity, and no **Guide column** on its **Pellets**. It is only read, to be converted into a **Cat**; it is never written back.
+A **Cat** as a **Settings file** of a format before each food's **Guide column** holds it: one **Activity level** for all its foods whose guide is by activity, and its **Pellets** are read with no **Guide column**. It is only read, to be converted into a **Cat**; it is never written back.
 
 **Try-out**:
 **Settings** shown on the page that differ from the saved ones: the tiles follow them at once, the **Settings file** only at Save. Cancel or a reload brings back the saved **Settings**.
