@@ -42,8 +42,8 @@ food of another brand can come with its Calorie figure alone.
      - Leave nothing out: the Guide calories are read between the rows around a Cat's Measured weight, and each food
        offers as its guide column only a column that has a figure on every row.
 3. Read every figure again against the label: the checks catch a mistake in the file's shape (a field name, a kind, a
-   column, a value that is not a number, a Calorie figure missing or not above zero), not a wrong number of grams or
-   kcal.
+   column, a value that is not a number, a Calorie figure missing or not a whole number above zero, a Can size not a
+   whole number of grams above zero), not a wrong number of grams or kcal.
 4. Run `pnpm verify`. A test, `src/domain/foodCatalog.spec.ts`, reads the shipped catalog, so a file of the wrong shape
    fails the checks instead of reaching the page.
 5. Merge to `main` to publish. The new food is then offered when adding Pellets or Wet food to any Cat.
