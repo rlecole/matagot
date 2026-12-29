@@ -21,6 +21,7 @@ export const changePercentOfTarget = (
     if (percent === 'refused' || cat.calorieTarget === undefined || food?.kind !== 'pellets') {
         return undefined;
     }
-    const kcal = (percent * cat.calorieTarget) / WHOLE_PERCENT;
-    return withDailyGrams(cat, foodId, Math.round((kcal * GRAMS_PER_KG) / food.calorieFigure));
+    // Multiplied before it is divided, so that an exact half gram stays exact.
+    const grams = (percent * cat.calorieTarget * GRAMS_PER_KG) / (WHOLE_PERCENT * food.calorieFigure);
+    return withDailyGrams(cat, foodId, Math.round(grams));
 };

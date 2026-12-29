@@ -43,6 +43,13 @@ describe('changePercentOfTarget', () => {
         expect(changePercentOfTarget(AT_5, CATALOG, 'pellets-1', '30')?.pellets[0]?.dailyGrams).toBe(2);
     });
 
+    it('keeps an exact half gram exact whatever the Calorie figure', () => {
+        // 68% of 190 kcal is 129.2 kcal: 42.5 g at 3040 kcal/kg.
+        const cat = aCat({ calorieTarget: 190, pellets: [aPellets({ foodId: 'pellets-1', dailyGrams: 1 })] });
+        const catalog = [aFood({ id: 'pellets-1', calorieFigure: 3040 })];
+        expect(changePercentOfTarget(cat, catalog, 'pellets-1', '68')?.pellets[0]?.dailyGrams).toBe(43);
+    });
+
     it('accepts a percent above 100', () => {
         // 337.5 kcal at 3302 kcal/kg: 102.2 g.
         expect(gramsOfAppetiteControlCare('150')).toBe(102);
