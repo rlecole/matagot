@@ -4,6 +4,8 @@ import { foodNameIn, type FoodCatalog } from './foodCatalog';
 import { type ColumnChoice, columnChoicesOf, startingColumn } from './guideColumns';
 import { clearableFieldIn, wholeNumberIn } from './typedText';
 
+type Pellets = Cat['pellets'][number];
+
 // Whole grams. An empty field reads as 0 g, so the Owner can clear it to type another number.
 export const dailyGramsIn = (text: string): number | 'refused' => clearableFieldIn(text, wholeNumberIn) ?? 0;
 
@@ -35,11 +37,8 @@ export const removePellets = (cat: Cat, foodId: string): Cat => ({
     pellets: cat.pellets.filter((pellets) => pellets.foodId !== foodId),
 });
 
-export interface PelletsShown {
-    readonly foodId: string;
+export interface PelletsShown extends Pellets {
     readonly name: string;
-    readonly column?: string;
-    readonly dailyGrams: number;
     readonly columnChoices: readonly ColumnChoice[];
 }
 
