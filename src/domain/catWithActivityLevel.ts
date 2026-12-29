@@ -1,5 +1,5 @@
 import type { Cat } from './cat';
-import type { ActivityLevel } from './food';
+import type { ActivityLevel, Food } from './food';
 import { foodOrNoneIn, type FoodCatalog } from './foodCatalog';
 import { columnsOffered, type FoodEaten, startingColumn } from './guideColumns';
 
@@ -8,6 +8,10 @@ import { columnsOffered, type FoodEaten, startingColumn } from './guideColumns';
 export interface CatWithActivityLevel extends Cat {
     readonly activityLevel: ActivityLevel;
 }
+
+// The Cat's Activity level for a food whose guide is by activity, else the column the food holds.
+export const columnHeld = (level: ActivityLevel, food: Food, column?: string): string | undefined =>
+    food.guide?.columns === 'activity' ? level : column;
 
 // The column held when the guide gives it on every row, else the first column offered. The column held by a food
 // whose guide is by activity is the Cat's Activity level. A food with no column offered has none.
@@ -20,7 +24,7 @@ const convertedColumn = (
     if (food === undefined) {
         return column;
     }
-    const held = food.guide?.columns === 'activity' ? level : column;
+    const held = columnHeld(level, food, column);
     return held !== undefined && columnsOffered(food).includes(held) ? held : startingColumn(food).column;
 };
 
