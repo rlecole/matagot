@@ -34,7 +34,7 @@ _Avoid_: Mou, loaf, pâté
 One tin of a **Wet food**, of the size set for that food (85 g for both foods in use today). A **Cat**'s daily amount of each **Wet food** is counted in quarter-can steps, with no upper limit (none, a quarter, a half, three quarters, one, one and a quarter...).
 
 **Serving time**:
-When one **Wet food** is served: at both **Meals**, split by the **Morning share** to the nearest quarter-**Can** with a half going to the morning, at the morning **Meal** only, or at the evening **Meal** only.
+When one **Wet food** or one pellet food is served: at both **Meals**, at the morning **Meal** only, or at the evening **Meal** only. A **Wet food** at both **Meals** is split by the **Morning share** to the nearest quarter-**Can**, a half going to the morning; the pellet foods at both **Meals** make up each **Meal**'s part of the **Morning share**. A pellet food starts at both **Meals**, a **Wet food** at the evening **Meal** only.
 
 **Can step**:
 One quarter-**Can** more or less of one **Wet food** a day, never below none. It moves the **Pellets** to keep the **Day's calories** as they were just before it, each pellet food in proportion to its own calories, never below 0 g.
@@ -108,5 +108,5 @@ The one line under a **Cat**'s **Meal** tiles, when there is something to say: n
 One of the two feedings of the day: morning or evening.
 
 **Morning share**:
-The part of a **Cat**'s **Day's calories** given at the morning **Meal**, as a whole percentage; the evening **Meal** gets the rest. The **Wet food** is placed first and the **Pellets** make up the difference; when the **Wet food** alone outweighs one **Meal**'s part, that **Meal** gets no **Pellets** and the split is as near as it can be.
+The part of a **Cat**'s **Day's calories** given at the morning **Meal**, as a whole percentage; the evening **Meal** gets the rest. Every food whose **Meal** is fixed is placed first (each **Wet food**, and each pellet food at one **Meal** only), and the pellet foods at both **Meals** make up the difference; when the foods whose **Meal** is fixed outweigh one **Meal**'s part, the pellet foods at both **Meals** all go to the other **Meal** and the split is as near as it can be.
 _Avoid_: Split ratio, morning ratio
