@@ -30,7 +30,7 @@ export const changeCalorieTarget = (cat: Cat, text: string): Cat | undefined => 
 export const percentOfCalorieTarget = (daysCalories: number, calorieTarget: number): number =>
     Math.round((daysCalories * WHOLE_PERCENT) / calorieTarget);
 
-interface DaysCaloriesShown {
+export interface DaysCaloriesShown {
     readonly kcal: number;
     // With a Calorie target only.
     readonly percentOfTarget?: number;
