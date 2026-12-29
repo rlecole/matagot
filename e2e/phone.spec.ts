@@ -25,8 +25,8 @@ const boxOf = async (locator: Locator) => {
     return { left: box.x, right: box.x + box.width, top: box.y, bottom: box.y + box.height };
 };
 
-// The Owner on Cat B's settings screen, with a change not saved yet.
-const catBSettingsWithAChange = async (page: Page, width: number) => {
+// The Owner on Cat B's settings screen, in a Try-out.
+const catBSettingsInATryOut = async (page: Page, width: number) => {
     await page.setViewportSize({ width, height: 800 });
     await driveHolding(page, { formatVersion: 7, cats: [CAT_B] });
     await page.goto('./');
@@ -36,8 +36,10 @@ const catBSettingsWithAChange = async (page: Page, width: number) => {
     await expect(page.getByRole('region', { name: 'Unsaved changes' })).toBeVisible();
 };
 
-test('at 320 px no picker of the settings screen is wider than its line', async ({ page }) => {
-    await catBSettingsWithAChange(page, 320);
+test('at 320 px no picker of the settings screen is wider than its line, and the longest name is offered', async ({
+    page,
+}) => {
+    await catBSettingsInATryOut(page, 320);
     const pickers = await page.getByRole('combobox').all();
     // "+ Add pellets", "+ Add wet food", and a Serving time picker and a guide column picker for each food.
     expect(pickers).toHaveLength(6);
@@ -65,7 +67,7 @@ const clippedPictureOf = async (picker: Locator) => {
 };
 
 test('at 320 px a closed picker holding a name too long for it cuts the name with "…"', async ({ page }) => {
-    await catBSettingsWithAChange(page, 320);
+    await catBSettingsInATryOut(page, 320);
     const pickers = await page.getByRole('combobox').all();
     expect(pickers).toHaveLength(6);
 
@@ -103,7 +105,7 @@ const pelletsLineOf = (page: Page) => {
 };
 
 test("at 320 px a pellet food's fields sit on a line under its name, kept to the right", async ({ page }) => {
-    await catBSettingsWithAChange(page, 320);
+    await catBSettingsInATryOut(page, 320);
     const { pellets, name, fields } = pelletsLineOf(page);
     const nameBox = await boxOf(name);
 
@@ -115,8 +117,22 @@ test("at 320 px a pellet food's fields sit on a line under its name, kept to the
     expect(remove.right).toBeCloseTo((await boxOf(pellets)).right, 0);
 });
 
+test("at 320 px a word of a pellet food's name wider than its room breaks", async ({ page }) => {
+    await catBSettingsInATryOut(page, 320);
+    const { name } = pelletsLineOf(page);
+    // No food of the catalog has a word this long: the name's first text is replaced by one.
+    const { scrollWidth, clientWidth } = await name.evaluate((element) => {
+        const text = element.firstChild;
+        if (text !== null) {
+            text.textContent = 'Digestivecaresatietysupportweightmanagement';
+        }
+        return { scrollWidth: element.scrollWidth, clientWidth: element.clientWidth };
+    });
+    expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+});
+
 test("at 390 px a pellet food's fields stay on its name's line", async ({ page }) => {
-    await catBSettingsWithAChange(page, 390);
+    await catBSettingsInATryOut(page, 390);
     const { name, fields } = pelletsLineOf(page);
     const nameBox = await boxOf(name);
 
@@ -134,7 +150,7 @@ for (const width of PHONE_WIDTHS) {
     test(`at ${width} px the settings screen does not scroll sideways and its Unsaved changes bar fits`, async ({
         page,
     }) => {
-        await catBSettingsWithAChange(page, width);
+        await catBSettingsInATryOut(page, width);
 
         expect(await pageWidthOf(page)).toBeLessThanOrEqual(width);
         const bar = page.getByRole('region', { name: 'Unsaved changes' });
@@ -144,7 +160,7 @@ for (const width of PHONE_WIDTHS) {
     });
 }
 
-test('at 320 px the home screen with an unsaved change does not scroll sideways', async ({ page }) => {
+test('at 320 px the home screen in a Try-out does not scroll sideways', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await driveHolding(page, { formatVersion: 7, cats: [CAT_B] });
     await page.goto('./');
