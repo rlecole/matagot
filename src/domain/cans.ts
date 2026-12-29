@@ -54,5 +54,5 @@ export const stepCans = (cat: Cat, { foodId, direction }: CanStep, catalog: Food
     }
 };
 
-export const isCanStepMovingPellets = ({ pellets, wetFoods }: Cat): boolean =>
+export const doesCatEatWetFoodAndPellets = ({ pellets, wetFoods }: Cat): boolean =>
     pellets.length > 0 && wetFoods.length > 0;
