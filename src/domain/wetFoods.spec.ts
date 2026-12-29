@@ -22,20 +22,21 @@ const CATALOG = [BY_ACTIVITY, NAMED_COLUMNS, aFood({ id: 'pellets' }), aFood({ i
 const EATEN = aWetFood({ foodId: 'eaten', dailyQuarterCans: 3, servingTime: 'both' });
 
 describe('addOfferedWetFood', () => {
-    it('adds a Wet food offered to the Cat at no Can, served at the evening Meal only', () => {
+    it('adds a Wet food offered to the Cat at no Can, served at the evening Meal only, on its first column', () => {
         expect(addOfferedWetFood(aCat({ wetFoods: [EATEN] }), CATALOG, 'by-activity')?.wetFoods).toEqual([
             EATEN,
-            { foodId: 'by-activity', dailyQuarterCans: 0, servingTime: 'evening' },
+            { foodId: 'by-activity', column: 'low', dailyQuarterCans: 0, servingTime: 'evening' },
         ]);
     });
 
-    it('adds a food whose guide is by activity with no column at all', () => {
-        expect(addOfferedWetFood(aCat(), CATALOG, 'by-activity')?.wetFoods[0]).not.toHaveProperty('column');
-    });
-
-    it('chooses the first column a guide not by activity names', () => {
+    it('starts a food whose guide names its columns on the first one its guide gives on every row', () => {
         expect(addOfferedWetFood(aCat(), CATALOG, 'named-columns')?.wetFoods).toEqual([
-            { foodId: 'named-columns', column: 'Weight Loss', dailyQuarterCans: 0, servingTime: 'evening' },
+            {
+                foodId: 'named-columns',
+                column: 'Post Weight-loss Maintenance',
+                dailyQuarterCans: 0,
+                servingTime: 'evening',
+            },
         ]);
     });
 

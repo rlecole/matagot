@@ -1,5 +1,5 @@
 import type { Cat } from './cat';
-import { foodsOfferedToAdd } from './choicesOffered';
+import { foodsOfferedToAdd, startingColumn } from './choicesOffered';
 import { foodNameIn, type FoodCatalog } from './foodCatalog';
 import { clearableFieldIn, wholeNumberIn } from './typedText';
 
@@ -19,10 +19,10 @@ export const changeDailyGrams = (cat: Cat, foodId: string, text: string): Cat | 
 };
 
 // A food the Cat may not add (eaten already, not Pellets) adds nothing.
-export const addOfferedPellets = (cat: Cat, catalog: FoodCatalog, foodId: string): Cat | undefined =>
-    foodsOfferedToAdd(cat, catalog, 'pellets').some(({ id }) => id === foodId)
-        ? { ...cat, pellets: [...cat.pellets, { foodId, dailyGrams: 0 }] }
-        : undefined;
+export const addOfferedPellets = (cat: Cat, catalog: FoodCatalog, foodId: string): Cat | undefined => {
+    const food = foodsOfferedToAdd(cat, catalog, 'pellets').find(({ id }) => id === foodId);
+    return food && { ...cat, pellets: [...cat.pellets, { foodId, ...startingColumn(food), dailyGrams: 0 }] };
+};
 
 export const removePellets = (cat: Cat, foodId: string): Cat => ({
     ...cat,

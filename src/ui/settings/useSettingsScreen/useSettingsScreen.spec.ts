@@ -179,7 +179,9 @@ describe('useSettingsScreen', () => {
         settings.handleAddPellets('wet');
         settings.handleAddPellets('other-pellets');
 
-        expect(onChange.mock.calls).toEqual([[{ ...cat, pellets: [{ foodId: 'other-pellets', dailyGrams: 0 }] }]]);
+        expect(onChange.mock.calls).toEqual([
+            [{ ...cat, pellets: [{ foodId: 'other-pellets', column: 'low', dailyGrams: 0 }] }],
+        ]);
     });
 
     it('removes the pellet food asked, keeping the Morning share when it was the last', () => {

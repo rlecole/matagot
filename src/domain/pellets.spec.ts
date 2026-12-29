@@ -10,10 +10,18 @@ const eating = (...grams: number[]): Cat =>
 describe('addOfferedPellets', () => {
     const CATALOG = [aFood({ id: 'pellets-1' }), aFood({ id: 'offered' }), aFood({ id: 'wet', kind: 'wet' })];
 
-    it('adds a pellet food offered to the Cat at 0 g, the other foods unchanged', () => {
+    it('adds a pellet food offered at 0 g, on the first column of its guide, the other foods unchanged', () => {
         expect(addOfferedPellets(eating(30), CATALOG, 'offered')?.pellets).toEqual([
             { foodId: 'pellets-1', dailyGrams: 30 },
-            { foodId: 'offered', dailyGrams: 0 },
+            { foodId: 'offered', column: 'low', dailyGrams: 0 },
+        ]);
+    });
+
+    it('adds a pellet food with no Feeding guide with no column', () => {
+        const catalog = [aFood({ id: 'no-guide', guide: undefined })];
+
+        expect(addOfferedPellets(aCat(), catalog, 'no-guide')?.pellets).toStrictEqual([
+            { foodId: 'no-guide', dailyGrams: 0 },
         ]);
     });
 

@@ -1,21 +1,18 @@
 import type { Cat } from './cat';
-import { foodsOfferedToAdd } from './choicesOffered';
+import { foodsOfferedToAdd, startingColumn } from './choicesOffered';
 import { foodNameIn, foodOrNoneIn, type FoodCatalog } from './foodCatalog';
 import { servingTimeIn } from './servingTime';
 
 type WetFood = Cat['wetFoods'][number];
 
-// A Wet food comes at no Can, served in the evening; one whose guide is not by activity comes with the first of its
-// columns.
-// A food not offered to the Cat (eaten already, not a Wet food) adds nothing.
+// A Wet food comes at no Can, served in the evening. A food not offered to the Cat (eaten already, not a Wet food) adds
+// nothing.
 export const addOfferedWetFood = (cat: Cat, catalog: FoodCatalog, foodId: string): Cat | undefined => {
     const food = foodsOfferedToAdd(cat, catalog, 'wet').find(({ id }) => id === foodId);
     if (food === undefined) {
         return undefined;
     }
-    const columns = food.guide?.columns;
-    const column = columns === 'activity' ? undefined : columns?.[0];
-    const added: WetFood = { foodId, ...(column && { column }), dailyQuarterCans: 0, servingTime: 'evening' };
+    const added: WetFood = { foodId, ...startingColumn(food), dailyQuarterCans: 0, servingTime: 'evening' };
     return { ...cat, wetFoods: [...cat.wetFoods, added] };
 };
 

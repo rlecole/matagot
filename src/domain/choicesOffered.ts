@@ -26,6 +26,12 @@ export const columnsOffered = ({ guide }: Food): readonly string[] => {
     return columns.filter((column) => guide.rows.every(({ grams }) => Object.hasOwn(grams, column)));
 };
 
+// A food added to a Cat starts on the first column offered; one with none, as with no Feeding guide, holds no column.
+export const startingColumn = (food: Food): { readonly column?: string } => {
+    const [first] = columnsOffered(food);
+    return first === undefined ? {} : { column: first };
+};
+
 export const foodsOfferedToAdd = (cat: Cat, catalog: FoodCatalog, kind: Food['kind']): readonly Food[] => {
     const eatenIds = new Set(foodsEaten(cat, catalog).map(({ id }) => id));
     return catalog.filter((food) => food.kind === kind && !eatenIds.has(food.id));
