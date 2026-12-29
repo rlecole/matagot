@@ -138,8 +138,12 @@ describe('WetFoodGroup', () => {
         renderGroup([BY_ACTIVITY], handlers(), [], true);
 
         const group = screen.getByRole('group', { name: 'Wet food' });
-        expect(within(group).getByRole('note').textContent).toBe(LINE);
-        expect(group.textContent?.startsWith(`Wet food${LINE}By Activity`)).toBe(true);
+        const title = within(group).getByRole('heading', { name: 'Wet food' });
+        const note = within(group).getByRole('note');
+        const firstWetFood = within(group).getByRole('group', { name: 'By Activity' });
+        expect(note.textContent).toBe(LINE);
+        expect(title.compareDocumentPosition(note)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+        expect(note.compareDocumentPosition(firstWetFood)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     });
 
     it('draws no line about the cans when it is not asked to', () => {
