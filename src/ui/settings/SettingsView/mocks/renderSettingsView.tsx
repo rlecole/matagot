@@ -29,6 +29,7 @@ export const aSettingsScreenValues = (fields: Partial<SettingsScreenValues> = {}
     handleSetMorningShare: vi.fn(),
     wetFoods: [],
     wetFoodsToAdd: [],
+    isCanStepLineShown: false,
     handleAddWetFood: vi.fn(),
     handleRemoveWetFood: vi.fn(),
     handleChooseColumn: vi.fn(),

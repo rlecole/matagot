@@ -53,3 +53,7 @@ export const stepCans = (cat: Cat, { foodId, direction }: CanStep, catalog: Food
         throw error;
     }
 };
+
+// A Can step moves the Pellets only for a Cat that eats both a Wet food and a pellet food.
+export const isCanStepMovingPellets = ({ pellets, wetFoods }: Cat): boolean =>
+    pellets.length > 0 && wetFoods.length > 0;
