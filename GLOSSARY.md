@@ -17,7 +17,7 @@ Six months after the latest **Sign-in**, shown on the home screen. Google delete
 _Avoid_: Expiry date
 
 **Cat**:
-One animal being fed, with its own **Activity level**, **Calorie target** and **Morning share**, eating any number of kinds of **Pellets** and any number of kinds of **Wet food**. A **Cat** may eat no **Pellets** at all (wet food only, after a dental surgery for example).
+One animal being fed, with its own **Calorie target** and **Morning share**, eating any number of kinds of **Pellets** and any number of kinds of **Wet food**. A **Cat** may eat no **Pellets** at all (wet food only, after a dental surgery for example).
 
 **New Cat**:
 A **Cat** added in a **Try-out** and not yet in the saved **Settings file**. Until its first Save, its **Calorie target** follows the **Suggested calorie target**: each change that moves the suggestion moves the target, and a target typed by hand stays until the suggestion changes again.
@@ -40,7 +40,7 @@ When one **Wet food** is served: at both **Meals**, split by the **Morning share
 One quarter-**Can** more or less of one **Wet food** a day, never below none. It moves the **Pellets** to keep the **Day's calories** as they were just before it, each pellet food in proportion to its own calories, never below 0 g.
 
 **Activity level**:
-Royal Canin's classification of a **Cat** as low, normal or high activity, which selects a column of a **Feeding guide** that is organised by activity. "Medium" in Royal Canin's product book means normal.
+Royal Canin's classification of a cat as low, normal or high activity: the columns of a **Feeding guide** organised by activity. "Medium" in Royal Canin's product book means normal.
 
 **Measured weight**:
 What the animal weighs on a scale, optionally recorded for a **Cat** as a single latest value. It never changes a ration; it only feeds the **Guide calories**. Never say "weight" alone.
@@ -50,6 +50,9 @@ _Avoid_: Actual weight, real weight
 Royal Canin's published table for one food, giving the grams per day when that food is the only one fed. Its rows are weights; its columns are either **Activity levels** or something else the guide names (a weight-loss phase, for example), in which case the column is chosen when the food is given to the **Cat**. A food may have none: its **Calorie figure** is then all the page knows of it.
 _Avoid_: Stats, program table
 
+**Guide column**:
+The column of a food's **Feeding guide** chosen for one **Cat**: an **Activity level**, or another column the guide names. Each food of a **Cat** has its own; it only feeds that food's **Guide calories**.
+
 **Food catalog**:
 The set of foods the page knows, each with its **Calorie figure**, its full **Feeding guide** when it has one, and its **Can** size for a **Wet food**. A **Cat** can only eat foods from it.
 _Avoid_: Stats, food list
@@ -58,10 +61,10 @@ _Avoid_: Stats, food list
 The energy of one food as Royal Canin publishes it, in whole kcal ME per kg as fed. Where its sources disagree, the figure from the same source as its **Feeding guide**.
 
 **Settings**:
-Everything chosen for a **Cat**: its **Measured weight** (if recorded), **Activity level**, **Morning share**, its **Calorie target** (if set), its foods, with the daily grams of each **Pellets**, and for each **Wet food** its daily number of **Cans** and its **Serving time**. Kept apart from the **Food catalog**.
+Everything chosen for a **Cat**: its **Measured weight** (if recorded), the **Guide column** of each food, **Morning share**, its **Calorie target** (if set), its foods, with the daily grams of each **Pellets**, and for each **Wet food** its daily number of **Cans** and its **Serving time**. Kept apart from the **Food catalog**.
 
 **Settings file**:
-The file named `Matagot settings.json` in the **Owner**'s Google Drive that holds the **Settings** of every **Cat**, in the order the **Cats** are shown, with the version of its format. Kept as readable text, so it outlives the page. When several exist, the most recently modified one is used and the **Owner** is told. Older formats held, for each **Cat**, a Reference weight (a row of its foods' **Feeding guides**); the oldest also held a Portion size (a whole percent of the guides' grams at that row for the whole day) and a Share for each **Pellets** (whole percents adding up to 100), and are read as the **Former Cat** and converted to daily grams of each **Pellets**. Older formats also held each **Wet food**'s **Cans** at each **Meal**, with a **Morning share** of the **Pellets** only, and are read as the **Cat with Meal Cans**: they open with each **Wet food**'s daily **Cans** and **Serving time**, and the **Morning share** of the whole day their **Meals** gave. An older file opens without its Reference weights and is written in the current format at the next Save.
+The file named `Matagot settings.json` in the **Owner**'s Google Drive that holds the **Settings** of every **Cat**, in the order the **Cats** are shown, with the version of its format. Kept as readable text, so it outlives the page. When several exist, the most recently modified one is used and the **Owner** is told. Older formats held, for each **Cat**, a Reference weight (a row of its foods' **Feeding guides**); the oldest also held a Portion size (a whole percent of the guides' grams at that row for the whole day) and a Share for each **Pellets** (whole percents adding up to 100), and are read as the **Former Cat** and converted to daily grams of each **Pellets**. Older formats also held each **Wet food**'s **Cans** at each **Meal**, with a **Morning share** of the **Pellets** only, and are read as the **Cat with Meal Cans**: they open with each **Wet food**'s daily **Cans** and **Serving time**, and the **Morning share** of the whole day their **Meals** gave. Older formats also held one **Activity level** per **Cat** for all its foods: each food opens with that level as its **Guide column** when its guide gives it on every row, else the first column of its guide. An older file opens without its Reference weights and is written in the current format at the next Save.
 _Avoid_: Config, save file
 
 **Former Cat**:
