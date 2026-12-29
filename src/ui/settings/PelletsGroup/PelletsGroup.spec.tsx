@@ -85,6 +85,7 @@ describe('PelletsGroup', () => {
         renderGroup(THREE, on, [], [{ foodId: 'pellets-2', kcal: 172, percentOfTarget: 84 }]);
 
         expect(percentField('Pellets 2')).toHaveProperty('value', '84');
+        expect(percentField('Pellets 1')).toBeNull();
         expect(screen.getByText('172 kcal a day')).toBeDefined();
         await userEvent.type(percentField('Pellets 2')!, '5');
 
