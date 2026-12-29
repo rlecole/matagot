@@ -5,7 +5,13 @@ import type { Food } from './food';
 import { caloriesOf, caloriesOfCans, GRAMS_PER_KG } from './foodCalories';
 import { foodNameIn, foodOf, type FoodCatalog } from './foodCatalog';
 import { FoodLeftCatalog } from './foodLeftCatalog';
-import { isAtBothMeals, morningPartOf, morningQuarterCansOf, type ServingTime } from './servingTime';
+import {
+    isAtBothMeals,
+    isServedAtMorningOnly,
+    morningPartOf,
+    morningQuarterCansOf,
+    type ServingTime,
+} from './servingTime';
 import { sum } from './sum';
 import { WHOLE_PERCENT } from './wholePercent';
 
@@ -73,7 +79,7 @@ const pelletUnitsOf = (
         unitsOfPellets(pellets) +
         sum(wetFoods.map(({ food, dailyQuarterCans }) => inUnits(caloriesOfCans(dailyQuarterCans, food))));
     const morningFixedUnits =
-        unitsOfPellets(pellets.filter(({ servingTime }) => servingTime === 'morning')) +
+        unitsOfPellets(pellets.filter(isServedAtMorningOnly)) +
         sum(wetFoods.map(({ food, morningQuarterCans }) => inUnits(caloriesOfCans(morningQuarterCans, food))));
     // In hundredths, as the Morning share is in whole percents.
     const morning = dayUnits * morningShare - morningFixedUnits * WHOLE_PERCENT;

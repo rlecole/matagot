@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
     AT_BOTH_MEALS,
     isAtBothMeals,
+    isServedAtMorningOnly,
     isServedAt,
     morningPartOf,
     morningQuarterCansOf,
@@ -63,5 +64,13 @@ describe('isServedAt', () => {
     it('serves a Serving time at one Meal only at that Meal', () => {
         expect(isServedAt('morning', 'morning')).toBe(true);
         expect(isServedAt('evening', 'evening')).toBe(true);
+    });
+});
+
+describe('isServedAtMorningOnly', () => {
+    it('is true for a food served at the morning Meal only', () => {
+        expect(isServedAtMorningOnly({ servingTime: 'morning' })).toBe(true);
+        expect(isServedAtMorningOnly({ servingTime: 'evening' })).toBe(false);
+        expect(isServedAtMorningOnly({ servingTime: 'both' })).toBe(false);
     });
 });
