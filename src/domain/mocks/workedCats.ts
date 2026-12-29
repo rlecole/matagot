@@ -5,6 +5,7 @@ import { aCat } from './aCat';
 import { aCatWithMealCans } from './aCatWithMealCans';
 import { aFormerCat } from './aFormerCat';
 import { aWetFood } from './aWetFood';
+import type { WithPelletsFields } from './aPellets';
 
 // The guide column Cat B's Satiety Support is read in.
 export const MAINTENANCE = 'Post Weight-loss Maintenance';
@@ -28,7 +29,7 @@ export const CAT_B_WET_FOOD = {
 
 // Cat A and Cat B of the spec's worked cases, at the whole-day Morning share their Settings converted to.
 // Cat A: 30 g of Digestive Care, low activity column, and its Wet food.
-export const workedCatA = (fields: Partial<Cat> = {}): Cat =>
+export const workedCatA = (fields: WithPelletsFields<Cat> = {}): Cat =>
     aCat({
         id: 'cat-a',
         name: 'Cat A',
@@ -39,7 +40,7 @@ export const workedCatA = (fields: Partial<Cat> = {}): Cat =>
     });
 
 // Cat B: 52 g of Appetite Control Care, low activity column, and its Wet food.
-export const workedCatB = (fields: Partial<Cat> = {}): Cat =>
+export const workedCatB = (fields: WithPelletsFields<Cat> = {}): Cat =>
     aCat({
         id: 'cat-b',
         name: 'Cat B',
@@ -50,7 +51,7 @@ export const workedCatB = (fields: Partial<Cat> = {}): Cat =>
     });
 
 // As a file of the format before Serving times holds them: Cans at each Meal, a Morning share of 60% of the Pellets.
-export const workedMealCansCatA = (fields: Partial<CatWithMealCans> = {}): CatWithMealCans =>
+export const workedMealCansCatA = (fields: WithPelletsFields<CatWithMealCans> = {}): CatWithMealCans =>
     aCatWithMealCans({
         id: 'cat-a',
         name: 'Cat A',
@@ -60,7 +61,7 @@ export const workedMealCansCatA = (fields: Partial<CatWithMealCans> = {}): CatWi
         ...fields,
     });
 
-export const workedMealCansCatB = (fields: Partial<CatWithMealCans> = {}): CatWithMealCans =>
+export const workedMealCansCatB = (fields: WithPelletsFields<CatWithMealCans> = {}): CatWithMealCans =>
     aCatWithMealCans({
         id: 'cat-b',
         name: 'Cat B',

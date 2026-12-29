@@ -5,6 +5,7 @@ import type { Cat } from '@/domain/cat';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { aWetFood } from '@/domain/mocks/aWetFood';
+import { aPellets } from '@/domain/mocks/aPellets';
 import { useSettingsScreen } from './useSettingsScreen';
 
 const CATALOG = [
@@ -32,10 +33,10 @@ const CATALOG = [
         },
     }),
 ];
-const PELLETS = [{ foodId: 'pellets', column: 'low', dailyGrams: 50 }];
+const PELLETS = [aPellets({ foodId: 'pellets', column: 'low', dailyGrams: 50 })];
 const TWO_PELLETS = [
-    { foodId: 'pellets', dailyGrams: 26 },
-    { foodId: 'other-pellets', dailyGrams: 24 },
+    aPellets({ foodId: 'pellets', dailyGrams: 26 }),
+    aPellets({ foodId: 'other-pellets', dailyGrams: 24 }),
 ];
 
 const WET = aWetFood({ foodId: 'wet' });
@@ -142,6 +143,7 @@ describe('useSettingsScreen', () => {
                 foodId: 'pellets',
                 name: 'Some Pellets',
                 dailyGrams: 50,
+                servingTime: 'both',
                 column: 'low',
                 columnChoices: [
                     { column: 'low', label: 'low activity' },
@@ -166,7 +168,7 @@ describe('useSettingsScreen', () => {
         settings.handleAddPellets('other-pellets');
 
         expect(onChange.mock.calls).toEqual([
-            [{ ...cat, pellets: [{ foodId: 'other-pellets', column: 'low', dailyGrams: 0 }] }],
+            [{ ...cat, pellets: [aPellets({ foodId: 'other-pellets', column: 'low', dailyGrams: 0 })] }],
         ]);
     });
 
@@ -192,8 +194,8 @@ describe('useSettingsScreen', () => {
                 {
                     ...cat,
                     pellets: [
-                        { foodId: 'pellets', dailyGrams: 26 },
-                        { foodId: 'other-pellets', dailyGrams: 30 },
+                        aPellets({ foodId: 'pellets', dailyGrams: 26 }),
+                        aPellets({ foodId: 'other-pellets', dailyGrams: 30 }),
                     ],
                 },
             ],

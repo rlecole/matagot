@@ -6,6 +6,7 @@ import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aWetFood } from './mocks/aWetFood';
 import { MAINTENANCE } from './mocks/workedCats';
+import { aPellets } from './mocks/aPellets';
 
 const CATALOG = [
     ...parseFoodCatalog(shippedCatalog),
@@ -86,8 +87,8 @@ describe('chooseColumn', () => {
         expect(chooseColumn(cat, CATALOG, 'appetite-control-care', 'normal')).toEqual({
             ...cat,
             pellets: [
-                { foodId: 'digestive-care', column: 'low', dailyGrams: 30 },
-                { foodId: 'appetite-control-care', column: 'normal', dailyGrams: 20 },
+                aPellets({ foodId: 'digestive-care', column: 'low', dailyGrams: 30 }),
+                aPellets({ foodId: 'appetite-control-care', column: 'normal', dailyGrams: 20 }),
             ],
         });
     });

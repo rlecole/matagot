@@ -54,9 +54,11 @@ const columnIn = (food: Fields, foodId: string, cat: string): Pick<FoodEaten, 'c
         food.column === undefined ? undefined : textOf(food.column, `the guide column of ${foodId} for ${cat}`),
     );
 
+// No format holds a pellet food's Serving time yet: every pellet food opens at both Meals.
 const pelletsFoodOf = (food: Fields, cat: string): Cat['pellets'][number] => ({
     foodId: textOf(food.foodId, `a food identifier of ${cat}`),
     dailyGrams: wholeOf(food.dailyGrams, `the daily grams of a pellet food of ${cat}`, 0),
+    servingTime: 'both',
 });
 
 const parsePellets = (value: unknown, cat: string): Cat['pellets'] =>

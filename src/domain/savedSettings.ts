@@ -36,7 +36,8 @@ const convertedToCatsWithActivityLevel = (
     return settingsFile.cats.map((former) => {
         const { referenceWeightLb: dropped, portionSize: replaced, pellets: shared, ...kept } = former;
         const dailyGrams = formerDailyGrams(former, catalog);
-        const pellets = dailyGrams ?? former.pellets.map(({ foodId }) => ({ foodId, dailyGrams: 0 }));
+        const pellets =
+            dailyGrams ?? former.pellets.map(({ foodId }) => ({ foodId, dailyGrams: 0, servingTime: 'both' }));
         const cat = withDailyCans({ ...kept, pellets }, catalog);
         if (settingsFile.formatVersion !== FORMAT_BEFORE_TARGETS || dailyGrams === undefined) {
             return cat;

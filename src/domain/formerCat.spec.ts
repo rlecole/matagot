@@ -4,6 +4,7 @@ import shippedCatalog from './foodCatalogFile.json';
 import { formerDailyGrams } from './formerCat';
 import { aFood } from './mocks/aFood';
 import { workedFormerCatA, workedFormerCatB } from './mocks/workedCats';
+import { aPellets } from './mocks/aPellets';
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
 const FIGURE_60 = aFood({ id: 'figure-60', guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 60 } }] } });
@@ -16,12 +17,14 @@ const WET_85 = aFood({
 
 describe('formerDailyGrams', () => {
     it("gives Cat A's Digestive Care the 30 g a day its former Ration gave", () => {
-        expect(formerDailyGrams(workedFormerCatA(), CATALOG)).toEqual([{ foodId: 'digestive-care', dailyGrams: 30 }]);
+        expect(formerDailyGrams(workedFormerCatA(), CATALOG)).toEqual([
+            aPellets({ foodId: 'digestive-care', dailyGrams: 30 }),
+        ]);
     });
 
     it("gives Cat B's Appetite Control Care the 52 g a day its former Ration gave", () => {
         expect(formerDailyGrams(workedFormerCatB(), CATALOG)).toEqual([
-            { foodId: 'appetite-control-care', dailyGrams: 52 },
+            aPellets({ foodId: 'appetite-control-care', dailyGrams: 52 }),
         ]);
     });
 
@@ -29,7 +32,7 @@ describe('formerDailyGrams', () => {
         const wetFoods = [{ foodId: 'digestive-care-loaf', morningQuarterCans: 2, eveningQuarterCans: 4 }];
 
         expect(formerDailyGrams(workedFormerCatA({ wetFoods }), CATALOG)).toEqual([
-            { foodId: 'digestive-care', dailyGrams: 10 },
+            aPellets({ foodId: 'digestive-care', dailyGrams: 10 }),
         ]);
     });
 
@@ -41,7 +44,7 @@ describe('formerDailyGrams', () => {
 
         // 50 x (0.80 - 42.5/215 - 21.25/85) = 17.6
         expect(formerDailyGrams(workedFormerCatA({ wetFoods }), [...CATALOG, WET_85])).toEqual([
-            { foodId: 'digestive-care', dailyGrams: 18 },
+            aPellets({ foodId: 'digestive-care', dailyGrams: 18 }),
         ]);
     });
 
@@ -51,7 +54,7 @@ describe('formerDailyGrams', () => {
         ];
 
         expect(formerDailyGrams(workedFormerCatA({ wetFoods }), CATALOG)).toEqual([
-            { foodId: 'digestive-care', dailyGrams: 30 },
+            aPellets({ foodId: 'digestive-care', dailyGrams: 30 }),
         ]);
     });
 
@@ -62,8 +65,8 @@ describe('formerDailyGrams', () => {
         ];
 
         expect(formerDailyGrams(workedFormerCatB({ pellets }), [...CATALOG, FIGURE_60])).toEqual([
-            { foodId: 'appetite-control-care', dailyGrams: 26 },
-            { foodId: 'figure-60', dailyGrams: 24 },
+            aPellets({ foodId: 'appetite-control-care', dailyGrams: 26 }),
+            aPellets({ foodId: 'figure-60', dailyGrams: 24 }),
         ]);
     });
 
@@ -71,7 +74,7 @@ describe('formerDailyGrams', () => {
         const wetFoods = [{ foodId: 'digestive-care-loaf', morningQuarterCans: 8, eveningQuarterCans: 12 }];
 
         expect(formerDailyGrams(workedFormerCatA({ wetFoods }), CATALOG)).toEqual([
-            { foodId: 'digestive-care', dailyGrams: 0 },
+            aPellets({ foodId: 'digestive-care', dailyGrams: 0 }),
         ]);
     });
 
