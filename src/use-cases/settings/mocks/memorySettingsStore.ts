@@ -1,6 +1,7 @@
 import { DomainError } from '@/domain/domainError';
 import { settingsFileInUse } from '@/domain/settingsFileInUse';
 import {
+    FILE_FORMAT,
     type ReadSettingsFile,
     type SettingsFile,
     type StoredSettings,
@@ -44,6 +45,10 @@ const asTheFileHoldsIt = (settingsFile: SettingsFile): SettingsFile => ({
     })),
 });
 
+// A file written in an earlier format has no Serving time to drop.
+const asHeld = (content: StoredFile['content']): StoredFile['content'] =>
+    typeof content !== 'string' && content.formatVersion === FILE_FORMAT ? asTheFileHoldsIt(content) : content;
+
 // Stands for a settings file created elsewhere, by another device.
 export type AddFile = (file: StoredFile) => void;
 
@@ -65,7 +70,7 @@ export const memorySettingsStore = ({
     const held: HeldFile[] = [];
     let failed = 0;
     const addFile: AddFile = (file) => {
-        held.push({ ...file, revision: nextRevision() });
+        held.push({ ...file, content: asHeld(file.content), revision: nextRevision() });
     };
     files.forEach(addFile);
     const latest = (): HeldFile | undefined => settingsFileInUse(held);

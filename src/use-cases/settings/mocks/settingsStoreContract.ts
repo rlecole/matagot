@@ -145,6 +145,24 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
             });
         });
 
+        it('loads every pellet food of a seeded file at both Meals, whatever Serving time it names', async () => {
+            const pellets = [aPellets({ foodId: 'digestive-care', dailyGrams: 30, servingTime: 'morning' })];
+            const store = storeWith({
+                files: [
+                    {
+                        modifiedAt: new Date('2026-12-01'),
+                        content: aSettingsFile({ cats: [aCat({ id: 'cat-a', pellets })] }),
+                    },
+                ],
+            });
+
+            await expect(loaded(store)).resolves.toMatchObject({
+                settingsFile: {
+                    cats: [{ pellets: [{ foodId: 'digestive-care', dailyGrams: 30, servingTime: 'both' }] }],
+                },
+            });
+        });
+
         it('saves over the revision that was loaded and returns a new revision', async () => {
             const store = storeWith({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }] });
             const before = await loaded(store);
