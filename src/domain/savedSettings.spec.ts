@@ -4,8 +4,10 @@ import shippedCatalog from './foodCatalogFile.json';
 import { calorieSuggestionsOf } from './calorieSuggestions';
 import { aCat } from './mocks/aCat';
 import { aCatWithActivityLevel } from './mocks/aCatWithActivityLevel';
+import { aFood } from './mocks/aFood';
 import { aFormerCat } from './mocks/aFormerCat';
 import { aSettingsFile } from './mocks/aSettingsFile';
+import { aWetFood } from './mocks/aWetFood';
 import {
     workedCatA,
     workedCatB,
@@ -18,7 +20,7 @@ import {
 import { addOfferedPellets } from './pellets';
 import { ration } from './ration';
 import { savedSettingsOf } from './savedSettings';
-import type { ReadSettingsFile, StoredSettings } from './settingsFile';
+import { type ReadSettingsFile, type StoredSettings, UnreadableSettingsFile } from './settingsFile';
 
 const CAT_A = aCat({
     id: 'cat-a',
@@ -45,6 +47,39 @@ describe('savedSettingsOf', () => {
         const settingsFile = aSettingsFile({ cats: [CAT_A] });
 
         expect(savedSettingsOf(found(settingsFile), CATALOG)).toEqual({ settingsFile, revision: 'revision-1' });
+    });
+
+    it.each([
+        [
+            'a column its guide by activity does not give',
+            [{ foodId: 'digestive-care', column: 'high', dailyGrams: 30 }],
+            [],
+        ],
+        ['a column its guide does not name', [], [aWetFood({ foodId: 'satiety-support', column: 'Senior Care' })]],
+        ['a column on a food with no Feeding guide', [{ foodId: 'no-guide', column: 'low', dailyGrams: 30 }], []],
+        ['no column on a food with a Feeding guide', [{ foodId: 'digestive-care', dailyGrams: 30 }], []],
+    ])(
+        'refuses a file of the current format with %s as unreadable, naming its revision',
+        (_case, pellets, wetFoods) => {
+            const stored = found(aSettingsFile({ cats: [workedCatA(), aCat({ id: 'cat-b', pellets, wetFoods })] }));
+            let failure: unknown;
+            try {
+                savedSettingsOf(stored, [...CATALOG, aFood({ id: 'no-guide', guide: undefined })]);
+            } catch (error: unknown) {
+                failure = error;
+            }
+
+            expect(failure).toBeInstanceOf(UnreadableSettingsFile);
+            expect(failure).toHaveProperty('revision', 'revision-1');
+        },
+    );
+
+    it('reads any column on a food gone from the Food catalog, whose card shows the error', () => {
+        const settingsFile = aSettingsFile({
+            cats: [aCat({ pellets: [{ foodId: 'gone', column: 'high', dailyGrams: 30 }] })],
+        });
+
+        expect(savedSettingsOf(found(settingsFile), CATALOG).settingsFile).toEqual(settingsFile);
     });
 
     it('starts from a Settings file with no Cat and no Revision when there is no file', () => {

@@ -43,6 +43,18 @@ export const withGuideColumns = (
     wetFoods: cat.wetFoods.map((food) => withColumn(food, convertedColumn(level, catalog, food))),
 });
 
+// Each food holds a column its guide gives on every row, and a food with none offered holds none. A food gone from
+// the Food catalog has no guide to hold a column against.
+export const holdsColumnsOffered = ({ pellets, wetFoods }: Cat, catalog: FoodCatalog): boolean =>
+    [...pellets, ...wetFoods].every(({ foodId, column }) => {
+        const food = foodOrNoneIn(catalog, foodId);
+        if (food === undefined) {
+            return true;
+        }
+        const offered = columnsOffered(food);
+        return column === undefined ? offered.length === 0 : offered.includes(column);
+    });
+
 // A column the food's guide does not offer, or a food gone from the Food catalog, changes nothing.
 export const chooseColumn = (cat: Cat, catalog: FoodCatalog, foodId: string, column: string): Cat | undefined => {
     const food = foodOrNoneIn(catalog, foodId);
