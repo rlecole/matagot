@@ -32,7 +32,7 @@ const CATALOG = [
         },
     }),
 ];
-const PELLETS = [{ foodId: 'pellets', dailyGrams: 50 }];
+const PELLETS = [{ foodId: 'pellets', column: 'low', dailyGrams: 50 }];
 const TWO_PELLETS = [
     { foodId: 'pellets', dailyGrams: 26 },
     { foodId: 'other-pellets', dailyGrams: 24 },
@@ -45,22 +45,9 @@ const settingsOf = (cat: Cat, onChange: (cat: Cat) => void = vi.fn(), onStepCans
     renderHook(() => useSettingsScreen(cat, CATALOG, onChange, onStepCans)).result.current;
 
 describe('useSettingsScreen', () => {
-    it("offers only the Activity levels every one of the Cat's foods publishes", () => {
-        expect(settingsOf(aCat({ pellets: PELLETS })).activityLevels).toEqual(['low', 'normal']);
-    });
+    it('offers no food to add when one of its foods left the Food catalog', () => {
+        const { pelletsToAdd, wetFoodsToAdd } = settingsOf(aCat({ pellets: [{ foodId: 'gone', dailyGrams: 50 }] }));
 
-    it('also offers the Activity level the Cat has when it no longer fits, so the screen shows it', () => {
-        const { activityLevels } = settingsOf(aCat({ activityLevel: 'high', pellets: PELLETS }));
-
-        expect(activityLevels).toEqual(['low', 'normal', 'high']);
-    });
-
-    it('offers only the Activity level held, and no food to add, when one of its foods left the Food catalog', () => {
-        const { activityLevels, pelletsToAdd, wetFoodsToAdd } = settingsOf(
-            aCat({ activityLevel: 'low', pellets: [{ foodId: 'gone', dailyGrams: 50 }] }),
-        );
-
-        expect(activityLevels).toEqual(['low']);
         expect([...pelletsToAdd, ...wetFoodsToAdd]).toEqual([]);
     });
 
@@ -88,23 +75,13 @@ describe('useSettingsScreen', () => {
         expect(settingsOf(aCat({ name: '  ' })).heading).toBe('Unnamed');
     });
 
-    it('changes the Cat to the name or Activity level picked', () => {
-        const cat = aCat({ name: 'Cat A', activityLevel: 'low', pellets: PELLETS });
-        const onChange = vi.fn();
-        const settings = settingsOf(cat, onChange);
-
-        settings.handleRename('Renamed');
-        settings.handleChooseActivityLevel('normal');
-
-        expect(onChange.mock.calls).toEqual([[{ ...cat, name: 'Renamed' }], [{ ...cat, activityLevel: 'normal' }]]);
-    });
-
-    it('leaves the Cat as it is when the Activity level picked is not one', () => {
+    it('changes the Cat to the name typed', () => {
+        const cat = aCat({ name: 'Cat A', pellets: PELLETS });
         const onChange = vi.fn();
 
-        settingsOf(aCat({ pellets: PELLETS }), onChange).handleChooseActivityLevel('medium');
+        settingsOf(cat, onChange).handleRename('Renamed');
 
-        expect(onChange).not.toHaveBeenCalled();
+        expect(onChange.mock.calls).toEqual([[{ ...cat, name: 'Renamed' }]]);
     });
 
     it('records the Measured weight typed, and leaves the Cat as it is when the weight is refused', () => {
@@ -161,7 +138,13 @@ describe('useSettingsScreen', () => {
 
     it("lists the Cat's pellet foods, each by name with its daily grams", () => {
         expect(settingsOf(aCat({ pellets: PELLETS })).pellets).toEqual([
-            { foodId: 'pellets', name: 'Some Pellets', dailyGrams: 50 },
+            {
+                foodId: 'pellets',
+                name: 'Some Pellets',
+                dailyGrams: 50,
+                column: 'low',
+                guideColumns: { isByActivity: true, offered: ['low', 'normal'] },
+            },
         ]);
     });
 
@@ -179,7 +162,9 @@ describe('useSettingsScreen', () => {
         settings.handleAddPellets('wet');
         settings.handleAddPellets('other-pellets');
 
-        expect(onChange.mock.calls).toEqual([[{ ...cat, pellets: [{ foodId: 'other-pellets', dailyGrams: 0 }] }]]);
+        expect(onChange.mock.calls).toEqual([
+            [{ ...cat, pellets: [{ foodId: 'other-pellets', column: 'low', dailyGrams: 0 }] }],
+        ]);
     });
 
     it('removes the pellet food asked, keeping the Morning share when it was the last', () => {
@@ -303,15 +288,41 @@ describe('useSettingsScreen', () => {
         expect(onChange.mock.calls).toEqual([[{ ...cat, wetFoods: [NAMED_WET] }]]);
     });
 
-    it('sets the column picked', () => {
-        const cat = aCat({ wetFoods: [NAMED_WET] });
+    it('sets the column picked for a pellet food or a Wet food, and changes nothing for one not offered', () => {
+        const cat = aCat({ pellets: PELLETS, wetFoods: [NAMED_WET] });
         const onChange = vi.fn();
+        const settings = settingsOf(cat, onChange);
 
-        settingsOf(cat, onChange).handleChooseColumn('named-wet', 'Post Weight-loss Maintenance');
+        settings.handleChooseColumn('pellets', 'normal');
+        settings.handleChooseColumn('named-wet', 'Post Weight-loss Maintenance');
+        settings.handleChooseColumn('pellets', 'high');
 
         expect(onChange.mock.calls).toEqual([
+            [{ ...cat, pellets: [{ ...PELLETS[0], column: 'normal' }] }],
             [{ ...cat, wetFoods: [{ ...NAMED_WET, column: 'Post Weight-loss Maintenance' }] }],
         ]);
+    });
+
+    it('moves the Guide calories and the Suggested calorie target when another column is picked', () => {
+        const low = aCat({ measuredWeightLb: 11, pellets: PELLETS });
+        let picked = low;
+        const onChange = (cat: Cat) => {
+            picked = cat;
+        };
+        const { result, rerender } = renderHook(({ cat }) => useSettingsScreen(cat, CATALOG, onChange, vi.fn()), {
+            initialProps: { cat: low },
+        });
+        const { guideCalories, target } = result.current.calorieSuggestions;
+
+        result.current.handleChooseColumn('pellets', 'normal');
+        rerender({ cat: picked });
+
+        expect(guideCalories).toEqual([{ foodId: 'pellets', kcal: 50, isEstimate: false }]);
+        expect(target).toEqual({ status: 'suggested', kcal: 50, isEstimate: false });
+        expect(result.current.calorieSuggestions.guideCalories).toEqual([
+            { foodId: 'pellets', kcal: 62, isEstimate: false },
+        ]);
+        expect(result.current.calorieSuggestions.target).toEqual({ status: 'suggested', kcal: 62, isEstimate: false });
     });
 
     it('sets the Serving time picked, and leaves the Cat as it is when the value is not one', () => {

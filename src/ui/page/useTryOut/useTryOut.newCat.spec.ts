@@ -36,8 +36,8 @@ describe('useTryOut, for a new Cat', () => {
             result.current.handleChange({
                 ...added,
                 measuredWeightLb: 10.2,
-                pellets: [{ foodId: 'a-food', dailyGrams: 0 }],
-                wetFoods: [aWetFood()],
+                pellets: [{ foodId: 'a-food', column: 'low', dailyGrams: 0 }],
+                wetFoods: [aWetFood({ column: 'low' })],
             }),
         );
         // With nothing served, the plain average of 46 and 92 kcal.

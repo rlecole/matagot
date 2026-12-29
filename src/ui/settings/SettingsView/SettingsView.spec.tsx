@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
+import { aPelletsShown } from '@/domain/mocks/aPelletsShown';
 import { aWetFoodShown } from '@/domain/mocks/aWetFoodShown';
 import { FoodLeftCatalog } from '@/domain/foodLeftCatalog';
 import type { SettingsScreenValues } from '../useSettingsScreen/useSettingsScreen';
@@ -15,14 +16,12 @@ const NOTHING_SERVED = { pellets: [], wetFoods: [] };
 const settingsGiven = (fields: Partial<SettingsScreenValues> = {}): SettingsScreenValues => ({
     heading: 'Cat A',
     meals: { kind: 'served', ration: { kind: 'no-food' }, morning: NOTHING_SERVED, evening: NOTHING_SERVED },
-    activityLevels: ['low'],
     calorieSuggestions: { guideCalories: [], target: { status: 'unavailable' } },
     foodsCalories: [],
     handleUseCalorieSuggestion: vi.fn(),
     handleSetMeasuredWeight: vi.fn(),
     handleSetCalorieTarget: vi.fn(),
     handleRename: vi.fn(),
-    handleChooseActivityLevel: vi.fn(),
     pellets: [],
     pelletsToAdd: [],
     morningShareEnds: { morning: '50%', evening: '50%' },
@@ -54,7 +53,6 @@ const renderView = (
         <SettingsView
             cat={aCat({
                 name: 'Cat A',
-                activityLevel: 'normal',
                 morningShare: 35,
                 measuredWeightLb: 12.4,
                 calorieTarget,
@@ -64,11 +62,6 @@ const renderView = (
             onRemove={onRemove}
         />,
     );
-
-const optionsOf = (name: string) =>
-    within(screen.getByRole('combobox', { name }))
-        .getAllByRole('option')
-        .map(({ textContent }) => textContent);
 
 describe('SettingsView', () => {
     it('draws the heading and the two Meal tiles it is given', () => {
@@ -88,30 +81,21 @@ describe('SettingsView', () => {
         expect(screen.queryByRole('region')).toBeNull();
     });
 
-    it("shows the Cat's name and Activity level", () => {
-        renderView(settingsGiven({ activityLevels: ['low', 'normal'] }));
-
-        expect(screen.getByRole('textbox', { name: 'Name' })).toHaveProperty('value', 'Cat A');
-        expect(screen.getByRole('option', { name: 'normal', selected: true })).toBeDefined();
-    });
-
-    it('lists the Activity levels it is given', () => {
-        renderView(settingsGiven({ activityLevels: ['low', 'high'] }));
-
-        expect(optionsOf('Activity level')).toEqual(['low', 'high']);
-    });
-
-    it('reports the name field, the Activity level list and Back', async () => {
-        const settings = settingsGiven({ activityLevels: ['low', 'normal'] });
+    it('gives the cat group the name and the Measured weight only, and reports the name typed and Back', async () => {
+        const settings = settingsGiven();
         const onBack = vi.fn();
         renderView(settings, { onBack });
+        const theCat = within(screen.getByRole('group', { name: 'The cat' }));
 
-        await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'x');
-        await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Activity level' }), 'low');
+        await userEvent.type(theCat.getByRole('textbox', { name: 'Name' }), 'x');
         await userEvent.click(screen.getByRole('button', { name: 'Back' }));
 
+        expect(theCat.getAllByRole('textbox')).toEqual([
+            theCat.getByRole('textbox', { name: 'Name' }),
+            theCat.getByRole('textbox', { name: /Measured weight/ }),
+        ]);
+        expect(theCat.queryByRole('combobox')).toBeNull();
         expect(settings.handleRename).toHaveBeenCalledWith('Cat Ax');
-        expect(settings.handleChooseActivityLevel).toHaveBeenCalledWith('low');
         expect(onBack).toHaveBeenCalledOnce();
     });
 
@@ -119,8 +103,8 @@ describe('SettingsView', () => {
         renderView(
             settingsGiven({
                 pellets: [
-                    { foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 52 },
-                    { foodId: 'gone', name: 'gone', dailyGrams: 20 },
+                    aPelletsShown({ foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 52 }),
+                    aPelletsShown({ foodId: 'gone', name: 'gone', dailyGrams: 20 }),
                 ],
                 wetFoods: [aWetFoodShown({ foodId: 'wet-1', name: 'Wet 1' })],
                 foodsCalories: [
@@ -146,7 +130,7 @@ describe('SettingsView', () => {
         ];
         renderView(
             settingsGiven({
-                pellets: [{ foodId: 'pellets', name: 'Some Pellets', dailyGrams: 30 }],
+                pellets: [aPelletsShown({ foodId: 'pellets', name: 'Some Pellets', dailyGrams: 30 })],
                 wetFoods: [aWetFoodShown({ foodId: 'wet-1', name: 'Wet 1' })],
                 calorieSuggestions: { guideCalories, target: { status: 'unavailable' } },
             }),
@@ -165,8 +149,8 @@ describe('SettingsView', () => {
         renderView(
             settingsGiven({
                 pellets: [
-                    { foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 30 },
-                    { foodId: 'pellets-2', name: 'Pellets 2', dailyGrams: 20 },
+                    aPelletsShown({ foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 30 }),
+                    aPelletsShown({ foodId: 'pellets-2', name: 'Pellets 2', dailyGrams: 20 }),
                 ],
                 wetFoods: [aWetFoodShown({ foodId: 'wet-1', name: 'Wet 1' })],
                 calorieSuggestions: { guideCalories, target: { status: 'unavailable' } },
@@ -266,7 +250,7 @@ describe('SettingsView', () => {
     });
 
     it.each([
-        { case: 'with Pellets', pellets: [{ foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 26 }] },
+        { case: 'with Pellets', pellets: [aPelletsShown({ foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 26 })] },
         { case: 'with no Pellets', pellets: [] },
     ])(
         'sets the Morning share in the Whole day group for a Cat $case, in steps of 5%, both ends labelled',
@@ -287,8 +271,14 @@ describe('SettingsView', () => {
     it('passes the Pellets group the pellet foods and foods to add given, and the matching handlers', async () => {
         const settings = settingsGiven({
             pellets: [
-                { foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 26 },
-                { foodId: 'pellets-2', name: 'Pellets 2', dailyGrams: 24 },
+                aPelletsShown({ foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 26 }),
+                aPelletsShown({
+                    foodId: 'pellets-2',
+                    name: 'Pellets 2',
+                    column: 'low',
+                    dailyGrams: 24,
+                    guideColumns: { isByActivity: true, offered: ['low', 'normal'] },
+                }),
             ],
             pelletsToAdd: [aFood({ id: 'other', name: 'Other Pellets' })],
         });
@@ -297,8 +287,10 @@ describe('SettingsView', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Remove Pellets 2' }));
         await userEvent.type(screen.getByRole('textbox', { name: 'Daily grams of Pellets 1' }), '5');
         await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Add pellets' }), 'Other Pellets');
+        await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Guide column' }), 'normal activity');
 
         expect(settings.handleRemovePellets).toHaveBeenCalledWith('pellets-2');
+        expect(settings.handleChooseColumn).toHaveBeenCalledWith('pellets-2', 'normal');
         expect(settings.handleSetDailyGrams).toHaveBeenCalledWith('pellets-1', '265');
         expect(settings.handleAddPellets).toHaveBeenCalledWith('other');
     });
@@ -310,7 +302,7 @@ describe('SettingsView', () => {
                     foodId: 'wet-1',
                     name: 'Wet 1',
                     column: 'Weight Loss',
-                    columns: ['Weight Loss', 'Post Weight-loss Maintenance'],
+                    guideColumns: { isByActivity: false, offered: ['Weight Loss', 'Post Weight-loss Maintenance'] },
                 }),
             ],
             wetFoodsToAdd: [aFood({ id: 'other-wet', name: 'Other Wet' })],

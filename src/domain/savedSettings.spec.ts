@@ -1,26 +1,32 @@
 import { describe, expect, it } from 'vitest';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
+import { calorieSuggestionsOf } from './calorieSuggestions';
 import { aCat } from './mocks/aCat';
+import { aCatWithActivityLevel } from './mocks/aCatWithActivityLevel';
+import { aFood } from './mocks/aFood';
 import { aFormerCat } from './mocks/aFormerCat';
 import { aSettingsFile } from './mocks/aSettingsFile';
+import { aWetFood } from './mocks/aWetFood';
 import {
     workedCatA,
     workedCatB,
+    workedCatBWetFood,
     workedFormerCatA,
     workedFormerCatB,
     workedMealCansCatA,
     workedMealCansCatB,
 } from './mocks/workedCats';
+import { addOfferedPellets } from './pellets';
 import { ration } from './ration';
 import { savedSettingsOf } from './savedSettings';
-import type { ReadSettingsFile, StoredSettings } from './settingsFile';
+import { type ReadSettingsFile, type StoredSettings, UnreadableSettingsFile } from './settingsFile';
 
 const CAT_A = aCat({
     id: 'cat-a',
     measuredWeightLb: 10.4,
     calorieTarget: 205,
-    pellets: [{ foodId: 'digestive-care', dailyGrams: 21 }],
+    pellets: [{ foodId: 'digestive-care', column: 'low', dailyGrams: 21 }],
 });
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
@@ -43,9 +49,42 @@ describe('savedSettingsOf', () => {
         expect(savedSettingsOf(found(settingsFile), CATALOG)).toEqual({ settingsFile, revision: 'revision-1' });
     });
 
+    it.each([
+        [
+            'a column its guide by activity does not give',
+            [{ foodId: 'digestive-care', column: 'high', dailyGrams: 30 }],
+            [],
+        ],
+        ['a column its guide does not name', [], [aWetFood({ foodId: 'satiety-support', column: 'Senior Care' })]],
+        ['a column on a food with no Feeding guide', [{ foodId: 'no-guide', column: 'low', dailyGrams: 30 }], []],
+        ['no column on a food with a Feeding guide', [{ foodId: 'digestive-care', dailyGrams: 30 }], []],
+    ])(
+        'refuses a file of the current format with %s as unreadable, naming its revision',
+        (_case, pellets, wetFoods) => {
+            const stored = found(aSettingsFile({ cats: [workedCatA(), aCat({ id: 'cat-b', pellets, wetFoods })] }));
+            let failure: unknown;
+            try {
+                savedSettingsOf(stored, [...CATALOG, aFood({ id: 'no-guide', guide: undefined })]);
+            } catch (error: unknown) {
+                failure = error;
+            }
+
+            expect(failure).toBeInstanceOf(UnreadableSettingsFile);
+            expect(failure).toHaveProperty('revision', 'revision-1');
+        },
+    );
+
+    it('reads any column on a food gone from the Food catalog, whose card shows the error', () => {
+        const settingsFile = aSettingsFile({
+            cats: [aCat({ pellets: [{ foodId: 'gone', column: 'high', dailyGrams: 30 }] })],
+        });
+
+        expect(savedSettingsOf(found(settingsFile), CATALOG).settingsFile).toEqual(settingsFile);
+    });
+
     it('starts from a Settings file with no Cat and no Revision when there is no file', () => {
         expect(savedSettingsOf({ kind: 'none' }, CATALOG)).toEqual({
-            settingsFile: { formatVersion: 5, cats: [] },
+            settingsFile: { formatVersion: 6, cats: [] },
             revision: undefined,
         });
     });
@@ -69,6 +108,39 @@ describe('savedSettingsOf', () => {
                 cats: [workedCatA({ calorieTarget: 144 }), workedCatB({ ...WEIGHED, calorieTarget: 222 })],
             }),
         );
+    });
+
+    it("opens a file of the format before each food's guide column with columns from the Cat's Activity level", () => {
+        const catB = aCatWithActivityLevel({
+            ...workedCatB(),
+            activityLevel: 'low',
+            pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
+        });
+
+        expect(savedSettingsOf(found({ formatVersion: 5, cats: [catB] }), CATALOG).settingsFile).toEqual(
+            aSettingsFile({ cats: [workedCatB()] }),
+        );
+    });
+
+    it('gives Guide calories to both foods of a Cat on Satiety Support at "high" given Appetite Control Care', () => {
+        // No shipped guide by activity gives a high column.
+        const onSatiety = aCatWithActivityLevel({
+            activityLevel: 'high',
+            measuredWeightLb: 13,
+            wetFoods: [workedCatBWetFood()],
+        });
+        const [opened] = savedSettingsOf(found({ formatVersion: 5, cats: [onSatiety] }), CATALOG).settingsFile.cats;
+
+        const given = opened && addOfferedPellets(opened, CATALOG, 'appetite-control-care');
+
+        // At 13 lb: Guide calories 215 and 177 kcal.
+        expect(given && calorieSuggestionsOf(given, CATALOG)).toEqual({
+            guideCalories: [
+                { foodId: 'appetite-control-care', kcal: 215, isEstimate: false },
+                { foodId: 'satiety-support', kcal: 177, isEstimate: false },
+            ],
+            target: { status: 'suggested', kcal: 177, isEstimate: false },
+        });
     });
 
     it('opens a file of the format before Serving times with Cans by the day and a whole-day share', () => {
@@ -118,7 +190,7 @@ describe('savedSettingsOf', () => {
 
         const [cat] = savedSettingsOf(found({ formatVersion: 1, cats: [offTheRows] }), CATALOG).settingsFile.cats;
 
-        expect(cat?.pellets).toEqual([{ foodId: 'digestive-care', dailyGrams: 0 }]);
+        expect(cat?.pellets).toEqual([{ foodId: 'digestive-care', column: 'low', dailyGrams: 0 }]);
         expect(cat).not.toHaveProperty('calorieTarget');
     });
 
@@ -127,6 +199,6 @@ describe('savedSettingsOf', () => {
 
         const [cat] = savedSettingsOf(found({ formatVersion: 1, cats: [servedNothing] }), CATALOG).settingsFile.cats;
 
-        expect(cat).toEqual(aCat({ pellets: [{ foodId: 'digestive-care', dailyGrams: 0 }] }));
+        expect(cat).toEqual(aCat({ pellets: [{ foodId: 'digestive-care', column: 'low', dailyGrams: 0 }] }));
     });
 });

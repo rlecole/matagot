@@ -3,14 +3,17 @@ import { withDailyCans } from './catWithMealCans';
 import { daysCaloriesServed } from './daysCalories';
 import type { FoodCatalog } from './foodCatalog';
 import { formerDailyGrams } from './formerCat';
+import { type CatWithActivityLevel, holdsColumnsOffered, withGuideColumns } from './guideColumns';
 import {
     FILE_FORMAT,
     FORMAT_BEFORE_TARGETS,
+    FORMAT_WITH_ACTIVITY_LEVELS,
     isWithMealCans,
     type ReadSettingsFile,
     type SavedSettings,
     type SettingsFile,
     type StoredSettings,
+    UnreadableSettingsFile,
 } from './settingsFile';
 
 // Each Cat's Reference weight is dropped. Each pellet food gets the daily grams its former Ration gave, and each Wet
@@ -19,14 +22,17 @@ import {
 // of the format before Calorie targets opens at 100% of its Calorie target; one served nothing, served no calories or
 // whose Ration cannot be worked out opens with none, as a Calorie target is above 0 and the Day's calories of such a
 // Cat would count its Cans alone.
-const inCurrentFormat = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): SettingsFile => {
-    if (settingsFile.formatVersion === FILE_FORMAT) {
-        return settingsFile;
+const withActivityLevels = (
+    settingsFile: Exclude<ReadSettingsFile, SettingsFile>,
+    catalog: FoodCatalog,
+): readonly CatWithActivityLevel[] => {
+    if (settingsFile.formatVersion === FORMAT_WITH_ACTIVITY_LEVELS) {
+        return settingsFile.cats;
     }
     if (isWithMealCans(settingsFile)) {
-        return { formatVersion: FILE_FORMAT, cats: settingsFile.cats.map((cat) => withDailyCans(cat, catalog)) };
+        return settingsFile.cats.map((cat) => withDailyCans(cat, catalog));
     }
-    const cats = settingsFile.cats.map((former) => {
+    return settingsFile.cats.map((former) => {
         const { referenceWeightLb: dropped, portionSize: replaced, pellets: shared, ...kept } = former;
         const dailyGrams = formerDailyGrams(former, catalog);
         const pellets = dailyGrams ?? former.pellets.map(({ foodId }) => ({ foodId, dailyGrams: 0 }));
@@ -37,11 +43,29 @@ const inCurrentFormat = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): 
         const calorieTarget = daysCaloriesServed(cat, catalog);
         return calorieTarget === undefined || !isCalorieTarget(calorieTarget) ? cat : { ...cat, calorieTarget };
     });
-    return { formatVersion: FILE_FORMAT, cats };
+};
+
+// Each food of a Cat of an older format then gets its own Guide column, from the Cat's Activity level.
+const inCurrentFormat = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): SettingsFile =>
+    settingsFile.formatVersion === FILE_FORMAT
+        ? settingsFile
+        : {
+              formatVersion: FILE_FORMAT,
+              cats: withActivityLevels(settingsFile, catalog).map((cat) => withGuideColumns(cat, catalog)),
+          };
+
+// A food's column is checked against its guide, which the Settings file does not hold: a file of the current format
+// whose column a guide does not give cannot be read, as a file holding any other invalid value.
+const readableIn = (stored: Extract<StoredSettings, { kind: 'found' }>, catalog: FoodCatalog): SettingsFile => {
+    const settingsFile = inCurrentFormat(stored.settingsFile, catalog);
+    if (!settingsFile.cats.every((cat) => holdsColumnsOffered(cat, catalog))) {
+        throw new UnreadableSettingsFile(stored.revision);
+    }
+    return settingsFile;
 };
 
 // With no Settings file yet, the Owner starts from an empty one, created at the first save.
 export const savedSettingsOf = (stored: StoredSettings, catalog: FoodCatalog): SavedSettings =>
     stored.kind === 'found'
-        ? { settingsFile: inCurrentFormat(stored.settingsFile, catalog), revision: stored.revision }
+        ? { settingsFile: readableIn(stored, catalog), revision: stored.revision }
         : { settingsFile: { formatVersion: FILE_FORMAT, cats: [] }, revision: undefined };

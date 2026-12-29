@@ -1,6 +1,7 @@
 import type { Cat } from './cat';
-import { foodsOfferedToAdd } from './choicesOffered';
+import { foodsOfferedToAdd, startingColumn } from './choicesOffered';
 import { foodNameIn, type FoodCatalog } from './foodCatalog';
+import { type GuideColumnsShown, guideColumnsShown } from './guideColumns';
 import { clearableFieldIn, wholeNumberIn } from './typedText';
 
 // Whole grams. An empty field reads as 0 g, so the Owner can clear it to type another number.
@@ -19,10 +20,10 @@ export const changeDailyGrams = (cat: Cat, foodId: string, text: string): Cat | 
 };
 
 // A food the Cat may not add (eaten already, not Pellets) adds nothing.
-export const addOfferedPellets = (cat: Cat, catalog: FoodCatalog, foodId: string): Cat | undefined =>
-    foodsOfferedToAdd(cat, catalog, 'pellets').some(({ id }) => id === foodId)
-        ? { ...cat, pellets: [...cat.pellets, { foodId, dailyGrams: 0 }] }
-        : undefined;
+export const addOfferedPellets = (cat: Cat, catalog: FoodCatalog, foodId: string): Cat | undefined => {
+    const food = foodsOfferedToAdd(cat, catalog, 'pellets').find(({ id }) => id === foodId);
+    return food && { ...cat, pellets: [...cat.pellets, { foodId, ...startingColumn(food), dailyGrams: 0 }] };
+};
 
 export const removePellets = (cat: Cat, foodId: string): Cat => ({
     ...cat,
@@ -32,8 +33,14 @@ export const removePellets = (cat: Cat, foodId: string): Cat => ({
 export interface PelletsShown {
     readonly foodId: string;
     readonly name: string;
+    readonly column?: string;
     readonly dailyGrams: number;
+    readonly guideColumns: GuideColumnsShown;
 }
 
 export const pelletsShown = ({ pellets }: Cat, catalog: FoodCatalog): readonly PelletsShown[] =>
-    pellets.map(({ foodId, dailyGrams }) => ({ foodId, name: foodNameIn(catalog, foodId), dailyGrams }));
+    pellets.map((food) => ({
+        ...food,
+        name: foodNameIn(catalog, food.foodId),
+        guideColumns: guideColumnsShown(catalog, food.foodId),
+    }));

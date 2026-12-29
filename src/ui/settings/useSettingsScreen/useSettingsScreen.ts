@@ -3,18 +3,18 @@ import { type CalorieSuggestions, calorieSuggestionsOf } from '@/domain/calorieS
 import { changeCalorieTarget, withCalorieTarget } from '@/domain/calorieTarget';
 import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
-import { activityLevelsOffered, foodsOfferedToAdd } from '@/domain/choicesOffered';
-import { activityLevelOf, byActivityLevel, offeredOrNone, withCurrent } from '@/domain/choicesShown';
+import { foodsOfferedToAdd } from '@/domain/choicesOffered';
+import { offeredOrNone } from '@/domain/choicesShown';
 import type { Food } from '@/domain/food';
 import { caloriesOfEachFood, type FoodCalories } from '@/domain/foodCalories';
 import type { FoodCatalog } from '@/domain/foodCatalog';
+import { chooseColumn } from '@/domain/guideColumns';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
 import { changeMeasuredWeight } from '@/domain/measuredWeight';
 import { type MorningShareEnds, morningShareEnds, morningShareOf } from '@/domain/morningShare';
 import { addOfferedPellets, changeDailyGrams, type PelletsShown, pelletsShown, removePellets } from '@/domain/pellets';
 import {
     addOfferedWetFood,
-    chooseColumn,
     chooseServingTime,
     removeWetFood,
     type WetFoodShown,
@@ -27,7 +27,6 @@ export interface SettingsScreenValues {
     meals: MealsServed;
     calorieSuggestions: CalorieSuggestions;
     foodsCalories: readonly FoodCalories[];
-    activityLevels: readonly Cat['activityLevel'][];
     pellets: readonly PelletsShown[];
     pelletsToAdd: readonly Food[];
     morningShareEnds: MorningShareEnds;
@@ -39,7 +38,6 @@ export interface SettingsScreenValues {
     handleSetCalorieTarget: (text: string) => void;
     handleRename: (name: string) => void;
     // Each takes the value of the list it comes from.
-    handleChooseActivityLevel: (value: string) => void;
     handleAddPellets: (value: string) => void;
     handleRemovePellets: (foodId: string) => void;
     handleSetDailyGrams: (foodId: string, text: string) => void;
@@ -51,7 +49,7 @@ export interface SettingsScreenValues {
     handleStepCans: (step: CanStep) => void;
 }
 
-// A change the rule refuses (a food not offered, a column the guide does not name, grams that are not whole, a value
+// A change the rule refuses (a food not offered, a column the guide does not offer, grams that are not whole, a value
 // that is not a Serving time) leaves the Cat as it is.
 const changeUnlessRefused = (onChange: (cat: Cat) => void, changed: Cat | undefined): void => {
     if (changed !== undefined) {
@@ -78,11 +76,6 @@ export function useSettingsScreen(
         meals: mealsServed(cat, catalog),
         calorieSuggestions,
         foodsCalories: caloriesOfEachFood(cat, catalog),
-        activityLevels: withCurrent(
-            offeredOrNone(() => activityLevelsOffered(cat, catalog)),
-            cat.activityLevel,
-            byActivityLevel,
-        ),
         pellets: pelletsShown(cat, catalog),
         pelletsToAdd: offeredOrNone(() => foodsOfferedToAdd(cat, catalog, 'pellets')),
         morningShareEnds: morningShareEnds(cat),
@@ -97,12 +90,6 @@ export function useSettingsScreen(
         handleSetMeasuredWeight: (text) => changeUnlessRefused(onChange, changeMeasuredWeight(cat, text)),
         handleSetCalorieTarget: (text) => changeUnlessRefused(onChange, changeCalorieTarget(cat, text)),
         handleRename: (name) => onChange({ ...cat, name }),
-        handleChooseActivityLevel: (value) => {
-            const level = activityLevelOf(value);
-            if (level !== undefined) {
-                onChange({ ...cat, activityLevel: level });
-            }
-        },
         handleAddPellets: (value) => changeUnlessRefused(onChange, addOfferedPellets(cat, catalog, value)),
         handleRemovePellets: (foodId) => onChange(removePellets(cat, foodId)),
         handleSetDailyGrams: (foodId, text) => changeUnlessRefused(onChange, changeDailyGrams(cat, foodId, text)),

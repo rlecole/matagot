@@ -2,22 +2,25 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { aFood } from '@/domain/mocks/aFood';
+import { aPelletsShown } from '@/domain/mocks/aPelletsShown';
 import type { PelletsShown } from '@/domain/pellets';
 import { PelletsGroup } from './PelletsGroup';
 
 // The hook's spec owns which foods are offered; this spec checks that the group draws them.
 
-const ONE = [{ foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 30 }];
+const BY_ACTIVITY = { isByActivity: true, offered: ['low', 'normal'] };
+const ONE = [aPelletsShown({ foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 30 })];
 const THREE = [
-    { foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 26 },
-    { foodId: 'pellets-2', name: 'Pellets 2', dailyGrams: 24 },
-    { foodId: 'pellets-3', name: 'Pellets 3', dailyGrams: 0 },
+    aPelletsShown({ foodId: 'pellets-1', name: 'Pellets 1', column: 'low', dailyGrams: 26, guideColumns: BY_ACTIVITY }),
+    aPelletsShown({ foodId: 'pellets-2', name: 'Pellets 2', column: 'low', dailyGrams: 24, guideColumns: BY_ACTIVITY }),
+    aPelletsShown({ foodId: 'pellets-3', name: 'Pellets 3', dailyGrams: 0 }),
 ];
 
 const handlers = () => ({
     onAddPellets: vi.fn(),
     onRemovePellets: vi.fn(),
     onSetDailyGrams: vi.fn(),
+    onChooseColumn: vi.fn(),
 });
 
 const renderGroup = (
@@ -48,6 +51,18 @@ describe('PelletsGroup', () => {
 
         expect(screen.getByRole('textbox', { name: 'Daily grams of Pellets 2' })).toHaveProperty('value', '24');
         expect(on.onSetDailyGrams.mock.calls).toEqual([['pellets-1', '265']]);
+    });
+
+    it("draws each pellet food's guide column picker on its line, reporting the column picked for it", async () => {
+        const on = handlers();
+        renderGroup(THREE, on);
+
+        const picker = within(screen.getByRole('group', { name: 'Pellets 2' })).getByRole('combobox', {
+            name: 'Guide column',
+        });
+        await userEvent.selectOptions(picker, 'normal activity');
+
+        expect(on.onChooseColumn.mock.calls).toEqual([['pellets-2', 'normal']]);
     });
 
     it('offers to add the pellet foods it is given and reports the one picked', async () => {

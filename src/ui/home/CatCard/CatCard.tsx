@@ -96,9 +96,8 @@ export function CatCard({ cat, position, catalog, onEdit, onStepCans }: Props) {
                         {cat.name}
                     </h2>
                     <p className={styles.basis} data-testid="basis">
-                        {day !== undefined && `${day.kcal} kcal · `}
-                        {day?.percentOfTarget !== undefined && `${day.percentOfTarget}% of ${cat.calorieTarget} · `}
-                        {cat.activityLevel} activity
+                        {day !== undefined && `${day.kcal} kcal`}
+                        {day?.percentOfTarget !== undefined && ` · ${day.percentOfTarget}% of ${cat.calorieTarget}`}
                     </p>
                 </div>
                 <button type="button" className={styles.edit} onClick={onEdit}>

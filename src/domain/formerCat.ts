@@ -2,9 +2,8 @@ import { QUARTERS_PER_CAN } from './canAmount';
 import type { Cat } from './cat';
 import type { CatWithMealCans } from './catWithMealCans';
 import { DomainError } from './domainError';
-import type { Food } from './food';
+import type { ActivityLevel, Food } from './food';
 import { foodOf, type FoodCatalog } from './foodCatalog';
-import { columnOf } from './guideGrams';
 import { WHOLE_PERCENT } from './wholePercent';
 
 // A Cat as Settings files of formats 1 and 2 hold it: its Pellets came from a Portion size, a whole percent of the
@@ -14,13 +13,17 @@ export interface FormerCat {
     readonly name: string;
     readonly referenceWeightLb: number;
     readonly measuredWeightLb?: number;
-    readonly activityLevel: Cat['activityLevel'];
+    readonly activityLevel: ActivityLevel;
     readonly portionSize: number;
     readonly morningShare: number;
     readonly calorieTarget?: number;
     readonly pellets: readonly { readonly foodId: string; readonly share: number }[];
     readonly wetFoods: CatWithMealCans['wetFoods'];
 }
+
+// The Cat's Activity level, or the column chosen for a Wet food whose guide is not organised by activity.
+const columnOf = ({ activityLevel }: FormerCat, food: Food, chosenColumn?: string): string | undefined =>
+    food.guide?.columns === 'activity' ? activityLevel : chosenColumn;
 
 // The grams per day the food's guide gives at the Cat's Reference weight, in the column of its Activity level or the
 // one chosen for the food: the figure its Portion size was a percent of. No interpolation and no nearest row.

@@ -39,7 +39,8 @@ food of another brand can come with its Calorie figure alone.
        gives them (`["Weight Loss", "Post Weight-loss Maintenance"]`, for example).
      - `rows` holds one entry per weight: `lb`, the weight in lb, then the grams per day under each column. The
        Activity level columns are `low`, `normal` and `high`; a named column is written exactly as in `columns`.
-     - Leave nothing out: the Guide calories are read between the rows around a Cat's Measured weight.
+     - Leave nothing out: the Guide calories are read between the rows around a Cat's Measured weight, and each food
+       offers as its guide column only a column that has a figure on every row.
 3. Read every figure again against the label: the checks catch a mistake in the file's shape (a field name, a kind, a
    column, a value that is not a number, a Calorie figure missing or not above zero), not a wrong number of grams or
    kcal.
@@ -48,7 +49,8 @@ food of another brand can come with its Calorie figure alone.
 5. Merge to `main` to publish. The new food is then offered when adding Pellets or Wet food to any Cat.
 
 Removing a food that a Cat still eats makes that Cat's card show an error and no Ration until the food is removed from
-its Settings. Several tests use the shipped foods and their figures (`src/domain/foodCatalog.spec.ts`,
+its Settings. Removing a column, or a figure from a row, that a Cat's food is read in makes the Settings file
+unreadable: put the column back. Several tests use the shipped foods and their figures (`src/domain/foodCatalog.spec.ts`,
 `src/domain/cans.spec.ts`, `src/domain/calorieSuggestions.spec.ts`, `src/ui/home/CatCard/CatCard.spec.tsx`, among
 others): removing or changing a food they use means updating them too.
 

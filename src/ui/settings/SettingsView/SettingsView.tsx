@@ -21,14 +21,12 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
     const {
         heading,
         meals,
-        activityLevels,
         calorieSuggestions,
         foodsCalories,
         handleUseCalorieSuggestion,
         handleSetMeasuredWeight,
         handleSetCalorieTarget,
         handleRename,
-        handleChooseActivityLevel,
         pellets,
         pelletsToAdd,
         morningShareEnds,
@@ -45,7 +43,6 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
         handleStepCans,
     } = settings;
     const nameId = useId();
-    const activityId = useId();
     const targetId = useId();
 
     return (
@@ -124,6 +121,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                 onAddPellets={handleAddPellets}
                 onRemovePellets={handleRemovePellets}
                 onSetDailyGrams={handleSetDailyGrams}
+                onChooseColumn={handleChooseColumn}
             />
             <WetFoodGroup
                 wetFoods={wetFoods}
@@ -152,21 +150,6 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                     inputClassName={styles.field}
                     onChange={handleSetMeasuredWeight}
                 />
-                <div>
-                    <label htmlFor={activityId}>Activity level</label>
-                    <select
-                        id={activityId}
-                        className={styles.field}
-                        value={cat.activityLevel}
-                        onChange={(event) => handleChooseActivityLevel(event.target.value)}
-                    >
-                        {activityLevels.map((level) => (
-                            <option key={level} value={level}>
-                                {level}
-                            </option>
-                        ))}
-                    </select>
-                </div>
             </SettingsGroup>
             <RemoveCat name={heading} onRemove={onRemove} />
         </main>

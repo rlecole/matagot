@@ -1,7 +1,7 @@
-import type { Cat } from './cat';
 import { DomainError } from './domainError';
 import { caloriesOf, caloriesOfCans } from './foodCalories';
 import { foodOf, type FoodCatalog } from './foodCatalog';
+import type { CatWithActivityLevel } from './guideColumns';
 import { MORNING_SHARE_STEP } from './morningShare';
 import type { ServingTime } from './servingTime';
 import { sum } from './sum';
@@ -17,7 +17,7 @@ interface WetFoodAtMeals {
 
 // A Cat as Settings files before Serving times hold it: each Wet food has its Cans at each Meal, and the Morning
 // share splits only the Pellets.
-export interface CatWithMealCans extends Omit<Cat, 'wetFoods'> {
+export interface CatWithMealCans extends Omit<CatWithActivityLevel, 'wetFoods'> {
     readonly wetFoods: readonly WetFoodAtMeals[];
 }
 
@@ -72,7 +72,7 @@ const wholeDayShareOf = (cat: CatWithMealCans, catalog: FoodCatalog): number => 
 };
 
 // Each Wet food's Cans of both Meals become its daily Cans, with the Serving time its Meals had.
-export const withDailyCans = (cat: CatWithMealCans, catalog: FoodCatalog): Cat => ({
+export const withDailyCans = (cat: CatWithMealCans, catalog: FoodCatalog): CatWithActivityLevel => ({
     ...cat,
     morningShare: wholeDayShareOf(cat, catalog),
     wetFoods: cat.wetFoods.map(({ morningQuarterCans, eveningQuarterCans, ...wetFood }) => ({

@@ -4,7 +4,7 @@ import { caloriesOf } from './foodCalories';
 import { DomainError } from './domainError';
 import type { Food } from './food';
 import { foodIn, foodOrNoneIn, type FoodCatalog } from './foodCatalog';
-import { columnOf, guideGramsAt } from './guideGrams';
+import { guideGramsAt } from './guideGrams';
 import { readRation } from './readRation';
 import { sum } from './sum';
 
@@ -32,8 +32,8 @@ type SuggestedCalorieTarget =
     | { readonly status: 'unavailable' };
 
 export interface CalorieSuggestions {
-    // A food the guide cannot be read for is left out: one missing from the Food catalog, a Wet food
-    // with no column chosen, a guide with no figure in its column.
+    // A food the guide cannot be read for is left out: one missing from the Food catalog, one with no Guide column,
+    // a guide with no figure in its column.
     readonly guideCalories: readonly GuideCalories[];
     readonly target: SuggestedCalorieTarget;
 }
@@ -43,15 +43,12 @@ const UNWEIGHED: CalorieSuggestions = { guideCalories: [], target: { status: 'un
 const NO_FOOD: CalorieSuggestions = { guideCalories: [], target: { status: 'unavailable' } };
 
 const readingOf = (
-    cat: Cat,
     catalog: FoodCatalog,
-    foodId: string,
+    { foodId, column }: { readonly foodId: string; readonly column?: string },
     lb: number,
-    chosenColumn?: string,
 ): GuideReading | undefined => {
     try {
         const food = foodIn(catalog, foodId);
-        const column = columnOf(cat, food, chosenColumn);
         const reading = column === undefined ? undefined : guideGramsAt(food, column, lb);
         return (
             reading && {
@@ -98,10 +95,7 @@ export const calorieSuggestionsOf = (cat: Cat, catalog: FoodCatalog): CalorieSug
     if (lb === undefined) {
         return UNWEIGHED;
     }
-    const foods = [
-        ...cat.pellets.map(({ foodId }) => readingOf(cat, catalog, foodId, lb)),
-        ...cat.wetFoods.map(({ foodId, column }) => readingOf(cat, catalog, foodId, lb, column)),
-    ];
+    const foods = [...cat.pellets, ...cat.wetFoods].map((food) => readingOf(catalog, food, lb));
     const readings = foods.filter((reading) => reading !== undefined);
     const guideCalories = readings.map(({ foodId, unroundedKcal, isEstimate }) => ({
         foodId,

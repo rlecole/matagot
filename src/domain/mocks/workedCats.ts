@@ -11,9 +11,9 @@ export const MAINTENANCE = 'Post Weight-loss Maintenance';
 
 type WetFood = Cat['wetFoods'][number];
 
-// Half a Can of Digestive Care Loaf in Sauce in the evening.
+// Half a Can of Digestive Care Loaf in Sauce, low activity column, in the evening.
 export const workedCatAWetFood = (fields: Partial<WetFood> = {}): WetFood =>
-    aWetFood({ foodId: 'digestive-care-loaf', dailyQuarterCans: 2, servingTime: 'evening', ...fields });
+    aWetFood({ foodId: 'digestive-care-loaf', column: 'low', dailyQuarterCans: 2, servingTime: 'evening', ...fields });
 
 // One Can of Satiety Support, maintenance column, in the evening.
 export const workedCatBWetFood = (fields: Partial<WetFood> = {}): WetFood =>
@@ -26,24 +26,24 @@ export const workedCatBWetFood = (fields: Partial<WetFood> = {}): WetFood =>
     });
 
 // Cat A and Cat B of the spec's worked cases, at the whole-day Morning share their Settings converted to.
-// Cat A: 30 g of Digestive Care and its Wet food.
+// Cat A: 30 g of Digestive Care, low activity column, and its Wet food.
 export const workedCatA = (fields: Partial<Cat> = {}): Cat =>
     aCat({
         id: 'cat-a',
         name: 'Cat A',
         morningShare: 45,
-        pellets: [{ foodId: 'digestive-care', dailyGrams: 30 }],
+        pellets: [{ foodId: 'digestive-care', column: 'low', dailyGrams: 30 }],
         wetFoods: [workedCatAWetFood()],
         ...fields,
     });
 
-// Cat B: 52 g of Appetite Control Care and its Wet food.
+// Cat B: 52 g of Appetite Control Care, low activity column, and its Wet food.
 export const workedCatB = (fields: Partial<Cat> = {}): Cat =>
     aCat({
         id: 'cat-b',
         name: 'Cat B',
         morningShare: 45,
-        pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
+        pellets: [{ foodId: 'appetite-control-care', column: 'low', dailyGrams: 52 }],
         wetFoods: [workedCatBWetFood()],
         ...fields,
     });

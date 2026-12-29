@@ -1,0 +1,17 @@
+.column {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0 0 14px;
+}
+
+.sub {
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.field {
+  composes: field from '../SettingsView/SettingsView.module.css';
+  max-width: 60%;
+}
