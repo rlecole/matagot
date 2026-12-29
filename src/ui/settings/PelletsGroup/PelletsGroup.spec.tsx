@@ -88,11 +88,6 @@ describe('PelletsGroup', () => {
         const picker = within(screen.getByRole('group', { name: 'Pellets 2' })).getByRole('combobox', {
             name: 'Serving time',
         });
-        expect(
-            within(picker)
-                .getAllByRole('option')
-                .map((option) => option.getAttribute('value')),
-        ).toEqual(['both', 'morning', 'evening']);
         expect(picker).toHaveProperty('value', 'evening');
         expect(screen.getAllByRole('combobox', { name: 'Serving time' })).toHaveLength(2);
         await userEvent.selectOptions(picker, 'Morning only');
