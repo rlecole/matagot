@@ -82,8 +82,12 @@ const seenFileOf = (raw: unknown): SeenFile => {
     return { id: raw.id, name: raw.name, trashed: raw.trashed === true };
 };
 
-const driveCall = async (url: string, method = 'GET'): Promise<Response> => {
-    const response = await fetch(url, { method, headers: { 'Authorization': `Bearer ${accessToken}` } });
+const driveCall = async (url: string, method = 'GET', body?: object): Promise<Response> => {
+    const response = await fetch(url, {
+        method,
+        headers: { 'Authorization': `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body),
+    });
     if (!response.ok) {
         throw new Error(`Drive refused the live check's ${method} (${response.status}).`);
     }
@@ -101,6 +105,20 @@ const filesSeen = async (): Promise<SeenFile[]> => {
 };
 
 let found: SeenFile[] = [];
+
+// The one file the check added since the Drive was found.
+const addedFileId = async (): Promise<string> => {
+    const kept = new Set(found.map(({ id }) => id));
+    const [added] = (await filesSeen()).filter(({ id }) => !kept.has(id));
+    if (added === undefined) {
+        throw new Error('The live check found no file where it saved one.');
+    }
+    return added.id;
+};
+
+const changeAddedFile = async (change: object): Promise<void> => {
+    await driveCall(`${FILES}/${encodeURIComponent(await addedFileId())}`, 'PATCH', change);
+};
 
 const loaded = async (): Promise<Extract<StoredSettings, { kind: 'found' }>> => {
     const stored = await store().load();
@@ -183,5 +201,37 @@ describe('driveSettingsStore on the real Drive', () => {
 
         await expect(store().save(CAT_B, undefined)).rejects.toMatchObject({ kind: 'conflict' });
         await expect(store().load()).resolves.toMatchObject({ settingsFile: CAT_A });
+    });
+
+    it('refuses a save carrying a revision as a conflict when the file was deleted elsewhere', async () => {
+        const revision = await store().save(CAT_A, undefined);
+        await driveCall(`${FILES}/${encodeURIComponent(await addedFileId())}`, 'DELETE');
+
+        await expect(store().save(CAT_B, revision)).rejects.toMatchObject({ kind: 'conflict' });
+        await expect(store().load()).resolves.toEqual({ kind: 'none' });
+    });
+
+    it('fails as unauthenticated on every call with a token Google does not know', async () => {
+        const unknown = driveSettingsStore(() => 'made-up-token');
+
+        await expect(unknown.load()).rejects.toMatchObject({ kind: 'unauthenticated' });
+        await expect(unknown.save(CAT_A, undefined)).rejects.toMatchObject({ kind: 'unauthenticated' });
+    });
+
+    it('finds nothing when the only Settings file is in the bin', async () => {
+        await store().save(CAT_A, undefined);
+        await changeAddedFile({ trashed: true });
+
+        await expect(store().load()).resolves.toEqual({ kind: 'none' });
+    });
+
+    it('saves when only the version of the file was raised since the load, its content being as loaded', async () => {
+        await store().save(CAT_A, undefined);
+        const before = await loaded();
+        await changeAddedFile({ description: 'raises the version, not the content' });
+
+        const revision = await store().save(CAT_B, before.revision);
+
+        await expect(store().load()).resolves.toMatchObject({ settingsFile: CAT_B, revision });
     });
 });
