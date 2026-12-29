@@ -29,8 +29,8 @@ food of another brand can come with its Calorie figure alone.
    - `id`: a short identifier that never changes afterwards (Settings refer to the food by it, so a renamed product
      does not break a Cat);
    - `name`, and `kind`: `"pellets"` for Pellets or `"wet"` for a Wet food;
-   - `canGrams`, for a Wet food only: its Can size in grams;
-   - `calorieFigure`: its Calorie figure, the kcal ME per kg as fed that Royal Canin publishes for it (on its label
+   - `canGrams`, for a Wet food only: its Can size in whole grams;
+   - `calorieFigure`: its Calorie figure, the whole kcal ME per kg as fed that Royal Canin publishes for it (on its label
      or its product page, often next to the kcal per cup or per can). Where two sources disagree, take the one from the
      same source as its Feeding guide;
    - `guide`, only when the food has one: its **full** Feeding guide, typed in as published, every weight row and every

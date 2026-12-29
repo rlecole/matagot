@@ -146,6 +146,15 @@ describe('parseFoodCatalog', () => {
         );
     });
 
+    it('refuses a Can size that is not a positive whole number of grams, as the split rounds whole figures', () => {
+        const wetOf = (canGrams: unknown): Record<string, unknown> => aRawFood({ kind: 'wet', canGrams });
+
+        expectInvalid({ foods: [wetOf(85.5)] }, /digestive-care.*Can size.*whole number/);
+        expectInvalid({ foods: [wetOf(0)] }, /digestive-care.*Can size/);
+        expectInvalid({ foods: [wetOf(-85)] }, /digestive-care.*Can size/);
+        expect(parseFoodCatalog({ foods: [wetOf(85)] })[0]).toHaveProperty('canGrams', 85);
+    });
+
     it('refuses a guide with no columns or no rows', () => {
         const rows = [{ lb: 11, low: 50 }];
 

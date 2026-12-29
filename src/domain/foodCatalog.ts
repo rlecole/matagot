@@ -71,8 +71,8 @@ const parseFood = (food: unknown): Food => {
     if (kind !== 'wet') {
         throw invalid(`${id} has a kind that is neither "pellets" nor "wet".`);
     }
-    if (typeof canGrams !== 'number') {
-        throw invalid(`${id} is a Wet food with no Can size in grams.`);
+    if (!isPositiveWholeNumber(canGrams)) {
+        throw invalid(`${id} is a Wet food with no Can size that is a positive whole number of grams.`);
     }
     return { id, name, kind, canGrams, calorieFigure, ...guided };
 };
