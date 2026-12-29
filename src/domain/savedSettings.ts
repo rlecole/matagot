@@ -3,7 +3,8 @@ import { withDailyCans } from './catWithMealCans';
 import { daysCaloriesServed } from './daysCalories';
 import type { FoodCatalog } from './foodCatalog';
 import { formerDailyGrams } from './formerCat';
-import { type CatWithActivityLevel, holdsColumnsOffered, withGuideColumns } from './guideColumns';
+import { type CatWithActivityLevel, withGuideColumns } from './catWithActivityLevel';
+import { holdsColumnsOffered } from './guideColumns';
 import {
     FILE_FORMAT,
     FORMAT_BEFORE_TARGETS,
@@ -22,7 +23,7 @@ import {
 // of the format before Calorie targets opens at 100% of its Calorie target; one served nothing, served no calories or
 // whose Ration cannot be worked out opens with none, as a Calorie target is above 0 and the Day's calories of such a
 // Cat would count its Cans alone.
-const withActivityLevels = (
+const convertedToCatsWithActivityLevel = (
     settingsFile: Exclude<ReadSettingsFile, SettingsFile>,
     catalog: FoodCatalog,
 ): readonly CatWithActivityLevel[] => {
@@ -51,11 +52,15 @@ const inCurrentFormat = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): 
         ? settingsFile
         : {
               formatVersion: FILE_FORMAT,
-              cats: withActivityLevels(settingsFile, catalog).map((cat) => withGuideColumns(cat, catalog)),
+              cats: convertedToCatsWithActivityLevel(settingsFile, catalog).map((cat) =>
+                  withGuideColumns(cat, catalog),
+              ),
           };
 
 // A food's column is checked against its guide, which the Settings file does not hold: a file of the current format
-// whose column a guide does not give cannot be read, as a file holding any other invalid value.
+// whose column a guide does not give cannot be read, as a file holding any other invalid value. The check sits here,
+// not in the store, as only the Food catalog holds the guides. The store's guard against writing over an unreadable
+// file need not see it: such a file is never opened, so its revision is never the one a Save is made over.
 const readableIn = (stored: Extract<StoredSettings, { kind: 'found' }>, catalog: FoodCatalog): SettingsFile => {
     const settingsFile = inCurrentFormat(stored.settingsFile, catalog);
     if (!settingsFile.cats.every((cat) => holdsColumnsOffered(cat, catalog))) {

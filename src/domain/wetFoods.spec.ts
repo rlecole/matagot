@@ -101,7 +101,10 @@ describe('wetFoodsShown', () => {
                 column: 'normal',
                 dailyQuarterCans: 2,
                 servingTime: 'both',
-                guideColumns: { isByActivity: true, offered: ['low', 'normal'] },
+                columnChoices: [
+                    { column: 'low', label: 'low activity' },
+                    { column: 'normal', label: 'normal activity' },
+                ],
             },
             {
                 foodId: 'named-columns',
@@ -109,7 +112,7 @@ describe('wetFoodsShown', () => {
                 column: 'Post Weight-loss Maintenance',
                 dailyQuarterCans: 1,
                 servingTime: 'evening',
-                guideColumns: { isByActivity: false, offered: ['Post Weight-loss Maintenance'] },
+                columnChoices: [],
             },
         ]);
     });
@@ -122,7 +125,7 @@ describe('wetFoodsShown', () => {
                     name: 'gone',
                     dailyQuarterCans: 3,
                     servingTime: 'evening',
-                    guideColumns: { isByActivity: false, offered: [] },
+                    columnChoices: [],
                 },
             ],
         );

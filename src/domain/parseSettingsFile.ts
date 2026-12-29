@@ -1,8 +1,9 @@
-import type { Cat } from './cat';
+import type { Cat, FoodEaten } from './cat';
 import type { CatWithMealCans } from './catWithMealCans';
 import { ACTIVITY_LEVELS, type ActivityLevel } from './food';
+import { columnField } from './guideColumns';
 import type { FormerCat } from './formerCat';
-import type { CatWithActivityLevel } from './guideColumns';
+import type { CatWithActivityLevel } from './catWithActivityLevel';
 import { isCalorieTarget } from './calorieTarget';
 import { isMeasuredWeight } from './measuredWeight';
 import { SERVING_TIMES, servingTimeIn, type ServingTime } from './servingTime';
@@ -48,22 +49,25 @@ const pelletsListOf = (value: unknown, cat: string): readonly Fields[] =>
     listOf(value, `${cat}'s Pellets`).map((raw) => fieldsOf(raw, `one of ${cat}'s Pellets`));
 
 // A food's guide column, the same in every format that holds one.
-const columnIn = (food: Fields, foodId: string, cat: string): { readonly column?: string } =>
-    food.column === undefined ? {} : { column: textOf(food.column, `the guide column of ${foodId} for ${cat}`) };
+const columnIn = (food: Fields, foodId: string, cat: string): Pick<FoodEaten, 'column'> =>
+    columnField(
+        food.column === undefined ? undefined : textOf(food.column, `the guide column of ${foodId} for ${cat}`),
+    );
+
+const pelletsFoodOf = (food: Fields, cat: string): Cat['pellets'][number] => ({
+    foodId: textOf(food.foodId, `a food identifier of ${cat}`),
+    dailyGrams: wholeOf(food.dailyGrams, `the daily grams of a pellet food of ${cat}`, 0),
+});
 
 const parsePellets = (value: unknown, cat: string): Cat['pellets'] =>
     pelletsListOf(value, cat).map((food) => {
-        const foodId = textOf(food.foodId, `a food identifier of ${cat}`);
-        return {
-            foodId,
-            ...columnIn(food, foodId, cat),
-            dailyGrams: wholeOf(food.dailyGrams, `the daily grams of a pellet food of ${cat}`, 0),
-        };
+        const pellets = pelletsFoodOf(food, cat);
+        return { ...pellets, ...columnIn(food, pellets.foodId, cat) };
     });
 
 // Before format 6 the Pellets held no guide column: a field of that name is not read.
 const parsePelletsWithNoColumn = (value: unknown, cat: string): Cat['pellets'] =>
-    parsePellets(value, cat).map(({ column: notRead, ...food }) => food);
+    pelletsListOf(value, cat).map((food) => pelletsFoodOf(food, cat));
 
 const parseSharedPellets = (value: unknown, cat: string): FormerCat['pellets'] => {
     const pellets = pelletsListOf(value, cat).map((food) => ({
@@ -90,7 +94,7 @@ const parseWetFoodsWith = <Cans extends object>(
     value: unknown,
     cat: string,
     cansOf: (wetFood: Fields, foodId: string) => Cans,
-): readonly ({ readonly foodId: string; readonly column?: string } & Cans)[] =>
+): readonly (FoodEaten & Cans)[] =>
     listOf(value, `${cat}'s Wet foods`).map((raw) => {
         const wetFood = fieldsOf(raw, `one of ${cat}'s Wet foods`);
         const foodId = textOf(wetFood.foodId, `a food identifier of ${cat}`);
@@ -113,7 +117,7 @@ type Format = ReadSettingsFile['formatVersion'];
 
 // Every field but the Pellets and the Wet foods, the same in every format but the Calorie target, which format 1
 // does not hold: a field of that name is not read. Only a Former Cat's Reference weight is read, by its own parser,
-// and the Activity level of the formats that hold one, by withActivityLevel.
+// and the Activity level of the formats that hold one, by parseCatFieldsWithActivityLevel.
 const parseCatFields = (fields: Fields, format: Format): Omit<Cat, 'pellets' | 'wetFoods'> => {
     const id = textOf(fields.id, 'the identifier of a Cat');
     const cat = {
@@ -130,7 +134,10 @@ const parseCatFields = (fields: Fields, format: Format): Omit<Cat, 'pellets' | '
         : { ...weighed, calorieTarget: calorieTargetOf(fields.calorieTarget, `the Calorie target of ${id}`) };
 };
 
-const withActivityLevel = (fields: Fields, format: Format) => {
+const parseCatFieldsWithActivityLevel = (
+    fields: Fields,
+    format: Format,
+): Omit<CatWithActivityLevel, 'pellets' | 'wetFoods'> => {
     const cat = parseCatFields(fields, format);
     return { ...cat, activityLevel: activityLevelOf(fields.activityLevel, `the Activity level of ${cat.id}`) };
 };
@@ -143,7 +150,7 @@ const parseCat = (raw: unknown): Cat => {
 
 const parseCatWithActivityLevel = (raw: unknown): CatWithActivityLevel => {
     const fields = fieldsOf(raw, 'a Cat');
-    const cat = withActivityLevel(fields, FORMAT_WITH_ACTIVITY_LEVELS);
+    const cat = parseCatFieldsWithActivityLevel(fields, FORMAT_WITH_ACTIVITY_LEVELS);
     return {
         ...cat,
         pellets: parsePelletsWithNoColumn(fields.pellets, cat.id),
@@ -153,7 +160,7 @@ const parseCatWithActivityLevel = (raw: unknown): CatWithActivityLevel => {
 
 const parseCatWithMealCans = (raw: unknown, format: Format): CatWithMealCans => {
     const fields = fieldsOf(raw, 'a Cat');
-    const cat = withActivityLevel(fields, format);
+    const cat = parseCatFieldsWithActivityLevel(fields, format);
     return {
         ...cat,
         pellets: parsePelletsWithNoColumn(fields.pellets, cat.id),
@@ -163,7 +170,7 @@ const parseCatWithMealCans = (raw: unknown, format: Format): CatWithMealCans => 
 
 const parseFormerCat = (raw: unknown, format: Format): FormerCat => {
     const fields = fieldsOf(raw, 'a Cat');
-    const cat = withActivityLevel(fields, format);
+    const cat = parseCatFieldsWithActivityLevel(fields, format);
     return {
         ...cat,
         referenceWeightLb: numberOf(fields.referenceWeightLb, `the Reference weight of ${cat.id}`),

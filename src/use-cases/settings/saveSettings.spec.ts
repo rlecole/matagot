@@ -4,6 +4,7 @@ import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { aFormerCat } from '@/domain/mocks/aFormerCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
+import { UnreadableSettingsFile } from '@/domain/settingsFile';
 import { memorySettingsStore } from './mocks/memorySettingsStore';
 import { SettingsConflict, saveSettings } from './saveSettings';
 
@@ -62,6 +63,18 @@ describe('saveSettings', () => {
 
         expect(failure).not.toBeInstanceOf(SettingsConflict);
         expect(failure).toHaveProperty('kind', 'invalid');
+    });
+
+    it('fails as unreadable when the latest Settings hold a column their guide does not give', async () => {
+        const latest = aSettingsFile({
+            cats: [aCat({ pellets: [{ foodId: 'pellets', column: 'high', dailyGrams: 50 }] })],
+        });
+        const store = memorySettingsStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: latest }] });
+
+        const failure: unknown = await saveSettings(store, CATALOG, CAT_A, undefined).catch((error: unknown) => error);
+
+        expect(failure).toBeInstanceOf(UnreadableSettingsFile);
+        expect(failure).toHaveProperty('revision', '1');
     });
 
     it('refuses a save over a file deleted elsewhere, with empty Settings and no revision to start from', async () => {

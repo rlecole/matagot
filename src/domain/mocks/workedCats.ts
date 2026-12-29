@@ -9,21 +9,22 @@ import { aWetFood } from './aWetFood';
 // The guide column Cat B's Satiety Support is read in.
 export const MAINTENANCE = 'Post Weight-loss Maintenance';
 
-type WetFood = Cat['wetFoods'][number];
+// The fields of Cat A's Wet food, for aWetFood: half a Can of Digestive Care Loaf in Sauce, low activity column, in
+// the evening.
+export const CAT_A_WET_FOOD = {
+    foodId: 'digestive-care-loaf',
+    column: 'low',
+    dailyQuarterCans: 2,
+    servingTime: 'evening',
+} as const satisfies Partial<Cat['wetFoods'][number]>;
 
-// Half a Can of Digestive Care Loaf in Sauce, low activity column, in the evening.
-export const workedCatAWetFood = (fields: Partial<WetFood> = {}): WetFood =>
-    aWetFood({ foodId: 'digestive-care-loaf', column: 'low', dailyQuarterCans: 2, servingTime: 'evening', ...fields });
-
-// One Can of Satiety Support, maintenance column, in the evening.
-export const workedCatBWetFood = (fields: Partial<WetFood> = {}): WetFood =>
-    aWetFood({
-        foodId: 'satiety-support',
-        column: MAINTENANCE,
-        dailyQuarterCans: 4,
-        servingTime: 'evening',
-        ...fields,
-    });
+// The fields of Cat B's Wet food, for aWetFood: one Can of Satiety Support, maintenance column, in the evening.
+export const CAT_B_WET_FOOD = {
+    foodId: 'satiety-support',
+    column: MAINTENANCE,
+    dailyQuarterCans: 4,
+    servingTime: 'evening',
+} as const satisfies Partial<Cat['wetFoods'][number]>;
 
 // Cat A and Cat B of the spec's worked cases, at the whole-day Morning share their Settings converted to.
 // Cat A: 30 g of Digestive Care, low activity column, and its Wet food.
@@ -33,7 +34,7 @@ export const workedCatA = (fields: Partial<Cat> = {}): Cat =>
         name: 'Cat A',
         morningShare: 45,
         pellets: [{ foodId: 'digestive-care', column: 'low', dailyGrams: 30 }],
-        wetFoods: [workedCatAWetFood()],
+        wetFoods: [aWetFood(CAT_A_WET_FOOD)],
         ...fields,
     });
 
@@ -44,7 +45,7 @@ export const workedCatB = (fields: Partial<Cat> = {}): Cat =>
         name: 'Cat B',
         morningShare: 45,
         pellets: [{ foodId: 'appetite-control-care', column: 'low', dailyGrams: 52 }],
-        wetFoods: [workedCatBWetFood()],
+        wetFoods: [aWetFood(CAT_B_WET_FOOD)],
         ...fields,
     });
 

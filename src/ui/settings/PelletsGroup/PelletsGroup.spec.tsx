@@ -8,11 +8,26 @@ import { PelletsGroup } from './PelletsGroup';
 
 // The hook's spec owns which foods are offered; this spec checks that the group draws them.
 
-const BY_ACTIVITY = { isByActivity: true, offered: ['low', 'normal'] };
+const BY_ACTIVITY = [
+    { column: 'low', label: 'low activity' },
+    { column: 'normal', label: 'normal activity' },
+];
 const ONE = [aPelletsShown({ foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 30 })];
 const THREE = [
-    aPelletsShown({ foodId: 'pellets-1', name: 'Pellets 1', column: 'low', dailyGrams: 26, guideColumns: BY_ACTIVITY }),
-    aPelletsShown({ foodId: 'pellets-2', name: 'Pellets 2', column: 'low', dailyGrams: 24, guideColumns: BY_ACTIVITY }),
+    aPelletsShown({
+        foodId: 'pellets-1',
+        name: 'Pellets 1',
+        column: 'low',
+        dailyGrams: 26,
+        columnChoices: BY_ACTIVITY,
+    }),
+    aPelletsShown({
+        foodId: 'pellets-2',
+        name: 'Pellets 2',
+        column: 'low',
+        dailyGrams: 24,
+        columnChoices: BY_ACTIVITY,
+    }),
     aPelletsShown({ foodId: 'pellets-3', name: 'Pellets 3', dailyGrams: 0 }),
 ];
 

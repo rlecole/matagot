@@ -1,5 +1,6 @@
 import { QUARTERS_PER_CAN } from './canAmount';
 import type { Cat } from './cat';
+import { columnHeld } from './catWithActivityLevel';
 import type { CatWithMealCans } from './catWithMealCans';
 import { DomainError } from './domainError';
 import type { ActivityLevel, Food } from './food';
@@ -21,14 +22,10 @@ export interface FormerCat {
     readonly wetFoods: CatWithMealCans['wetFoods'];
 }
 
-// The Cat's Activity level, or the column chosen for a Wet food whose guide is not organised by activity.
-const columnOf = ({ activityLevel }: FormerCat, food: Food, chosenColumn?: string): string | undefined =>
-    food.guide?.columns === 'activity' ? activityLevel : chosenColumn;
-
 // The grams per day the food's guide gives at the Cat's Reference weight, in the column of its Activity level or the
 // one chosen for the food: the figure its Portion size was a percent of. No interpolation and no nearest row.
 const figureAt = (cat: FormerCat, food: Food, chosenColumn?: string): number => {
-    const column = columnOf(cat, food, chosenColumn);
+    const column = columnHeld(cat.activityLevel, food, chosenColumn);
     const row = food.guide?.rows.find(({ lb }) => lb === cat.referenceWeightLb);
     const figure = Object.entries(row?.grams ?? {}).find(([name]) => name === column)?.[1];
     if (figure === undefined) {

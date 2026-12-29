@@ -74,7 +74,7 @@ describe('SettingsView', () => {
 
     it('names the food that has left the Food catalog instead of drawing the tiles', () => {
         renderView(
-            settingsGiven({ meals: { kind: 'food-left-catalog', problem: new FoodLeftCatalog('Some Pellets') } }),
+            settingsGiven({ meals: { kind: 'food-left-catalog', ration: new FoodLeftCatalog('Some Pellets') } }),
         );
 
         expect(screen.getByRole('alert').textContent).toMatch(/Some Pellets/);
@@ -277,7 +277,10 @@ describe('SettingsView', () => {
                     name: 'Pellets 2',
                     column: 'low',
                     dailyGrams: 24,
-                    guideColumns: { isByActivity: true, offered: ['low', 'normal'] },
+                    columnChoices: [
+                        { column: 'low', label: 'low activity' },
+                        { column: 'normal', label: 'normal activity' },
+                    ],
                 }),
             ],
             pelletsToAdd: [aFood({ id: 'other', name: 'Other Pellets' })],
@@ -301,8 +304,11 @@ describe('SettingsView', () => {
                 aWetFoodShown({
                     foodId: 'wet-1',
                     name: 'Wet 1',
-                    column: 'Weight Loss',
-                    guideColumns: { isByActivity: false, offered: ['Weight Loss', 'Post Weight-loss Maintenance'] },
+                    column: 'Loss',
+                    columnChoices: [
+                        { column: 'Loss', label: 'Loss' },
+                        { column: 'Kept', label: 'Kept' },
+                    ],
                 }),
             ],
             wetFoodsToAdd: [aFood({ id: 'other-wet', name: 'Other Wet' })],
@@ -312,16 +318,13 @@ describe('SettingsView', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Remove Wet 1' }));
         await userEvent.click(screen.getByRole('button', { name: 'More a day' }));
         await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Serving time' }), 'Both meals');
-        await userEvent.selectOptions(
-            screen.getByRole('combobox', { name: 'Guide column' }),
-            'Post Weight-loss Maintenance',
-        );
+        await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Guide column' }), 'Kept');
         await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Add wet food' }), 'Other Wet');
 
         expect(settings.handleRemoveWetFood).toHaveBeenCalledWith('wet-1');
         expect(settings.handleStepCans).toHaveBeenCalledWith({ foodId: 'wet-1', direction: 'up' });
         expect(settings.handleChooseServingTime).toHaveBeenCalledWith('wet-1', 'both');
-        expect(settings.handleChooseColumn).toHaveBeenCalledWith('wet-1', 'Post Weight-loss Maintenance');
+        expect(settings.handleChooseColumn).toHaveBeenCalledWith('wet-1', 'Kept');
         expect(settings.handleAddWetFood).toHaveBeenCalledWith('other-wet');
     });
 

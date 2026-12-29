@@ -1,37 +1,23 @@
-import { useId } from 'react';
-import type { GuideColumnsShown } from '@/domain/guideColumns';
-import styles from './ColumnPicker.module.css';
+import type { ColumnChoice } from '@/domain/guideColumns';
+import { FoodSelect } from '../FoodSelect/FoodSelect';
 
 interface Props {
     foodId: string;
     column?: string;
-    guideColumns: GuideColumnsShown;
+    choices: readonly ColumnChoice[];
     onChooseColumn: (foodId: string, value: string) => void;
 }
 
-// A guide of a single column needs no choice: its food is read in it.
-export function ColumnPicker({ foodId, column, guideColumns: { isByActivity, offered }, onChooseColumn }: Props) {
-    const columnId = useId();
-    if (offered.length < 2) {
+export function ColumnPicker({ foodId, column, choices, onChooseColumn }: Props) {
+    if (choices.length === 0) {
         return null;
     }
     return (
-        <div className={styles.column}>
-            <label htmlFor={columnId} className={styles.sub}>
-                Guide column
-            </label>
-            <select
-                id={columnId}
-                className={styles.field}
-                value={column}
-                onChange={(event) => onChooseColumn(foodId, event.target.value)}
-            >
-                {offered.map((offeredColumn) => (
-                    <option key={offeredColumn} value={offeredColumn}>
-                        {isByActivity ? `${offeredColumn} activity` : offeredColumn}
-                    </option>
-                ))}
-            </select>
-        </div>
+        <FoodSelect
+            label="Guide column"
+            value={column}
+            options={choices.map((choice) => ({ value: choice.column, label: choice.label }))}
+            onChange={(value) => onChooseColumn(foodId, value)}
+        />
     );
 }

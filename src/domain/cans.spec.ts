@@ -6,7 +6,7 @@ import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aCat } from './mocks/aCat';
 import { aWetFood } from './mocks/aWetFood';
-import { workedCatA, workedCatAWetFood, workedCatB, workedCatBWetFood } from './mocks/workedCats';
+import { workedCatA, CAT_A_WET_FOOD, workedCatB, CAT_B_WET_FOOD } from './mocks/workedCats';
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
 
@@ -59,7 +59,7 @@ describe('stepCans, for the Pellets', () => {
             gramsAfter(
                 workedCatB({
                     pellets: [{ foodId: 'appetite-control-care', dailyGrams: 48 }],
-                    wetFoods: [workedCatBWetFood({ dailyQuarterCans: 5 })],
+                    wetFoods: [aWetFood({ ...CAT_B_WET_FOOD, dailyQuarterCans: 5 })],
                 }),
                 LESS,
             ),
@@ -96,7 +96,7 @@ describe('stepCans, for the Pellets', () => {
     it("keeps Pellets that are at 0 g there: Cat A's day goes from 137 to 154 kcal", () => {
         const cat = workedCatA({
             pellets: [{ foodId: 'digestive-care', dailyGrams: 0 }],
-            wetFoods: [workedCatAWetFood({ dailyQuarterCans: 8 })],
+            wetFoods: [aWetFood({ ...CAT_A_WET_FOOD, dailyQuarterCans: 8 })],
         });
         const stepped = stepCans(cat, MORE_FOR_CAT_A, CATALOG);
 
@@ -118,7 +118,9 @@ describe('stepCans, for the Pellets', () => {
     });
 
     it('leaves the Pellets as they are when the step changes no Can', () => {
-        expect(gramsAfter(workedCatB({ wetFoods: [workedCatBWetFood({ dailyQuarterCans: 0 })] }), LESS)).toEqual([52]);
+        expect(
+            gramsAfter(workedCatB({ wetFoods: [aWetFood({ ...CAT_B_WET_FOOD, dailyQuarterCans: 0 })] }), LESS),
+        ).toEqual([52]);
     });
 
     it('steps only the Cans of a Cat whose food left the Food catalog', () => {

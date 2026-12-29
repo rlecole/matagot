@@ -1,46 +1,23 @@
-import type { Cat } from './cat';
-import { columnsOffered, startingColumn } from './choicesOffered';
-import type { ActivityLevel } from './food';
+import type { Cat, FoodEaten } from './cat';
+import { ACTIVITY_LEVELS, type Food } from './food';
 import { foodOrNoneIn, type FoodCatalog } from './foodCatalog';
 
-// A Cat as the Settings files before format 6 hold it: one Activity level for all its foods whose guide is by
-// activity. Its Pellets are read with no Guide column.
-export interface CatWithActivityLevel extends Cat {
-    readonly activityLevel: ActivityLevel;
-}
-
-interface FoodEaten {
-    readonly foodId: string;
-    readonly column?: string;
-}
-
-// The column held when the guide gives it on every row, else the first column offered. The column held by a food
-// whose guide is by activity is the Cat's Activity level. A food with no column offered has none.
-const convertedColumn = (
-    level: ActivityLevel,
-    catalog: FoodCatalog,
-    { foodId, column }: FoodEaten,
-): string | undefined => {
-    const food = foodOrNoneIn(catalog, foodId);
-    if (food === undefined) {
-        return column;
+// A column the guide gives on every one of its rows, so the guide can be read at any Measured weight: for a guide by
+// activity in the order of the Activity levels, low to high, else in the order of the Food catalog.
+export const columnsOffered = ({ guide }: Food): readonly string[] => {
+    if (guide === undefined) {
+        return [];
     }
-    const held = food.guide?.columns === 'activity' ? level : column;
-    return held !== undefined && columnsOffered(food).includes(held) ? held : startingColumn(food).column;
+    const columns = guide.columns === 'activity' ? ACTIVITY_LEVELS : guide.columns;
+    return columns.filter((column) => guide.rows.every(({ grams }) => Object.hasOwn(grams, column)));
 };
 
-const withColumn = <Eaten extends FoodEaten>({ column: replaced, ...eaten }: Eaten, column: string | undefined) =>
-    column === undefined ? eaten : { ...eaten, column };
+// The Guide column field of a food eaten: none when it has no column.
+export const columnField = (column: string | undefined): Pick<FoodEaten, 'column'> =>
+    column === undefined ? {} : { column };
 
-// Each food gets its own Guide column, and the Activity level goes. A food gone from the Food catalog is left as it is.
-export const withGuideColumns = (
-    { activityLevel: level, ...cat }: CatWithActivityLevel,
-    catalog: FoodCatalog,
-): Cat => ({
-    ...cat,
-    pellets: cat.pellets.map((food) => withColumn(food, convertedColumn(level, catalog, food))),
-    wetFoods: cat.wetFoods.map((food) => withColumn(food, convertedColumn(level, catalog, food))),
-});
+// A food added to a Cat starts on the first column offered; one with none, as with no Feeding guide, holds no column.
+export const startingColumn = (food: Food): Pick<FoodEaten, 'column'> => columnField(columnsOffered(food)[0]);
 
 // Each food holds a column its guide gives on every row, and a food with none offered holds none. A food gone from
 // the Food catalog has no guide to hold a column against.
@@ -65,16 +42,19 @@ export const chooseColumn = (cat: Cat, catalog: FoodCatalog, foodId: string, col
     return { ...cat, pellets: cat.pellets.map(chosen), wetFoods: cat.wetFoods.map(chosen) };
 };
 
-export interface GuideColumnsShown {
-    readonly isByActivity: boolean;
-    // None for a food with no Feeding guide or gone from the Food catalog.
-    readonly offered: readonly string[];
+export interface ColumnChoice {
+    readonly column: string;
+    readonly label: string;
 }
 
-export const guideColumnsShown = (catalog: FoodCatalog, foodId: string): GuideColumnsShown => {
+// A guide of a single column needs no choice: its food is read in it. None either for a food with no Feeding guide or
+// gone from the Food catalog.
+export const columnChoicesOf = (catalog: FoodCatalog, foodId: string): readonly ColumnChoice[] => {
     const food = foodOrNoneIn(catalog, foodId);
-    return {
-        isByActivity: food?.guide?.columns === 'activity',
-        offered: food === undefined ? [] : columnsOffered(food),
-    };
+    const offered = food === undefined ? [] : columnsOffered(food);
+    if (offered.length < 2) {
+        return [];
+    }
+    const isByActivity = food?.guide?.columns === 'activity';
+    return offered.map((column) => ({ column, label: isByActivity ? `${column} activity` : column }));
 };

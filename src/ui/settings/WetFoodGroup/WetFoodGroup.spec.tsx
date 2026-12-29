@@ -17,7 +17,10 @@ const NAMED_COLUMNS = aWetFoodShown({
     foodId: 'named-columns',
     name: 'Named Columns',
     column: 'Weight Loss',
-    guideColumns: { isByActivity: false, offered: ['Weight Loss', 'Post Weight-loss Maintenance'] },
+    columnChoices: [
+        { column: 'Weight Loss', label: 'Weight Loss' },
+        { column: 'Post Weight-loss Maintenance', label: 'Post Weight-loss Maintenance' },
+    ],
 });
 
 const handlers = () => ({

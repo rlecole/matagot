@@ -6,6 +6,7 @@ import {
     percentOfCalorieTarget,
     withCalorieTarget,
 } from './calorieTarget';
+import { FoodLeftCatalog } from './foodLeftCatalog';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aRationPellets, aRationWetFood, aServedRation } from './mocks/aServedRation';
@@ -97,5 +98,9 @@ describe('daysCaloriesAgainstTarget', () => {
 
     it('gives nothing for a Cat with no food, though it has a Calorie target', () => {
         expect(daysCaloriesAgainstTarget({ kind: 'no-food' }, 205)).toBeUndefined();
+    });
+
+    it('gives nothing for a Cat with a food that has left the Food catalog', () => {
+        expect(daysCaloriesAgainstTarget(new FoodLeftCatalog('Some Pellets'), 205)).toBeUndefined();
     });
 });

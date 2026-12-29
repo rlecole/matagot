@@ -10,8 +10,9 @@ import { aSettingsFile } from './mocks/aSettingsFile';
 import { aWetFood } from './mocks/aWetFood';
 import {
     workedCatA,
+    CAT_A_WET_FOOD,
     workedCatB,
-    workedCatBWetFood,
+    CAT_B_WET_FOOD,
     workedFormerCatA,
     workedFormerCatB,
     workedMealCansCatA,
@@ -30,6 +31,8 @@ const CAT_A = aCat({
 });
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
+
+const WITH_NO_GUIDE = [...CATALOG, aFood({ id: 'no-guide', guide: undefined })];
 
 // Cat B as the spec's worked cases weigh it.
 const WEIGHED = { measuredWeightLb: 12.8 };
@@ -64,7 +67,7 @@ describe('savedSettingsOf', () => {
             const stored = found(aSettingsFile({ cats: [workedCatA(), aCat({ id: 'cat-b', pellets, wetFoods })] }));
             let failure: unknown;
             try {
-                savedSettingsOf(stored, [...CATALOG, aFood({ id: 'no-guide', guide: undefined })]);
+                savedSettingsOf(stored, WITH_NO_GUIDE);
             } catch (error: unknown) {
                 failure = error;
             }
@@ -80,6 +83,22 @@ describe('savedSettingsOf', () => {
         });
 
         expect(savedSettingsOf(found(settingsFile), CATALOG).settingsFile).toEqual(settingsFile);
+    });
+
+    it('reads a file of the current format with no column on a food with no Feeding guide as it is', () => {
+        const settingsFile = aSettingsFile({
+            cats: [aCat({ pellets: [{ foodId: 'no-guide', dailyGrams: 30 }], wetFoods: [aWetFood(CAT_A_WET_FOOD)] })],
+        });
+
+        expect(savedSettingsOf(found(settingsFile), WITH_NO_GUIDE).settingsFile).toEqual(settingsFile);
+    });
+
+    it('opens a file of an older format with a food with no Feeding guide, which gets no column', () => {
+        const cat = aCatWithActivityLevel({ pellets: [{ foodId: 'no-guide', dailyGrams: 30 }] });
+
+        expect(savedSettingsOf(found({ formatVersion: 5, cats: [cat] }), WITH_NO_GUIDE).settingsFile).toEqual(
+            aSettingsFile({ cats: [aCat({ pellets: [{ foodId: 'no-guide', dailyGrams: 30 }] })] }),
+        );
     });
 
     it('starts from a Settings file with no Cat and no Revision when there is no file', () => {
@@ -127,7 +146,7 @@ describe('savedSettingsOf', () => {
         const onSatiety = aCatWithActivityLevel({
             activityLevel: 'high',
             measuredWeightLb: 13,
-            wetFoods: [workedCatBWetFood()],
+            wetFoods: [aWetFood(CAT_B_WET_FOOD)],
         });
         const [opened] = savedSettingsOf(found({ formatVersion: 5, cats: [onSatiety] }), CATALOG).settingsFile.cats;
 

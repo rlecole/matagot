@@ -1,29 +1,12 @@
 import type { Cat } from './cat';
-import { caloriesOf, caloriesOfCans } from './foodCalories';
+import { caloriesOfFoods } from './foodCalories';
 import type { FoodCatalog } from './foodCatalog';
 import { FoodLeftCatalog } from './foodLeftCatalog';
 import type { Ration, ServedRation } from './ration';
 import { readRation } from './readRation';
 import { sum } from './sum';
 
-interface FoodKcal {
-    readonly foodId: string;
-    // Unrounded.
-    readonly kcal: number;
-}
-
-// Each food's calories, counted on the grams served, so the figure is the day as it is on the tiles.
-export const caloriesOfFoods = ({ pellets, wetFoods }: ServedRation): readonly FoodKcal[] => [
-    ...pellets.map(({ food, dailyGrams }) => ({
-        foodId: food.id,
-        kcal: caloriesOf(dailyGrams, food),
-    })),
-    ...wetFoods.map(({ food, dailyQuarterCans }) => ({
-        foodId: food.id,
-        kcal: caloriesOfCans(dailyQuarterCans, food),
-    })),
-];
-
+// Counted on the grams served, so the figure is the day as it is on the tiles.
 export const unroundedDaysCalories = (ration: ServedRation): number =>
     sum(caloriesOfFoods(ration).map(({ kcal }) => kcal));
 

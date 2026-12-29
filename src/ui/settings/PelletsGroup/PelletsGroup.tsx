@@ -5,8 +5,7 @@ import type { PelletsShown } from '@/domain/pellets';
 import { AddFood } from '../AddFood/AddFood';
 import { ColumnPicker } from '../ColumnPicker/ColumnPicker';
 import { DailyGramsField } from '../DailyGramsField/DailyGramsField';
-import { FoodCaloriesLine } from '../FoodCaloriesLine/FoodCaloriesLine';
-import { GuideCaloriesLine } from '../GuideCaloriesLine/GuideCaloriesLine';
+import { FoodCaloriesLines } from '../FoodCaloriesLines/FoodCaloriesLines';
 import { RemoveFood } from '../RemoveFood/RemoveFood';
 import { SettingsGroup } from '../SettingsGroup/SettingsGroup';
 import styles from './PelletsGroup.module.css';
@@ -34,13 +33,16 @@ export function PelletsGroup({
 }: Props) {
     return (
         <SettingsGroup title="Pellets">
-            {pellets.map(({ foodId, name, column, dailyGrams, guideColumns }) => (
+            {pellets.map(({ foodId, name, column, dailyGrams, columnChoices }) => (
                 <div key={foodId} role="group" aria-label={name} className={styles.pellets}>
                     <div className={styles.head}>
                         <span>
                             {name}
-                            <FoodCaloriesLine foodId={foodId} foodsCalories={foodsCalories} />
-                            <GuideCaloriesLine foodId={foodId} guideCalories={guideCalories} />
+                            <FoodCaloriesLines
+                                foodId={foodId}
+                                foodsCalories={foodsCalories}
+                                guideCalories={guideCalories}
+                            />
                         </span>
                         <span className={styles.right}>
                             <DailyGramsField
@@ -54,7 +56,7 @@ export function PelletsGroup({
                     <ColumnPicker
                         foodId={foodId}
                         column={column}
-                        guideColumns={guideColumns}
+                        choices={columnChoices}
                         onChooseColumn={onChooseColumn}
                     />
                 </div>
