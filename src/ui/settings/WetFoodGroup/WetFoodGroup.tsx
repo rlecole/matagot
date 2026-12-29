@@ -1,6 +1,6 @@
 import type { CanStep } from '@/domain/cans';
 import type { GuideCalories } from '@/domain/calorieSuggestions';
-import type { FoodCalories } from '@/domain/foodCalories';
+import type { FoodCaloriesShown } from '@/domain/foodCalories';
 import type { Food } from '@/domain/food';
 import type { WetFoodShown } from '@/domain/wetFoods';
 import { CanStepper } from '@/ui/common/CanStepper/CanStepper';
@@ -14,7 +14,7 @@ import styles from './WetFoodGroup.module.css';
 
 interface Props {
     wetFoods: readonly WetFoodShown[];
-    foodsCalories: readonly FoodCalories[];
+    foodsCalories: readonly FoodCaloriesShown[];
     guideCalories: readonly GuideCalories[];
     wetFoodsToAdd: readonly Food[];
     onAddWetFood: (value: string) => void;
