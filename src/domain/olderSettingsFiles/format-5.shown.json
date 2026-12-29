@@ -1,0 +1,80 @@
+[
+    {
+        "id": "cat-a",
+        "name": "Cat A",
+        "pellets": [
+            {
+                "foodId": "digestive-care",
+                "dailyGrams": 30
+            }
+        ],
+        "wetFoods": [
+            {
+                "foodId": "digestive-care-loaf",
+                "dailyQuarterCans": 2
+            }
+        ],
+        "morning": {
+            "pellets": [
+                {
+                    "foodId": "digestive-care",
+                    "grams": 18
+                }
+            ],
+            "wetFoods": []
+        },
+        "evening": {
+            "pellets": [
+                {
+                    "foodId": "digestive-care",
+                    "grams": 12
+                }
+            ],
+            "wetFoods": [
+                {
+                    "foodId": "digestive-care-loaf",
+                    "quarterCans": 2
+                }
+            ]
+        }
+    },
+    {
+        "id": "cat-b",
+        "name": "Cat B",
+        "pellets": [
+            {
+                "foodId": "appetite-control-care",
+                "dailyGrams": 52
+            }
+        ],
+        "wetFoods": [
+            {
+                "foodId": "satiety-support",
+                "dailyQuarterCans": 4
+            }
+        ],
+        "morning": {
+            "pellets": [
+                {
+                    "foodId": "appetite-control-care",
+                    "grams": 30
+                }
+            ],
+            "wetFoods": []
+        },
+        "evening": {
+            "pellets": [
+                {
+                    "foodId": "appetite-control-care",
+                    "grams": 22
+                }
+            ],
+            "wetFoods": [
+                {
+                    "foodId": "satiety-support",
+                    "quarterCans": 4
+                }
+            ]
+        }
+    }
+]

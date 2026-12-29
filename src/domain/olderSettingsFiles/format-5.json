@@ -1,0 +1,47 @@
+{
+    "formatVersion": 5,
+    "cats": [
+        {
+            "id": "cat-a",
+            "name": "Cat A",
+            "activityLevel": "low",
+            "morningShare": 45,
+            "calorieTarget": 150,
+            "pellets": [
+                {
+                    "foodId": "digestive-care",
+                    "dailyGrams": 30
+                }
+            ],
+            "wetFoods": [
+                {
+                    "foodId": "digestive-care-loaf",
+                    "dailyQuarterCans": 2,
+                    "servingTime": "evening"
+                }
+            ]
+        },
+        {
+            "id": "cat-b",
+            "name": "Cat B",
+            "measuredWeightLb": 12.6,
+            "activityLevel": "low",
+            "morningShare": 45,
+            "calorieTarget": 230,
+            "pellets": [
+                {
+                    "foodId": "appetite-control-care",
+                    "dailyGrams": 52
+                }
+            ],
+            "wetFoods": [
+                {
+                    "foodId": "satiety-support",
+                    "column": "Post Weight-loss Maintenance",
+                    "dailyQuarterCans": 4,
+                    "servingTime": "evening"
+                }
+            ]
+        }
+    ]
+}
