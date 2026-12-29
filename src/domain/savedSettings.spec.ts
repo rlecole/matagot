@@ -102,9 +102,22 @@ describe('savedSettingsOf', () => {
         );
     });
 
+    it('opens a file of the format 6 in the current one, each pellet food at both Meals, as spec 16 gives', () => {
+        const { settingsFile } = savedSettingsOf(
+            found({ formatVersion: 6, cats: [workedCatA(), workedCatB()] }),
+            CATALOG,
+        );
+
+        expect(settingsFile).toEqual(aSettingsFile({ cats: [workedCatA(), workedCatB()] }));
+        expect(settingsFile.cats.map((cat) => ration(cat, CATALOG))).toMatchObject([
+            { pellets: [{ morningGrams: 18, eveningGrams: 12 }] },
+            { pellets: [{ morningGrams: 30, eveningGrams: 22 }] },
+        ]);
+    });
+
     it('starts from a Settings file with no Cat and no Revision when there is no file', () => {
         expect(savedSettingsOf({ kind: 'none' }, CATALOG)).toEqual({
-            settingsFile: { formatVersion: 6, cats: [] },
+            settingsFile: { formatVersion: 7, cats: [] },
             revision: undefined,
         });
     });

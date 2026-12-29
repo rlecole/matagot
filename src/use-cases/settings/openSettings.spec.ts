@@ -82,6 +82,22 @@ describe('openSettings', () => {
         await expect(store.load()).resolves.toMatchObject({ settingsFile: { formatVersion: 2, cats: [cat] } });
     });
 
+    it('opens a file of the format 6 in the current one, written in it only at the next Save', async () => {
+        const cat = aCat({ pellets: [{ foodId: 'pellets', column: 'low', dailyGrams: 30 }] });
+        const store = memorySettingsStore({
+            files: [{ modifiedAt: new Date('2026-12-01'), content: { formatVersion: 6, cats: [cat] } }],
+        });
+
+        const { saved } = await openSettings(store, CATALOG);
+
+        expect(saved.settingsFile).toEqual({ formatVersion: 7, cats: [cat] });
+        await expect(store.load()).resolves.toMatchObject({ settingsFile: { formatVersion: 6, cats: [cat] } });
+
+        await saveSettings(store, CATALOG, saved.settingsFile, saved.revision);
+
+        await expect(store.load()).resolves.toMatchObject({ settingsFile: { formatVersion: 7, cats: [cat] } });
+    });
+
     it.each([3, 4] as const)(
         'opens a file of the format %i with Cans by the day, written in the new form only at the next Save',
         async (format) => {
@@ -115,7 +131,7 @@ describe('openSettings', () => {
         const store = memorySettingsStore();
 
         await expect(openSettings(store, CATALOG)).resolves.toEqual({
-            saved: { settingsFile: { formatVersion: 6, cats: [] }, revision: undefined },
+            saved: { settingsFile: { formatVersion: 7, cats: [] }, revision: undefined },
             stored: { kind: 'none' },
         });
         await expect(store.load()).resolves.toEqual({ kind: 'none' });

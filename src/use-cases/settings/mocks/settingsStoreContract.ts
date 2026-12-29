@@ -132,35 +132,17 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
             });
         });
 
-        it('loads every pellet food at both Meals, whatever Serving time it was saved with', async () => {
+        it('loads each pellet food back at the Serving time it was saved with', async () => {
             const store = storeWith({});
-            const pellets = [aPellets({ foodId: 'digestive-care', dailyGrams: 30, servingTime: 'morning' })];
+            const pellets = [
+                aPellets({ foodId: 'digestive-care', dailyGrams: 12, servingTime: 'morning' }),
+                aPellets({ foodId: 'appetite-control-care', dailyGrams: 40, servingTime: 'evening' }),
+            ];
+            const settingsFile = aSettingsFile({ cats: [aCat({ id: 'cat-b', pellets })] });
 
-            await store.save(aSettingsFile({ cats: [aCat({ id: 'cat-a', pellets })] }), undefined);
+            await store.save(settingsFile, undefined);
 
-            await expect(loaded(store)).resolves.toMatchObject({
-                settingsFile: {
-                    cats: [{ pellets: [{ foodId: 'digestive-care', dailyGrams: 30, servingTime: 'both' }] }],
-                },
-            });
-        });
-
-        it('loads every pellet food of a seeded file at both Meals, whatever Serving time it names', async () => {
-            const pellets = [aPellets({ foodId: 'digestive-care', dailyGrams: 30, servingTime: 'morning' })];
-            const store = storeWith({
-                files: [
-                    {
-                        modifiedAt: new Date('2026-12-01'),
-                        content: aSettingsFile({ cats: [aCat({ id: 'cat-a', pellets })] }),
-                    },
-                ],
-            });
-
-            await expect(loaded(store)).resolves.toMatchObject({
-                settingsFile: {
-                    cats: [{ pellets: [{ foodId: 'digestive-care', dailyGrams: 30, servingTime: 'both' }] }],
-                },
-            });
+            await expect(loaded(store)).resolves.toMatchObject({ settingsFile });
         });
 
         it('saves over the revision that was loaded and returns a new revision', async () => {

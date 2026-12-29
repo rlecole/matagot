@@ -125,14 +125,16 @@ describe('driveSettingsStore', () => {
         expect(JSON.parse(drive.files[0].content)).toEqual(CAT_B);
     });
 
-    it('writes no Serving time for a pellet food, as the format of the file holds none', async () => {
+    it("writes the format 7, with each pellet food's Serving time", async () => {
         const drive = driveHolding();
-        const pellets = [{ foodId: 'digestive-care', column: 'low', dailyGrams: 30 }];
-        const cat = aCat({ pellets });
+        const pellets = [
+            { foodId: 'digestive-care', column: 'low', dailyGrams: 12, servingTime: 'morning' },
+            { foodId: 'appetite-control-care', column: 'low', dailyGrams: 40, servingTime: 'both' },
+        ] as const;
 
-        await driveSettingsStore(() => 'token-1').save(aSettingsFile({ cats: [cat] }), undefined);
+        await driveSettingsStore(() => 'token-1').save(aSettingsFile({ cats: [aCat({ pellets })] }), undefined);
 
-        expect(JSON.parse(drive.files[0].content)).toEqual({ ...aSettingsFile(), cats: [{ ...cat, pellets }] });
+        expect(JSON.parse(drive.files[0].content)).toMatchObject({ formatVersion: 7, cats: [{ pellets }] });
     });
 
     it('asks for a new Sign-in when there is no token, without calling Drive', async () => {
