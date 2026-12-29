@@ -40,6 +40,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
         handleSetMorningShare,
         wetFoods,
         wetFoodsToAdd,
+        isCanStepLineShown,
         handleAddWetFood,
         handleRemoveWetFood,
         handleChooseColumn,
@@ -124,6 +125,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
             </SettingsGroup>
             <WetFoodGroup
                 wetFoods={wetFoods}
+                isCanStepLineShown={isCanStepLineShown}
                 foodsCalories={foodsCalories}
                 guideCalories={calorieSuggestions.guideCalories}
                 wetFoodsToAdd={wetFoodsToAdd}

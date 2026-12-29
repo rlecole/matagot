@@ -170,7 +170,7 @@ describe('SettingsView', () => {
         expect(settings.handleAddPellets).toHaveBeenCalledWith('other');
     });
 
-    it('passes the Wet food group the Wet foods and foods to add given, and the matching handlers', async () => {
+    it('passes the Wet food group the Wet foods, foods to add and Can step line given, and its handlers', async () => {
         const settings = aSettingsScreenValues({
             wetFoods: [
                 aWetFoodShown({
@@ -184,6 +184,7 @@ describe('SettingsView', () => {
                 }),
             ],
             wetFoodsToAdd: [aFood({ id: 'other-wet', name: 'Other Wet' })],
+            isCanStepLineShown: true,
         });
         renderSettingsView(settings);
 
@@ -198,6 +199,7 @@ describe('SettingsView', () => {
         expect(settings.handleChooseServingTime).toHaveBeenCalledWith('wet-1', 'both');
         expect(settings.handleChooseColumn).toHaveBeenCalledWith('wet-1', 'Kept');
         expect(settings.handleAddWetFood).toHaveBeenCalledWith('other-wet');
+        expect(within(screen.getByRole('group', { name: 'Wet food' })).getByRole('note')).toBeDefined();
     });
 
     it('ends the screen with Remove, named as the heading, and reports the removal once confirmed', async () => {

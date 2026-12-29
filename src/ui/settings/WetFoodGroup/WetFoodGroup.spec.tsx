@@ -23,6 +23,8 @@ const NAMED_COLUMNS = aWetFoodShown({
     ],
 });
 
+const LINE = "Changing the cans adjusts the pellets to keep the day's calories.";
+
 const handlers = () => ({
     onAddWetFood: vi.fn(),
     onRemoveWetFood: vi.fn(),
@@ -31,10 +33,16 @@ const handlers = () => ({
     onStepCans: vi.fn(),
 });
 
-const renderGroup = (wetFoods: readonly WetFoodShown[], on = handlers(), wetFoodsToAdd = [aFood()]) =>
+const renderGroup = (
+    wetFoods: readonly WetFoodShown[],
+    on = handlers(),
+    wetFoodsToAdd = [aFood()],
+    isCanStepLineShown = false,
+) =>
     render(
         <WetFoodGroup
             wetFoods={wetFoods}
+            isCanStepLineShown={isCanStepLineShown}
             foodsCalories={[]}
             guideCalories={[]}
             wetFoodsToAdd={wetFoodsToAdd}
@@ -47,6 +55,7 @@ describe('WetFoodGroup', () => {
         render(
             <WetFoodGroup
                 wetFoods={[BY_ACTIVITY]}
+                isCanStepLineShown={false}
                 foodsCalories={[{ foodId: 'by-activity', kcal: 50 }]}
                 guideCalories={[{ foodId: 'by-activity', kcal: 152, isEstimate: false }]}
                 wetFoodsToAdd={[]}
@@ -123,5 +132,19 @@ describe('WetFoodGroup', () => {
 
         expect(within(add).getByRole('option', { name: 'One' })).toBeDefined();
         expect(on.onAddWetFood.mock.calls).toEqual([['more']]);
+    });
+
+    it('says under its title, before its Wet foods, that changing the cans adjusts the pellets', () => {
+        renderGroup([BY_ACTIVITY], handlers(), [], true);
+
+        const group = screen.getByRole('group', { name: 'Wet food' });
+        expect(within(group).getByRole('note').textContent).toBe(LINE);
+        expect(group.textContent?.startsWith(`Wet food${LINE}By Activity`)).toBe(true);
+    });
+
+    it('draws no line about the cans when it is not asked to', () => {
+        renderGroup([BY_ACTIVITY]);
+
+        expect(screen.queryByRole('note')).toBeNull();
     });
 });
