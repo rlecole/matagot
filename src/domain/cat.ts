@@ -1,11 +1,9 @@
-import type { ACTIVITY_LEVELS } from './food';
 import type { ServingTime } from './servingTime';
 
 export interface Cat {
     readonly id: string;
     readonly name: string;
     readonly measuredWeightLb?: number;
-    readonly activityLevel: (typeof ACTIVITY_LEVELS)[number];
     // A whole percent of the Day's calories, given at the morning Meal.
     readonly morningShare: number;
     // Whole kcal a day, above 0. It never changes an amount.

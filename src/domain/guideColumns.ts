@@ -1,6 +1,13 @@
 import type { Cat } from './cat';
 import { columnsOffered } from './choicesOffered';
+import type { ActivityLevel } from './food';
 import { foodOrNoneIn, type FoodCatalog } from './foodCatalog';
+
+// A Cat as Settings files of format 5 and older hold it: one Activity level for all its foods whose guide is by
+// activity, and no Guide column on its Pellets.
+export interface CatWithActivityLevel extends Cat {
+    readonly activityLevel: ActivityLevel;
+}
 
 interface FoodEaten {
     readonly foodId: string;
@@ -9,25 +16,31 @@ interface FoodEaten {
 
 // The column held when the guide gives it on every row, else the first of its guide. The column held by a food
 // whose guide is by activity is the Cat's Activity level. A food with no column offered has none.
-const convertedColumn = (cat: Cat, catalog: FoodCatalog, { foodId, column }: FoodEaten): string | undefined => {
+const convertedColumn = (
+    level: ActivityLevel,
+    catalog: FoodCatalog,
+    { foodId, column }: FoodEaten,
+): string | undefined => {
     const food = foodOrNoneIn(catalog, foodId);
     if (food === undefined) {
         return column;
     }
     const offered = columnsOffered(food);
-    const held = food.guide?.columns === 'activity' ? cat.activityLevel : column;
+    const held = food.guide?.columns === 'activity' ? level : column;
     return held !== undefined && offered.includes(held) ? held : offered[0];
 };
 
 const withColumn = <Eaten extends FoodEaten>({ column: replaced, ...eaten }: Eaten, column: string | undefined) =>
     column === undefined ? eaten : { ...eaten, column };
 
-// Each food of a Cat of a format with one Activity level for all its foods gets its own Guide column. A food gone
-// from the Food catalog is left as it is.
-export const withGuideColumns = (cat: Cat, catalog: FoodCatalog): Cat => ({
+// Each food gets its own Guide column, and the Activity level goes. A food gone from the Food catalog is left as it is.
+export const withGuideColumns = (
+    { activityLevel: level, ...cat }: CatWithActivityLevel,
+    catalog: FoodCatalog,
+): Cat => ({
     ...cat,
-    pellets: cat.pellets.map((food) => withColumn(food, convertedColumn(cat, catalog, food))),
-    wetFoods: cat.wetFoods.map((food) => withColumn(food, convertedColumn(cat, catalog, food))),
+    pellets: cat.pellets.map((food) => withColumn(food, convertedColumn(level, catalog, food))),
+    wetFoods: cat.wetFoods.map((food) => withColumn(food, convertedColumn(level, catalog, food))),
 });
 
 // A column the food's guide does not offer, or a food gone from the Food catalog, changes nothing.

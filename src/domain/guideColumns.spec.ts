@@ -3,6 +3,7 @@ import { chooseColumn, withGuideColumns } from './guideColumns';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aCat } from './mocks/aCat';
+import { aCatWithActivityLevel } from './mocks/aCatWithActivityLevel';
 import { aFood } from './mocks/aFood';
 import { aWetFood } from './mocks/aWetFood';
 import { MAINTENANCE } from './mocks/workedCats';
@@ -18,7 +19,7 @@ const CATALOG = [
 
 describe('withGuideColumns', () => {
     it("gives a food whose guide is by activity the Cat's Activity level when its guide gives it on every row", () => {
-        const cat = aCat({
+        const cat = aCatWithActivityLevel({
             activityLevel: 'normal',
             pellets: [{ foodId: 'digestive-care', dailyGrams: 30 }],
             wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', column: 'Weight Loss' })],
@@ -32,7 +33,10 @@ describe('withGuideColumns', () => {
 
     it('gives a food whose guide is by activity the first column of its guide when it lacks the Activity level', () => {
         // The shipped guides by activity give low and normal only.
-        const cat = aCat({ activityLevel: 'high', pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }] });
+        const cat = aCatWithActivityLevel({
+            activityLevel: 'high',
+            pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
+        });
 
         expect(withGuideColumns(cat, CATALOG).pellets).toEqual([
             { foodId: 'appetite-control-care', column: 'low', dailyGrams: 52 },
@@ -40,7 +44,7 @@ describe('withGuideColumns', () => {
     });
 
     it('keeps the column each Wet food had', () => {
-        const cat = aCat({
+        const cat = aCatWithActivityLevel({
             activityLevel: 'high',
             wetFoods: [aWetFood({ foodId: 'satiety-support', column: MAINTENANCE })],
         });
@@ -51,7 +55,7 @@ describe('withGuideColumns', () => {
     });
 
     it('gives the first column of its guide to a food whose guide names its columns and that had none it gives', () => {
-        const cat = aCat({
+        const cat = aCatWithActivityLevel({
             pellets: [{ foodId: 'named-pellets', dailyGrams: 20 }],
             wetFoods: [aWetFood({ foodId: 'satiety-support', column: 'Senior Care' })],
         });
@@ -63,7 +67,7 @@ describe('withGuideColumns', () => {
     });
 
     it('gives no column to a food with no Feeding guide, and leaves a food gone from the Food catalog as it is', () => {
-        const cat = aCat({
+        const cat = aCatWithActivityLevel({
             pellets: [{ foodId: 'no-guide', column: 'low', dailyGrams: 20 }],
             wetFoods: [aWetFood({ foodId: 'gone', column: 'Weight Loss' })],
         });

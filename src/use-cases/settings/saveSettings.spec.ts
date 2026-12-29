@@ -72,7 +72,7 @@ describe('saveSettings', () => {
         );
 
         expect(failure).toBeInstanceOf(SettingsConflict);
-        expect(failure).toHaveProperty('latest', { settingsFile: { formatVersion: 5, cats: [] }, revision: undefined });
+        expect(failure).toHaveProperty('latest', { settingsFile: { formatVersion: 6, cats: [] }, revision: undefined });
     });
 
     it('passes on a Sign-in failure of the save without loading the latest Settings', async () => {

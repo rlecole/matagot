@@ -13,7 +13,6 @@ interface NewCatFields {
 export const newCat = ({ id, name }: NewCatFields): Cat => ({
     id,
     name,
-    activityLevel: 'low',
     morningShare: 50,
     pellets: [],
     wetFoods: [],
@@ -37,7 +36,7 @@ const followingSuggestion = (shown: Cat, changed: Cat, catalog: FoodCatalog): Ca
 };
 
 // Until its first Save, a Cat is new: its Calorie target follows the Suggested calorie target, which its Measured
-// weight, Activity level, foods and amounts move. Once saved, it follows no suggestion: only "Use" copies one in.
+// weight, guide columns, foods and amounts move. Once saved, it follows no suggestion: only "Use" copies one in.
 export const changeCatInTryOut = (
     tryOut: SettingsFile,
     saved: SettingsFile,

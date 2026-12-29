@@ -9,14 +9,13 @@ import { MAINTENANCE, workedCatB } from './mocks/workedCats';
 import { catToAdd, changeCatInTryOut, newCat, stepCansInTryOut } from './newCat';
 
 describe('newCat', () => {
-    it('starts with no food, a Morning share of 50% and a low Activity level', () => {
+    it('starts with no food and a Morning share of 50%', () => {
         expect(newCat({ id: 'cat-c', name: 'Cat C' })).toMatchObject({
             id: 'cat-c',
             name: 'Cat C',
             pellets: [],
             wetFoods: [],
             morningShare: 50,
-            activityLevel: 'low',
         });
     });
 
@@ -32,7 +31,6 @@ describe('catToAdd', () => {
         expect(catToAdd(settingsFile, settingsFile)).toEqual({
             id: 'cat-2',
             name: 'New cat',
-            activityLevel: 'low',
             morningShare: 50,
             pellets: [],
             wetFoods: [],

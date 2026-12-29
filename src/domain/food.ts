@@ -1,5 +1,7 @@
 export const ACTIVITY_LEVELS = ['low', 'normal', 'high'] as const;
 
+export type ActivityLevel = (typeof ACTIVITY_LEVELS)[number];
+
 export interface GuideRow {
     readonly lb: number;
     // Grams per day, by column: an Activity level, or a name the guide gives.

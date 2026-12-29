@@ -1,17 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
+import { calorieSuggestionsOf } from './calorieSuggestions';
 import { aCat } from './mocks/aCat';
+import { aCatWithActivityLevel } from './mocks/aCatWithActivityLevel';
 import { aFormerCat } from './mocks/aFormerCat';
 import { aSettingsFile } from './mocks/aSettingsFile';
 import {
     workedCatA,
     workedCatB,
+    workedCatBWetFood,
     workedFormerCatA,
     workedFormerCatB,
     workedMealCansCatA,
     workedMealCansCatB,
 } from './mocks/workedCats';
+import { addOfferedPellets } from './pellets';
 import { ration } from './ration';
 import { savedSettingsOf } from './savedSettings';
 import type { ReadSettingsFile, StoredSettings } from './settingsFile';
@@ -45,7 +49,7 @@ describe('savedSettingsOf', () => {
 
     it('starts from a Settings file with no Cat and no Revision when there is no file', () => {
         expect(savedSettingsOf({ kind: 'none' }, CATALOG)).toEqual({
-            settingsFile: { formatVersion: 5, cats: [] },
+            settingsFile: { formatVersion: 6, cats: [] },
             revision: undefined,
         });
     });
@@ -69,6 +73,39 @@ describe('savedSettingsOf', () => {
                 cats: [workedCatA({ calorieTarget: 144 }), workedCatB({ ...WEIGHED, calorieTarget: 222 })],
             }),
         );
+    });
+
+    it("opens a file of the format before each food's guide column with columns from the Cat's Activity level", () => {
+        const catB = aCatWithActivityLevel({
+            ...workedCatB(),
+            activityLevel: 'low',
+            pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
+        });
+
+        expect(savedSettingsOf(found({ formatVersion: 5, cats: [catB] }), CATALOG).settingsFile).toEqual(
+            aSettingsFile({ cats: [workedCatB()] }),
+        );
+    });
+
+    it('gives Guide calories to both foods of a Cat on Satiety Support at "high" given Appetite Control Care', () => {
+        // Finding 1.20: no shipped guide by activity gives a high column.
+        const onSatiety = aCatWithActivityLevel({
+            activityLevel: 'high',
+            measuredWeightLb: 13,
+            wetFoods: [workedCatBWetFood()],
+        });
+        const [opened] = savedSettingsOf(found({ formatVersion: 5, cats: [onSatiety] }), CATALOG).settingsFile.cats;
+
+        const given = opened && addOfferedPellets(opened, CATALOG, 'appetite-control-care');
+
+        // At 13 lb: Guide calories 215 and 177 kcal.
+        expect(given && calorieSuggestionsOf(given, CATALOG)).toEqual({
+            guideCalories: [
+                { foodId: 'appetite-control-care', kcal: 215, isEstimate: false },
+                { foodId: 'satiety-support', kcal: 177, isEstimate: false },
+            ],
+            target: { status: 'suggested', kcal: 177, isEstimate: false },
+        });
     });
 
     it('opens a file of the format before Serving times with Cans by the day and a whole-day share', () => {

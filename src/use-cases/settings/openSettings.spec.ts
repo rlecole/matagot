@@ -37,7 +37,7 @@ describe('openSettings', () => {
         const { saved } = await openSettings(store, CATALOG);
 
         // 100% of the guide's 50 g at the Reference weight, at 3659 kcal/kg.
-        const { referenceWeightLb, portionSize, wetFoods, ...kept } = cat;
+        const { referenceWeightLb, portionSize, activityLevel, wetFoods, ...kept } = cat;
         expect(saved.settingsFile).toEqual(
             aSettingsFile({
                 cats: [
@@ -65,7 +65,7 @@ describe('openSettings', () => {
 
         const { saved } = await openSettings(store, CATALOG);
 
-        const { referenceWeightLb, portionSize, wetFoods, ...kept } = cat;
+        const { referenceWeightLb, portionSize, activityLevel, wetFoods, ...kept } = cat;
         expect(saved.settingsFile).toEqual(
             aSettingsFile({
                 cats: [
@@ -114,7 +114,7 @@ describe('openSettings', () => {
         const store = memorySettingsStore();
 
         await expect(openSettings(store, CATALOG)).resolves.toEqual({
-            saved: { settingsFile: { formatVersion: 5, cats: [] }, revision: undefined },
+            saved: { settingsFile: { formatVersion: 6, cats: [] }, revision: undefined },
             stored: { kind: 'none' },
         });
         await expect(store.load()).resolves.toEqual({ kind: 'none' });

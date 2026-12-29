@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DomainError } from './domainError';
 import { aCat } from './mocks/aCat';
+import { aCatWithActivityLevel } from './mocks/aCatWithActivityLevel';
 import { aCatWithMealCans } from './mocks/aCatWithMealCans';
 import { aFormerCat } from './mocks/aFormerCat';
 import { aSettingsFile } from './mocks/aSettingsFile';
@@ -11,14 +12,13 @@ const CAT_A = aCat({
     id: 'cat-a',
     name: 'Cat A',
     measuredWeightLb: 10.4,
-    activityLevel: 'normal',
     morningShare: 40,
     calorieTarget: 205,
     pellets: [
-        { foodId: 'digestive-care', dailyGrams: 21 },
-        { foodId: 'appetite-control-care', dailyGrams: 9 },
+        { foodId: 'digestive-care', column: 'normal', dailyGrams: 21 },
+        { foodId: 'appetite-control-care', column: 'low', dailyGrams: 9 },
     ],
-    wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', dailyQuarterCans: 3, servingTime: 'both' })],
+    wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', column: 'low', dailyQuarterCans: 3, servingTime: 'both' })],
 });
 const CAT_B = aCat({
     id: 'cat-b',
@@ -31,12 +31,19 @@ const RAW_WET_FOOD = { foodId: 'digestive-care-loaf', dailyQuarterCans: 3, servi
 const RAW_MEAL_CANS = { foodId: 'digestive-care-loaf', morningQuarterCans: 2, eveningQuarterCans: 1 };
 
 const fileWithCat = (fields: Record<string, unknown>): unknown => ({
-    formatVersion: 5,
+    formatVersion: 6,
     cats: [{ ...CAT_A, ...fields }],
 });
 
+// Cat A as the format before guide columns for each food holds it: one Activity level, and no column on its Pellets.
+const CAT_A_WITH_ACTIVITY_LEVEL = aCatWithActivityLevel({
+    ...CAT_A,
+    activityLevel: 'normal',
+    pellets: [{ foodId: 'digestive-care', dailyGrams: 21 }],
+});
+
 // Cat A as the formats before Serving times hold it, its Cans given at each Meal.
-const CAT_A_WITH_MEAL_CANS = aCatWithMealCans({ ...CAT_A, wetFoods: [RAW_MEAL_CANS] });
+const CAT_A_WITH_MEAL_CANS = aCatWithMealCans({ ...CAT_A_WITH_ACTIVITY_LEVEL, wetFoods: [RAW_MEAL_CANS] });
 
 const fileWithMealCans = (fields: Record<string, unknown>): unknown => ({
     formatVersion: 4,
@@ -80,24 +87,24 @@ describe('parseSettingsFile', () => {
 
     it.each([
         ['a file that is not an object', ['not', 'an', 'object']],
-        ['another format version', { formatVersion: 6, cats: [] }],
-        ['Cats that are not a list', { formatVersion: 5, cats: {} }],
-        ['a Cat that is not an object', { formatVersion: 5, cats: ['Cat A'] }],
-        ["a list holding a Cat's fields as a Cat", { formatVersion: 5, cats: [Object.assign([], CAT_A)] }],
+        ['another format version', { formatVersion: 7, cats: [] }],
+        ['Cats that are not a list', { formatVersion: 6, cats: {} }],
+        ['a Cat that is not an object', { formatVersion: 6, cats: ['Cat A'] }],
+        ["a list holding a Cat's fields as a Cat", { formatVersion: 6, cats: [Object.assign([], CAT_A)] }],
         [
             'two Cats with the same identifier',
-            { formatVersion: 5, cats: [CAT_A, aCat({ id: CAT_A.id, name: 'Cat B' })] },
+            { formatVersion: 6, cats: [CAT_A, aCat({ id: CAT_A.id, name: 'Cat B' })] },
         ],
         ['a Calorie target that is not a number', fileWithCat({ calorieTarget: '205' })],
         ['a Cat with no identifier', fileWithCat({ id: undefined })],
         ['a name that is not text', fileWithCat({ name: 7 })],
         ['a Measured weight that is not a number', fileWithCat({ measuredWeightLb: '10.4' })],
-        ['an unknown Activity level', fileWithCat({ activityLevel: 'medium' })],
         ['no Morning share', fileWithCat({ morningShare: undefined })],
         ['Pellets that are not a list', fileWithCat({ pellets: 'digestive-care' })],
         ['Pellets that are not an object', fileWithCat({ pellets: ['digestive-care'] })],
         ['Pellets with no food identifier', fileWithCat({ pellets: [{ ...RAW_PELLETS, foodId: undefined }] })],
         ['daily grams that are not a number', fileWithCat({ pellets: [{ ...RAW_PELLETS, dailyGrams: '30' }] })],
+        ['a guide column of Pellets that is not text', fileWithCat({ pellets: [{ ...RAW_PELLETS, column: 2 }] })],
         ['Pellets with no daily grams, as a Share', fileWithCat({ pellets: [RAW_SHARE] })],
         ['no Wet foods', fileWithCat({ wetFoods: undefined })],
         ['a Wet food that is not an object', fileWithCat({ wetFoods: [3] })],
@@ -159,6 +166,26 @@ describe('parseSettingsFile', () => {
         });
 
         expect(parseSettingsFile(ends)).toEqual(ends);
+    });
+
+    it("reads a file of the format before each food's guide column as such, with each Cat's Activity level", () => {
+        const raw = { formatVersion: 5, cats: [{ ...CAT_A_WITH_ACTIVITY_LEVEL }] };
+
+        expect(parseSettingsFile(raw)).toEqual({ formatVersion: 5, cats: [CAT_A_WITH_ACTIVITY_LEVEL] });
+    });
+
+    it("reads no guide column on the Pellets of a file of the format before each food's guide column", () => {
+        const pellets = [{ foodId: 'digestive-care', column: 'low', dailyGrams: 21 }];
+        const raw = { formatVersion: 5, cats: [{ ...CAT_A_WITH_ACTIVITY_LEVEL, pellets }] };
+
+        expect(parseSettingsFile(raw)).toEqual({ formatVersion: 5, cats: [CAT_A_WITH_ACTIVITY_LEVEL] });
+    });
+
+    it.each([
+        [5, CAT_A_WITH_ACTIVITY_LEVEL],
+        [4, CAT_A_WITH_MEAL_CANS],
+    ])('refuses a file of the format %i with an unknown Activity level as unreadable', (format, cat) => {
+        expectUnreadable({ formatVersion: format, cats: [{ ...cat, activityLevel: 'medium' }] });
     });
 
     it('reads a file of the format before Serving times as such, with the Cans of each Meal', () => {
