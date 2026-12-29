@@ -55,7 +55,7 @@ The set of foods the page knows, each with its **Calorie figure**, its full **Fe
 _Avoid_: Stats, food list
 
 **Calorie figure**:
-The energy of one food as Royal Canin publishes it, in kcal ME per kg as fed. Where its sources disagree, the figure from the same source as its **Feeding guide**.
+The energy of one food as Royal Canin publishes it, in whole kcal ME per kg as fed. Where its sources disagree, the figure from the same source as its **Feeding guide**.
 
 **Settings**:
 Everything chosen for a **Cat**: its **Measured weight** (if recorded), **Activity level**, **Morning share**, its **Calorie target** (if set), its foods, with the daily grams of each **Pellets**, and for each **Wet food** its daily number of **Cans** and its **Serving time**. Kept apart from the **Food catalog**.

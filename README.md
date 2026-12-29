@@ -30,9 +30,9 @@ food of another brand can come with its Calorie figure alone.
      does not break a Cat);
    - `name`, and `kind`: `"pellets"` for Pellets or `"wet"` for a Wet food;
    - `canGrams`, for a Wet food only: its Can size in whole grams;
-   - `calorieFigure`: its Calorie figure, the whole kcal ME per kg as fed that Royal Canin publishes for it (on its label
-     or its product page, often next to the kcal per cup or per can). Where two sources disagree, take the one from the
-     same source as its Feeding guide;
+   - `calorieFigure`: its Calorie figure, the whole kcal ME per kg as fed that Royal Canin publishes for it (on its
+     label or its product page, often next to the kcal per cup or per can). Where two sources disagree, take the one
+     from the same source as its Feeding guide;
    - `guide`, only when the food has one: its **full** Feeding guide, typed in as published, every weight row and every
      column. A food with none counts in the Day's calories, but a Cat eating it gets no Suggested calorie target.
      - `columns` is `"activity"` when the guide's columns are Activity levels, or the list of the names the guide

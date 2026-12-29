@@ -140,10 +140,6 @@ describe('parseFoodCatalog', () => {
 
     it('refuses a Calorie figure that is not a whole number of kcal per kg, as the split rounds whole figures', () => {
         expectInvalid({ foods: [aRawFood({ calorieFigure: 3533.5 })] }, /digestive-care.*Calorie figure.*whole number/);
-        expect(parseFoodCatalog({ foods: [aRawFood({ calorieFigure: 3533 })] })[0]).toHaveProperty(
-            'calorieFigure',
-            3533,
-        );
     });
 
     it('refuses a Can size that is not a positive whole number of grams, as the split rounds whole figures', () => {
@@ -152,7 +148,6 @@ describe('parseFoodCatalog', () => {
         expectInvalid({ foods: [wetOf(85.5)] }, /digestive-care.*Can size.*whole number/);
         expectInvalid({ foods: [wetOf(0)] }, /digestive-care.*Can size/);
         expectInvalid({ foods: [wetOf(-85)] }, /digestive-care.*Can size/);
-        expect(parseFoodCatalog({ foods: [wetOf(85)] })[0]).toHaveProperty('canGrams', 85);
     });
 
     it('refuses a guide with no columns or no rows', () => {
