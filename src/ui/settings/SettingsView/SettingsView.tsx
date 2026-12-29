@@ -81,6 +81,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                             type="text"
                             inputMode="numeric"
                             value={cat.calorieTarget ?? ''}
+                            placeholder="Set a target"
                             onChange={(event) => handleSetCalorieTarget(event.target.value)}
                         />
                         kcal

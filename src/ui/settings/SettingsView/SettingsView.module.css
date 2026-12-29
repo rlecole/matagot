@@ -63,8 +63,9 @@
   gap: 6px;
 }
 
+/* Wide enough for the "Set a target" an empty field reads. */
 .kcal {
-  width: 5em;
+  width: 8.5em;
 }
 
 /* Kept in view while the Owner scrolls down the foods; the background hides what passes under it. */
