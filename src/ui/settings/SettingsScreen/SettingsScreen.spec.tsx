@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { stepCans } from '@/domain/cans';
@@ -34,6 +35,17 @@ const renderTryOut = (saved: Cat) => render(<TryOut saved={saved} />);
 
 const daysCaloriesLine = () => screen.getByTestId('days-calories').textContent;
 
+const retype = async (name: string, text: string) => {
+    const field = screen.getByRole('textbox', { name });
+    await userEvent.clear(field);
+    if (text !== '') {
+        await userEvent.type(field, text);
+    }
+};
+
+// Cat B's Day: 52 g of Appetite Control Care at 3302 kcal/kg and one 85 g Can of Satiety Support at 590 kcal/kg.
+const CAT_B_AT_205 = workedCatB({ calorieTarget: 205 });
+
 describe('SettingsScreen, the line of the Day’s calories', () => {
     it.each([
         {
@@ -64,5 +76,59 @@ describe('SettingsScreen, the line of the Day’s calories', () => {
         renderTryOut(cat);
 
         expect(daysCaloriesLine()).toBe('');
+    });
+
+    it.each([
+        {
+            case: 'grams typed',
+            saved: CAT_B_AT_205,
+            tryOut: () => retype('Daily grams of Appetite Control Care', '40'),
+            // 132.1 kcal of Pellets and 50.2 kcal of Wet food.
+            shown: '182 kcal · 89% of 205',
+        },
+        {
+            case: 'a Can step',
+            saved: CAT_B_AT_205,
+            tryOut: () => userEvent.click(screen.getByRole('button', { name: 'More a day' })),
+            // 48 g of Pellets, 158.5 kcal, and one and a quarter Cans, 62.7 kcal.
+            shown: '221 kcal · 108% of 205',
+        },
+        {
+            case: 'a food added',
+            saved: aCat({ calorieTarget: 205 }),
+            tryOut: () =>
+                userEvent.selectOptions(screen.getByRole('combobox', { name: 'Add pellets' }), 'Appetite Control Care'),
+            shown: '0 kcal · 0% of 205',
+        },
+        {
+            case: 'a food removed',
+            saved: CAT_B_AT_205,
+            tryOut: () => userEvent.click(screen.getByRole('button', { name: /^Remove Satiety Support/ })),
+            shown: '172 kcal · 84% of 205',
+        },
+        {
+            case: 'a Calorie target typed',
+            saved: workedCatB(),
+            tryOut: () => retype('Calorie target', '205'),
+            shown: '222 kcal · 108% of 205',
+        },
+        {
+            case: 'the Calorie target changed',
+            saved: CAT_B_AT_205,
+            tryOut: () => retype('Calorie target', '225'),
+            shown: '222 kcal · 99% of 225',
+        },
+        {
+            case: 'the Calorie target cleared',
+            saved: CAT_B_AT_205,
+            tryOut: () => retype('Calorie target', ''),
+            shown: '222 kcal',
+        },
+    ])('follows $case at once, before Save', async ({ saved, tryOut, shown }) => {
+        renderTryOut(saved);
+
+        await tryOut();
+
+        expect(daysCaloriesLine()).toBe(shown);
     });
 });
