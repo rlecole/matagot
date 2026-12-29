@@ -19,6 +19,15 @@ describe('PercentOfTargetField', () => {
         expect(field()).toHaveProperty('value', '84');
     });
 
+    // Grams typed, the Calorie target changed or a Can step each move the percent while the Owner is elsewhere.
+    it('follows the percent its grams give when they change while the Owner is not in the field', () => {
+        const showPercent = renderField(84);
+
+        showPercent(76);
+
+        expect(field()).toHaveProperty('value', '76');
+    });
+
     it('reports what is typed', async () => {
         const onChange = vi.fn();
         renderField(0, onChange);
