@@ -1,14 +1,11 @@
 import { DomainError } from './domainError';
 import { isRecord } from './isRecord';
 import { ACTIVITY_LEVELS, type FeedingGuide, type Food, type GuideRow } from './food';
+import { isPositiveWholeNumber } from './positiveWholeNumber';
 
 export type FoodCatalog = readonly Food[];
 
 const invalid = (message: string): DomainError => new DomainError('invalid', `Food catalog: ${message}`);
-
-// The morning and evening split rounds exactly only on whole Calorie figures and Can sizes.
-const isPositiveWholeNumber = (figure: unknown): figure is number =>
-    typeof figure === 'number' && Number.isInteger(figure) && figure > 0;
 
 const parseColumns = (id: string, columns: unknown): FeedingGuide['columns'] => {
     if (columns === 'activity') {
@@ -61,6 +58,7 @@ const parseFood = (food: unknown): Food => {
     if (typeof name !== 'string') {
         throw invalid(`${id} has no name.`);
     }
+    // The morning and evening split rounds exactly only on whole Calorie figures and Can sizes.
     if (!isPositiveWholeNumber(calorieFigure)) {
         throw invalid(`${id} has no Calorie figure that is a positive whole number of kcal per kg.`);
     }

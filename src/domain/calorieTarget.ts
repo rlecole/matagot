@@ -1,11 +1,12 @@
 import type { Cat } from './cat';
 import { daysCalories, servedOnly } from './daysCalories';
 import type { FoodLeftCatalog } from './foodLeftCatalog';
+import { isPositiveWholeNumber } from './positiveWholeNumber';
 import type { Ration } from './ration';
 import { clearableFieldIn, wholeNumberIn } from './typedText';
 import { WHOLE_PERCENT } from './wholePercent';
 
-export const isCalorieTarget = (kcal: number): boolean => Number.isInteger(kcal) && kcal > 0;
+export const isCalorieTarget = (kcal: number): boolean => isPositiveWholeNumber(kcal);
 
 // Undefined when the field is cleared.
 export const calorieTargetIn = (text: string): number | undefined | 'refused' =>
