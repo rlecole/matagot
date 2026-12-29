@@ -6,7 +6,7 @@ parent: <file of the spec, when the ticket has one>
 ---
 
 <!--
-One ticket is one piece of work that fits one pull request: about 300 changed lines.
+One ticket is one piece of work that fits one pull request: about 300 changed lines, and eight acceptance criteria at most.
 Its key is the name of this file. Use the words of GLOSSARY.md.
 Whoever builds it reads this file and the section of the spec it names, and asks nobody.
 What it leaves open, they stop on or choose alone. Delete these comments once the ticket is written.
