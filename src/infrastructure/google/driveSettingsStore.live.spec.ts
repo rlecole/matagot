@@ -7,7 +7,7 @@ import type { StoredSettings } from '@/domain/settingsFile';
 import { driveSettingsStore } from './driveSettingsStore';
 
 // Runs against the real Google Drive of an account kept for this check alone, never the Owner's: the README
-// says how to set it up. The credentials come from the environment.
+// says how to set it up.
 const CREDENTIALS = [
     'MATAGOT_LIVE_DRIVE_CLIENT_ID',
     'MATAGOT_LIVE_DRIVE_CLIENT_SECRET',
@@ -133,7 +133,8 @@ describe('driveSettingsStore on the real Drive', () => {
         accessToken = await signIn();
     });
 
-    // A Settings file there may be the Owner's: the check then writes nothing.
+    // With the drive.file scope the check sees only files it created, so a Settings file here is one a killed run left
+    // behind, not the Owner's. The check then writes nothing: the README says how to clear it.
     beforeEach(async () => {
         found = await filesSeen();
         if (found.some((file) => file.name === 'Matagot settings.json' && !file.trashed)) {
