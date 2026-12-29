@@ -11,6 +11,7 @@ const NOTHING_SERVED = { pellets: [], wetFoods: [] };
 export const aSettingsScreenValues = (fields: Partial<SettingsScreenValues> = {}): SettingsScreenValues => ({
     heading: 'Cat A',
     meals: { kind: 'served', ration: { kind: 'no-food' }, morning: NOTHING_SERVED, evening: NOTHING_SERVED },
+    day: undefined,
     calorieSuggestions: { guideCalories: [], target: { status: 'unavailable' } },
     foodsCalories: [],
     handleUseCalorieSuggestion: vi.fn(),

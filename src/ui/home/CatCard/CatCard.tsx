@@ -6,6 +6,7 @@ import type { FoodCatalog } from '@/domain/foodCatalog';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
 import { rationNotice, type RationNotice } from '@/domain/rationNotice';
 import { CanStepper } from '@/ui/common/CanStepper/CanStepper';
+import { DaysCaloriesText } from '@/ui/common/DaysCaloriesText/DaysCaloriesText';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
 import { circleColour } from './circleColour';
 import styles from './CatCard.module.css';
@@ -96,8 +97,7 @@ export function CatCard({ cat, position, catalog, onEdit, onStepCans }: Props) {
                         {cat.name}
                     </h2>
                     <p className={styles.basis} data-testid="basis">
-                        {day !== undefined && `${day.kcal} kcal`}
-                        {day?.percentOfTarget !== undefined && ` · ${day.percentOfTarget}% of ${cat.calorieTarget}`}
+                        <DaysCaloriesText day={day} calorieTarget={cat.calorieTarget} />
                     </p>
                 </div>
                 <button type="button" className={styles.edit} onClick={onEdit}>
