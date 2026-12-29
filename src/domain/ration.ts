@@ -5,7 +5,7 @@ import type { Food } from './food';
 import { caloriesOf, caloriesOfCans, GRAMS_PER_KG } from './foodCalories';
 import { foodNameIn, foodOf, type FoodCatalog } from './foodCatalog';
 import { FoodLeftCatalog } from './foodLeftCatalog';
-import { isAtBothMeals, morningPartOf, morningQuarterCansOf } from './servingTime';
+import { isAtBothMeals, morningPartOf, morningQuarterCansOf, type ServingTime } from './servingTime';
 import { sum } from './sum';
 import { WHOLE_PERCENT } from './wholePercent';
 
@@ -14,6 +14,7 @@ export interface RationPellets {
     readonly dailyGrams: number;
     readonly morningGrams: number;
     readonly eveningGrams: number;
+    readonly servingTime: ServingTime;
 }
 
 export interface RationWetFood {
@@ -56,7 +57,7 @@ interface PelletUnits {
     readonly day: number;
 }
 
-type DailyPellets = Pick<RationPellets, 'food' | 'dailyGrams'> & Pick<Cat['pellets'][number], 'servingTime'>;
+type DailyPellets = Pick<RationPellets, 'food' | 'dailyGrams' | 'servingTime'>;
 
 const unitsOfPellets = (pellets: readonly DailyPellets[]): number =>
     sum(pellets.map(({ food, dailyGrams }) => inUnits(caloriesOf(dailyGrams, food))));
@@ -110,6 +111,7 @@ export const ration = (cat: Cat, catalog: FoodCatalog): Ration => {
             dailyGrams: pellets.dailyGrams,
             morningGrams,
             eveningGrams: pellets.dailyGrams - morningGrams,
+            servingTime: pellets.servingTime,
         };
     });
     return { kind: 'served', pellets, wetFoods };
