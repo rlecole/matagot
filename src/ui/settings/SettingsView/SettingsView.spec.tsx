@@ -74,7 +74,7 @@ describe('SettingsView', () => {
 
     it('names the food that has left the Food catalog instead of drawing the tiles', () => {
         renderView(
-            settingsGiven({ meals: { kind: 'food-left-catalog', problem: new FoodLeftCatalog('Some Pellets') } }),
+            settingsGiven({ meals: { kind: 'food-left-catalog', ration: new FoodLeftCatalog('Some Pellets') } }),
         );
 
         expect(screen.getByRole('alert').textContent).toMatch(/Some Pellets/);

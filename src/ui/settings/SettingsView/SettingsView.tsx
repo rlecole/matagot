@@ -56,7 +56,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
             <h1 className={styles.title}>{heading}</h1>
             {meals.kind === 'food-left-catalog' ? (
                 <p role="alert" className={styles.err}>
-                    <b>No ration.</b> &quot;{meals.problem.foodName}&quot; is no longer in the food catalog. Remove it
+                    <b>No ration.</b> &quot;{meals.ration.foodName}&quot; is no longer in the food catalog. Remove it
                     from this cat&apos;s foods.
                 </p>
             ) : (

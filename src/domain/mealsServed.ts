@@ -13,12 +13,12 @@ export type MealsServed =
           readonly evening: ServedAtMeal;
       }
     // One food that has left the Food catalog leaves no Meal to draw.
-    | { readonly kind: 'food-left-catalog'; readonly problem: FoodLeftCatalog };
+    | { readonly kind: 'food-left-catalog'; readonly ration: FoodLeftCatalog };
 
 export const mealsServed = (cat: Cat, catalog: FoodCatalog): MealsServed => {
     const ration = readRation(cat, catalog);
     if (ration instanceof FoodLeftCatalog) {
-        return { kind: 'food-left-catalog', problem: ration };
+        return { kind: 'food-left-catalog', ration };
     }
     return { kind: 'served', ration, morning: servedAt(ration, 'morning'), evening: servedAt(ration, 'evening') };
 };

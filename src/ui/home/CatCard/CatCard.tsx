@@ -46,7 +46,7 @@ interface BodyProps {
 }
 
 function Body({ meals, onStepCans }: BodyProps) {
-    const notice = rationNotice(meals.kind === 'served' ? meals.ration : meals.problem);
+    const notice = rationNotice(meals.ration);
     return (
         <>
             {meals.kind === 'served' && (
@@ -78,7 +78,7 @@ function Body({ meals, onStepCans }: BodyProps) {
 export function CatCard({ cat, position, catalog, onEdit, onStepCans }: Props) {
     const nameId = useId();
     const meals = mealsServed(cat, catalog);
-    const day = meals.kind === 'served' ? daysCaloriesAgainstTarget(meals.ration, cat.calorieTarget) : undefined;
+    const day = daysCaloriesAgainstTarget(meals.ration, cat.calorieTarget);
 
     return (
         <article className={styles.card} aria-labelledby={nameId}>

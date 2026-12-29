@@ -1,5 +1,6 @@
 import type { Cat } from './cat';
 import { daysCalories, servedOnly } from './daysCalories';
+import type { FoodLeftCatalog } from './foodLeftCatalog';
 import type { Ration } from './ration';
 import { clearableFieldIn, wholeNumberIn } from './typedText';
 import { WHOLE_PERCENT } from './wholePercent';
@@ -34,9 +35,9 @@ interface DaysCaloriesShown {
     readonly percentOfTarget?: number;
 }
 
-// What a card says of the day: nothing for a Cat with no food, the Day's calories alone with no Calorie target.
+// What a card says of the day: nothing for a Cat served nothing, the Day's calories alone with no Calorie target.
 export const daysCaloriesAgainstTarget = (
-    ration: Ration,
+    ration: Ration | FoodLeftCatalog,
     calorieTarget: number | undefined,
 ): DaysCaloriesShown | undefined => {
     const served = servedOnly(ration);
