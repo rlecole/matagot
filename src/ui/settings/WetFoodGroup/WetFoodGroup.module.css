@@ -10,15 +10,3 @@
   gap: 8px;
   padding-bottom: 6px;
 }
-
-.column {
-  composes: column from '../ColumnPicker/ColumnPicker.module.css';
-}
-
-.sub {
-  composes: sub from '../ColumnPicker/ColumnPicker.module.css';
-}
-
-.field {
-  composes: field from '../ColumnPicker/ColumnPicker.module.css';
-}
