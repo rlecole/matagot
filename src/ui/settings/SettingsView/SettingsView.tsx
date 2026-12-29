@@ -36,6 +36,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
         handleAddPellets,
         handleRemovePellets,
         handleSetDailyGrams,
+        handleSetPercentOfTarget,
         handleSetMorningShare,
         wetFoods,
         wetFoodsToAdd,
@@ -129,6 +130,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                 onAddPellets={handleAddPellets}
                 onRemovePellets={handleRemovePellets}
                 onSetDailyGrams={handleSetDailyGrams}
+                onSetPercentOfTarget={handleSetPercentOfTarget}
                 onChooseColumn={handleChooseColumn}
                 onChooseServingTime={handleChooseServingTime}
             />

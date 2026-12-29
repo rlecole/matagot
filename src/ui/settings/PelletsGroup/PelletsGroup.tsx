@@ -6,6 +6,7 @@ import { AddFood } from '../AddFood/AddFood';
 import { ColumnPicker } from '../ColumnPicker/ColumnPicker';
 import { DailyGramsField } from '../DailyGramsField/DailyGramsField';
 import { FoodCaloriesLines } from '../FoodCaloriesLines/FoodCaloriesLines';
+import { PercentOfTargetField } from '../PercentOfTargetField/PercentOfTargetField';
 import { RemoveFood } from '../RemoveFood/RemoveFood';
 import { ServingTimePicker } from '../ServingTimePicker/ServingTimePicker';
 import { SettingsGroup } from '../SettingsGroup/SettingsGroup';
@@ -19,6 +20,7 @@ interface Props {
     onAddPellets: (value: string) => void;
     onRemovePellets: (foodId: string) => void;
     onSetDailyGrams: (foodId: string, text: string) => void;
+    onSetPercentOfTarget: (foodId: string, text: string) => void;
     onChooseColumn: (foodId: string, value: string) => void;
     onChooseServingTime: (foodId: string, value: string) => void;
 }
@@ -31,43 +33,55 @@ export function PelletsGroup({
     onAddPellets,
     onRemovePellets,
     onSetDailyGrams,
+    onSetPercentOfTarget,
     onChooseColumn,
     onChooseServingTime,
 }: Props) {
     return (
         <SettingsGroup title="Pellets">
-            {pellets.map(({ foodId, name, column, dailyGrams, servingTime, columnChoices }) => (
-                <div key={foodId} role="group" aria-label={name} className={styles.pellets}>
-                    <div className={styles.head}>
-                        <span>
-                            {name}
-                            <FoodCaloriesLines
-                                foodId={foodId}
-                                foodsCalories={foodsCalories}
-                                guideCalories={guideCalories}
-                            />
-                        </span>
-                        <span className={styles.right}>
-                            <DailyGramsField
-                                name={name}
-                                grams={dailyGrams}
-                                onChange={(text) => onSetDailyGrams(foodId, text)}
-                            />
-                            <RemoveFood name={name} onRemove={() => onRemovePellets(foodId)} />
-                        </span>
+            {pellets.map(({ foodId, name, column, dailyGrams, servingTime, columnChoices }) => {
+                const percent = foodsCalories.find((food) => food.foodId === foodId)?.percentOfTarget;
+                return (
+                    <div key={foodId} role="group" aria-label={name} className={styles.pellets}>
+                        <div className={styles.head}>
+                            <span>
+                                {name}
+                                <FoodCaloriesLines
+                                    foodId={foodId}
+                                    foodsCalories={foodsCalories}
+                                    guideCalories={guideCalories}
+                                    hasPercentField
+                                />
+                            </span>
+                            <span className={styles.right}>
+                                <DailyGramsField
+                                    name={name}
+                                    grams={dailyGrams}
+                                    onChange={(text) => onSetDailyGrams(foodId, text)}
+                                />
+                                {percent !== undefined && (
+                                    <PercentOfTargetField
+                                        name={name}
+                                        percent={percent}
+                                        onChange={(text) => onSetPercentOfTarget(foodId, text)}
+                                    />
+                                )}
+                                <RemoveFood name={name} onRemove={() => onRemovePellets(foodId)} />
+                            </span>
+                        </div>
+                        <ServingTimePicker
+                            servingTime={servingTime}
+                            onChange={(value) => onChooseServingTime(foodId, value)}
+                        />
+                        <ColumnPicker
+                            foodId={foodId}
+                            column={column}
+                            choices={columnChoices}
+                            onChooseColumn={onChooseColumn}
+                        />
                     </div>
-                    <ServingTimePicker
-                        servingTime={servingTime}
-                        onChange={(value) => onChooseServingTime(foodId, value)}
-                    />
-                    <ColumnPicker
-                        foodId={foodId}
-                        column={column}
-                        choices={columnChoices}
-                        onChooseColumn={onChooseColumn}
-                    />
-                </div>
-            ))}
+                );
+            })}
             {pellets.length === 0 && <p className={styles.none}>No pellets: wet food only.</p>}
             <AddFood label="Add pellets" foods={pelletsToAdd} onAdd={onAddPellets} />
         </SettingsGroup>

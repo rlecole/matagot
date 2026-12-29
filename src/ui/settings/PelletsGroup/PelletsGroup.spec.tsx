@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { aFood } from '@/domain/mocks/aFood';
 import { aPelletsShown } from '@/domain/mocks/aPelletsShown';
+import type { FoodCaloriesShown } from '@/domain/foodCalories';
 import type { PelletsShown } from '@/domain/pellets';
 import { PelletsGroup } from './PelletsGroup';
 
@@ -35,6 +36,7 @@ const handlers = () => ({
     onAddPellets: vi.fn(),
     onRemovePellets: vi.fn(),
     onSetDailyGrams: vi.fn(),
+    onSetPercentOfTarget: vi.fn(),
     onChooseColumn: vi.fn(),
     onChooseServingTime: vi.fn(),
 });
@@ -43,10 +45,19 @@ const renderGroup = (
     pellets: readonly PelletsShown[],
     on = handlers(),
     pelletsToAdd = [aFood({ id: 'other', name: 'Other Pellets' })],
+    foodsCalories: readonly FoodCaloriesShown[] = [],
 ) =>
     render(
-        <PelletsGroup pellets={pellets} foodsCalories={[]} guideCalories={[]} pelletsToAdd={pelletsToAdd} {...on} />,
+        <PelletsGroup
+            pellets={pellets}
+            foodsCalories={foodsCalories}
+            guideCalories={[]}
+            pelletsToAdd={pelletsToAdd}
+            {...on}
+        />,
     );
+
+const percentField = (name: string) => screen.queryByRole('textbox', { name: `Percent of target of ${name}` });
 
 describe('PelletsGroup', () => {
     it('lists each pellet food with a remove button', async () => {
@@ -67,6 +78,24 @@ describe('PelletsGroup', () => {
 
         expect(screen.getByRole('textbox', { name: 'Daily grams of Pellets 2' })).toHaveProperty('value', '24');
         expect(on.onSetDailyGrams.mock.calls).toEqual([['pellets-1', '265']]);
+    });
+
+    it('gives a pellet food with a percent of target a field for it, in place of the percent on its line', async () => {
+        const on = handlers();
+        renderGroup(THREE, on, [], [{ foodId: 'pellets-2', kcal: 172, percentOfTarget: 84 }]);
+
+        expect(percentField('Pellets 2')).toHaveProperty('value', '84');
+        expect(screen.getByText('172 kcal a day')).toBeDefined();
+        await userEvent.type(percentField('Pellets 2')!, '5');
+
+        expect(on.onSetPercentOfTarget.mock.calls).toEqual([['pellets-2', '845']]);
+    });
+
+    // A Cat with no Calorie target gives its foods no percent, and a food that has left the Food catalog has no figure.
+    it('gives no percent field to a pellet food with no percent of target', () => {
+        renderGroup(THREE, handlers(), [], [{ foodId: 'pellets-1', kcal: 172 }]);
+
+        expect(screen.queryAllByRole('textbox', { name: /^Percent of target/ })).toEqual([]);
     });
 
     it("draws each pellet food's guide column picker on its line, reporting the column picked for it", async () => {
