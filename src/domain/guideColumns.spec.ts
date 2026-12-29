@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { chooseColumn, withGuideColumns } from './guideColumns';
+import { chooseColumn, columnsOffered } from './guideColumns';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aCat } from './mocks/aCat';
-import { aCatWithActivityLevel } from './mocks/aCatWithActivityLevel';
 import { aFood } from './mocks/aFood';
 import { aWetFood } from './mocks/aWetFood';
 import { MAINTENANCE } from './mocks/workedCats';
@@ -17,67 +16,37 @@ const CATALOG = [
     }),
 ];
 
-describe('withGuideColumns', () => {
-    it("gives a food whose guide is by activity the Cat's Activity level when its guide gives it on every row", () => {
-        const cat = aCatWithActivityLevel({
-            activityLevel: 'normal',
-            pellets: [{ foodId: 'digestive-care', dailyGrams: 30 }],
-            wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', column: 'Weight Loss' })],
+describe('columnsOffered', () => {
+    it('offers the Activity levels a guide by activity gives on every one of its rows, from low to high', () => {
+        const highAtThirteenOnly = aFood({
+            guide: {
+                columns: 'activity',
+                rows: [
+                    { lb: 11, grams: { normal: 62, low: 50 } },
+                    { lb: 13, grams: { high: 80, normal: 75, low: 60 } },
+                ],
+            },
         });
 
-        expect(withGuideColumns(cat, CATALOG)).toEqual(
-            aCat({
-                pellets: [{ foodId: 'digestive-care', column: 'normal', dailyGrams: 30 }],
-                wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', column: 'normal' })],
-            }),
-        );
+        expect(columnsOffered(highAtThirteenOnly)).toEqual(['low', 'normal']);
     });
 
-    it('gives a food whose guide is by activity the first column of its guide when it lacks the Activity level', () => {
-        // The shipped guides by activity give low and normal only.
-        const cat = aCatWithActivityLevel({
-            activityLevel: 'high',
-            pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
+    it('offers the columns a guide names and gives on every one of its rows, in the order it names them', () => {
+        const lossAtSevenOnly = aFood({
+            guide: {
+                columns: ['Weight Loss', 'Senior Care', 'Post Weight-loss Maintenance'],
+                rows: [
+                    { lb: 7, grams: { 'Weight Loss': 140, 'Post Weight-loss Maintenance': 160, 'Senior Care': 150 } },
+                    { lb: 11, grams: { 'Post Weight-loss Maintenance': 250, 'Senior Care': 240 } },
+                ],
+            },
         });
 
-        expect(withGuideColumns(cat, CATALOG).pellets).toEqual([
-            { foodId: 'appetite-control-care', column: 'low', dailyGrams: 52 },
-        ]);
+        expect(columnsOffered(lossAtSevenOnly)).toEqual(['Senior Care', 'Post Weight-loss Maintenance']);
     });
 
-    it('keeps the column each Wet food had', () => {
-        const cat = aCatWithActivityLevel({
-            activityLevel: 'high',
-            wetFoods: [aWetFood({ foodId: 'satiety-support', column: MAINTENANCE })],
-        });
-
-        expect(withGuideColumns(cat, CATALOG).wetFoods).toEqual([
-            aWetFood({ foodId: 'satiety-support', column: MAINTENANCE }),
-        ]);
-    });
-
-    it('gives the first column of its guide to a food whose guide names its columns and that had none it gives', () => {
-        const cat = aCatWithActivityLevel({
-            pellets: [{ foodId: 'named-pellets', dailyGrams: 20 }],
-            wetFoods: [aWetFood({ foodId: 'satiety-support', column: 'Senior Care' })],
-        });
-
-        const { pellets, wetFoods } = withGuideColumns(cat, CATALOG);
-
-        expect(pellets).toEqual([{ foodId: 'named-pellets', column: 'Weight Loss', dailyGrams: 20 }]);
-        expect(wetFoods).toEqual([aWetFood({ foodId: 'satiety-support', column: 'Weight Loss' })]);
-    });
-
-    it('gives no column to a food with no Feeding guide, and leaves a food gone from the Food catalog as it is', () => {
-        const cat = aCatWithActivityLevel({
-            pellets: [{ foodId: 'no-guide', column: 'low', dailyGrams: 20 }],
-            wetFoods: [aWetFood({ foodId: 'gone', column: 'Weight Loss' })],
-        });
-
-        const { pellets, wetFoods } = withGuideColumns(cat, CATALOG);
-
-        expect(pellets).toStrictEqual([{ foodId: 'no-guide', dailyGrams: 20 }]);
-        expect(wetFoods).toEqual([aWetFood({ foodId: 'gone', column: 'Weight Loss' })]);
+    it('offers no column for a food with no Feeding guide', () => {
+        expect(columnsOffered(aFood({ guide: undefined }))).toEqual([]);
     });
 });
 

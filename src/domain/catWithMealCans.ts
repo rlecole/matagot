@@ -1,7 +1,7 @@
 import { DomainError } from './domainError';
 import { caloriesOf, caloriesOfCans } from './foodCalories';
 import { foodOf, type FoodCatalog } from './foodCatalog';
-import type { CatWithActivityLevel } from './guideColumns';
+import type { CatWithActivityLevel } from './catWithActivityLevel';
 import { MORNING_SHARE_STEP } from './morningShare';
 import type { ServingTime } from './servingTime';
 import { sum } from './sum';

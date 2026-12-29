@@ -1,7 +1,7 @@
 import type { Cat } from './cat';
-import { foodsOfferedToAdd, startingColumn } from './choicesOffered';
+import { foodsOfferedToAdd } from './choicesOffered';
 import { foodNameIn, type FoodCatalog } from './foodCatalog';
-import { type GuideColumnsShown, guideColumnsShown } from './guideColumns';
+import { type GuideColumnsShown, guideColumnsShown, startingColumn } from './guideColumns';
 import { clearableFieldIn, wholeNumberIn } from './typedText';
 
 // Whole grams. An empty field reads as 0 g, so the Owner can clear it to type another number.

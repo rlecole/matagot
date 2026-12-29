@@ -2,7 +2,7 @@ import type { Cat } from './cat';
 import type { CatWithMealCans } from './catWithMealCans';
 import { ACTIVITY_LEVELS, type ActivityLevel } from './food';
 import type { FormerCat } from './formerCat';
-import type { CatWithActivityLevel } from './guideColumns';
+import type { CatWithActivityLevel } from './catWithActivityLevel';
 import { isCalorieTarget } from './calorieTarget';
 import { isMeasuredWeight } from './measuredWeight';
 import { SERVING_TIMES, servingTimeIn, type ServingTime } from './servingTime';

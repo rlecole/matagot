@@ -1,4 +1,4 @@
-import type { CatWithActivityLevel } from '../guideColumns';
+import type { CatWithActivityLevel } from '../catWithActivityLevel';
 
 export const aCatWithActivityLevel = (fields: Partial<CatWithActivityLevel> = {}): CatWithActivityLevel => ({
     id: 'cat-a',

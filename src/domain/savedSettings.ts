@@ -3,7 +3,8 @@ import { withDailyCans } from './catWithMealCans';
 import { daysCaloriesServed } from './daysCalories';
 import type { FoodCatalog } from './foodCatalog';
 import { formerDailyGrams } from './formerCat';
-import { type CatWithActivityLevel, holdsColumnsOffered, withGuideColumns } from './guideColumns';
+import { type CatWithActivityLevel, withGuideColumns } from './catWithActivityLevel';
+import { holdsColumnsOffered } from './guideColumns';
 import {
     FILE_FORMAT,
     FORMAT_BEFORE_TARGETS,

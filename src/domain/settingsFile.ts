@@ -2,7 +2,7 @@ import type { Cat } from './cat';
 import type { CatWithMealCans } from './catWithMealCans';
 import { DomainError } from './domainError';
 import type { FormerCat } from './formerCat';
-import type { CatWithActivityLevel } from './guideColumns';
+import type { CatWithActivityLevel } from './catWithActivityLevel';
 
 // The version of the file's format, raised when its shape changes.
 export const FILE_FORMAT = 6;
