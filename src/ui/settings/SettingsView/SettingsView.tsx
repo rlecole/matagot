@@ -70,7 +70,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                 </div>
             )}
             <p className={styles.day} data-testid="days-calories">
-                <DaysCaloriesText day={day} calorieTarget={cat.calorieTarget} />
+                <DaysCaloriesText day={day} />
             </p>
             <SettingsGroup title="Whole day">
                 <div>

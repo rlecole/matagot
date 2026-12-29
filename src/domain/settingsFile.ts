@@ -44,9 +44,14 @@ interface SettingsFileWithActivityLevels {
     readonly cats: readonly CatWithActivityLevel[];
 }
 
+// A Cat as a file of the format before Serving times of Pellets holds it: each pellet food at both Meals.
+export interface CatBeforePelletsServingTimes extends Omit<Cat, 'pellets'> {
+    readonly pellets: readonly (Cat['pellets'][number] & { readonly servingTime: 'both' })[];
+}
+
 interface SettingsFileBeforePelletsServingTimes {
     readonly formatVersion: typeof FORMAT_BEFORE_PELLETS_SERVING_TIMES;
-    readonly cats: readonly Cat[];
+    readonly cats: readonly CatBeforePelletsServingTimes[];
 }
 
 export type ReadSettingsFile =

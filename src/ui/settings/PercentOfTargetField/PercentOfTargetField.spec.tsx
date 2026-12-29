@@ -7,7 +7,8 @@ const field = () => screen.getByRole('textbox', { name: 'Percent of target of So
 
 const renderField = (percent: number, onChange = vi.fn()) => {
     const { rerender } = render(<PercentOfTargetField name="Some Pellets" percent={percent} onChange={onChange} />);
-    // Draws the field again with the percent the grams set by what was typed give, as the screen does.
+    // Draws the field again with the percent the screen now gives: of the grams that what was typed set, or of grams
+    // changed elsewhere.
     return (shown: number) =>
         rerender(<PercentOfTargetField name="Some Pellets" percent={shown} onChange={onChange} />);
 };

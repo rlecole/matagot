@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DomainError } from '@/domain/domainError';
 import { aCat } from '@/domain/mocks/aCat';
+import { aCatBeforePelletsServingTimes } from '@/domain/mocks/aCatBeforePelletsServingTimes';
 import { aCatWithMealCans } from '@/domain/mocks/aCatWithMealCans';
 import { aFood } from '@/domain/mocks/aFood';
 import { aFormerCat } from '@/domain/mocks/aFormerCat';
@@ -83,7 +84,9 @@ describe('openSettings', () => {
     });
 
     it('opens a file of the format 6 in the current one, written in it only at the next Save', async () => {
-        const cat = aCat({ pellets: [{ foodId: 'pellets', column: 'low', dailyGrams: 30 }] });
+        const cat = aCatBeforePelletsServingTimes(
+            aCat({ pellets: [{ foodId: 'pellets', column: 'low', dailyGrams: 30 }] }),
+        );
         const store = memorySettingsStore({
             files: [{ modifiedAt: new Date('2026-12-01'), content: { formatVersion: 6, cats: [cat] } }],
         });

@@ -5,6 +5,7 @@ import type { FoodCatalog } from './foodCatalog';
 import { formerDailyGrams } from './formerCat';
 import { type CatWithActivityLevel, withGuideColumns } from './catWithActivityLevel';
 import { holdsColumnsOffered } from './guideColumns';
+import { AT_BOTH_MEALS } from './servingTime';
 import {
     FILE_FORMAT,
     FORMAT_BEFORE_PELLETS_SERVING_TIMES,
@@ -41,7 +42,7 @@ const convertedToCatsWithActivityLevel = (
         const { referenceWeightLb: dropped, portionSize: replaced, pellets: shared, ...kept } = former;
         const dailyGrams = formerDailyGrams(former, catalog);
         const pellets =
-            dailyGrams ?? former.pellets.map(({ foodId }) => ({ foodId, dailyGrams: 0, servingTime: 'both' }));
+            dailyGrams ?? former.pellets.map(({ foodId }) => ({ foodId, dailyGrams: 0, servingTime: AT_BOTH_MEALS }));
         const cat = withDailyCans({ ...kept, pellets }, catalog);
         if (settingsFile.formatVersion !== FORMAT_BEFORE_TARGETS || dailyGrams === undefined) {
             return cat;

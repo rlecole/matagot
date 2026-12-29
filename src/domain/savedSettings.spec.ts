@@ -3,6 +3,7 @@ import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { calorieSuggestionsOf } from './calorieSuggestions';
 import { aCat } from './mocks/aCat';
+import { aCatBeforePelletsServingTimes } from './mocks/aCatBeforePelletsServingTimes';
 import { aCatWithActivityLevel } from './mocks/aCatWithActivityLevel';
 import { aFood } from './mocks/aFood';
 import { aFormerCat } from './mocks/aFormerCat';
@@ -104,7 +105,7 @@ describe('savedSettingsOf', () => {
 
     it('opens a file of the format 6 in the current one, each pellet food at both Meals, as spec 16 gives', () => {
         const { settingsFile } = savedSettingsOf(
-            found({ formatVersion: 6, cats: [workedCatA(), workedCatB()] }),
+            found({ formatVersion: 6, cats: [workedCatA(), workedCatB()].map(aCatBeforePelletsServingTimes) }),
             CATALOG,
         );
 

@@ -2,6 +2,7 @@ import type { Cat } from './cat';
 import { foodsOfferedToAdd } from './choicesOffered';
 import { foodNameIn, type FoodCatalog } from './foodCatalog';
 import { type ColumnChoice, columnChoicesOf, startingColumn } from './guideColumns';
+import { AT_BOTH_MEALS } from './servingTime';
 import { clearableFieldIn, wholeNumberIn } from './typedText';
 
 type Pellets = Cat['pellets'][number];
@@ -30,7 +31,7 @@ export const addOfferedPellets = (cat: Cat, catalog: FoodCatalog, foodId: string
     return (
         food && {
             ...cat,
-            pellets: [...cat.pellets, { foodId, ...startingColumn(food), dailyGrams: 0, servingTime: 'both' }],
+            pellets: [...cat.pellets, { foodId, ...startingColumn(food), dailyGrams: 0, servingTime: AT_BOTH_MEALS }],
         }
     );
 };

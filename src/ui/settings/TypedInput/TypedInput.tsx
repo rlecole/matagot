@@ -6,6 +6,7 @@ interface Props {
     // Whether the text typed reads as the value set: the field then keeps it as it was typed.
     readsAsValue: (typed: string) => boolean;
     onChange: (text: string) => void;
+    onBlur?: () => void;
     // The field's id, which its label points to, or the name it is read by when it has no label.
     labelling: { id: string } | { 'aria-label': string };
     className: string;
@@ -14,7 +15,7 @@ interface Props {
 
 // A text field for a figure: what is typed stays while it reads as the value set (an empty field, "10."); once the
 // value changes elsewhere, or a keystroke is refused, the field shows the value set.
-export function TypedInput({ value, readsAsValue, onChange, labelling, className, inputMode }: Props) {
+export function TypedInput({ value, readsAsValue, onChange, labelling, className, inputMode, onBlur }: Props) {
     const [typed, setTyped] = useState(value);
 
     return (
@@ -28,6 +29,7 @@ export function TypedInput({ value, readsAsValue, onChange, labelling, className
                 setTyped(event.target.value);
                 onChange(event.target.value);
             }}
+            onBlur={onBlur}
         />
     );
 }

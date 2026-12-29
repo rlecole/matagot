@@ -1,7 +1,7 @@
 import type { Cat } from './cat';
 import { daysCalories, servedOnly } from './daysCalories';
 import type { FoodLeftCatalog } from './foodLeftCatalog';
-import { percentOfCalorieTarget } from './percentOfCalorieTarget';
+import { caloriesAgainstTarget, type CaloriesShown } from './percentOfCalorieTarget';
 import { isPositiveWholeNumber } from './positiveWholeNumber';
 import type { Ration } from './ration';
 import { clearableFieldIn, wholeNumberIn } from './typedText';
@@ -26,13 +26,13 @@ export const changeCalorieTarget = (cat: Cat, text: string): Cat | undefined => 
     return kcal === 'refused' ? undefined : withCalorieTarget(cat, kcal);
 };
 
-export interface DaysCaloriesShown {
-    readonly kcal: number;
-    // With a Calorie target only.
-    readonly percentOfTarget?: number;
+export interface DaysCaloriesShown extends CaloriesShown {
+    // The Calorie target the percent is of, given with it so that the two cannot part.
+    readonly calorieTarget?: number;
 }
 
-// What a card says of the day: nothing for a Cat served nothing, the Day's calories alone with no Calorie target.
+// What the card and the settings screen say of the day: nothing for a Cat served nothing, the Day's calories alone
+// with no Calorie target.
 export const daysCaloriesAgainstTarget = (
     ration: Ration | FoodLeftCatalog,
     calorieTarget: number | undefined,
@@ -41,8 +41,5 @@ export const daysCaloriesAgainstTarget = (
     if (served === undefined) {
         return undefined;
     }
-    const kcal = daysCalories(served);
-    return calorieTarget === undefined
-        ? { kcal }
-        : { kcal, percentOfTarget: percentOfCalorieTarget(kcal, calorieTarget) };
+    return { ...caloriesAgainstTarget(daysCalories(served), calorieTarget), calorieTarget };
 };

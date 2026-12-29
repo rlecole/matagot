@@ -1,5 +1,5 @@
 import type { GuideCalories } from '@/domain/calorieSuggestions';
-import type { FoodCaloriesShown } from '@/domain/foodCalories';
+import { caloriesShownOf, type FoodCaloriesShown } from '@/domain/foodCalories';
 import styles from './FoodCaloriesLines.module.css';
 
 interface Props {
@@ -13,7 +13,7 @@ interface Props {
 // A food's calories for the day with its percent of the Calorie target, then its Guide calories, each on its own line
 // when the food has it.
 export function FoodCaloriesLines({ foodId, foodsCalories, guideCalories, hasPercentField = false }: Props) {
-    const figure = foodsCalories.find((food) => food.foodId === foodId);
+    const figure = caloriesShownOf(foodsCalories, foodId);
     const reading = guideCalories.find((food) => food.foodId === foodId);
     return (
         <>
