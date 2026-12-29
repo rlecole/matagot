@@ -3,6 +3,7 @@ import type { Cat } from './cat';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { mealsServed } from './mealsServed';
+import { aFoundSettings } from './mocks/aFoundSettings';
 import { aSettingsFile } from './mocks/aSettingsFile';
 import { workedCatA, workedCatB } from './mocks/workedCats';
 import type { ServedAtMeal } from './servedAt';
@@ -49,7 +50,7 @@ interface KeptFile {
 // The grams a spec moves each pellet food of a Cat by, at each Meal, when its file opens.
 type Moves = Readonly<Record<string, { readonly morning: number; readonly evening: number }>>;
 
-// Spec 49 makes the Morning share one of the whole day, to the nearest 5%, in the formats after 4: Cat B's Meals move
+// From format 5 on, the Morning share is one of the whole day, to the nearest 5%: Cat B's Meals move
 // by one gram, 31 g and 21 g becoming 30 g and 22 g, its daily grams unchanged.
 const MOVED_BY_THE_WHOLE_DAY_SHARE: Moves = { 'cat-b': { morning: -1, evening: 1 } };
 
@@ -63,17 +64,7 @@ const KEPT: readonly KeptFile[] = [
     { format: 6, file: format6, shown: shownByFormat6, moves: {} },
 ];
 
-const opened = (file: unknown) =>
-    savedSettingsOf(
-        {
-            kind: 'found',
-            settingsFile: parseSettingsFile(file),
-            revision: 'revision-1',
-            isOneOfSeveral: false,
-            modifiedAt: new Date('2026-12-01'),
-        },
-        CATALOG,
-    ).settingsFile;
+const opened = (file: unknown) => savedSettingsOf(aFoundSettings(parseSettingsFile(file)), CATALOG).settingsFile;
 
 // The store writes the Settings file as JSON text.
 const savedAndOpened = (settingsFile: SettingsFile): SettingsFile => opened(JSON.parse(JSON.stringify(settingsFile)));
