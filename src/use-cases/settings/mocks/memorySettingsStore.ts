@@ -1,6 +1,11 @@
 import { DomainError } from '@/domain/domainError';
 import { settingsFileInUse } from '@/domain/settingsFileInUse';
-import { type ReadSettingsFile, type StoredSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
+import {
+    type ReadSettingsFile,
+    type SettingsFile,
+    type StoredSettings,
+    UnreadableSettingsFile,
+} from '@/domain/settingsFile';
 import type { SettingsStore } from '../settingsStore';
 
 // A file another program wrote: text that is not JSON, or JSON that is not Settings.
@@ -28,6 +33,16 @@ interface MemorySetup extends StoreSetup {
     // Each save waits for it, as on a slow connection.
     readonly savesWaitFor?: Promise<void>;
 }
+
+// The file's format holds no Serving time for a pellet food: each loads at both Meals, as from Drive.
+// TODO: keep each pellet food's Serving time once the format holds it (#58)
+const asTheFileHoldsIt = (settingsFile: SettingsFile): SettingsFile => ({
+    ...settingsFile,
+    cats: settingsFile.cats.map((cat) => ({
+        ...cat,
+        pellets: cat.pellets.map((pellets) => ({ ...pellets, servingTime: 'both' })),
+    })),
+});
 
 // Stands for a settings file created elsewhere, by another device.
 export type AddFile = (file: StoredFile) => void;
@@ -90,7 +105,7 @@ export const memorySettingsStore = ({
             const revision = nextRevision();
             // Stands in for the time of the save without a clock: later than every file held.
             const modifiedAt = new Date(Math.max(0, ...held.map((other) => other.modifiedAt.getTime())) + 1);
-            const saved = { modifiedAt, content: settingsFile, revision };
+            const saved = { modifiedAt, content: asTheFileHoldsIt(settingsFile), revision };
             if (file === undefined) {
                 held.push(saved);
             } else {

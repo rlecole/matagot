@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DomainError } from '@/domain/domainError';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFormerCat } from '@/domain/mocks/aFormerCat';
+import { aPellets } from '@/domain/mocks/aPellets';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { type StoredSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
 import type { SettingsStore } from '../settingsStore';
@@ -128,6 +129,19 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
                 settingsFile: CAT_A,
                 revision,
                 isOneOfSeveral: false,
+            });
+        });
+
+        it('loads every pellet food at both Meals, whatever Serving time it was saved with', async () => {
+            const store = storeWith({});
+            const pellets = [aPellets({ foodId: 'digestive-care', dailyGrams: 30, servingTime: 'morning' })];
+
+            await store.save(aSettingsFile({ cats: [aCat({ id: 'cat-a', pellets })] }), undefined);
+
+            await expect(loaded(store)).resolves.toMatchObject({
+                settingsFile: {
+                    cats: [{ pellets: [{ foodId: 'digestive-care', dailyGrams: 30, servingTime: 'both' }] }],
+                },
             });
         });
 
