@@ -25,10 +25,12 @@ describe('withGuideColumns', () => {
             wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', column: 'Weight Loss' })],
         });
 
-        expect(withGuideColumns(cat, CATALOG)).toMatchObject({
-            pellets: [{ foodId: 'digestive-care', column: 'normal', dailyGrams: 30 }],
-            wetFoods: [{ foodId: 'digestive-care-loaf', column: 'normal' }],
-        });
+        expect(withGuideColumns(cat, CATALOG)).toEqual(
+            aCat({
+                pellets: [{ foodId: 'digestive-care', column: 'normal', dailyGrams: 30 }],
+                wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', column: 'normal' })],
+            }),
+        );
     });
 
     it('gives a food whose guide is by activity the first column of its guide when it lacks the Activity level', () => {
