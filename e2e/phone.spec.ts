@@ -36,9 +36,7 @@ const catBSettingsWithAChange = async (page: Page, width: number) => {
     await expect(page.getByRole('region', { name: 'Unsaved changes' })).toBeVisible();
 };
 
-test('at 320 px no picker of the settings screen is wider than its line, and a name too long for it is cut', async ({
-    page,
-}) => {
+test('at 320 px no picker of the settings screen is wider than its line', async ({ page }) => {
     await catBSettingsWithAChange(page, 320);
     const pickers = await page.getByRole('combobox').all();
     // "+ Add pellets", "+ Add wet food", and a Serving time picker and a guide column picker for each food.
@@ -49,11 +47,38 @@ test('at 320 px no picker of the settings screen is wider than its line, and a n
         const line = await boxOf(picker.locator('xpath=..'));
         expect(box.left).toBeGreaterThanOrEqual(line.left);
         expect(box.right).toBeLessThanOrEqual(line.right);
-        // A closed picker shows its name on one line: the "…" is the only sign that it was cut.
-        expect(await picker.evaluate((element) => getComputedStyle(element).textOverflow)).toBe('ellipsis');
     }
     const longest = page.getByRole('combobox', { name: 'Add wet food' }).getByRole('option').last();
     await expect(longest).toHaveText('Satiety Support Weight Management Thin Slices in Gravy');
+});
+
+// The closed picker drawn with its name cut short, without the "…". Chromium redraws a picker's name only once the
+// picker is laid out again.
+const clippedPictureOf = async (picker: Locator) => {
+    await picker.evaluate((element) => {
+        element.style.textOverflow = 'clip';
+        element.style.display = 'none';
+        void element.getBoundingClientRect();
+        element.style.display = '';
+    });
+    return picker.screenshot();
+};
+
+test('at 320 px a closed picker holding a name too long for it cuts the name with "…"', async ({ page }) => {
+    await catBSettingsWithAChange(page, 320);
+    const pickers = await page.getByRole('combobox').all();
+    expect(pickers).toHaveLength(6);
+
+    for (const picker of pickers) {
+        // No picker shows a food's name once closed: choosing one adds it at once and empties the picker.
+        await picker.evaluate((element: HTMLSelectElement) => {
+            const shown = element.options[element.selectedIndex];
+            shown.text = 'Satiety Support Weight Management Thin Slices in Gravy';
+        });
+        const picture = await picker.screenshot();
+        // Pictures that differ mean the name is longer than the picker's room and the "…" replaces its end.
+        expect(picture.equals(await clippedPictureOf(picker))).toBe(false);
+    }
 });
 
 const expectInsideScreen = async (page: Page, locator: Locator) => {
