@@ -115,7 +115,7 @@ describe('openSettings', () => {
         const store = memorySettingsStore();
 
         await expect(openSettings(store, CATALOG)).resolves.toEqual({
-            saved: { settingsFile: { formatVersion: 6, cats: [] }, revision: undefined },
+            saved: { settingsFile: { formatVersion: 7, cats: [] }, revision: undefined },
             stored: { kind: 'none' },
         });
         await expect(store.load()).resolves.toEqual({ kind: 'none' });

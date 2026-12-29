@@ -7,6 +7,7 @@ import { type CatWithActivityLevel, withGuideColumns } from './catWithActivityLe
 import { holdsColumnsOffered } from './guideColumns';
 import {
     FILE_FORMAT,
+    FORMAT_BEFORE_PELLETS_SERVING_TIMES,
     FORMAT_BEFORE_TARGETS,
     FORMAT_WITH_ACTIVITY_LEVELS,
     isWithMealCans,
@@ -24,7 +25,10 @@ import {
 // whose Ration cannot be worked out opens with none, as a Calorie target is above 0 and the Day's calories of such a
 // Cat would count its Cans alone.
 const convertedToCatsWithActivityLevel = (
-    settingsFile: Exclude<ReadSettingsFile, SettingsFile>,
+    settingsFile: Exclude<
+        ReadSettingsFile,
+        { readonly formatVersion: typeof FILE_FORMAT | typeof FORMAT_BEFORE_PELLETS_SERVING_TIMES }
+    >,
     catalog: FoodCatalog,
 ): readonly CatWithActivityLevel[] => {
     if (settingsFile.formatVersion === FORMAT_WITH_ACTIVITY_LEVELS) {
@@ -47,16 +51,20 @@ const convertedToCatsWithActivityLevel = (
     });
 };
 
-// Each food of a Cat of an older format then gets its own Guide column, from the Cat's Activity level.
-const inCurrentFormat = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): SettingsFile =>
-    settingsFile.formatVersion === FILE_FORMAT
-        ? settingsFile
-        : {
-              formatVersion: FILE_FORMAT,
-              cats: convertedToCatsWithActivityLevel(settingsFile, catalog).map((cat) =>
-                  withGuideColumns(cat, catalog),
-              ),
-          };
+// Each food of a Cat of an older format then gets its own Guide column, from the Cat's Activity level. A Cat of the
+// format before Serving times of Pellets is read with each pellet food at both Meals, and kept as it is.
+const inCurrentFormat = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): SettingsFile => {
+    if (settingsFile.formatVersion === FILE_FORMAT) {
+        return settingsFile;
+    }
+    if (settingsFile.formatVersion === FORMAT_BEFORE_PELLETS_SERVING_TIMES) {
+        return { formatVersion: FILE_FORMAT, cats: settingsFile.cats };
+    }
+    return {
+        formatVersion: FILE_FORMAT,
+        cats: convertedToCatsWithActivityLevel(settingsFile, catalog).map((cat) => withGuideColumns(cat, catalog)),
+    };
+};
 
 // A food's column is checked against its guide, which the Settings file does not hold: a file of the current format
 // whose column a guide does not give cannot be read, as a file holding any other invalid value. The check sits here,

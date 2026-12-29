@@ -5,7 +5,7 @@ import type { FormerCat } from './formerCat';
 import type { CatWithActivityLevel } from './catWithActivityLevel';
 
 // The version of the file's format, raised when its shape changes.
-export const FILE_FORMAT = 6;
+export const FILE_FORMAT = 7;
 // The format with no Calorie targets.
 export const FORMAT_BEFORE_TARGETS = 1;
 // The format with a Portion size and Shares in place of each pellet food's daily grams.
@@ -18,6 +18,8 @@ export const FORMAT_BEFORE_SERVING_TIMES = 4;
 export const FORMATS_WITH_MEAL_CANS = [FORMAT_WITH_REFERENCE_WEIGHTS, FORMAT_BEFORE_SERVING_TIMES] as const;
 // The format with one Activity level for each Cat, and no guide column on its Pellets.
 export const FORMAT_WITH_ACTIVITY_LEVELS = 5;
+// The format with no Serving time for a pellet food: each is at both Meals.
+export const FORMAT_BEFORE_PELLETS_SERVING_TIMES = 6;
 
 export interface SettingsFile {
     readonly formatVersion: typeof FILE_FORMAT;
@@ -42,8 +44,17 @@ interface SettingsFileWithActivityLevels {
     readonly cats: readonly CatWithActivityLevel[];
 }
 
+interface SettingsFileBeforePelletsServingTimes {
+    readonly formatVersion: typeof FORMAT_BEFORE_PELLETS_SERVING_TIMES;
+    readonly cats: readonly Cat[];
+}
+
 export type ReadSettingsFile =
-    SettingsFile | SettingsFileWithActivityLevels | FormerSettingsFile | SettingsFileWithMealCans;
+    | SettingsFile
+    | SettingsFileBeforePelletsServingTimes
+    | SettingsFileWithActivityLevels
+    | FormerSettingsFile
+    | SettingsFileWithMealCans;
 
 export const isWithMealCans = (settingsFile: ReadSettingsFile): settingsFile is SettingsFileWithMealCans =>
     FORMATS_WITH_MEAL_CANS.some((format) => format === settingsFile.formatVersion);
