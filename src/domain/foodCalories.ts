@@ -13,14 +13,14 @@ export const caloriesOfCans = (quarterCans: number, wetFood: Extract<Food, { rea
     caloriesOf((quarterCans * wetFood.canGrams) / QUARTERS_PER_CAN, wetFood);
 
 // In whole kcal.
-export interface FoodDayCalories {
+export interface FoodCalories {
     readonly foodId: string;
     readonly kcal: number;
 }
 
 // Each food rounded on its own, so the figures may add up to 1 kcal off the Day's calories. A food that has left the
 // Food catalog, or that it holds as the other kind, gets none; the others still get theirs.
-export const caloriesOfEachFood = (cat: Cat, catalog: FoodCatalog): readonly FoodDayCalories[] => [
+export const caloriesOfEachFood = (cat: Cat, catalog: FoodCatalog): readonly FoodCalories[] => [
     ...cat.pellets.flatMap(({ foodId, dailyGrams }) => {
         const food = foodOrNoneIn(catalog, foodId);
         return food?.kind === 'pellets' ? [{ foodId, kcal: Math.round(caloriesOf(dailyGrams, food)) }] : [];

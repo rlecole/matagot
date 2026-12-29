@@ -6,7 +6,7 @@ import type { Cat } from '@/domain/cat';
 import { activityLevelsOffered, foodsOfferedToAdd } from '@/domain/choicesOffered';
 import { activityLevelOf, byActivityLevel, offeredOrNone, withCurrent } from '@/domain/choicesShown';
 import type { Food } from '@/domain/food';
-import { caloriesOfEachFood, type FoodDayCalories } from '@/domain/foodCalories';
+import { caloriesOfEachFood, type FoodCalories } from '@/domain/foodCalories';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
 import { changeMeasuredWeight } from '@/domain/measuredWeight';
@@ -26,7 +26,7 @@ export interface SettingsScreenValues {
     heading: string;
     meals: MealsServed;
     calorieSuggestions: CalorieSuggestions;
-    foodsCalories: readonly FoodDayCalories[];
+    foodsCalories: readonly FoodCalories[];
     activityLevels: readonly Cat['activityLevel'][];
     pellets: readonly PelletsShown[];
     pelletsToAdd: readonly Food[];

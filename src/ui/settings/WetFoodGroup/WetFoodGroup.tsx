@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import type { CanStep } from '@/domain/cans';
 import type { GuideCalories } from '@/domain/calorieSuggestions';
-import type { FoodDayCalories } from '@/domain/foodCalories';
+import type { FoodCalories } from '@/domain/foodCalories';
 import type { Food } from '@/domain/food';
 import { SERVING_TIMES, type ServingTime } from '@/domain/servingTime';
 import type { WetFoodShown } from '@/domain/wetFoods';
@@ -15,7 +15,7 @@ import styles from './WetFoodGroup.module.css';
 
 interface Props {
     wetFoods: readonly WetFoodShown[];
-    foodsCalories: readonly FoodDayCalories[];
+    foodsCalories: readonly FoodCalories[];
     guideCalories: readonly GuideCalories[];
     wetFoodsToAdd: readonly Food[];
     onAddWetFood: (value: string) => void;

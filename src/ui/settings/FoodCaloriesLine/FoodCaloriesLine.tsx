@@ -1,9 +1,9 @@
-import type { FoodDayCalories } from '@/domain/foodCalories';
+import type { FoodCalories } from '@/domain/foodCalories';
 import styles from './FoodCaloriesLine.module.css';
 
 interface Props {
     foodId: string;
-    foodsCalories: readonly FoodDayCalories[];
+    foodsCalories: readonly FoodCalories[];
 }
 
 export function FoodCaloriesLine({ foodId, foodsCalories }: Props) {
