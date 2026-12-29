@@ -4,7 +4,7 @@ import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aFood } from './mocks/aFood';
 import { aWetFood } from './mocks/aWetFood';
-import { MAINTENANCE, workedCatA, workedCatAWetFood, workedCatB } from './mocks/workedCats';
+import { MAINTENANCE, workedCatA, CAT_A_WET_FOOD, workedCatB } from './mocks/workedCats';
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
 
@@ -35,7 +35,7 @@ describe('calorieSuggestionsOf', () => {
         const cat = workedCatA({
             measuredWeightLb: 11,
             pellets: [{ foodId: 'digestive-care', column: 'normal', dailyGrams: 30 }],
-            wetFoods: [workedCatAWetFood({ column: 'low' })],
+            wetFoods: [aWetFood({ ...CAT_A_WET_FOOD, column: 'low' })],
         });
 
         expect(calorieSuggestionsOf(cat, CATALOG).guideCalories).toEqual([

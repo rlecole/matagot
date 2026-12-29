@@ -6,7 +6,7 @@ import shippedCatalog from './foodCatalogFile.json';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aWetFood } from './mocks/aWetFood';
-import { MAINTENANCE, workedCatA, workedCatAWetFood, workedCatB } from './mocks/workedCats';
+import { MAINTENANCE, workedCatA, CAT_A_WET_FOOD, workedCatB } from './mocks/workedCats';
 import { ration } from './ration';
 import type { ServingTime } from './servingTime';
 
@@ -46,7 +46,7 @@ describe('ration, the Morning share of the whole day', () => {
         const cat = workedCatA({
             morningShare: 50,
             pellets: [{ foodId: 'digestive-care', dailyGrams: 10 }],
-            wetFoods: [workedCatAWetFood({ dailyQuarterCans: 6 })],
+            wetFoods: [aWetFood({ ...CAT_A_WET_FOOD, dailyQuarterCans: 6 })],
         });
 
         expect(meals(cat)).toEqual({ pellets: [[10, 0]], wetFoods: [[6, 0]] });
@@ -56,7 +56,7 @@ describe('ration, the Morning share of the whole day', () => {
         const cat = workedCatA({
             morningShare: 50,
             pellets: [{ foodId: 'digestive-care', dailyGrams: 10 }],
-            wetFoods: [workedCatAWetFood({ dailyQuarterCans: 6, servingTime: 'morning' })],
+            wetFoods: [aWetFood({ ...CAT_A_WET_FOOD, dailyQuarterCans: 6, servingTime: 'morning' })],
         });
 
         expect(meals(cat)).toEqual({ pellets: [[0, 10]], wetFoods: [[6, 6]] });
@@ -141,7 +141,7 @@ describe('ration, the Morning share of the whole day', () => {
     });
 
     it('keeps the daily grams of the Pellets whatever the Cans', () => {
-        const wetFoods = [workedCatAWetFood({ dailyQuarterCans: 20 })];
+        const wetFoods = [aWetFood({ ...CAT_A_WET_FOOD, dailyQuarterCans: 20 })];
 
         expect(ration(workedCatA({ wetFoods }), CATALOG)).toMatchObject({ pellets: [{ dailyGrams: 30 }] });
     });
@@ -149,7 +149,7 @@ describe('ration, the Morning share of the whole day', () => {
 
 describe('ration', () => {
     it('serves a Wet food whose guide is organised by Activity level, whatever column is stored', () => {
-        const wetFoods = [workedCatAWetFood({ column: 'Weight Loss' })];
+        const wetFoods = [aWetFood({ ...CAT_A_WET_FOOD, column: 'Weight Loss' })];
 
         expect(ration(workedCatA({ wetFoods }), CATALOG)).toMatchObject({ kind: 'served' });
     });

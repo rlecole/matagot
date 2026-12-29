@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { aWetFood } from './mocks/aWetFood';
 import { daysCaloriesServed } from './daysCalories';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { caloriesOf, caloriesOfCans, caloriesOfEachFood } from './foodCalories';
 import { aFood } from './mocks/aFood';
-import { workedCatB, workedCatBWetFood } from './mocks/workedCats';
+import { workedCatB, CAT_B_WET_FOOD } from './mocks/workedCats';
 
 describe('caloriesOf', () => {
     it("gives a food's daily grams times its Calorie figure per kg, unrounded", () => {
@@ -38,7 +39,7 @@ describe('caloriesOfEachFood', () => {
         { case: 'is no longer in the Food catalog', foodId: 'gone' },
         { case: 'the Food catalog holds as Pellets', foodId: 'appetite-control-care' },
     ])('gives no figure for a Wet food that $case, and still gives the other foods theirs', ({ foodId }) => {
-        const cat = workedCatB({ wetFoods: [workedCatBWetFood({ foodId })] });
+        const cat = workedCatB({ wetFoods: [aWetFood({ ...CAT_B_WET_FOOD, foodId })] });
 
         expect(caloriesOfEachFood(cat, SHIPPED_CATALOG)).toEqual([{ foodId: 'appetite-control-care', kcal: 172 }]);
     });
@@ -52,7 +53,7 @@ describe('caloriesOfEachFood', () => {
     it('gives 0 kcal to a pellet food at 0 g and to a Wet food at no Can', () => {
         const cat = workedCatB({
             pellets: [{ foodId: 'appetite-control-care', dailyGrams: 0 }],
-            wetFoods: [workedCatBWetFood({ dailyQuarterCans: 0 })],
+            wetFoods: [aWetFood({ ...CAT_B_WET_FOOD, dailyQuarterCans: 0 })],
         });
 
         expect(caloriesOfEachFood(cat, SHIPPED_CATALOG)).toEqual([

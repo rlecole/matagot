@@ -10,9 +10,9 @@ import { aSettingsFile } from './mocks/aSettingsFile';
 import { aWetFood } from './mocks/aWetFood';
 import {
     workedCatA,
-    workedCatAWetFood,
+    CAT_A_WET_FOOD,
     workedCatB,
-    workedCatBWetFood,
+    CAT_B_WET_FOOD,
     workedFormerCatA,
     workedFormerCatB,
     workedMealCansCatA,
@@ -87,7 +87,7 @@ describe('savedSettingsOf', () => {
 
     it('reads a file of the current format with no column on a food with no Feeding guide as it is', () => {
         const settingsFile = aSettingsFile({
-            cats: [aCat({ pellets: [{ foodId: 'no-guide', dailyGrams: 30 }], wetFoods: [workedCatAWetFood()] })],
+            cats: [aCat({ pellets: [{ foodId: 'no-guide', dailyGrams: 30 }], wetFoods: [aWetFood(CAT_A_WET_FOOD)] })],
         });
 
         expect(savedSettingsOf(found(settingsFile), WITH_NO_GUIDE).settingsFile).toEqual(settingsFile);
@@ -146,7 +146,7 @@ describe('savedSettingsOf', () => {
         const onSatiety = aCatWithActivityLevel({
             activityLevel: 'high',
             measuredWeightLb: 13,
-            wetFoods: [workedCatBWetFood()],
+            wetFoods: [aWetFood(CAT_B_WET_FOOD)],
         });
         const [opened] = savedSettingsOf(found({ formatVersion: 5, cats: [onSatiety] }), CATALOG).settingsFile.cats;
 
