@@ -224,6 +224,7 @@ test("the owner serves Cat A's foods at one Meal each: the tiles follow, the sli
     const morning = page.getByRole('region', { name: 'Morning' });
     const evening = page.getByRole('region', { name: 'Evening' });
     await expect(morning).toContainText('half a can');
+    await expect(morning).not.toContainText('Pellets');
     await expect(evening).toContainText('30 g Pellets');
     await expect(evening).not.toContainText('Loaf in Sauce');
     await expect(page.getByRole('slider', { name: 'Morning share' })).toBeDisabled();
