@@ -148,9 +148,11 @@ describe('SettingsView', () => {
                 }),
             ],
             pelletsToAdd: [aFood({ id: 'other', name: 'Other Pellets' })],
+            foodsCalories: [{ foodId: 'pellets-2', kcal: 79, percentOfTarget: 40 }],
         });
         renderSettingsView(settings);
 
+        await userEvent.type(screen.getByRole('textbox', { name: 'Percent of target of Pellets 2' }), '1');
         await userEvent.click(screen.getByRole('button', { name: 'Remove Pellets 2' }));
         await userEvent.type(screen.getByRole('textbox', { name: 'Daily grams of Pellets 1' }), '5');
         await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Add pellets' }), 'Other Pellets');
@@ -164,6 +166,7 @@ describe('SettingsView', () => {
         expect(settings.handleChooseServingTime).toHaveBeenCalledWith('pellets-1', 'evening');
         expect(settings.handleChooseColumn).toHaveBeenCalledWith('pellets-2', 'normal');
         expect(settings.handleSetDailyGrams).toHaveBeenCalledWith('pellets-1', '265');
+        expect(settings.handleSetPercentOfTarget).toHaveBeenCalledWith('pellets-2', '401');
         expect(settings.handleAddPellets).toHaveBeenCalledWith('other');
     });
 

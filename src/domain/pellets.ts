@@ -15,11 +15,14 @@ export const changeDailyGrams = (cat: Cat, foodId: string, text: string): Cat | 
     if (dailyGrams === 'refused') {
         return undefined;
     }
-    return {
-        ...cat,
-        pellets: cat.pellets.map((pellets) => (pellets.foodId === foodId ? { ...pellets, dailyGrams } : pellets)),
-    };
+    return withDailyGrams(cat, foodId, dailyGrams);
 };
+
+// The other foods keep their grams.
+export const withDailyGrams = (cat: Cat, foodId: string, dailyGrams: number): Cat => ({
+    ...cat,
+    pellets: cat.pellets.map((pellets) => (pellets.foodId === foodId ? { ...pellets, dailyGrams } : pellets)),
+});
 
 // A food the Cat may not add (eaten already, not Pellets) adds nothing.
 export const addOfferedPellets = (cat: Cat, catalog: FoodCatalog, foodId: string): Cat | undefined => {

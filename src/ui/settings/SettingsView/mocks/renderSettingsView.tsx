@@ -25,6 +25,7 @@ export const aSettingsScreenValues = (fields: Partial<SettingsScreenValues> = {}
     handleAddPellets: vi.fn(),
     handleRemovePellets: vi.fn(),
     handleSetDailyGrams: vi.fn(),
+    handleSetPercentOfTarget: vi.fn(),
     handleSetMorningShare: vi.fn(),
     wetFoods: [],
     wetFoodsToAdd: [],

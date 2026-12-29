@@ -18,6 +18,7 @@ import { chooseServingTime } from '@/domain/chooseServingTime';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
 import { changeMeasuredWeight } from '@/domain/measuredWeight';
 import { isSplitByMorningShare, type MorningShareEnds, morningShareEnds, morningShareOf } from '@/domain/morningShare';
+import { changePercentOfTarget } from '@/domain/percentOfTargetTyped';
 import { addOfferedPellets, changeDailyGrams, type PelletsShown, pelletsShown, removePellets } from '@/domain/pellets';
 import { addOfferedWetFood, removeWetFood, type WetFoodShown, wetFoodsShown } from '@/domain/wetFoods';
 
@@ -45,6 +46,7 @@ export interface SettingsScreenValues {
     handleAddPellets: (value: string) => void;
     handleRemovePellets: (foodId: string) => void;
     handleSetDailyGrams: (foodId: string, text: string) => void;
+    handleSetPercentOfTarget: (foodId: string, text: string) => void;
     handleSetMorningShare: (value: string) => void;
     handleAddWetFood: (value: string) => void;
     handleRemoveWetFood: (foodId: string) => void;
@@ -53,8 +55,8 @@ export interface SettingsScreenValues {
     handleStepCans: (step: CanStep) => void;
 }
 
-// A change the rule refuses (a food not offered, a column the guide does not offer, grams that are not whole, a value
-// that is not a Serving time) leaves the Cat as it is.
+// A change the rule refuses (a food not offered, a column the guide does not offer, grams or a percent that are not
+// whole, a value that is not a Serving time) leaves the Cat as it is.
 const changeUnlessRefused = (onChange: (cat: Cat) => void, changed: Cat | undefined): void => {
     if (changed !== undefined) {
         onChange(changed);
@@ -100,6 +102,8 @@ export function useSettingsScreen(
         handleAddPellets: (value) => changeUnlessRefused(onChange, addOfferedPellets(cat, catalog, value)),
         handleRemovePellets: (foodId) => onChange(removePellets(cat, foodId)),
         handleSetDailyGrams: (foodId, text) => changeUnlessRefused(onChange, changeDailyGrams(cat, foodId, text)),
+        handleSetPercentOfTarget: (foodId, text) =>
+            changeUnlessRefused(onChange, changePercentOfTarget(cat, catalog, foodId, text)),
         handleSetMorningShare: (value) => {
             const morningShare = morningShareOf(value);
             if (morningShare !== undefined) {

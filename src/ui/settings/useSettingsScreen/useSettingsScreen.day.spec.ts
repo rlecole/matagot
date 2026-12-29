@@ -142,6 +142,26 @@ describe('useSettingsScreen, each food’s percent of the Calorie target', () =>
             ],
         },
         {
+            case: 'a percent typed',
+            saved: workedCatB({ calorieTarget: 225 }),
+            change: (shown: SettingsScreenValues) => shown.handleSetPercentOfTarget('appetite-control-care', '30'),
+            // 20 g: 66.04 kcal.
+            foods: [
+                { foodId: 'appetite-control-care', kcal: 66, percentOfTarget: 29 },
+                { foodId: 'satiety-support', kcal: 50, percentOfTarget: 22 },
+            ],
+        },
+        {
+            case: 'a percent of 40 typed',
+            saved: workedCatB({ calorieTarget: 225 }),
+            change: (shown: SettingsScreenValues) => shown.handleSetPercentOfTarget('appetite-control-care', '40'),
+            // 27 g: 89.15 kcal.
+            foods: [
+                { foodId: 'appetite-control-care', kcal: 89, percentOfTarget: 40 },
+                { foodId: 'satiety-support', kcal: 50, percentOfTarget: 22 },
+            ],
+        },
+        {
             case: 'a food added',
             saved: aCat({ calorieTarget: 205 }),
             change: (shown: SettingsScreenValues) => shown.handleAddPellets('appetite-control-care'),
