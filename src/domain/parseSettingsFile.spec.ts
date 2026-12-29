@@ -168,6 +168,24 @@ describe('parseSettingsFile', () => {
         expect(parseSettingsFile(ends)).toEqual(ends);
     });
 
+    it.each([
+        [6, CAT_A],
+        [5, CAT_A_WITH_ACTIVITY_LEVEL],
+        [4, CAT_A_WITH_MEAL_CANS],
+    ])(
+        'opens each pellet food of a file of the format %i at both Meals, whatever Serving time it holds',
+        (format, cat) => {
+            const raw = {
+                formatVersion: format,
+                cats: [{ ...cat, pellets: [{ ...RAW_PELLETS, servingTime: 'morning' }] }],
+            };
+
+            expect(parseSettingsFile(raw).cats[0]?.pellets).toEqual([
+                { foodId: 'digestive-care', dailyGrams: 30, servingTime: 'both' },
+            ]);
+        },
+    );
+
     it("reads a file of the format before each food's guide column as such, with each Cat's Activity level", () => {
         const raw = { formatVersion: 5, cats: [{ ...CAT_A_WITH_ACTIVITY_LEVEL }] };
 

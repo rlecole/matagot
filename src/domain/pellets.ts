@@ -22,7 +22,12 @@ export const changeDailyGrams = (cat: Cat, foodId: string, text: string): Cat | 
 // A food the Cat may not add (eaten already, not Pellets) adds nothing.
 export const addOfferedPellets = (cat: Cat, catalog: FoodCatalog, foodId: string): Cat | undefined => {
     const food = foodsOfferedToAdd(cat, catalog, 'pellets').find(({ id }) => id === foodId);
-    return food && { ...cat, pellets: [...cat.pellets, { foodId, ...startingColumn(food), dailyGrams: 0 }] };
+    return (
+        food && {
+            ...cat,
+            pellets: [...cat.pellets, { foodId, ...startingColumn(food), dailyGrams: 0, servingTime: 'both' }],
+        }
+    );
 };
 
 export const removePellets = (cat: Cat, foodId: string): Cat => ({

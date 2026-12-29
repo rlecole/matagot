@@ -5,10 +5,12 @@ import { FoodLeftCatalog } from './foodLeftCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
+import { aPellets } from './mocks/aPellets';
+import { daysCaloriesServed } from './daysCalories';
 import { aWetFood } from './mocks/aWetFood';
 import { MAINTENANCE, workedCatA, CAT_A_WET_FOOD, workedCatB } from './mocks/workedCats';
 import { ration } from './ration';
-import type { ServingTime } from './servingTime';
+import { SERVING_TIMES, type ServingTime } from './servingTime';
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
 const satietySupport = (dailyQuarterCans: number, servingTime: ServingTime): Cat['wetFoods'] => [
@@ -144,6 +146,91 @@ describe('ration, the Morning share of the whole day', () => {
         const wetFoods = [aWetFood({ ...CAT_A_WET_FOOD, dailyQuarterCans: 20 })];
 
         expect(ration(workedCatA({ wetFoods }), CATALOG)).toMatchObject({ pellets: [{ dailyGrams: 30 }] });
+    });
+});
+
+describe('ration, the Serving time of each pellet food', () => {
+    it('places a pellet food at morning only first: 18 g and 12 g in the morning, then 22 g and one Can', () => {
+        const pellets = [
+            aPellets({ foodId: 'appetite-control-care', dailyGrams: 40 }),
+            aPellets({ foodId: 'digestive-care', dailyGrams: 12, servingTime: 'morning' }),
+        ];
+
+        expect(meals(workedCatB({ pellets }))).toEqual({
+            pellets: [
+                [18, 22],
+                [12, 0],
+            ],
+            wetFoods: [[4, 0]],
+        });
+    });
+
+    it('counts a pellet food at evening only in the Day: 31 g and 9 g at both Meals, 12 g in the evening', () => {
+        const pellets = [
+            aPellets({ foodId: 'appetite-control-care', dailyGrams: 40 }),
+            aPellets({ foodId: 'digestive-care', dailyGrams: 12, servingTime: 'evening' }),
+        ];
+
+        expect(meals(workedCatB({ pellets }))).toEqual({
+            pellets: [
+                [31, 9],
+                [0, 12],
+            ],
+            wetFoods: [[4, 0]],
+        });
+    });
+
+    it('gives the morning the pellet foods at both Meals when the foods at a fixed Meal outweigh the evening', () => {
+        const pellets = [
+            aPellets({ foodId: 'appetite-control-care', dailyGrams: 20 }),
+            aPellets({ foodId: 'digestive-care', dailyGrams: 40, servingTime: 'evening' }),
+        ];
+
+        expect(meals(workedCatB({ pellets }))).toEqual({
+            pellets: [
+                [20, 0],
+                [0, 40],
+            ],
+            wetFoods: [[4, 0]],
+        });
+    });
+
+    it('gives the evening the pellet foods at both Meals when the foods at a fixed Meal outweigh the morning', () => {
+        const cat = workedCatB({
+            pellets: [
+                aPellets({ foodId: 'appetite-control-care', dailyGrams: 26 }),
+                aPellets({ foodId: 'digestive-care', dailyGrams: 24, servingTime: 'morning' }),
+            ],
+            wetFoods: satietySupport(4, 'morning'),
+        });
+
+        expect(meals(cat)).toEqual({
+            pellets: [
+                [0, 26],
+                [24, 0],
+            ],
+            wetFoods: [[4, 4]],
+        });
+    });
+
+    it("keeps a pellet food's daily grams and the Day's calories whatever its Serving time", () => {
+        for (const servingTime of SERVING_TIMES) {
+            const cat = workedCatB({
+                pellets: [aPellets({ foodId: 'appetite-control-care', dailyGrams: 52, servingTime })],
+            });
+
+            expect(ration(cat, CATALOG)).toMatchObject({ pellets: [{ dailyGrams: 52 }] });
+            expect(daysCaloriesServed(cat, CATALOG)).toBe(222);
+        }
+    });
+
+    it('serves each food at its own Meal when none is at both: half a Can, then 30 g', () => {
+        const cat = workedCatA({
+            pellets: [aPellets({ foodId: 'digestive-care', dailyGrams: 30, servingTime: 'evening' })],
+            wetFoods: [aWetFood({ ...CAT_A_WET_FOOD, servingTime: 'morning' })],
+        });
+
+        expect(meals(cat)).toEqual({ pellets: [[0, 30]], wetFoods: [[2, 2]] });
     });
 });
 

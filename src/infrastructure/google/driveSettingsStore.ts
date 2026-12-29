@@ -92,8 +92,18 @@ const filesOf = (raw: unknown): DriveFile[] => {
     return raw.files.map(listedFileOf);
 };
 
-// Readable as text, so the file outlives the page.
-const fileContentOf = (settingsFile: SettingsFile): string => `${JSON.stringify(settingsFile, null, 4)}\n`;
+// Readable as text, so the file outlives the page. Its format holds no Serving time for a pellet food: each opens at
+// both Meals. TODO: write each pellet food's Serving time in the next format (#58)
+const fileContentOf = (settingsFile: SettingsFile): string => {
+    const written = {
+        ...settingsFile,
+        cats: settingsFile.cats.map((cat) => ({
+            ...cat,
+            pellets: cat.pellets.map(({ servingTime: notWritten, ...pellets }) => pellets),
+        })),
+    };
+    return `${JSON.stringify(written, null, 4)}\n`;
+};
 
 // The body is read before the try: a download that breaks off is Drive's failure, not the file's.
 const readable = async (revision: string, download: Response): Promise<ReadSettingsFile> => {

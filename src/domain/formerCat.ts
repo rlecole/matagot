@@ -44,7 +44,11 @@ const gramsFromFigures = (cat: FormerCat, catalog: FoodCatalog): Cat['pellets'] 
     return cat.pellets.map(({ foodId, share }) => {
         const food = foodOf(catalog, foodId, 'pellets');
         const figure = figureAt(cat, food);
-        return { foodId, dailyGrams: Math.round((figure * leftForPellets * share) / WHOLE_PERCENT) };
+        return {
+            foodId,
+            dailyGrams: Math.round((figure * leftForPellets * share) / WHOLE_PERCENT),
+            servingTime: 'both',
+        };
     });
 };
 

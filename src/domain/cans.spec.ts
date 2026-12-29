@@ -4,7 +4,9 @@ import type { Cat } from './cat';
 import { daysCaloriesServed } from './daysCalories';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
+import { mealsServed } from './mealsServed';
 import { aCat } from './mocks/aCat';
+import { aPellets } from './mocks/aPellets';
 import { aWetFood } from './mocks/aWetFood';
 import { workedCatA, CAT_A_WET_FOOD, workedCatB, CAT_B_WET_FOOD } from './mocks/workedCats';
 
@@ -54,6 +56,17 @@ describe('stepCans, for the Pellets', () => {
         expect(gramsAfter(workedCatB(), MORE)).toEqual([48]);
     });
 
+    it('moves a pellet food at evening only as at both Meals, and serves it all in the evening: 0 g, then 48 g', () => {
+        const cat = workedCatB({
+            pellets: [aPellets({ foodId: 'appetite-control-care', dailyGrams: 52, servingTime: 'evening' })],
+        });
+
+        expect(mealsServed(stepCans(cat, MORE, CATALOG), CATALOG)).toMatchObject({
+            morning: { pellets: [{ grams: 0 }], wetFoods: [] },
+            evening: { pellets: [{ grams: 48 }], wetFoods: [{ quarterCans: 5 }] },
+        });
+    });
+
     it('gives the calories of one quarter-Can less back to the Pellets: Cat B goes from 48 g to 52 g', () => {
         expect(
             gramsAfter(
@@ -89,7 +102,7 @@ describe('stepCans, for the Pellets', () => {
         const cat = workedCatB({ pellets: [{ foodId: 'appetite-control-care', dailyGrams: 3 }] });
         const stepped = stepCans(cat, MORE, CATALOG);
 
-        expect(stepped.pellets).toEqual([{ foodId: 'appetite-control-care', dailyGrams: 0 }]);
+        expect(stepped.pellets).toEqual([aPellets({ foodId: 'appetite-control-care', dailyGrams: 0 })]);
         expect([daysCaloriesServed(cat, CATALOG), daysCaloriesServed(stepped, CATALOG)]).toEqual([60, 63]);
     });
 
@@ -100,7 +113,7 @@ describe('stepCans, for the Pellets', () => {
         });
         const stepped = stepCans(cat, MORE_FOR_CAT_A, CATALOG);
 
-        expect(stepped.pellets).toEqual([{ foodId: 'digestive-care', dailyGrams: 0 }]);
+        expect(stepped.pellets).toEqual([aPellets({ foodId: 'digestive-care', dailyGrams: 0 })]);
         expect([daysCaloriesServed(cat, CATALOG), daysCaloriesServed(stepped, CATALOG)]).toEqual([137, 154]);
     });
 

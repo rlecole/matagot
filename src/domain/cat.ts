@@ -18,6 +18,7 @@ export interface Cat {
     readonly pellets: readonly (FoodEaten & {
         // Whole and never below 0, set by the Owner.
         readonly dailyGrams: number;
+        readonly servingTime: ServingTime;
     })[];
     readonly wetFoods: readonly (FoodEaten & {
         // Cans are counted in whole quarter-Cans.

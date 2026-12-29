@@ -22,6 +22,7 @@ import { addOfferedPellets } from './pellets';
 import { ration } from './ration';
 import { savedSettingsOf } from './savedSettings';
 import { type ReadSettingsFile, type StoredSettings, UnreadableSettingsFile } from './settingsFile';
+import { aPellets } from './mocks/aPellets';
 
 const CAT_A = aCat({
     id: 'cat-a',
@@ -209,7 +210,7 @@ describe('savedSettingsOf', () => {
 
         const [cat] = savedSettingsOf(found({ formatVersion: 1, cats: [offTheRows] }), CATALOG).settingsFile.cats;
 
-        expect(cat?.pellets).toEqual([{ foodId: 'digestive-care', column: 'low', dailyGrams: 0 }]);
+        expect(cat?.pellets).toEqual([aPellets({ foodId: 'digestive-care', column: 'low', dailyGrams: 0 })]);
         expect(cat).not.toHaveProperty('calorieTarget');
     });
 

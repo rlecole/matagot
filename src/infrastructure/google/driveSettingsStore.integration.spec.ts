@@ -125,6 +125,16 @@ describe('driveSettingsStore', () => {
         expect(JSON.parse(drive.files[0].content)).toEqual(CAT_B);
     });
 
+    it('writes no Serving time for a pellet food, as the format of the file holds none', async () => {
+        const drive = driveHolding();
+        const pellets = [{ foodId: 'digestive-care', column: 'low', dailyGrams: 30 }];
+        const cat = aCat({ pellets });
+
+        await driveSettingsStore(() => 'token-1').save(aSettingsFile({ cats: [cat] }), undefined);
+
+        expect(JSON.parse(drive.files[0].content)).toEqual({ ...aSettingsFile(), cats: [{ ...cat, pellets }] });
+    });
+
     it('asks for a new Sign-in when there is no token, without calling Drive', async () => {
         const fetch = vi.fn();
         vi.stubGlobal('fetch', fetch);

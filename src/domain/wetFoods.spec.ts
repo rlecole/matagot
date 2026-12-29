@@ -3,6 +3,7 @@ import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aWetFood } from './mocks/aWetFood';
 import { addOfferedWetFood, chooseServingTime, removeWetFood, wetFoodsShown } from './wetFoods';
+import { aPellets } from './mocks/aPellets';
 
 const BY_ACTIVITY = aFood({ id: 'by-activity', name: 'By Activity', kind: 'wet' });
 const NAMED_COLUMNS = aFood({
@@ -75,7 +76,7 @@ describe('chooseServingTime', () => {
     });
 
     it('leaves the daily grams of the Pellets unchanged', () => {
-        const pellets = [{ foodId: 'pellets', dailyGrams: 52 }];
+        const pellets = [aPellets({ foodId: 'pellets', dailyGrams: 52 })];
         const cat = aCat({ pellets, wetFoods: [aWetFood({ foodId: 'by-activity', dailyQuarterCans: 2 })] });
 
         expect(chooseServingTime(cat, 'by-activity', 'morning')?.pellets).toEqual(pellets);

@@ -6,6 +6,7 @@ import { aFood } from '@/domain/mocks/aFood';
 import { aFormerCat } from '@/domain/mocks/aFormerCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { aWetFood } from '@/domain/mocks/aWetFood';
+import { aPellets } from '@/domain/mocks/aPellets';
 import { memorySettingsStore } from './mocks/memorySettingsStore';
 import { openSettings } from './openSettings';
 import { saveSettings } from './saveSettings';
@@ -44,7 +45,7 @@ describe('openSettings', () => {
                     {
                         ...kept,
                         wetFoods: [],
-                        pellets: [{ foodId: 'pellets', column: 'low', dailyGrams: 50 }],
+                        pellets: [aPellets({ foodId: 'pellets', column: 'low', dailyGrams: 50 })],
                         calorieTarget: 183,
                     },
                 ],
@@ -72,7 +73,7 @@ describe('openSettings', () => {
                     {
                         ...kept,
                         wetFoods: [],
-                        pellets: [{ foodId: 'pellets', column: 'low', dailyGrams: 50 }],
+                        pellets: [aPellets({ foodId: 'pellets', column: 'low', dailyGrams: 50 })],
                         calorieTarget: 190,
                     },
                 ],

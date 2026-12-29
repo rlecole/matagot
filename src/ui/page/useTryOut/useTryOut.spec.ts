@@ -8,6 +8,7 @@ import { aFood } from '@/domain/mocks/aFood';
 import { aWetFood } from '@/domain/mocks/aWetFood';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { memorySettingsStore } from '@/use-cases/settings/mocks/memorySettingsStore';
+import { aPellets } from '@/domain/mocks/aPellets';
 import { useTryOut } from './useTryOut';
 
 const eatingCans = (id: string, dailyQuarterCans: number, fields: Partial<Cat> = {}): Cat =>
@@ -81,7 +82,7 @@ describe('useTryOut', () => {
         const weighed = (measuredWeightLb: number): Cat => ({
             ...added,
             measuredWeightLb,
-            pellets: [{ foodId: 'a-food', column: 'low', dailyGrams: 46 }],
+            pellets: [aPellets({ foodId: 'a-food', column: 'low', dailyGrams: 46 })],
         });
 
         // The guide's 60 g at 13 lb and 40 g at 9 lb, at 1000 kcal per kg.
