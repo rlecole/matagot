@@ -1,11 +1,17 @@
 .column {
-  composes: column from '../WetFoodGroup/WetFoodGroup.module.css';
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0 0 14px;
 }
 
 .sub {
-  composes: sub from '../WetFoodGroup/WetFoodGroup.module.css';
+  color: var(--dim);
+  font-size: 13px;
 }
 
 .field {
-  composes: field from '../WetFoodGroup/WetFoodGroup.module.css';
+  composes: field from '../SettingsView/SettingsView.module.css';
+  max-width: 60%;
 }

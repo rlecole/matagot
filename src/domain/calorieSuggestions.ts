@@ -42,7 +42,6 @@ const UNWEIGHED: CalorieSuggestions = { guideCalories: [], target: { status: 'un
 
 const NO_FOOD: CalorieSuggestions = { guideCalories: [], target: { status: 'unavailable' } };
 
-// A food with no Guide column has none.
 const readingOf = (
     catalog: FoodCatalog,
     { foodId, column }: { readonly foodId: string; readonly column?: string },

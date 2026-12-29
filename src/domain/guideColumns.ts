@@ -1,10 +1,10 @@
 import type { Cat } from './cat';
-import { columnsOffered } from './choicesOffered';
+import { columnsOffered, startingColumn } from './choicesOffered';
 import type { ActivityLevel } from './food';
 import { foodOrNoneIn, type FoodCatalog } from './foodCatalog';
 
-// A Cat as Settings files of format 5 and older hold it: one Activity level for all its foods whose guide is by
-// activity, and no Guide column on its Pellets.
+// A Cat as the Settings files before format 6 hold it: one Activity level for all its foods whose guide is by
+// activity. Its Pellets are read with no Guide column.
 export interface CatWithActivityLevel extends Cat {
     readonly activityLevel: ActivityLevel;
 }
@@ -14,7 +14,7 @@ interface FoodEaten {
     readonly column?: string;
 }
 
-// The column held when the guide gives it on every row, else the first of its guide. The column held by a food
+// The column held when the guide gives it on every row, else the first column offered. The column held by a food
 // whose guide is by activity is the Cat's Activity level. A food with no column offered has none.
 const convertedColumn = (
     level: ActivityLevel,
@@ -25,9 +25,8 @@ const convertedColumn = (
     if (food === undefined) {
         return column;
     }
-    const offered = columnsOffered(food);
     const held = food.guide?.columns === 'activity' ? level : column;
-    return held !== undefined && offered.includes(held) ? held : offered[0];
+    return held !== undefined && columnsOffered(food).includes(held) ? held : startingColumn(food).column;
 };
 
 const withColumn = <Eaten extends FoodEaten>({ column: replaced, ...eaten }: Eaten, column: string | undefined) =>

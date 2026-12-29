@@ -303,6 +303,28 @@ describe('useSettingsScreen', () => {
         ]);
     });
 
+    it('moves the Guide calories and the Suggested calorie target when another column is picked', () => {
+        const low = aCat({ measuredWeightLb: 11, pellets: PELLETS });
+        let picked = low;
+        const onChange = (cat: Cat) => {
+            picked = cat;
+        };
+        const { result, rerender } = renderHook(({ cat }) => useSettingsScreen(cat, CATALOG, onChange, vi.fn()), {
+            initialProps: { cat: low },
+        });
+        const { guideCalories, target } = result.current.calorieSuggestions;
+
+        result.current.handleChooseColumn('pellets', 'normal');
+        rerender({ cat: picked });
+
+        expect(guideCalories).toEqual([{ foodId: 'pellets', kcal: 50, isEstimate: false }]);
+        expect(target).toEqual({ status: 'suggested', kcal: 50, isEstimate: false });
+        expect(result.current.calorieSuggestions.guideCalories).toEqual([
+            { foodId: 'pellets', kcal: 62, isEstimate: false },
+        ]);
+        expect(result.current.calorieSuggestions.target).toEqual({ status: 'suggested', kcal: 62, isEstimate: false });
+    });
+
     it('sets the Serving time picked, and leaves the Cat as it is when the value is not one', () => {
         const cat = aCat({ wetFoods: [WET] });
         const onChange = vi.fn();

@@ -47,7 +47,7 @@ What the animal weighs on a scale, optionally recorded for a **Cat** as a single
 _Avoid_: Actual weight, real weight
 
 **Feeding guide**:
-Royal Canin's published table for one food, giving the grams per day when that food is the only one fed. Its rows are weights; its columns are either **Activity levels** or something else the guide names (a weight-loss phase, for example), in which case the column is chosen when the food is given to the **Cat**. A food may have none: its **Calorie figure** is then all the page knows of it.
+Royal Canin's published table for one food, giving the grams per day when that food is the only one fed. Its rows are weights; its columns are either **Activity levels** or something else the guide names (a weight-loss phase, for example). Each food of a **Cat** is read in one of them, its **Guide column**. A food may have none: its **Calorie figure** is then all the page knows of it.
 _Avoid_: Stats, program table
 
 **Guide column**:
@@ -64,7 +64,7 @@ The energy of one food as Royal Canin publishes it, in whole kcal ME per kg as f
 Everything chosen for a **Cat**: its **Measured weight** (if recorded), the **Guide column** of each food, **Morning share**, its **Calorie target** (if set), its foods, with the daily grams of each **Pellets**, and for each **Wet food** its daily number of **Cans** and its **Serving time**. Kept apart from the **Food catalog**.
 
 **Settings file**:
-The file named `Matagot settings.json` in the **Owner**'s Google Drive that holds the **Settings** of every **Cat**, in the order the **Cats** are shown, with the version of its format. Kept as readable text, so it outlives the page. When several exist, the most recently modified one is used and the **Owner** is told. Older formats held, for each **Cat**, a Reference weight (a row of its foods' **Feeding guides**); the oldest also held a Portion size (a whole percent of the guides' grams at that row for the whole day) and a Share for each **Pellets** (whole percents adding up to 100), and are read as the **Former Cat** and converted to daily grams of each **Pellets**. Older formats also held each **Wet food**'s **Cans** at each **Meal**, with a **Morning share** of the **Pellets** only, and are read as the **Cat with Meal Cans**: they open with each **Wet food**'s daily **Cans** and **Serving time**, and the **Morning share** of the whole day their **Meals** gave. Older formats also held one **Activity level** per **Cat** for all its foods: each food opens with that level as its **Guide column** when its guide gives it on every row, else the first column of its guide. An older file opens without its Reference weights and is written in the current format at the next Save.
+The file named `Matagot settings.json` in the **Owner**'s Google Drive that holds the **Settings** of every **Cat**, in the order the **Cats** are shown, with the version of its format. Kept as readable text, so it outlives the page. When several exist, the most recently modified one is used and the **Owner** is told. Older formats held, for each **Cat**, a Reference weight (a row of its foods' **Feeding guides**); the oldest also held a Portion size (a whole percent of the guides' grams at that row for the whole day) and a Share for each **Pellets** (whole percents adding up to 100), and are read as the **Former Cat** and converted to daily grams of each **Pellets**. Older formats also held each **Wet food**'s **Cans** at each **Meal**, with a **Morning share** of the **Pellets** only, and are read as the **Cat with Meal Cans**: they open with each **Wet food**'s daily **Cans** and **Serving time**, and the **Morning share** of the whole day their **Meals** gave. Older formats also held one **Activity level** per **Cat** for all its foods: each food opens with that level as its **Guide column** when its guide gives it on every row, else the first column its guide gives on every row. An older file opens without its Reference weights and is written in the current format at the next Save.
 _Avoid_: Config, save file
 
 **Former Cat**:
@@ -72,6 +72,9 @@ A **Cat** as a **Settings file** of a format before daily grams holds it (for ex
 
 **Cat with Meal Cans**:
 A **Cat** as a **Settings file** of a format before **Serving times** holds it, after daily grams: each **Wet food** has its **Cans** at each **Meal**, and the **Morning share** splits only the **Pellets**. It is only read, to be converted into a **Cat**; it is never written back.
+
+**Cat with Activity level**:
+A **Cat** as a **Settings file** of a format before each food's **Guide column** holds it: one **Activity level** for all its foods whose guide is by activity, and no **Guide column** on its **Pellets**. It is only read, to be converted into a **Cat**; it is never written back.
 
 **Try-out**:
 **Settings** shown on the page that differ from the saved ones: the tiles follow them at once, the **Settings file** only at Save. Cancel or a reload brings back the saved **Settings**.

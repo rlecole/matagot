@@ -123,7 +123,7 @@ describe('savedSettingsOf', () => {
     });
 
     it('gives Guide calories to both foods of a Cat on Satiety Support at "high" given Appetite Control Care', () => {
-        // Finding 1.20: no shipped guide by activity gives a high column.
+        // No shipped guide by activity gives a high column.
         const onSatiety = aCatWithActivityLevel({
             activityLevel: 'high',
             measuredWeightLb: 13,
