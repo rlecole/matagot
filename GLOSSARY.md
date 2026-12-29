@@ -93,7 +93,7 @@ The calories of everything a **Cat** is served in a day: each food's grams times
 The calories of one food a **Cat** is served in a day, in whole kcal: its grams times its **Calorie figure**. Each is rounded on its own, so their sum may differ from the **Day's calories** by up to half a kcal per food.
 
 **Calorie target**:
-The daily calories a **Cat** is meant to eat, in whole kcal, set by the **Owner** and saved in its **Settings**: the baseline its **Day's calories** are compared with. It never changes an amount. A **Cat** may have none.
+The daily calories a **Cat** is meant to eat, in whole kcal, set by the **Owner** and saved in its **Settings**: the baseline its **Day's calories** are compared with. "x% of target" is a food's calories, or the **Day's calories**, over it, in whole percent. It never changes an amount. A **Cat** may have none.
 
 **Guide calories**:
 The daily calories one food's **Feeding guide** gives a **Cat** fed that food alone, read at its **Measured weight** on the straight line between the guide's rows, and beyond them on the line through the two nearest rows, marked as an estimate.
