@@ -75,7 +75,7 @@ describe('changeCatInTryOut, for the Calorie target', () => {
         // With no Pellets served, one quarter-Can makes the day Satiety Support alone: its Guide calories, 177 kcal.
         const nothingServed = workedCatB({
             measuredWeightLb: 13,
-            pellets: [{ foodId: 'appetite-control-care', dailyGrams: 0 }],
+            pellets: [{ foodId: 'appetite-control-care', column: 'low', dailyGrams: 0 }],
             wetFoods: NO_CAN,
         });
         const step = { foodId: 'satiety-support', direction: 'up' } as const;

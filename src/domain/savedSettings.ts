@@ -3,6 +3,7 @@ import { withDailyCans } from './catWithMealCans';
 import { daysCaloriesServed } from './daysCalories';
 import type { FoodCatalog } from './foodCatalog';
 import { formerDailyGrams } from './formerCat';
+import { withGuideColumns } from './guideColumns';
 import {
     FILE_FORMAT,
     FORMAT_BEFORE_TARGETS,
@@ -19,7 +20,7 @@ import {
 // of the format before Calorie targets opens at 100% of its Calorie target; one served nothing, served no calories or
 // whose Ration cannot be worked out opens with none, as a Calorie target is above 0 and the Day's calories of such a
 // Cat would count its Cans alone.
-const inCurrentFormat = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): SettingsFile => {
+const withDailyAmounts = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): SettingsFile => {
     if (settingsFile.formatVersion === FILE_FORMAT) {
         return settingsFile;
     }
@@ -38,6 +39,12 @@ const inCurrentFormat = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): 
         return calorieTarget === undefined || !isCalorieTarget(calorieTarget) ? cat : { ...cat, calorieTarget };
     });
     return { formatVersion: FILE_FORMAT, cats };
+};
+
+// Each food also gets its own Guide column from the Cat's Activity level.
+const inCurrentFormat = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): SettingsFile => {
+    const converted = withDailyAmounts(settingsFile, catalog);
+    return { ...converted, cats: converted.cats.map((cat) => withGuideColumns(cat, catalog)) };
 };
 
 // With no Settings file yet, the Owner starts from an empty one, created at the first save.

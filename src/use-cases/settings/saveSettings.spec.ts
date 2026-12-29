@@ -50,7 +50,7 @@ describe('saveSettings', () => {
         expect(failure).toHaveProperty(
             'latest.settingsFile',
             aSettingsFile({
-                cats: [aCat({ pellets: [{ foodId: 'pellets', dailyGrams: 50 }], calorieTarget: 183 })],
+                cats: [aCat({ pellets: [{ foodId: 'pellets', column: 'low', dailyGrams: 50 }], calorieTarget: 183 })],
             }),
         );
     });

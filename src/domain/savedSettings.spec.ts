@@ -20,7 +20,7 @@ const CAT_A = aCat({
     id: 'cat-a',
     measuredWeightLb: 10.4,
     calorieTarget: 205,
-    pellets: [{ foodId: 'digestive-care', dailyGrams: 21 }],
+    pellets: [{ foodId: 'digestive-care', column: 'low', dailyGrams: 21 }],
 });
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
@@ -118,7 +118,7 @@ describe('savedSettingsOf', () => {
 
         const [cat] = savedSettingsOf(found({ formatVersion: 1, cats: [offTheRows] }), CATALOG).settingsFile.cats;
 
-        expect(cat?.pellets).toEqual([{ foodId: 'digestive-care', dailyGrams: 0 }]);
+        expect(cat?.pellets).toEqual([{ foodId: 'digestive-care', column: 'low', dailyGrams: 0 }]);
         expect(cat).not.toHaveProperty('calorieTarget');
     });
 
@@ -127,6 +127,6 @@ describe('savedSettingsOf', () => {
 
         const [cat] = savedSettingsOf(found({ formatVersion: 1, cats: [servedNothing] }), CATALOG).settingsFile.cats;
 
-        expect(cat).toEqual(aCat({ pellets: [{ foodId: 'digestive-care', dailyGrams: 0 }] }));
+        expect(cat).toEqual(aCat({ pellets: [{ foodId: 'digestive-care', column: 'low', dailyGrams: 0 }] }));
     });
 });

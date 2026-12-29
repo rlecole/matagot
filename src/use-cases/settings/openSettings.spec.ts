@@ -40,7 +40,14 @@ describe('openSettings', () => {
         const { referenceWeightLb, portionSize, wetFoods, ...kept } = cat;
         expect(saved.settingsFile).toEqual(
             aSettingsFile({
-                cats: [{ ...kept, wetFoods: [], pellets: [{ foodId: 'pellets', dailyGrams: 50 }], calorieTarget: 183 }],
+                cats: [
+                    {
+                        ...kept,
+                        wetFoods: [],
+                        pellets: [{ foodId: 'pellets', column: 'low', dailyGrams: 50 }],
+                        calorieTarget: 183,
+                    },
+                ],
             }),
         );
         await expect(store.load()).resolves.toMatchObject({ settingsFile: { formatVersion: 1, cats: [cat] } });
@@ -61,7 +68,14 @@ describe('openSettings', () => {
         const { referenceWeightLb, portionSize, wetFoods, ...kept } = cat;
         expect(saved.settingsFile).toEqual(
             aSettingsFile({
-                cats: [{ ...kept, wetFoods: [], pellets: [{ foodId: 'pellets', dailyGrams: 50 }], calorieTarget: 190 }],
+                cats: [
+                    {
+                        ...kept,
+                        wetFoods: [],
+                        pellets: [{ foodId: 'pellets', column: 'low', dailyGrams: 50 }],
+                        calorieTarget: 190,
+                    },
+                ],
             }),
         );
         await expect(store.load()).resolves.toMatchObject({ settingsFile: { formatVersion: 2, cats: [cat] } });
@@ -84,8 +98,8 @@ describe('openSettings', () => {
 
             const converted = aCat({
                 morningShare: 45,
-                pellets: [{ foodId: 'pellets', dailyGrams: 30 }],
-                wetFoods: [aWetFood({ foodId: 'loaf', dailyQuarterCans: 2, servingTime: 'evening' })],
+                pellets: [{ foodId: 'pellets', column: 'low', dailyGrams: 30 }],
+                wetFoods: [aWetFood({ foodId: 'loaf', column: 'low', dailyQuarterCans: 2, servingTime: 'evening' })],
             });
             expect(saved.settingsFile).toEqual(aSettingsFile({ cats: [converted] }));
             await expect(store.load()).resolves.toMatchObject({ settingsFile: { formatVersion: format, cats: [cat] } });

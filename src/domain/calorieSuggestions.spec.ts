@@ -4,7 +4,7 @@ import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aFood } from './mocks/aFood';
 import { aWetFood } from './mocks/aWetFood';
-import { MAINTENANCE, workedCatA, workedCatB } from './mocks/workedCats';
+import { MAINTENANCE, workedCatA, workedCatAWetFood, workedCatB } from './mocks/workedCats';
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
 
@@ -30,12 +30,17 @@ describe('calorieSuggestionsOf', () => {
         ]);
     });
 
-    it('reads a food in the column of its Activity level', () => {
-        // 62 g at 11 lb in the normal column.
-        const cat = workedCatA({ measuredWeightLb: 11, activityLevel: 'normal', wetFoods: [] });
+    it("reads each food in its own guide column, whatever the other foods' columns", () => {
+        // At 11 lb: Digestive Care gives 62 g in its normal column, the Loaf 215 g in its low one.
+        const cat = workedCatA({
+            measuredWeightLb: 11,
+            pellets: [{ foodId: 'digestive-care', column: 'normal', dailyGrams: 30 }],
+            wetFoods: [workedCatAWetFood({ column: 'low' })],
+        });
 
         expect(calorieSuggestionsOf(cat, CATALOG).guideCalories).toEqual([
             { foodId: 'digestive-care', kcal: 227, isEstimate: false },
+            { foodId: 'digestive-care-loaf', kcal: 173, isEstimate: false },
         ]);
     });
 
@@ -78,7 +83,7 @@ describe('calorieSuggestionsOf', () => {
     it("suggests the plain average of the foods' Guide calories when every amount is zero", () => {
         const unserved = workedCatB({
             measuredWeightLb: 13,
-            pellets: [{ foodId: 'appetite-control-care', dailyGrams: 0 }],
+            pellets: [{ foodId: 'appetite-control-care', column: 'low', dailyGrams: 0 }],
             wetFoods: [aWetFood({ foodId: 'satiety-support', column: MAINTENANCE })],
         });
 
@@ -95,7 +100,7 @@ describe('calorieSuggestionsOf', () => {
         const cat = workedCatA({
             measuredWeightLb: 11,
             pellets: [],
-            wetFoods: [aWetFood({ foodId: 'one' }), aWetFood({ foodId: 'other' })],
+            wetFoods: [aWetFood({ foodId: 'one', column: 'low' }), aWetFood({ foodId: 'other', column: 'low' })],
         });
 
         expect(calorieSuggestionsOf(cat, catalog).target).toEqual({
@@ -108,7 +113,7 @@ describe('calorieSuggestionsOf', () => {
     it('works the suggestion out from the unrounded Guide calories', () => {
         // One Can each of foods at 100.4 and 101.4 kcal gives 100.89 kcal; their rounded 100 and 101 would give 100.49.
         const catalog = [aWetFoodGiving('one', 100.4), aWetFoodGiving('other', 101.4)];
-        const oneCanOf = (foodId: string) => aWetFood({ foodId, dailyQuarterCans: 4 });
+        const oneCanOf = (foodId: string) => aWetFood({ foodId, column: 'low', dailyQuarterCans: 4 });
         const cat = workedCatA({ measuredWeightLb: 11, pellets: [], wetFoods: [oneCanOf('one'), oneCanOf('other')] });
 
         expect(calorieSuggestionsOf(cat, catalog).target).toEqual({

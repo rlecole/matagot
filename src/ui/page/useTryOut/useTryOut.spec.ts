@@ -81,7 +81,7 @@ describe('useTryOut', () => {
         const weighed = (measuredWeightLb: number): Cat => ({
             ...added,
             measuredWeightLb,
-            pellets: [{ foodId: 'a-food', dailyGrams: 46 }],
+            pellets: [{ foodId: 'a-food', column: 'low', dailyGrams: 46 }],
         });
 
         // The guide's 60 g at 13 lb and 40 g at 9 lb, at 1000 kcal per kg.

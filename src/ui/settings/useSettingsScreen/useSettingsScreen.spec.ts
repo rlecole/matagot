@@ -32,7 +32,7 @@ const CATALOG = [
         },
     }),
 ];
-const PELLETS = [{ foodId: 'pellets', dailyGrams: 50 }];
+const PELLETS = [{ foodId: 'pellets', column: 'low', dailyGrams: 50 }];
 const TWO_PELLETS = [
     { foodId: 'pellets', dailyGrams: 26 },
     { foodId: 'other-pellets', dailyGrams: 24 },
