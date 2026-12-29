@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import type { Cat } from '@/domain/cat';
+import { DaysCaloriesText } from '@/ui/common/DaysCaloriesText/DaysCaloriesText';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
 import { MeasuredWeightField } from '../MeasuredWeightField/MeasuredWeightField';
 import { MorningShareSlider } from '../MorningShareSlider/MorningShareSlider';
@@ -21,6 +22,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
     const {
         heading,
         meals,
+        day,
         calorieSuggestions,
         foodsCalories,
         handleUseCalorieSuggestion,
@@ -66,6 +68,9 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                     <MealTile meal="evening" served={meals.evening} isSmall />
                 </div>
             )}
+            <p className={styles.day} data-testid="days-calories">
+                <DaysCaloriesText day={day} calorieTarget={cat.calorieTarget} />
+            </p>
             <SettingsGroup title="Whole day">
                 <div>
                     <label htmlFor={targetId}>Calorie target</label>

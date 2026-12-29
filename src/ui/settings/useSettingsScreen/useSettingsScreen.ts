@@ -1,6 +1,11 @@
 import { useEffect } from 'react';
 import { type CalorieSuggestions, calorieSuggestionsOf } from '@/domain/calorieSuggestions';
-import { changeCalorieTarget, withCalorieTarget } from '@/domain/calorieTarget';
+import {
+    changeCalorieTarget,
+    type DaysCaloriesShown,
+    daysCaloriesAgainstTarget,
+    withCalorieTarget,
+} from '@/domain/calorieTarget';
 import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import { foodsOfferedToAdd } from '@/domain/choicesOffered';
@@ -20,6 +25,8 @@ export interface SettingsScreenValues {
     // Never empty, so the screen always has a title.
     heading: string;
     meals: MealsServed;
+    // Undefined for a Cat served nothing.
+    day: DaysCaloriesShown | undefined;
     calorieSuggestions: CalorieSuggestions;
     foodsCalories: readonly FoodCalories[];
     pellets: readonly PelletsShown[];
@@ -67,10 +74,12 @@ export function useSettingsScreen(
     }, [cat.id]);
 
     const calorieSuggestions = calorieSuggestionsOf(cat, catalog);
+    const meals = mealsServed(cat, catalog);
 
     return {
         heading: cat.name.trim() === '' ? 'Unnamed' : cat.name,
-        meals: mealsServed(cat, catalog),
+        meals,
+        day: daysCaloriesAgainstTarget(meals.ration, cat.calorieTarget),
         calorieSuggestions,
         foodsCalories: caloriesOfEachFood(cat, catalog),
         pellets: pelletsShown(cat, catalog),
