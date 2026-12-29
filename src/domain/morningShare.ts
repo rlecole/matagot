@@ -20,6 +20,12 @@ export const morningShareEnds = ({ morningShare }: Cat): MorningShareEnds => ({
     evening: partLabel(WHOLE_PERCENT - morningShare),
 });
 
+// With no food at both Meals, the Serving times set the split and the Morning share has nothing to split. A Cat with
+// no food still counts as split by its Morning share.
+export const isSplitByMorningShare = ({ pellets, wetFoods }: Cat): boolean =>
+    (pellets.length === 0 && wetFoods.length === 0) ||
+    [...pellets, ...wetFoods].some(({ servingTime }) => servingTime === 'both');
+
 export const MORNING_SHARE_STEP = 5;
 
 // A Morning share is a whole percentage from 0 to 100, in steps of 5%; any other text is none.
