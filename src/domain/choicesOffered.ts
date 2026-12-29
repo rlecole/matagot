@@ -8,14 +8,6 @@ const foodsEaten = (cat: Cat, catalog: FoodCatalog): readonly Food[] => [
     ...cat.wetFoods.map(({ foodId }) => foodOf(catalog, foodId, 'wet')),
 ];
 
-// A level a guide publishes on every one of its rows, so the guide can be read at any Measured weight.
-export const activityLevelsOffered = (cat: Cat, catalog: FoodCatalog): readonly Cat['activityLevel'][] => {
-    const byActivity = foodsEaten(cat, catalog).filter(({ guide }) => guide?.columns === 'activity');
-    return ACTIVITY_LEVELS.filter((level) =>
-        byActivity.every(({ guide }) => guide?.rows.every(({ grams }) => Object.hasOwn(grams, level))),
-    );
-};
-
 // A column the guide gives on every one of its rows, so the guide can be read at any Measured weight, in the order of
 // the Food catalog.
 export const columnsOffered = ({ guide }: Food): readonly string[] => {

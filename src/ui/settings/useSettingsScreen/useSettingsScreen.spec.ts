@@ -45,22 +45,9 @@ const settingsOf = (cat: Cat, onChange: (cat: Cat) => void = vi.fn(), onStepCans
     renderHook(() => useSettingsScreen(cat, CATALOG, onChange, onStepCans)).result.current;
 
 describe('useSettingsScreen', () => {
-    it("offers only the Activity levels every one of the Cat's foods publishes", () => {
-        expect(settingsOf(aCat({ pellets: PELLETS })).activityLevels).toEqual(['low', 'normal']);
-    });
+    it('offers no food to add when one of its foods left the Food catalog', () => {
+        const { pelletsToAdd, wetFoodsToAdd } = settingsOf(aCat({ pellets: [{ foodId: 'gone', dailyGrams: 50 }] }));
 
-    it('also offers the Activity level the Cat has when it no longer fits, so the screen shows it', () => {
-        const { activityLevels } = settingsOf(aCat({ activityLevel: 'high', pellets: PELLETS }));
-
-        expect(activityLevels).toEqual(['low', 'normal', 'high']);
-    });
-
-    it('offers only the Activity level held, and no food to add, when one of its foods left the Food catalog', () => {
-        const { activityLevels, pelletsToAdd, wetFoodsToAdd } = settingsOf(
-            aCat({ activityLevel: 'low', pellets: [{ foodId: 'gone', dailyGrams: 50 }] }),
-        );
-
-        expect(activityLevels).toEqual(['low']);
         expect([...pelletsToAdd, ...wetFoodsToAdd]).toEqual([]);
     });
 
@@ -88,23 +75,13 @@ describe('useSettingsScreen', () => {
         expect(settingsOf(aCat({ name: '  ' })).heading).toBe('Unnamed');
     });
 
-    it('changes the Cat to the name or Activity level picked', () => {
-        const cat = aCat({ name: 'Cat A', activityLevel: 'low', pellets: PELLETS });
-        const onChange = vi.fn();
-        const settings = settingsOf(cat, onChange);
-
-        settings.handleRename('Renamed');
-        settings.handleChooseActivityLevel('normal');
-
-        expect(onChange.mock.calls).toEqual([[{ ...cat, name: 'Renamed' }], [{ ...cat, activityLevel: 'normal' }]]);
-    });
-
-    it('leaves the Cat as it is when the Activity level picked is not one', () => {
+    it('changes the Cat to the name typed', () => {
+        const cat = aCat({ name: 'Cat A', pellets: PELLETS });
         const onChange = vi.fn();
 
-        settingsOf(aCat({ pellets: PELLETS }), onChange).handleChooseActivityLevel('medium');
+        settingsOf(cat, onChange).handleRename('Renamed');
 
-        expect(onChange).not.toHaveBeenCalled();
+        expect(onChange.mock.calls).toEqual([[{ ...cat, name: 'Renamed' }]]);
     });
 
     it('records the Measured weight typed, and leaves the Cat as it is when the weight is refused', () => {

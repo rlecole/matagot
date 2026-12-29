@@ -3,8 +3,8 @@ import { type CalorieSuggestions, calorieSuggestionsOf } from '@/domain/calorieS
 import { changeCalorieTarget, withCalorieTarget } from '@/domain/calorieTarget';
 import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
-import { activityLevelsOffered, foodsOfferedToAdd } from '@/domain/choicesOffered';
-import { activityLevelOf, byActivityLevel, offeredOrNone, withCurrent } from '@/domain/choicesShown';
+import { foodsOfferedToAdd } from '@/domain/choicesOffered';
+import { offeredOrNone } from '@/domain/choicesShown';
 import type { Food } from '@/domain/food';
 import { caloriesOfEachFood, type FoodCalories } from '@/domain/foodCalories';
 import type { FoodCatalog } from '@/domain/foodCatalog';
@@ -27,7 +27,6 @@ export interface SettingsScreenValues {
     meals: MealsServed;
     calorieSuggestions: CalorieSuggestions;
     foodsCalories: readonly FoodCalories[];
-    activityLevels: readonly Cat['activityLevel'][];
     pellets: readonly PelletsShown[];
     pelletsToAdd: readonly Food[];
     morningShareEnds: MorningShareEnds;
@@ -39,7 +38,6 @@ export interface SettingsScreenValues {
     handleSetCalorieTarget: (text: string) => void;
     handleRename: (name: string) => void;
     // Each takes the value of the list it comes from.
-    handleChooseActivityLevel: (value: string) => void;
     handleAddPellets: (value: string) => void;
     handleRemovePellets: (foodId: string) => void;
     handleSetDailyGrams: (foodId: string, text: string) => void;
@@ -78,11 +76,6 @@ export function useSettingsScreen(
         meals: mealsServed(cat, catalog),
         calorieSuggestions,
         foodsCalories: caloriesOfEachFood(cat, catalog),
-        activityLevels: withCurrent(
-            offeredOrNone(() => activityLevelsOffered(cat, catalog)),
-            cat.activityLevel,
-            byActivityLevel,
-        ),
         pellets: pelletsShown(cat, catalog),
         pelletsToAdd: offeredOrNone(() => foodsOfferedToAdd(cat, catalog, 'pellets')),
         morningShareEnds: morningShareEnds(cat),
@@ -97,12 +90,6 @@ export function useSettingsScreen(
         handleSetMeasuredWeight: (text) => changeUnlessRefused(onChange, changeMeasuredWeight(cat, text)),
         handleSetCalorieTarget: (text) => changeUnlessRefused(onChange, changeCalorieTarget(cat, text)),
         handleRename: (name) => onChange({ ...cat, name }),
-        handleChooseActivityLevel: (value) => {
-            const level = activityLevelOf(value);
-            if (level !== undefined) {
-                onChange({ ...cat, activityLevel: level });
-            }
-        },
         handleAddPellets: (value) => changeUnlessRefused(onChange, addOfferedPellets(cat, catalog, value)),
         handleRemovePellets: (foodId) => onChange(removePellets(cat, foodId)),
         handleSetDailyGrams: (foodId, text) => changeUnlessRefused(onChange, changeDailyGrams(cat, foodId, text)),

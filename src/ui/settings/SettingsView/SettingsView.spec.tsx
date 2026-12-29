@@ -15,14 +15,12 @@ const NOTHING_SERVED = { pellets: [], wetFoods: [] };
 const settingsGiven = (fields: Partial<SettingsScreenValues> = {}): SettingsScreenValues => ({
     heading: 'Cat A',
     meals: { kind: 'served', ration: { kind: 'no-food' }, morning: NOTHING_SERVED, evening: NOTHING_SERVED },
-    activityLevels: ['low'],
     calorieSuggestions: { guideCalories: [], target: { status: 'unavailable' } },
     foodsCalories: [],
     handleUseCalorieSuggestion: vi.fn(),
     handleSetMeasuredWeight: vi.fn(),
     handleSetCalorieTarget: vi.fn(),
     handleRename: vi.fn(),
-    handleChooseActivityLevel: vi.fn(),
     pellets: [],
     pelletsToAdd: [],
     morningShareEnds: { morning: '50%', evening: '50%' },
@@ -54,7 +52,6 @@ const renderView = (
         <SettingsView
             cat={aCat({
                 name: 'Cat A',
-                activityLevel: 'normal',
                 morningShare: 35,
                 measuredWeightLb: 12.4,
                 calorieTarget,
@@ -64,11 +61,6 @@ const renderView = (
             onRemove={onRemove}
         />,
     );
-
-const optionsOf = (name: string) =>
-    within(screen.getByRole('combobox', { name }))
-        .getAllByRole('option')
-        .map(({ textContent }) => textContent);
 
 describe('SettingsView', () => {
     it('draws the heading and the two Meal tiles it is given', () => {
@@ -88,30 +80,21 @@ describe('SettingsView', () => {
         expect(screen.queryByRole('region')).toBeNull();
     });
 
-    it("shows the Cat's name and Activity level", () => {
-        renderView(settingsGiven({ activityLevels: ['low', 'normal'] }));
-
-        expect(screen.getByRole('textbox', { name: 'Name' })).toHaveProperty('value', 'Cat A');
-        expect(screen.getByRole('option', { name: 'normal', selected: true })).toBeDefined();
-    });
-
-    it('lists the Activity levels it is given', () => {
-        renderView(settingsGiven({ activityLevels: ['low', 'high'] }));
-
-        expect(optionsOf('Activity level')).toEqual(['low', 'high']);
-    });
-
-    it('reports the name field, the Activity level list and Back', async () => {
-        const settings = settingsGiven({ activityLevels: ['low', 'normal'] });
+    it('gives the cat group the name and the Measured weight only, and reports the name typed and Back', async () => {
+        const settings = settingsGiven();
         const onBack = vi.fn();
         renderView(settings, { onBack });
+        const theCat = within(screen.getByRole('group', { name: 'The cat' }));
 
-        await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'x');
-        await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Activity level' }), 'low');
+        await userEvent.type(theCat.getByRole('textbox', { name: 'Name' }), 'x');
         await userEvent.click(screen.getByRole('button', { name: 'Back' }));
 
+        expect(theCat.getAllByRole('textbox')).toEqual([
+            theCat.getByRole('textbox', { name: 'Name' }),
+            theCat.getByRole('textbox', { name: /Measured weight/ }),
+        ]);
+        expect(theCat.queryByRole('combobox')).toBeNull();
         expect(settings.handleRename).toHaveBeenCalledWith('Cat Ax');
-        expect(settings.handleChooseActivityLevel).toHaveBeenCalledWith('low');
         expect(onBack).toHaveBeenCalledOnce();
     });
 

@@ -40,12 +40,11 @@ const amountsAt = (meal: 'Morning' | 'Evening') =>
         .map(({ textContent }) => textContent);
 
 describe('CatCard', () => {
-    it("shows the Cat's initial, its name and what its Ration is based on", () => {
-        renderCard(aCat({ name: 'bella', activityLevel: 'low' }));
+    it("shows the Cat's initial and its name", () => {
+        renderCard(aCat({ name: 'bella' }));
 
         const card = screen.getByRole('article', { name: 'bella' });
         expect(within(card).getByTestId('initial').textContent).toBe('B');
-        expect(within(card).getByTestId('basis').textContent).toContain('low');
     });
 
     it('does not show the Measured weight', () => {
@@ -184,16 +183,16 @@ describe('CatCard', () => {
         expect(basis()).not.toMatch(/205/);
     });
 
-    it("reads Cat B's line: its Day's calories, against its Calorie target, and its Activity level", () => {
+    it("reads Cat B's line: its Day's calories against its Calorie target", () => {
         renderCard(workedCatB({ calorieTarget: 205 }), { catalog: SHIPPED_CATALOG });
 
-        expect(basis()).toBe('222 kcal · 108% of 205 · low activity');
+        expect(basis()).toBe('222 kcal · 108% of 205');
     });
 
     it("shows the Day's calories alone for a Cat with no Calorie target", () => {
         renderCard(workedCatB(), { catalog: SHIPPED_CATALOG });
 
-        expect(basis()).toMatch(/^222 kcal · low/);
+        expect(basis()).toBe('222 kcal');
     });
 
     it('shows neither the Guide calories nor the Suggested calorie target of a weighed Cat', () => {

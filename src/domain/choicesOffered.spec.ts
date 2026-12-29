@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Food } from './food';
-import { activityLevelsOffered, columnsOffered, foodsOfferedToAdd } from './choicesOffered';
+import { columnsOffered, foodsOfferedToAdd } from './choicesOffered';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aCat } from './mocks/aCat';
@@ -35,57 +35,19 @@ const CATALOG = [ELEVEN_AND_THIRTEEN, SEVEN_TO_THIRTEEN];
 describe('a Cat with a food that is not in the Food catalog', () => {
     it('is refused, naming the food, when the food left the Food catalog', () => {
         const cat = aCat({ pellets: [{ foodId: 'gone-food', dailyGrams: 50 }] });
-        expectRefusalNaming(/gone-food/, () => activityLevelsOffered(cat, CATALOG));
         expectRefusalNaming(/gone-food/, () => foodsOfferedToAdd(cat, CATALOG, 'wet'));
     });
 
     it('is refused, naming the food, when a food is listed under the wrong kind', () => {
         const wetFood = aFood({ id: 'wet-food', name: 'Wet food', kind: 'wet' });
         const cat = aCat({ pellets: [{ foodId: 'wet-food', dailyGrams: 50 }] });
-        expectRefusalNaming(/Wet food/, () => activityLevelsOffered(cat, [wetFood]));
+        expectRefusalNaming(/Wet food/, () => foodsOfferedToAdd(cat, [wetFood], 'wet'));
     });
 
     it('is refused, naming the food, when Pellets are listed as a Wet food', () => {
         const pellets = aFood({ id: 'pellets', name: 'Pellets food' });
         const cat = aCat({ wetFoods: [aWetFood({ foodId: 'pellets' })] });
-        expectRefusalNaming(/Pellets food/, () => activityLevelsOffered(cat, [pellets]));
-    });
-});
-
-describe('activityLevelsOffered', () => {
-    it('offers every Activity level to a Cat with no food organised by activity', () => {
-        const cat = aCat({
-            wetFoods: [aWetFood({ foodId: 'seven-to-thirteen', column: 'Weight Loss' })],
-        });
-        expect(activityLevelsOffered(cat, CATALOG)).toEqual(['low', 'normal', 'high']);
-    });
-
-    it('offers only the Activity levels every food organised by activity publishes, on every one of its rows', () => {
-        const everyLevel = aFood({
-            id: 'every-level',
-            kind: 'wet',
-            guide: { columns: 'activity', rows: [{ lb: 11, grams: { low: 200, normal: 250, high: 300 } }] },
-        });
-        const highAtThirteenOnly = aFood({
-            id: 'high-at-thirteen-only',
-            guide: {
-                columns: 'activity',
-                rows: [
-                    { lb: 11, grams: { low: 50, normal: 62 } },
-                    { lb: 13, grams: { low: 60, normal: 75, high: 80 } },
-                ],
-            },
-        });
-        const cat = aCat({
-            pellets: [
-                { foodId: 'high-at-thirteen-only', dailyGrams: 50 },
-                { foodId: 'no-guide', dailyGrams: 10 },
-            ],
-            wetFoods: [aWetFood({ foodId: 'every-level' })],
-        });
-        const catalog = [highAtThirteenOnly, everyLevel, aFood({ id: 'no-guide', guide: undefined })];
-
-        expect(activityLevelsOffered(cat, catalog)).toEqual(['low', 'normal']);
+        expectRefusalNaming(/Pellets food/, () => foodsOfferedToAdd(cat, [pellets], 'pellets'));
     });
 });
 
@@ -134,7 +96,6 @@ describe('foodsOfferedToAdd', () => {
         SEVEN_TO_THIRTEEN,
     ];
     const cat = aCat({
-        activityLevel: 'high',
         pellets: [{ foodId: 'pellets-eaten', dailyGrams: 50 }],
         wetFoods: [aWetFood({ foodId: 'wet-eaten' })],
     });
