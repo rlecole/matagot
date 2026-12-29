@@ -25,9 +25,31 @@ const handlers = () => ({
 });
 
 const renderGroup = (wetFoods: readonly WetFoodShown[], on = handlers(), wetFoodsToAdd = [aFood()]) =>
-    render(<WetFoodGroup wetFoods={wetFoods} guideCalories={[]} wetFoodsToAdd={wetFoodsToAdd} {...on} />);
+    render(
+        <WetFoodGroup
+            wetFoods={wetFoods}
+            foodsCalories={[]}
+            guideCalories={[]}
+            wetFoodsToAdd={wetFoodsToAdd}
+            {...on}
+        />,
+    );
 
 describe('WetFoodGroup', () => {
+    it("draws a Wet food's calories for the day before its Guide calories", () => {
+        render(
+            <WetFoodGroup
+                wetFoods={[BY_ACTIVITY]}
+                foodsCalories={[{ foodId: 'by-activity', kcal: 50 }]}
+                guideCalories={[{ foodId: 'by-activity', kcal: 152, isEstimate: false }]}
+                wetFoodsToAdd={[]}
+                {...handlers()}
+            />,
+        );
+
+        expect(screen.getByRole('group', { name: 'By Activity' }).textContent).toMatch(/50 kcal a day.*152 kcal/);
+    });
+
     it('lists each Wet food with a remove button', async () => {
         const on = handlers();
         renderGroup([BY_ACTIVITY, NAMED_COLUMNS], on);

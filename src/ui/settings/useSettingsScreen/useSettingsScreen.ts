@@ -6,6 +6,7 @@ import type { Cat } from '@/domain/cat';
 import { activityLevelsOffered, foodsOfferedToAdd } from '@/domain/choicesOffered';
 import { activityLevelOf, byActivityLevel, offeredOrNone, withCurrent } from '@/domain/choicesShown';
 import type { Food } from '@/domain/food';
+import { caloriesOfEachFood, type FoodCalories } from '@/domain/foodCalories';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
 import { changeMeasuredWeight } from '@/domain/measuredWeight';
@@ -25,6 +26,7 @@ export interface SettingsScreenValues {
     heading: string;
     meals: MealsServed;
     calorieSuggestions: CalorieSuggestions;
+    foodsCalories: readonly FoodCalories[];
     activityLevels: readonly Cat['activityLevel'][];
     pellets: readonly PelletsShown[];
     pelletsToAdd: readonly Food[];
@@ -75,6 +77,7 @@ export function useSettingsScreen(
         heading: cat.name.trim() === '' ? 'Unnamed' : cat.name,
         meals: mealsServed(cat, catalog),
         calorieSuggestions,
+        foodsCalories: caloriesOfEachFood(cat, catalog),
         activityLevels: withCurrent(
             offeredOrNone(() => activityLevelsOffered(cat, catalog)),
             cat.activityLevel,
