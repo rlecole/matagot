@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest';
+import type { Cat } from './cat';
+import { parseFoodCatalog } from './foodCatalog';
+import shippedCatalog from './foodCatalogFile.json';
+import { mealsServed } from './mealsServed';
+import type { ServedAtMeal } from './servedAt';
+import { parseSettingsFile } from './parseSettingsFile';
+import { savedSettingsOf } from './savedSettings';
+import format1 from './olderSettingsFiles/format-1.json';
+import shownByFormat1 from './olderSettingsFiles/format-1.shown.json';
+
+const CATALOG = parseFoodCatalog(shippedCatalog);
+
+interface ShownMeal {
+    readonly pellets: readonly { readonly foodId: string; readonly grams: number }[];
+    readonly wetFoods: readonly { readonly foodId: string; readonly quarterCans: number }[];
+}
+
+// A Cat's daily amounts and Meals, as the page showed them.
+interface ShownCat {
+    readonly id: string;
+    readonly name: string;
+    readonly pellets: readonly { readonly foodId: string; readonly dailyGrams: number }[];
+    readonly wetFoods: readonly { readonly foodId: string; readonly dailyQuarterCans: number }[];
+    readonly morning: ShownMeal;
+    readonly evening: ShownMeal;
+}
+
+interface KeptFile {
+    readonly format: number;
+    readonly file: unknown;
+    readonly shown: readonly ShownCat[];
+    readonly moves: Moves;
+}
+
+// The grams a spec moves each pellet food of a Cat by, at each Meal, when its file opens.
+type Moves = Readonly<Record<string, { readonly morning: number; readonly evening: number }>>;
+
+// Spec 49 makes the Morning share one of the whole day, to the nearest 5%: Cat B's Meals move by one gram, 31 g and
+// 21 g becoming 30 g and 22 g, its daily grams unchanged.
+const MOVED_BY_THE_WHOLE_DAY_SHARE: Moves = { 'cat-b': { morning: -1, evening: 1 } };
+
+// Each file was written by the page's code of its format, and kept with what that code showed for each Cat.
+const KEPT: readonly KeptFile[] = [
+    { format: 1, file: format1, shown: shownByFormat1, moves: MOVED_BY_THE_WHOLE_DAY_SHARE },
+];
+
+const opened = (file: unknown) =>
+    savedSettingsOf(
+        {
+            kind: 'found',
+            settingsFile: parseSettingsFile(file),
+            revision: 'revision-1',
+            isOneOfSeveral: false,
+            modifiedAt: new Date('2026-12-01'),
+        },
+        CATALOG,
+    ).settingsFile;
+
+const mealOf = ({ pellets, wetFoods }: ServedAtMeal): ShownMeal => ({
+    pellets: pellets.map(({ food, grams }) => ({ foodId: food.id, grams })),
+    wetFoods: wetFoods.map(({ food, quarterCans }) => ({ foodId: food.id, quarterCans })),
+});
+
+const shownNow = (cat: Cat) => {
+    const meals = mealsServed(cat, CATALOG);
+    return {
+        id: cat.id,
+        name: cat.name,
+        pellets: cat.pellets.map(({ foodId, dailyGrams }) => ({ foodId, dailyGrams })),
+        wetFoods: cat.wetFoods.map(({ foodId, dailyQuarterCans }) => ({ foodId, dailyQuarterCans })),
+        ...(meals.kind === 'served' ? { morning: mealOf(meals.morning), evening: mealOf(meals.evening) } : { meals }),
+    };
+};
+
+const movedBy = (shown: readonly ShownCat[], moves: Moves): readonly ShownCat[] =>
+    shown.map((cat) => {
+        const move = moves[cat.id];
+        if (move === undefined) {
+            return cat;
+        }
+        const moved = (meal: ShownMeal, grams: number): ShownMeal => ({
+            ...meal,
+            pellets: meal.pellets.map((pellets) => ({ ...pellets, grams: pellets.grams + grams })),
+        });
+        return { ...cat, morning: moved(cat.morning, move.morning), evening: moved(cat.evening, move.evening) };
+    });
+
+describe('a Settings file of an older format', () => {
+    it.each(KEPT)(
+        "opens the file of the format $format with each Cat's daily amounts and Meals, as its specs move them",
+        ({ file, shown, moves }) => {
+            expect(opened(file).cats.map(shownNow)).toEqual(movedBy(shown, moves));
+        },
+    );
+});
