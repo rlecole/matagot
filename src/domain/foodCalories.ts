@@ -2,6 +2,7 @@ import { QUARTERS_PER_CAN } from './canAmount';
 import type { Cat } from './cat';
 import type { Food } from './food';
 import { foodOrNoneIn, type FoodCatalog } from './foodCatalog';
+import { percentOfCalorieTarget } from './percentOfCalorieTarget';
 
 export const GRAMS_PER_KG = 1000;
 
@@ -15,6 +16,11 @@ export const caloriesOfCans = (quarterCans: number, wetFood: Extract<Food, { rea
 export interface FoodCalories {
     readonly foodId: string;
     readonly kcal: number;
+}
+
+export interface FoodCaloriesShown extends FoodCalories {
+    // With a Calorie target only.
+    readonly percentOfTarget?: number;
 }
 
 interface FoodsServed {
@@ -34,9 +40,10 @@ export const caloriesOfFoods = ({ pellets, wetFoods }: FoodsServed): readonly Fo
     })),
 ];
 
-// Each food rounded on its own, so the figures may add up to 1 kcal off the Day's calories. A food that has left the
-// Food catalog, or that it holds as the other kind, gets none; the others still get theirs.
-export const caloriesOfEachFood = (cat: Cat, catalog: FoodCatalog): readonly FoodCalories[] =>
+// Each food's calories and percent of the Calorie target rounded on its own, from its unrounded calories, so they may
+// add up to 1 kcal or 1% a food off the Day's. A food that has left the Food catalog, or that it holds as the other
+// kind, gets none; the others still get theirs.
+export const caloriesOfEachFood = (cat: Cat, catalog: FoodCatalog): readonly FoodCaloriesShown[] =>
     caloriesOfFoods({
         pellets: cat.pellets.flatMap(({ foodId, dailyGrams }) => {
             const food = foodOrNoneIn(catalog, foodId);
@@ -46,4 +53,8 @@ export const caloriesOfEachFood = (cat: Cat, catalog: FoodCatalog): readonly Foo
             const food = foodOrNoneIn(catalog, foodId);
             return food?.kind === 'wet' ? [{ food, dailyQuarterCans }] : [];
         }),
-    }).map(({ foodId, kcal }) => ({ foodId, kcal: Math.round(kcal) }));
+    }).map(({ foodId, kcal }) =>
+        cat.calorieTarget === undefined
+            ? { foodId, kcal: Math.round(kcal) }
+            : { foodId, kcal: Math.round(kcal), percentOfTarget: percentOfCalorieTarget(kcal, cat.calorieTarget) },
+    );
