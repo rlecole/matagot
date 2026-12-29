@@ -12,7 +12,5 @@
 }
 
 .canStepLine {
-  margin: 0;
-  color: var(--dim);
-  font-size: 13px;
+  composes: suggestion from '../SettingsView/SettingsView.module.css';
 }

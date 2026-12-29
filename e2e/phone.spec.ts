@@ -89,6 +89,9 @@ const expectInsideScreen = async (page: Page, locator: Locator) => {
     expect(box.right).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
 };
 
+// How far the page reaches sideways: wider than the screen, it scrolls.
+const pageWidthOf = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth);
+
 // The daily grams field, the percent field and the remove button of Cat B's pellet food, and its name with its
 // calories.
 const pelletsLineOf = (page: Page) => {
@@ -119,7 +122,7 @@ test("at 320 px a pellet food's fields sit on a line under its name, kept to the
 
 test("at 320 px a word of a pellet food's name wider than its room breaks", async ({ page }) => {
     await catBSettingsInATryOut(page, 320);
-    const { name } = pelletsLineOf(page);
+    const { pellets, name } = pelletsLineOf(page);
     // No food of the catalog has a word this long: the name's first text is replaced by one.
     const { scrollWidth, clientWidth } = await name.evaluate((element) => {
         const text = element.firstChild;
@@ -129,6 +132,8 @@ test("at 320 px a word of a pellet food's name wider than its room breaks", asyn
         return { scrollWidth: element.scrollWidth, clientWidth: element.clientWidth };
     });
     expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+    await expectInsideScreen(page, pellets.getByText(/^Digestivecaresatiety/));
+    expect(await pageWidthOf(page)).toBeLessThanOrEqual(320);
 });
 
 test("at 390 px a pellet food's fields stay on its name's line", async ({ page }) => {
@@ -142,9 +147,6 @@ test("at 390 px a pellet food's fields stay on its name's line", async ({ page }
 });
 
 const PHONE_WIDTHS = [320, 390] as const;
-
-// How far the page reaches sideways: wider than the screen, it scrolls.
-const pageWidthOf = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth);
 
 for (const width of PHONE_WIDTHS) {
     test(`at ${width} px the settings screen does not scroll sideways and its Unsaved changes bar fits`, async ({
