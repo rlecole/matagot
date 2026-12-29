@@ -1,8 +1,8 @@
 import { DomainError } from '@/domain/domainError';
 import { isRecord } from '@/domain/isRecord';
 import { settingsFileInUse } from '@/domain/settingsFileInUse';
+import { parseSettingsFile } from '@/domain/parseSettingsFile';
 import {
-    parseSettingsFile,
     type ReadSettingsFile,
     type SettingsFile,
     type StoredSettings,
