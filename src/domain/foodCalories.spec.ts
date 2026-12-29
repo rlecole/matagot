@@ -3,7 +3,13 @@ import { aWetFood } from './mocks/aWetFood';
 import { daysCaloriesServed } from './daysCalories';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
-import { caloriesOf, caloriesOfCans, caloriesOfEachFood, gramsForPercentOfTarget } from './foodCalories';
+import {
+    caloriesOf,
+    caloriesOfCans,
+    caloriesOfEachFood,
+    caloriesShownOf,
+    gramsForPercentOfTarget,
+} from './foodCalories';
 import { percentOfCalorieTarget } from './percentOfCalorieTarget';
 import { aFood } from './mocks/aFood';
 import { workedCatA, workedCatB, CAT_B_WET_FOOD } from './mocks/workedCats';
@@ -115,6 +121,18 @@ describe('caloriesOfEachFood', () => {
 
         // 10.5 kcal and 10.49 kcal.
         expect(caloriesOfEachFood(cat, catalog).map(({ kcal }) => kcal)).toEqual([11, 10]);
+    });
+});
+
+describe('caloriesShownOf', () => {
+    it("gives the food's own calories, and none for a food that has none", () => {
+        const shown = [
+            { foodId: 'a', kcal: 10 },
+            { foodId: 'b', kcal: 20, percentOfTarget: 5 },
+        ];
+
+        expect(caloriesShownOf(shown, 'b')).toEqual({ foodId: 'b', kcal: 20, percentOfTarget: 5 });
+        expect(caloriesShownOf(shown, 'c')).toBeUndefined();
     });
 });
 

@@ -1,5 +1,5 @@
 import type { GuideCalories } from '@/domain/calorieSuggestions';
-import type { FoodCaloriesShown } from '@/domain/foodCalories';
+import { caloriesShownOf, type FoodCaloriesShown } from '@/domain/foodCalories';
 import type { Food } from '@/domain/food';
 import type { PelletsShown } from '@/domain/pellets';
 import { AddFood } from '../AddFood/AddFood';
@@ -40,7 +40,7 @@ export function PelletsGroup({
     return (
         <SettingsGroup title="Pellets">
             {pellets.map(({ foodId, name, column, dailyGrams, servingTime, columnChoices }) => {
-                const percent = foodsCalories.find((food) => food.foodId === foodId)?.percentOfTarget;
+                const percent = caloriesShownOf(foodsCalories, foodId)?.percentOfTarget;
                 return (
                     <div key={foodId} role="group" aria-label={name} className={styles.pellets}>
                         <div className={styles.head}>
