@@ -165,6 +165,36 @@ describe('ration, the Serving time of each pellet food', () => {
         });
     });
 
+    it('counts a pellet food at evening only in the Day: 31 g and 9 g at both Meals, 12 g in the evening', () => {
+        const pellets = [
+            aPellets({ foodId: 'appetite-control-care', dailyGrams: 40 }),
+            aPellets({ foodId: 'digestive-care', dailyGrams: 12, servingTime: 'evening' }),
+        ];
+
+        expect(meals(workedCatB({ pellets }))).toEqual({
+            pellets: [
+                [31, 9],
+                [0, 12],
+            ],
+            wetFoods: [[4, 0]],
+        });
+    });
+
+    it('gives the morning the pellet foods at both Meals when the foods at a fixed Meal outweigh the evening', () => {
+        const pellets = [
+            aPellets({ foodId: 'appetite-control-care', dailyGrams: 20 }),
+            aPellets({ foodId: 'digestive-care', dailyGrams: 40, servingTime: 'evening' }),
+        ];
+
+        expect(meals(workedCatB({ pellets }))).toEqual({
+            pellets: [
+                [20, 0],
+                [0, 40],
+            ],
+            wetFoods: [[4, 0]],
+        });
+    });
+
     it('gives the evening the pellet foods at both Meals when the foods at a fixed Meal outweigh the morning', () => {
         const cat = workedCatB({
             pellets: [
