@@ -51,19 +51,20 @@ const pelletsListOf = (value: unknown, cat: string): readonly Fields[] =>
 const columnIn = (food: Fields, foodId: string, cat: string): { readonly column?: string } =>
     food.column === undefined ? {} : { column: textOf(food.column, `the guide column of ${foodId} for ${cat}`) };
 
+const pelletsFoodOf = (food: Fields, cat: string): Cat['pellets'][number] => ({
+    foodId: textOf(food.foodId, `a food identifier of ${cat}`),
+    dailyGrams: wholeOf(food.dailyGrams, `the daily grams of a pellet food of ${cat}`, 0),
+});
+
 const parsePellets = (value: unknown, cat: string): Cat['pellets'] =>
     pelletsListOf(value, cat).map((food) => {
-        const foodId = textOf(food.foodId, `a food identifier of ${cat}`);
-        return {
-            foodId,
-            ...columnIn(food, foodId, cat),
-            dailyGrams: wholeOf(food.dailyGrams, `the daily grams of a pellet food of ${cat}`, 0),
-        };
+        const pellets = pelletsFoodOf(food, cat);
+        return { ...pellets, ...columnIn(food, pellets.foodId, cat) };
     });
 
 // Before format 6 the Pellets held no guide column: a field of that name is not read.
 const parsePelletsWithNoColumn = (value: unknown, cat: string): Cat['pellets'] =>
-    parsePellets(value, cat).map(({ column: notRead, ...food }) => food);
+    pelletsListOf(value, cat).map((food) => pelletsFoodOf(food, cat));
 
 const parseSharedPellets = (value: unknown, cat: string): FormerCat['pellets'] => {
     const pellets = pelletsListOf(value, cat).map((food) => ({

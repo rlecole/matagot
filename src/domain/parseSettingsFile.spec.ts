@@ -175,15 +175,21 @@ describe('parseSettingsFile', () => {
     });
 
     it.each([
-        [5, CAT_A_WITH_ACTIVITY_LEVEL],
-        [4, CAT_A_WITH_MEAL_CANS],
-        [3, CAT_A_WITH_MEAL_CANS],
-    ])('reads no guide column on the Pellets of a file of the format %i', (format, cat) => {
-        const pellets = [{ foodId: 'digestive-care', column: 'low', dailyGrams: 21 }];
-        const raw = { formatVersion: format, cats: [{ ...cat, pellets }] };
+        [5, 'low', CAT_A_WITH_ACTIVITY_LEVEL],
+        [4, 'low', CAT_A_WITH_MEAL_CANS],
+        [3, 'low', CAT_A_WITH_MEAL_CANS],
+        [5, 7, CAT_A_WITH_ACTIVITY_LEVEL],
+        [4, 7, CAT_A_WITH_MEAL_CANS],
+        [3, 7, CAT_A_WITH_MEAL_CANS],
+    ])(
+        'reads no guide column on the Pellets of a file of the format %i, whatever it holds: %s',
+        (format, column, cat) => {
+            const pellets = [{ foodId: 'digestive-care', column, dailyGrams: 21 }];
+            const raw = { formatVersion: format, cats: [{ ...cat, pellets }] };
 
-        expect(parseSettingsFile(raw)).toEqual({ formatVersion: format, cats: [cat] });
-    });
+            expect(parseSettingsFile(raw)).toEqual({ formatVersion: format, cats: [cat] });
+        },
+    );
 
     it.each([
         [5, CAT_A_WITH_ACTIVITY_LEVEL],
