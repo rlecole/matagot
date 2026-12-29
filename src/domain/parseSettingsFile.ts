@@ -6,7 +6,7 @@ import type { FormerCat } from './formerCat';
 import type { CatWithActivityLevel } from './catWithActivityLevel';
 import { isCalorieTarget } from './calorieTarget';
 import { isMeasuredWeight } from './measuredWeight';
-import { SERVING_TIMES, servingTimeIn, type ServingTime } from './servingTime';
+import { AT_BOTH_MEALS, SERVING_TIMES, servingTimeIn, type ServingTime } from './servingTime';
 import {
     FILE_FORMAT,
     FORMAT_BEFORE_GRAMS,
@@ -72,7 +72,7 @@ type PelletsAtBothMeals = CatBeforePelletsServingTimes['pellets'][number];
 const pelletsFoodOf = (food: Fields, cat: string): PelletsAtBothMeals => ({
     foodId: textOf(food.foodId, `a food identifier of ${cat}`),
     dailyGrams: wholeOf(food.dailyGrams, `the daily grams of a pellet food of ${cat}`, 0),
-    servingTime: 'both',
+    servingTime: AT_BOTH_MEALS,
 });
 
 const pelletsWithColumnOf = (food: Fields, cat: string): PelletsAtBothMeals => {
