@@ -18,9 +18,5 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Each service's credentials, from the repository secrets. The README says how to set them up.
+      # Pass each service's credentials from the repository secrets in an `env` block here.
       - run: pnpm test:live
-        env:
-          MATAGOT_LIVE_DRIVE_CLIENT_ID: ${{ secrets.MATAGOT_LIVE_DRIVE_CLIENT_ID }}
-          MATAGOT_LIVE_DRIVE_CLIENT_SECRET: ${{ secrets.MATAGOT_LIVE_DRIVE_CLIENT_SECRET }}
-          MATAGOT_LIVE_DRIVE_REFRESH_TOKEN: ${{ secrets.MATAGOT_LIVE_DRIVE_REFRESH_TOKEN }}
