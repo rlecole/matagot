@@ -10,6 +10,16 @@ export const AT_BOTH_MEALS = 'both' as const satisfies ServingTime;
 export const isAtBothMeals = ({ servingTime }: { readonly servingTime: ServingTime }): boolean =>
     servingTime === AT_BOTH_MEALS;
 
+export const isServedAtMorningOnly = ({ servingTime }: { readonly servingTime: ServingTime }): boolean => {
+    switch (servingTime) {
+        case 'morning':
+            return true;
+        case 'evening':
+        case AT_BOTH_MEALS:
+            return false;
+    }
+};
+
 // The morning's part of a food's whole day: all of it at the morning Meal only, none at the evening Meal only, and
 // what `splitAtBothMeals` gives at both Meals.
 export const morningPartOf = (servingTime: ServingTime, whole: number, splitAtBothMeals: () => number): number => {
@@ -20,6 +30,18 @@ export const morningPartOf = (servingTime: ServingTime, whole: number, splitAtBo
             return 0;
         case AT_BOTH_MEALS:
             return splitAtBothMeals();
+    }
+};
+
+export type Meal = 'morning' | 'evening';
+
+export const isServedAt = (servingTime: ServingTime, meal: Meal): boolean => {
+    switch (servingTime) {
+        case 'morning':
+        case 'evening':
+            return servingTime === meal;
+        case AT_BOTH_MEALS:
+            return true;
     }
 };
 
