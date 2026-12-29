@@ -1,3 +1,4 @@
+import type { FoodEaten } from './cat';
 import { DomainError } from './domainError';
 import { caloriesOf, caloriesOfCans } from './foodCalories';
 import { foodOf, type FoodCatalog } from './foodCatalog';
@@ -7,9 +8,7 @@ import type { ServingTime } from './servingTime';
 import { sum } from './sum';
 import { WHOLE_PERCENT } from './wholePercent';
 
-interface WetFoodAtMeals {
-    readonly foodId: string;
-    readonly column?: string;
+interface WetFoodAtMeals extends FoodEaten {
     // Whole quarter-Cans.
     readonly morningQuarterCans: number;
     readonly eveningQuarterCans: number;

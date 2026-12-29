@@ -1,6 +1,7 @@
-import type { Cat } from './cat';
+import type { Cat, FoodEaten } from './cat';
 import type { CatWithMealCans } from './catWithMealCans';
 import { ACTIVITY_LEVELS, type ActivityLevel } from './food';
+import { columnField } from './guideColumns';
 import type { FormerCat } from './formerCat';
 import type { CatWithActivityLevel } from './catWithActivityLevel';
 import { isCalorieTarget } from './calorieTarget';
@@ -48,8 +49,10 @@ const pelletsListOf = (value: unknown, cat: string): readonly Fields[] =>
     listOf(value, `${cat}'s Pellets`).map((raw) => fieldsOf(raw, `one of ${cat}'s Pellets`));
 
 // A food's guide column, the same in every format that holds one.
-const columnIn = (food: Fields, foodId: string, cat: string): { readonly column?: string } =>
-    food.column === undefined ? {} : { column: textOf(food.column, `the guide column of ${foodId} for ${cat}`) };
+const columnIn = (food: Fields, foodId: string, cat: string): Pick<FoodEaten, 'column'> =>
+    columnField(
+        food.column === undefined ? undefined : textOf(food.column, `the guide column of ${foodId} for ${cat}`),
+    );
 
 const pelletsFoodOf = (food: Fields, cat: string): Cat['pellets'][number] => ({
     foodId: textOf(food.foodId, `a food identifier of ${cat}`),
@@ -91,7 +94,7 @@ const parseWetFoodsWith = <Cans extends object>(
     value: unknown,
     cat: string,
     cansOf: (wetFood: Fields, foodId: string) => Cans,
-): readonly ({ readonly foodId: string; readonly column?: string } & Cans)[] =>
+): readonly (FoodEaten & Cans)[] =>
     listOf(value, `${cat}'s Wet foods`).map((raw) => {
         const wetFood = fieldsOf(raw, `one of ${cat}'s Wet foods`);
         const foodId = textOf(wetFood.foodId, `a food identifier of ${cat}`);

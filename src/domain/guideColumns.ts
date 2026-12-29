@@ -1,11 +1,6 @@
-import type { Cat } from './cat';
+import type { Cat, FoodEaten } from './cat';
 import { ACTIVITY_LEVELS, type Food } from './food';
 import { foodOrNoneIn, type FoodCatalog } from './foodCatalog';
-
-export interface FoodEaten {
-    readonly foodId: string;
-    readonly column?: string;
-}
 
 // A column the guide gives on every one of its rows, so the guide can be read at any Measured weight: for a guide by
 // activity in the order of the Activity levels, low to high, else in the order of the Food catalog.
@@ -17,11 +12,12 @@ export const columnsOffered = ({ guide }: Food): readonly string[] => {
     return columns.filter((column) => guide.rows.every(({ grams }) => Object.hasOwn(grams, column)));
 };
 
+// The Guide column field of a food eaten: none when it has no column.
+export const columnField = (column: string | undefined): Pick<FoodEaten, 'column'> =>
+    column === undefined ? {} : { column };
+
 // A food added to a Cat starts on the first column offered; one with none, as with no Feeding guide, holds no column.
-export const startingColumn = (food: Food): { readonly column?: string } => {
-    const [first] = columnsOffered(food);
-    return first === undefined ? {} : { column: first };
-};
+export const startingColumn = (food: Food): Pick<FoodEaten, 'column'> => columnField(columnsOffered(food)[0]);
 
 // Each food holds a column its guide gives on every row, and a food with none offered holds none. A food gone from
 // the Food catalog has no guide to hold a column against.

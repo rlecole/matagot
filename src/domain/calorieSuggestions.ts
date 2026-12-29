@@ -1,4 +1,4 @@
-import type { Cat } from './cat';
+import type { Cat, FoodEaten } from './cat';
 import { caloriesOfFoods, servedOnly, unroundedDaysCalories } from './daysCalories';
 import { caloriesOf } from './foodCalories';
 import { DomainError } from './domainError';
@@ -42,11 +42,7 @@ const UNWEIGHED: CalorieSuggestions = { guideCalories: [], target: { status: 'un
 
 const NO_FOOD: CalorieSuggestions = { guideCalories: [], target: { status: 'unavailable' } };
 
-const readingOf = (
-    catalog: FoodCatalog,
-    { foodId, column }: { readonly foodId: string; readonly column?: string },
-    lb: number,
-): GuideReading | undefined => {
+const readingOf = (catalog: FoodCatalog, { foodId, column }: FoodEaten, lb: number): GuideReading | undefined => {
     try {
         const food = foodIn(catalog, foodId);
         const reading = column === undefined ? undefined : guideGramsAt(food, column, lb);

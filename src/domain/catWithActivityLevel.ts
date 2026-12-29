@@ -1,7 +1,7 @@
-import type { Cat } from './cat';
+import type { Cat, FoodEaten } from './cat';
 import type { ActivityLevel, Food } from './food';
 import { foodOrNoneIn, type FoodCatalog } from './foodCatalog';
-import { columnsOffered, type FoodEaten, startingColumn } from './guideColumns';
+import { columnField, columnsOffered, startingColumn } from './guideColumns';
 
 // A Cat as the Settings files before format 6 hold it: one Activity level for all its foods whose guide is by
 // activity. Its Pellets are read with no Guide column.
@@ -28,8 +28,10 @@ const convertedColumn = (
     return held !== undefined && columnsOffered(food).includes(held) ? held : startingColumn(food).column;
 };
 
-const withColumn = <Eaten extends FoodEaten>({ column: replaced, ...eaten }: Eaten, column: string | undefined) =>
-    column === undefined ? eaten : { ...eaten, column };
+const withColumn = <Eaten extends FoodEaten>({ column: replaced, ...eaten }: Eaten, column: string | undefined) => ({
+    ...eaten,
+    ...columnField(column),
+});
 
 // Each food gets its own Guide column, and the Activity level goes. A food gone from the Food catalog is left as it is.
 export const withGuideColumns = (
