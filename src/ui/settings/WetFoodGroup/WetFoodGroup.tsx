@@ -14,6 +14,7 @@ import styles from './WetFoodGroup.module.css';
 
 interface Props {
     wetFoods: readonly WetFoodShown[];
+    isCanStepLineShown: boolean;
     foodsCalories: readonly FoodCaloriesShown[];
     guideCalories: readonly GuideCalories[];
     wetFoodsToAdd: readonly Food[];
@@ -26,6 +27,7 @@ interface Props {
 
 export function WetFoodGroup({
     wetFoods,
+    isCanStepLineShown,
     foodsCalories,
     guideCalories,
     wetFoodsToAdd,
@@ -37,6 +39,11 @@ export function WetFoodGroup({
 }: Props) {
     return (
         <SettingsGroup title="Wet food">
+            {isCanStepLineShown && (
+                <p role="note" className={styles.canStepLine}>
+                    Changing the cans adjusts the pellets to keep the day&apos;s calories.
+                </p>
+            )}
             {wetFoods.map((wetFood) => (
                 <div key={wetFood.foodId} role="group" aria-label={wetFood.name} className={styles.wetFood}>
                     <div className={styles.head}>

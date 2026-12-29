@@ -6,7 +6,7 @@ import {
     daysCaloriesAgainstTarget,
     withCalorieTarget,
 } from '@/domain/calorieTarget';
-import type { CanStep } from '@/domain/cans';
+import { type CanStep, isCanStepMovingPellets } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import { foodsOfferedToAdd } from '@/domain/choicesOffered';
 import { offeredOrNone } from '@/domain/choicesShown';
@@ -37,6 +37,8 @@ export interface SettingsScreenValues {
     isSplitByMorningShare: boolean;
     wetFoods: readonly WetFoodShown[];
     wetFoodsToAdd: readonly Food[];
+    // The line saying a Can step moves the Pellets, under the Wet food title.
+    isCanStepLineShown: boolean;
     // Copies the Suggested calorie target into the Calorie target as a Try-out.
     handleUseCalorieSuggestion: () => void;
     handleSetMeasuredWeight: (text: string) => void;
@@ -90,6 +92,7 @@ export function useSettingsScreen(
         isSplitByMorningShare: isSplitByMorningShare(cat),
         wetFoods: wetFoodsShown(cat, catalog),
         wetFoodsToAdd: offeredOrNone(() => foodsOfferedToAdd(cat, catalog, 'wet')),
+        isCanStepLineShown: isCanStepMovingPellets(cat),
         handleUseCalorieSuggestion: () => {
             const { target } = calorieSuggestions;
             if (target.status === 'suggested') {
