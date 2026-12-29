@@ -236,3 +236,54 @@ test("the owner serves Cat A's foods at one Meal each: the tiles follow, the sli
         cats: [{ morningShare: 45, pellets: [{ servingTime: 'evening' }], wetFoods: [{ servingTime: 'morning' }] }],
     });
 });
+
+// Cat B eats one pellet food, so its percent field shows beside its daily grams, and one Wet food, so the longest
+// name of the catalog is offered in "+ Add wet food".
+const CAT_B = {
+    id: 'cat-b',
+    name: 'Cat B',
+    measuredWeightLb: 11,
+    morningShare: 50,
+    calorieTarget: 250,
+    pellets: [{ foodId: 'digestive-care', column: 'low', dailyGrams: 40, servingTime: 'both' }],
+    wetFoods: [{ foodId: 'digestive-care-loaf', column: 'low', dailyQuarterCans: 2, servingTime: 'evening' }],
+};
+
+const boxOf = async (locator: Locator) => {
+    const box = await locator.boundingBox();
+    if (box === null) {
+        throw new Error('The element is not shown.');
+    }
+    return { left: box.x, right: box.x + box.width, top: box.y, bottom: box.y + box.height };
+};
+
+// The Owner on Cat B's settings screen, with a change not saved yet.
+const catBSettingsWithAChange = async (page: Page, width: number) => {
+    await page.setViewportSize({ width, height: 800 });
+    await driveHolding(page, { formatVersion: 7, cats: [CAT_B] });
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Sign in with Google' }).click();
+    await page.getByRole('article', { name: 'Cat B' }).getByRole('button', { name: 'Edit' }).click();
+    await page.getByRole('textbox', { name: 'Daily grams of Digestive Care' }).fill('41');
+    await expect(page.getByRole('region', { name: 'Unsaved changes' })).toBeVisible();
+};
+
+test('at 320 px no picker of the settings screen is wider than its line, and a name too long for it is cut', async ({
+    page,
+}) => {
+    await catBSettingsWithAChange(page, 320);
+    const pickers = await page.getByRole('combobox').all();
+    // "+ Add pellets", "+ Add wet food", and a Serving time picker and a guide column picker for each food.
+    expect(pickers).toHaveLength(6);
+
+    for (const picker of pickers) {
+        const box = await boxOf(picker);
+        const line = await boxOf(picker.locator('xpath=..'));
+        expect(box.left).toBeGreaterThanOrEqual(line.left);
+        expect(box.right).toBeLessThanOrEqual(line.right);
+        // A closed picker shows its name on one line: the "…" is the only sign that it was cut.
+        expect(await picker.evaluate((element) => getComputedStyle(element).textOverflow)).toBe('ellipsis');
+    }
+    const longest = page.getByRole('combobox', { name: 'Add wet food' }).getByRole('option').last();
+    await expect(longest).toHaveText('Satiety Support Weight Management Thin Slices in Gravy');
+});
