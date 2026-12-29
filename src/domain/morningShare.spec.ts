@@ -43,6 +43,14 @@ describe('isSplitByMorningShare', () => {
         expect(isSplitByMorningShare(cat)).toBe(false);
     });
 
+    it('is not for a Cat with only pellets, all at one Meal', () => {
+        expect(isSplitByMorningShare(aCat({ pellets: [MORNING_PELLETS], wetFoods: [] }))).toBe(false);
+    });
+
+    it('is not for a Cat with only Wet food, all at one Meal', () => {
+        expect(isSplitByMorningShare(aCat({ pellets: [], wetFoods: [MORNING_WET_FOOD] }))).toBe(false);
+    });
+
     it('is when one pellet food is served at both Meals', () => {
         const cat = aCat({
             pellets: [MORNING_PELLETS, aPellets({ servingTime: 'both' })],
