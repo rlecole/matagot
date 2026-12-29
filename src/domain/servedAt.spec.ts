@@ -38,10 +38,27 @@ describe('servedAt', () => {
         expect(servedAt(aServedRation({ pellets, wetFoods: [] }), 'morning')).toEqual({ pellets: [], wetFoods: [] });
     });
 
-    it('keeps Pellets at 0 g', () => {
-        const pellets = [aRationPellets({ food: PELLETS, dailyGrams: 0, morningGrams: 0, eveningGrams: 0 })];
+    it('leaves out of the evening Meal a pellet food at morning only', () => {
+        const pellets = [aRationPellets({ servingTime: 'morning', morningGrams: 30, eveningGrams: 0 })];
+
+        expect(servedAt(aServedRation({ pellets }), 'evening').pellets).toEqual([]);
+    });
+
+    it('keeps at 0 g a pellet food at both Meals that the Ration rule gives none at that Meal', () => {
+        const pellets = [aRationPellets({ food: PELLETS, servingTime: 'both', morningGrams: 0, eveningGrams: 30 })];
 
         expect(servedAt(aServedRation({ pellets }), 'morning').pellets).toEqual([{ food: PELLETS, grams: 0 }]);
+    });
+
+    it('keeps at both Meals, at 0 g, a pellet food just added', () => {
+        const ration = aServedRation({
+            pellets: [aRationPellets({ food: PELLETS, dailyGrams: 0, morningGrams: 0, eveningGrams: 0 })],
+        });
+
+        expect([servedAt(ration, 'morning').pellets, servedAt(ration, 'evening').pellets]).toEqual([
+            [{ food: PELLETS, grams: 0 }],
+            [{ food: PELLETS, grams: 0 }],
+        ]);
     });
 
     it('serves nothing at either Meal to a Cat with no food', () => {
