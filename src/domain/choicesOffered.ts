@@ -16,6 +16,16 @@ export const activityLevelsOffered = (cat: Cat, catalog: FoodCatalog): readonly 
     );
 };
 
+// A column the guide gives on every one of its rows, so the guide can be read at any Measured weight, in the order of
+// the Food catalog.
+export const columnsOffered = ({ guide }: Food): readonly string[] => {
+    if (guide === undefined) {
+        return [];
+    }
+    const columns = guide.columns === 'activity' ? ACTIVITY_LEVELS : guide.columns;
+    return columns.filter((column) => guide.rows.every(({ grams }) => Object.hasOwn(grams, column)));
+};
+
 export const foodsOfferedToAdd = (cat: Cat, catalog: FoodCatalog, kind: Food['kind']): readonly Food[] => {
     const eatenIds = new Set(foodsEaten(cat, catalog).map(({ id }) => id));
     return catalog.filter((food) => food.kind === kind && !eatenIds.has(food.id));

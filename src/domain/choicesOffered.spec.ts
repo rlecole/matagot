@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Food } from './food';
-import { activityLevelsOffered, foodsOfferedToAdd } from './choicesOffered';
+import { activityLevelsOffered, columnsOffered, foodsOfferedToAdd } from './choicesOffered';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aCat } from './mocks/aCat';
@@ -86,6 +86,40 @@ describe('activityLevelsOffered', () => {
         const catalog = [highAtThirteenOnly, everyLevel, aFood({ id: 'no-guide', guide: undefined })];
 
         expect(activityLevelsOffered(cat, catalog)).toEqual(['low', 'normal']);
+    });
+});
+
+describe('columnsOffered', () => {
+    it('offers the Activity levels a guide by activity gives on every one of its rows, from low to high', () => {
+        const highAtThirteenOnly = aFood({
+            guide: {
+                columns: 'activity',
+                rows: [
+                    { lb: 11, grams: { normal: 62, low: 50 } },
+                    { lb: 13, grams: { high: 80, normal: 75, low: 60 } },
+                ],
+            },
+        });
+
+        expect(columnsOffered(highAtThirteenOnly)).toEqual(['low', 'normal']);
+    });
+
+    it('offers the columns a guide names and gives on every one of its rows, in the order it names them', () => {
+        const lossAtSevenOnly = aFood({
+            guide: {
+                columns: ['Weight Loss', 'Senior Care', 'Post Weight-loss Maintenance'],
+                rows: [
+                    { lb: 7, grams: { 'Weight Loss': 140, 'Post Weight-loss Maintenance': 160, 'Senior Care': 150 } },
+                    { lb: 11, grams: { 'Post Weight-loss Maintenance': 250, 'Senior Care': 240 } },
+                ],
+            },
+        });
+
+        expect(columnsOffered(lossAtSevenOnly)).toEqual(['Senior Care', 'Post Weight-loss Maintenance']);
+    });
+
+    it('offers no column for a food with no Feeding guide', () => {
+        expect(columnsOffered(aFood({ guide: undefined }))).toEqual([]);
     });
 });
 
