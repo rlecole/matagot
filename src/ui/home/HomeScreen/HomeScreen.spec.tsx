@@ -4,23 +4,17 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Cat } from '@/domain/cat';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
+import { aWetFood } from '@/domain/mocks/aWetFood';
 import { newCat } from '@/domain/newCat';
 import { HomeScreen } from './HomeScreen';
 
-// One quarter-Can of the Wet food makes 25% of its Program at 11 lb, low activity.
 const CATALOG = [
     aFood({ id: 'pellets', name: 'Some Pellets' }),
-    aFood({
-        id: 'wet-food',
-        name: 'Some Wet Food',
-        kind: 'wet',
-        canGrams: 85,
-        guide: { columns: 'activity', rows: [{ lb: 11, grams: { low: 85 } }] },
-    }),
+    aFood({ id: 'wet-food', name: 'Some Wet Food', kind: 'wet' }),
 ];
-const PELLETS = [{ foodId: 'pellets', share: 100 }];
+const PELLETS = [{ foodId: 'pellets', dailyGrams: 50 }];
 
-const ONE_QUARTER = [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans: 1 }];
+const ONE_QUARTER = [aWetFood({ foodId: 'wet-food', dailyQuarterCans: 1 })];
 
 const renderHome = (cats: readonly Cat[], { onEdit = vi.fn(), onStepCans = vi.fn(), onAddCat = vi.fn() } = {}) =>
     render(
@@ -36,17 +30,21 @@ const renderHome = (cats: readonly Cat[], { onEdit = vi.fn(), onStepCans = vi.fn
     );
 
 describe('HomeScreen', () => {
-    it("draws one card per Cat, and a Cat whose food no longer fits leaves the others' Rations drawn", () => {
+    it("draws one card per Cat, and a Cat whose food has left the catalog leaves the others' Rations drawn", () => {
         renderHome([
             aCat({ id: 'fits', name: 'Fits', pellets: PELLETS }),
-            aCat({ id: 'no-longer-fits', name: 'No longer fits', referenceWeightLb: 13, pellets: PELLETS }),
+            aCat({
+                id: 'gone',
+                name: 'No longer fits',
+                pellets: [...PELLETS, { foodId: 'Gone Pellets', dailyGrams: 9 }],
+            }),
         ]);
 
         const fits = screen.getByRole('article', { name: 'Fits' });
         const noLongerFits = screen.getByRole('article', { name: 'No longer fits' });
         expect(within(fits).getAllByRole('region')).toHaveLength(2);
         expect(within(fits).queryByRole('alert')).toBeNull();
-        expect(within(noLongerFits).getByRole('alert').textContent).toMatch(/Some Pellets/);
+        expect(within(noLongerFits).getByRole('alert').textContent).toMatch(/Gone Pellets/);
         expect(within(noLongerFits).queryByRole('region')).toBeNull();
     });
 
@@ -72,10 +70,10 @@ describe('HomeScreen', () => {
         const catB = screen.getByRole('article', { name: 'Cat B' });
 
         await userEvent.click(within(catB).getByRole('button', { name: 'Edit' }));
-        await userEvent.click(within(catB).getByRole('button', { name: 'More in the morning' }));
+        await userEvent.click(within(catB).getByRole('button', { name: 'More a day' }));
 
         expect(onEdit.mock.calls).toEqual([['cat-b']]);
-        expect(onStepCans.mock.calls).toEqual([['cat-b', { foodId: 'wet-food', meal: 'morning', direction: 'up' }]]);
+        expect(onStepCans.mock.calls).toEqual([['cat-b', { foodId: 'wet-food', direction: 'up' }]]);
     });
 
     it('reports a tap on + Add a cat', async () => {
@@ -88,7 +86,7 @@ describe('HomeScreen', () => {
     });
 
     it("says a newly made Cat has no food chosen yet on that Cat's card", () => {
-        renderHome([newCat({ id: 'cat-new', name: 'New cat' }, CATALOG)]);
+        renderHome([newCat({ id: 'cat-new', name: 'New cat' })]);
 
         expect(within(screen.getByRole('article', { name: 'New cat' })).getByRole('status').textContent).toBe(
             'No food chosen yet.',

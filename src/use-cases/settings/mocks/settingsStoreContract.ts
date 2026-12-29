@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DomainError } from '@/domain/domainError';
 import { aCat } from '@/domain/mocks/aCat';
+import { aFormerCat } from '@/domain/mocks/aFormerCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { type StoredSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
 import type { SettingsStore } from '../settingsStore';
@@ -54,6 +55,13 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
                 modifiedAt: new Date('2026-12-01'),
             });
             await expect(store.save(CAT_B, stored.revision)).resolves.not.toBe(stored.revision);
+        });
+
+        it('loads a settings file of a former format as it is', async () => {
+            const beforeTargets = { formatVersion: 1, cats: [aFormerCat({ id: 'cat-a' })] } as const;
+            const store = storeWith({ files: [{ modifiedAt: new Date('2026-12-01'), content: beforeTargets }] });
+
+            await expect(loaded(store)).resolves.toMatchObject({ settingsFile: beforeTargets });
         });
 
         it('loads the most recently modified of several settings files, and says there are several', async () => {
@@ -131,6 +139,15 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
 
             expect(revision).not.toBe(before.revision);
             await expect(loaded(store)).resolves.toMatchObject({ settingsFile: CAT_B, revision });
+        });
+
+        it('saves twice in a row, each over the revision the save before returned', async () => {
+            const store = storeWith({ files: [{ modifiedAt: new Date('2026-12-01'), content: CAT_A }] });
+            const first = await store.save(CAT_B, (await loaded(store)).revision);
+
+            const second = await store.save(CATS_A_AND_B, first);
+
+            await expect(loaded(store)).resolves.toMatchObject({ settingsFile: CATS_A_AND_B, revision: second });
         });
 
         it('refuses a save over a revision that is no longer the latest', async () => {

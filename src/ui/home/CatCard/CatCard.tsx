@@ -1,11 +1,11 @@
 import { useId } from 'react';
-import { canAmount } from '@/domain/canAmount';
 import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
+import { daysCaloriesAgainstTarget } from '@/domain/calorieTarget';
 import type { FoodCatalog } from '@/domain/foodCatalog';
-import { mealsServed } from '@/domain/mealsServed';
+import { mealsServed, type MealsServed } from '@/domain/mealsServed';
 import { rationNotice, type RationNotice } from '@/domain/rationNotice';
-import { CanSteppers } from '@/ui/common/CanSteppers/CanSteppers';
+import { CanStepper } from '@/ui/common/CanStepper/CanStepper';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
 import { circleColour } from './circleColour';
 import styles from './CatCard.module.css';
@@ -20,14 +20,11 @@ interface Props {
 
 interface RationNoticeLineProps {
     notice: RationNotice;
-    portionSize: number;
 }
 
-function RationNoticeLine({ notice, portionSize }: RationNoticeLineProps) {
-    const against = (percentage: number) =>
-        `${percentage}% of Royal Canin's recommendation; the target is ${portionSize}%.`;
+function RationNoticeLine({ notice }: RationNoticeLineProps) {
     switch (notice.kind) {
-        case 'no-program':
+        case 'food-left-catalog':
             return (
                 <p role="alert" className={`${styles.line} ${styles.err}`}>
                     <b>No ration.</b> &quot;{notice.foodName}&quot; no longer fits the food catalog for this cat. Edit
@@ -40,39 +37,16 @@ function RationNoticeLine({ notice, portionSize }: RationNoticeLineProps) {
                     No food chosen yet.
                 </p>
             );
-        case 'over-target':
-            return (
-                <p role="alert" className={`${styles.line} ${styles.warn}`}>
-                    <b>Over target.</b> Wet food alone is {against(notice.dayPercentage)} No pellets.
-                </p>
-            );
-        case 'no-pellets': {
-            const made = `These cans make ${against(notice.dayPercentage)}`;
-            const { nearestCanCount } = notice;
-            if (nearestCanCount === undefined) {
-                return (
-                    <p role="status" className={`${styles.line} ${styles.info}`}>
-                        <b>No pellets.</b> {made}
-                    </p>
-                );
-            }
-            const { count, unit } = canAmount(nearestCanCount.quarterCans);
-            return (
-                <p role="status" className={`${styles.line} ${styles.info}`}>
-                    <b>
-                        No pellets. {count} {unit} a day reaches the target
-                    </b>{' '}
-                    ({nearestCanCount.dayPercentage}% of {portionSize}%).{' '}
-                    {nearestCanCount.isWhatIsSet ? 'That is what is set.' : made}
-                </p>
-            );
-        }
     }
 }
 
-function Body({ cat, catalog, onStepCans }: Omit<Props, 'position' | 'onEdit'>) {
-    const meals = mealsServed(cat, catalog);
-    const notice = rationNotice(meals.kind === 'served' ? meals.ration : meals.problem);
+interface BodyProps {
+    meals: MealsServed;
+    onStepCans: (step: CanStep) => void;
+}
+
+function Body({ meals, onStepCans }: BodyProps) {
+    const notice = rationNotice(meals.ration);
     return (
         <>
             {meals.kind === 'served' && (
@@ -88,21 +62,23 @@ function Body({ cat, catalog, onStepCans }: Omit<Props, 'position' | 'onEdit'>) 
                             <p className={styles.food}>
                                 <b className={styles.label}>Wet food</b> {wetFood.food.name}
                             </p>
-                            <CanSteppers
-                                quarterCans={wetFood}
-                                onStep={(meal, direction) => onStepCans({ foodId: wetFood.food.id, meal, direction })}
+                            <CanStepper
+                                quarterCans={wetFood.dailyQuarterCans}
+                                onStep={(direction) => onStepCans({ foodId: wetFood.food.id, direction })}
                             />
                         </div>
                     ))}
                 </div>
             )}
-            {notice && <RationNoticeLine notice={notice} portionSize={cat.portionSize} />}
+            {notice && <RationNoticeLine notice={notice} />}
         </>
     );
 }
 
 export function CatCard({ cat, position, catalog, onEdit, onStepCans }: Props) {
     const nameId = useId();
+    const meals = mealsServed(cat, catalog);
+    const day = daysCaloriesAgainstTarget(meals.ration, cat.calorieTarget);
 
     return (
         <article className={styles.card} aria-labelledby={nameId}>
@@ -120,14 +96,15 @@ export function CatCard({ cat, position, catalog, onEdit, onStepCans }: Props) {
                         {cat.name}
                     </h2>
                     <p className={styles.basis} data-testid="basis">
-                        {cat.portionSize}% portion · {cat.referenceWeightLb} lb · {cat.activityLevel} activity
+                        {day !== undefined && `${day.kcal} kcal`}
+                        {day?.percentOfTarget !== undefined && ` · ${day.percentOfTarget}% of ${cat.calorieTarget}`}
                     </p>
                 </div>
                 <button type="button" className={styles.edit} onClick={onEdit}>
                     Edit
                 </button>
             </header>
-            <Body cat={cat} catalog={catalog} onStepCans={onStepCans} />
+            <Body meals={meals} onStepCans={onStepCans} />
         </article>
     );
 }

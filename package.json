@@ -15,7 +15,7 @@
         "test:mutation": "stryker run",
         "test:mutation:changed": "sh scripts/checkMutation.sh",
         "typecheck": "tsc -p .",
-        "lint": "eslint . --max-warnings 0 && node scripts/checkFileSize.ts && node scripts/checkConventions.ts && node scripts/checkSpecs.ts && node scripts/checkBuilders.ts && node scripts/checkGlossary.ts && depcruise src && knip",
+        "lint": "eslint . --max-warnings 0 && node scripts/checkFileSize.ts && node scripts/checkConventions.ts && node scripts/checkTestFiles.ts && node scripts/checkBuilders.ts && node scripts/checkGlossary.ts && depcruise src && knip",
         "verify": "sh scripts/checkAll.sh",
         "format": "prettier --write .",
         "test:e2e": "playwright test"

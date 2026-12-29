@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { aFood } from './mocks/aFood';
-import { aServedRation } from './mocks/aServedRation';
+import { aRationPellets, aRationWetFood, aServedRation } from './mocks/aServedRation';
 import { servedAt } from './servedAt';
 
 const PELLETS = aFood({ id: 'pellets' });
 const WET_FOOD = aFood({ id: 'wet-food', kind: 'wet' });
 
 const RATION = aServedRation({
-    pellets: [{ food: PELLETS, dailyGrams: 30, morningGrams: 18, eveningGrams: 12 }],
-    wetFoods: [{ food: WET_FOOD, morningQuarterCans: 0, eveningQuarterCans: 2 }],
+    pellets: [aRationPellets({ food: PELLETS, dailyGrams: 30, morningGrams: 18, eveningGrams: 12 })],
+    wetFoods: [aRationWetFood({ food: WET_FOOD, dailyQuarterCans: 2, morningQuarterCans: 0 })],
 });
 
 describe('servedAt', () => {
@@ -23,12 +23,19 @@ describe('servedAt', () => {
         expect(servedAt(RATION, 'morning')).toEqual({ pellets: [{ food: PELLETS, grams: 18 }], wetFoods: [] });
     });
 
-    it('keeps Pellets that fall to 0 g', () => {
-        const pellets = [{ food: PELLETS, dailyGrams: 0, morningGrams: 0, eveningGrams: 0 }];
+    it('serves at the evening Meal the Cans of a Wet food the morning Meal leaves: 3 quarter-Cans, 2 then 1', () => {
+        const wetFoods = [aRationWetFood({ food: WET_FOOD, dailyQuarterCans: 3, morningQuarterCans: 2 })];
 
-        expect(servedAt(aServedRation({ pellets, isOverTarget: true }), 'morning').pellets).toEqual([
-            { food: PELLETS, grams: 0 },
-        ]);
+        expect([
+            servedAt(aServedRation({ wetFoods }), 'morning'),
+            servedAt(aServedRation({ wetFoods }), 'evening'),
+        ]).toMatchObject([{ wetFoods: [{ quarterCans: 2 }] }, { wetFoods: [{ quarterCans: 1 }] }]);
+    });
+
+    it('keeps Pellets at 0 g', () => {
+        const pellets = [aRationPellets({ food: PELLETS, dailyGrams: 0, morningGrams: 0, eveningGrams: 0 })];
+
+        expect(servedAt(aServedRation({ pellets }), 'morning').pellets).toEqual([{ food: PELLETS, grams: 0 }]);
     });
 
     it('serves nothing at either Meal to a Cat with no food', () => {

@@ -141,6 +141,6 @@ if (unread.length > 0) {
     process.exitCode = 1;
 }
 if (duplicates.length > 0) {
-    console.error(`\n${duplicates.length} type(s) with more than one builder: keep one, and import it in the specs`);
+    console.error(`\n${duplicates.length} type(s) with more than one builder: keep one, import it in the test files`);
     process.exitCode = 1;
 }

@@ -1,5 +1,7 @@
 import { DomainError } from '@/domain/domainError';
-import { type SavedSettings, type SettingsFile, savedSettingsOf } from '@/domain/settingsFile';
+import type { FoodCatalog } from '@/domain/foodCatalog';
+import { savedSettingsOf } from '@/domain/savedSettings';
+import type { SavedSettings, SettingsFile } from '@/domain/settingsFile';
 import type { SettingsStore } from './settingsStore';
 
 // The Settings file changed since it was loaded: the Owner redoes the change on the latest Settings.
@@ -15,6 +17,8 @@ export class SettingsConflict extends DomainError {
 
 export const saveSettings = async (
     store: SettingsStore,
+    // The latest Settings of a refused Save open as openSettings opens them.
+    catalog: FoodCatalog,
     settingsFile: SettingsFile,
     loadedRevision: string | undefined,
 ): Promise<string> => {
@@ -22,7 +26,7 @@ export const saveSettings = async (
         return await store.save(settingsFile, loadedRevision);
     } catch (error: unknown) {
         if (error instanceof DomainError && error.kind === 'conflict') {
-            throw new SettingsConflict(savedSettingsOf(await store.load()));
+            throw new SettingsConflict(savedSettingsOf(await store.load(), catalog));
         }
         throw error;
     }

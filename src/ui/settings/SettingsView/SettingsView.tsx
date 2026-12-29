@@ -1,22 +1,14 @@
 import { useId } from 'react';
 import type { Cat } from '@/domain/cat';
-import type { NoSuggestionReason } from '@/domain/suggestedPortionSize';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
 import { MeasuredWeightField } from '../MeasuredWeightField/MeasuredWeightField';
+import { MorningShareSlider } from '../MorningShareSlider/MorningShareSlider';
 import { PelletsGroup } from '../PelletsGroup/PelletsGroup';
 import { RemoveCat } from '../RemoveCat/RemoveCat';
 import { SettingsGroup } from '../SettingsGroup/SettingsGroup';
-import { Stepper } from '../Stepper/Stepper';
 import type { SettingsScreenValues } from '../useSettingsScreen/useSettingsScreen';
 import { WetFoodGroup } from '../WetFoodGroup/WetFoodGroup';
 import styles from './SettingsView.module.css';
-
-const WHY_NO_SUGGESTION: Record<NoSuggestionReason, string> = {
-    'no-food': 'No suggestion until the cat has a food.',
-    'no-program': 'No suggestion: one of its foods does not fit this cat.',
-    'no-column': 'No suggestion until a guide column is chosen for each wet food.',
-    'no-figure': 'No suggestion: the guide has no figure for this weight in a column its foods use.',
-};
 
 interface Props {
     cat: Cat;
@@ -29,33 +21,29 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
     const {
         heading,
         meals,
-        referenceWeights,
-        activityLevels,
-        suggestion,
-        handleStepPortionSize,
-        handleUseSuggestion,
+        calorieSuggestions,
+        foodsCalories,
+        handleUseCalorieSuggestion,
         handleSetMeasuredWeight,
+        handleSetCalorieTarget,
         handleRename,
-        handleChooseReferenceWeight,
-        handleChooseActivityLevel,
         pellets,
         pelletsToAdd,
         morningShareEnds,
         handleAddPellets,
         handleRemovePellets,
-        handleStepShare,
+        handleSetDailyGrams,
         handleSetMorningShare,
         wetFoods,
         wetFoodsToAdd,
         handleAddWetFood,
         handleRemoveWetFood,
         handleChooseColumn,
+        handleChooseServingTime,
         handleStepCans,
     } = settings;
-    const hintId = useId();
     const nameId = useId();
-    const weightId = useId();
-    const activityId = useId();
+    const targetId = useId();
 
     return (
         <main className={styles.screen}>
@@ -66,10 +54,10 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                 </button>
             </header>
             <h1 className={styles.title}>{heading}</h1>
-            {meals.kind === 'no-program' ? (
+            {meals.kind === 'food-left-catalog' ? (
                 <p role="alert" className={styles.err}>
-                    <b>No ration.</b> &quot;{meals.problem.foodName}&quot; does not fit this cat. Change its weight,
-                    activity level or foods.
+                    <b>No ration.</b> &quot;{meals.ration.foodName}&quot; is no longer in the food catalog. Remove it
+                    from this cat&apos;s foods.
                 </p>
             ) : (
                 <div className={styles.meals}>
@@ -79,57 +67,71 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
             )}
             <SettingsGroup title="Whole day">
                 <div>
-                    <span>
-                        Portion size
-                        <br />
-                        <span id={hintId} className={styles.hint}>
-                            100% = Royal Canin&apos;s recommendation
-                        </span>
+                    <label htmlFor={targetId}>Calorie target</label>
+                    <span className={styles.target}>
+                        <input
+                            id={targetId}
+                            className={`${styles.field} ${styles.kcal}`}
+                            type="text"
+                            inputMode="numeric"
+                            value={cat.calorieTarget ?? ''}
+                            onChange={(event) => handleSetCalorieTarget(event.target.value)}
+                        />
+                        kcal
                     </span>
-                    <Stepper
-                        label="Portion size"
-                        value={`${cat.portionSize}%`}
-                        lowerLabel="Lower the Portion size"
-                        raiseLabel="Raise the Portion size"
-                        describedBy={hintId}
-                        onStep={handleStepPortionSize}
-                    />
                 </div>
-                {suggestion.status === 'suggested' && (
+                {calorieSuggestions.target.status === 'suggested' && (
                     <p role="note" className={styles.suggestion}>
-                        <span>Royal Canin suggests {suggestion.percent}% for the Measured weight</span>
-                        <button type="button" className={styles.use} onClick={handleUseSuggestion}>
+                        <span>
+                            Royal Canin suggests {calorieSuggestions.target.kcal} kcal
+                            {calorieSuggestions.target.isEstimate && ", an estimate beyond a guide's weights,"} for the
+                            Measured weight
+                        </span>
+                        <button
+                            type="button"
+                            className={styles.use}
+                            aria-label="Use the Suggested calorie target"
+                            onClick={handleUseCalorieSuggestion}
+                        >
                             Use
                         </button>
                     </p>
                 )}
-                {suggestion.status === 'beyond-guide' && (
+                {calorieSuggestions.target.status === 'unweighed' && (
                     <p role="note" className={styles.suggestion}>
-                        The Measured weight is beyond Royal Canin&apos;s guide: no suggestion.
+                        Add a measured weight for a suggestion
                     </p>
                 )}
-                {suggestion.status === 'unavailable' && (
+                {calorieSuggestions.target.status === 'no-guide' && (
                     <p role="note" className={styles.suggestion}>
-                        {WHY_NO_SUGGESTION[suggestion.reason]}
+                        No suggestion: {calorieSuggestions.target.foodName} has no feeding guide
                     </p>
                 )}
+                <MorningShareSlider
+                    morningShare={cat.morningShare}
+                    ends={morningShareEnds}
+                    onChange={handleSetMorningShare}
+                />
             </SettingsGroup>
             <PelletsGroup
                 pellets={pellets}
+                foodsCalories={foodsCalories}
+                guideCalories={calorieSuggestions.guideCalories}
                 pelletsToAdd={pelletsToAdd}
-                morningShare={cat.morningShare}
-                morningShareEnds={morningShareEnds}
                 onAddPellets={handleAddPellets}
                 onRemovePellets={handleRemovePellets}
-                onStepShare={handleStepShare}
-                onSetMorningShare={handleSetMorningShare}
+                onSetDailyGrams={handleSetDailyGrams}
+                onChooseColumn={handleChooseColumn}
             />
             <WetFoodGroup
                 wetFoods={wetFoods}
+                foodsCalories={foodsCalories}
+                guideCalories={calorieSuggestions.guideCalories}
                 wetFoodsToAdd={wetFoodsToAdd}
                 onAddWetFood={handleAddWetFood}
                 onRemoveWetFood={handleRemoveWetFood}
                 onChooseColumn={handleChooseColumn}
+                onChooseServingTime={handleChooseServingTime}
                 onStepCans={handleStepCans}
             />
             <SettingsGroup title="The cat">
@@ -143,41 +145,11 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                         onChange={(event) => handleRename(event.target.value)}
                     />
                 </div>
-                <div>
-                    <label htmlFor={weightId}>Reference weight</label>
-                    <select
-                        id={weightId}
-                        className={styles.field}
-                        value={cat.referenceWeightLb}
-                        onChange={(event) => handleChooseReferenceWeight(event.target.value)}
-                    >
-                        {referenceWeights.map((lb) => (
-                            <option key={lb} value={lb}>
-                                {lb} lb
-                            </option>
-                        ))}
-                    </select>
-                </div>
                 <MeasuredWeightField
                     lb={cat.measuredWeightLb}
                     inputClassName={styles.field}
                     onChange={handleSetMeasuredWeight}
                 />
-                <div>
-                    <label htmlFor={activityId}>Activity level</label>
-                    <select
-                        id={activityId}
-                        className={styles.field}
-                        value={cat.activityLevel}
-                        onChange={(event) => handleChooseActivityLevel(event.target.value)}
-                    >
-                        {activityLevels.map((level) => (
-                            <option key={level} value={level}>
-                                {level}
-                            </option>
-                        ))}
-                    </select>
-                </div>
             </SettingsGroup>
             <RemoveCat name={heading} onRemove={onRemove} />
         </main>

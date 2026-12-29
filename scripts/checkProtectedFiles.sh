@@ -1,8 +1,12 @@
 #!/bin/sh
-# Fails when a branch changes a file that defines the checks, or deletes a spec, and no human has approved it.
-# Loosening a check is the quickest way to make a failing one pass, so a person decides, not the author.
+# Fails when a branch changes a file that defines the checks, or deletes a test file, and no human has approved it.
+# Weakening a check is the quickest way to make a failing one pass, so a person decides, not the author.
 # Usage: checkProtectedFiles.sh [base ref] [head ref], run from the repository.
 # The base defaults to origin/main and the head to HEAD. CHECKS_CHANGE_APPROVED=true records the approval.
+# On a pull request the approval is a label, read from three variables:
+#   CHECKS_CHANGE_LAST_LABEL  the last time the label was added or removed: "<labeled|unlabeled> <account type> <login>"
+#   CHECKS_CHANGE_AUTHOR      the login of the pull request's author
+#   CHECKS_CHANGE_SOLE_OWNER  in a repository with one person, their login: only their own label counts on their own pull request
 # Works for any stack: add the names of the project's own check configs to defines_checks.
 BASE="${1:-origin/main}"
 HEAD_REF="${2:-HEAD}"
@@ -40,7 +44,7 @@ defines_checks() {
   return 1
 }
 
-is_spec() {
+is_test_file() {
   case "$1" in
     *.spec.* | *.test.* | *_test.* | *Test.java | *Test.kt | *Tests.cs) return 0 ;;
     test_*.py | */test_*.py | __tests__/* | */__tests__/* | e2e/* | */e2e/*) return 0 ;;
@@ -79,11 +83,11 @@ inspect() {
 changes="$(git diff --name-status -M "$MERGE_BASE" "$HEAD_REF")"
 while IFS="$(printf '\t')" read -r status path renamed; do
   [ -n "$status" ] || continue
-  # A rename lists the old path, then the new one. A moved spec is not a deleted one.
+  # A rename lists the old path, then the new one. A moved test file is not a deleted one.
   inspect "$path"
   [ -z "$renamed" ] || inspect "$renamed"
-  if [ "$status" = D ] && is_spec "$path"; then
-    note "$path is a deleted spec"
+  if [ "$status" = D ] && is_test_file "$path"; then
+    note "$path is a deleted test file"
   fi
 done <<EOF
 $changes
@@ -94,8 +98,30 @@ if [ -z "$found" ]; then
   exit 0
 fi
 
+lower() {
+  printf '%s' "$1" | tr '[:upper:]' '[:lower:]'
+}
+
+# Succeeds when a person who may approve the change did. A bot never may, and the author only as the sole owner.
+approved() {
+  [ "$CHECKS_CHANGE_APPROVED" != true ] || return 0
+  case "$CHECKS_CHANGE_LAST_LABEL" in
+    "labeled User $CHECKS_CHANGE_AUTHOR")
+      # GitHub ignores the case of a login, and the variable is typed by hand.
+      if [ -n "$CHECKS_CHANGE_SOLE_OWNER" ] &&
+        [ "$(lower "$CHECKS_CHANGE_AUTHOR")" = "$(lower "$CHECKS_CHANGE_SOLE_OWNER")" ]; then
+        echo 'The sole owner approved their own change.'
+        return 0
+      fi
+      echo 'The author cannot approve a change to the checks.'
+      ;;
+    "labeled User "*) return 0 ;;
+  esac
+  return 1
+}
+
 echo "Protected files changed:$found"
-if [ "$CHECKS_CHANGE_APPROVED" = true ]; then
+if approved; then
   echo 'A person approved the change.'
   exit 0
 fi

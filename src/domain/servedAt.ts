@@ -1,10 +1,7 @@
 import type { Food } from './food';
 import type { Ration } from './ration';
 
-// In the order of the day.
-export const MEALS_OF_THE_DAY = ['morning', 'evening'] as const;
-
-export type Meal = (typeof MEALS_OF_THE_DAY)[number];
+export type Meal = 'morning' | 'evening';
 
 export interface ServedAtMeal {
     readonly pellets: readonly { readonly food: Food; readonly grams: number }[];
@@ -23,9 +20,9 @@ export const servedAt = (ration: Ration, meal: Meal): ServedAtMeal => {
             grams: meal === 'morning' ? morningGrams : eveningGrams,
         })),
         wetFoods: ration.wetFoods
-            .map(({ food, morningQuarterCans, eveningQuarterCans }) => ({
+            .map(({ food, dailyQuarterCans, morningQuarterCans }) => ({
                 food,
-                quarterCans: meal === 'morning' ? morningQuarterCans : eveningQuarterCans,
+                quarterCans: meal === 'morning' ? morningQuarterCans : dailyQuarterCans - morningQuarterCans,
             }))
             .filter(({ quarterCans }) => quarterCans > 0),
     };

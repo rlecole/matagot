@@ -1,14 +1,16 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import { aCat } from '@/domain/mocks/aCat';
-import { parseFoodCatalog } from '@/domain/foodCatalog';
+import { type FoodCatalog, parseFoodCatalog } from '@/domain/foodCatalog';
 import shippedCatalog from '@/domain/foodCatalogFile.json';
 import { aFood } from '@/domain/mocks/aFood';
+import { aWetFood } from '@/domain/mocks/aWetFood';
+import { workedCatA, workedCatB } from '@/domain/mocks/workedCats';
 import { CatCard } from './CatCard';
 
-// One quarter-Can of either Wet food makes 25% of its Program at 11 lb, low activity.
 const quarterIsAQuarter = { columns: 'activity', rows: [{ lb: 11, grams: { low: 85 } }] } as const;
 const CATALOG = [
     aFood({ id: 'pellets', name: 'Some Pellets' }),
@@ -16,15 +18,21 @@ const CATALOG = [
     aFood({ id: 'other-wet-food', name: 'Other Wet Food', kind: 'wet', canGrams: 85, guide: quarterIsAQuarter }),
 ];
 
-const PELLETS = [{ foodId: 'pellets', share: 100 }];
-const wetFood = (foodId: string, eveningQuarterCans: number): Cat['wetFoods'][number] => ({
-    foodId,
-    morningQuarterCans: 0,
-    eveningQuarterCans,
-});
+const PELLETS = [{ foodId: 'pellets', dailyGrams: 50 }];
+const wetFood = (foodId: string, dailyQuarterCans: number): Cat['wetFoods'][number] =>
+    aWetFood({ foodId, dailyQuarterCans });
 
-const renderCard = (cat: Cat, onStepCans = vi.fn()) =>
-    render(<CatCard cat={cat} position={0} catalog={CATALOG} onEdit={vi.fn()} onStepCans={onStepCans} />);
+const SHIPPED_CATALOG = parseFoodCatalog(shippedCatalog);
+
+interface RenderOptions {
+    catalog?: FoodCatalog;
+    onStepCans?: (step: CanStep) => void;
+}
+
+const renderCard = (cat: Cat, { catalog = CATALOG, onStepCans = vi.fn() }: RenderOptions = {}) =>
+    render(<CatCard cat={cat} position={0} catalog={catalog} onEdit={vi.fn()} onStepCans={onStepCans} />);
+
+const basis = () => screen.getByTestId('basis').textContent;
 
 const amountsAt = (meal: 'Morning' | 'Evening') =>
     within(screen.getByRole('region', { name: meal }))
@@ -32,25 +40,21 @@ const amountsAt = (meal: 'Morning' | 'Evening') =>
         .map(({ textContent }) => textContent);
 
 describe('CatCard', () => {
-    it("shows the Cat's initial, its name and what its Ration is based on", () => {
-        renderCard(aCat({ name: 'bella', portionSize: 80, referenceWeightLb: 11, activityLevel: 'low' }));
+    it("shows the Cat's initial and its name", () => {
+        renderCard(aCat({ name: 'bella' }));
 
         const card = screen.getByRole('article', { name: 'bella' });
         expect(within(card).getByTestId('initial').textContent).toBe('B');
-        const basis = within(card).getByTestId('basis').textContent;
-        expect(basis).toContain('80%');
-        expect(basis).toContain('11 lb');
-        expect(basis).toContain('low');
     });
 
     it('does not show the Measured weight', () => {
-        renderCard(aCat({ name: 'bella', referenceWeightLb: 11, measuredWeightLb: 12.3, pellets: PELLETS }));
+        renderCard(aCat({ name: 'bella', measuredWeightLb: 12.3, pellets: PELLETS }));
 
         expect(screen.getByRole('article', { name: 'bella' }).textContent).not.toMatch(/12[.,]3/);
     });
 
-    it('shows a Morning and an Evening tile, and no line, for a day within target', () => {
-        renderCard(aCat({ portionSize: 80, pellets: PELLETS, wetFoods: [wetFood('wet-food', 2)] }));
+    it('shows a Morning and an Evening tile, and no line, for a Cat with no Pellets and many Cans', () => {
+        renderCard(aCat({ calorieTarget: 50, wetFoods: [wetFood('wet-food', 40)] }));
 
         expect(screen.getByRole('region', { name: 'Morning' })).toBeDefined();
         expect(screen.getByRole('region', { name: 'Evening' })).toBeDefined();
@@ -58,32 +62,31 @@ describe('CatCard', () => {
         expect(screen.queryByRole('status')).toBeNull();
     });
 
-    it('draws one block per Wet food with its Cans at each Meal, and passes on a step of its own food', async () => {
+    it('draws one block per Wet food with its daily Cans, and passes on a step of its own food', async () => {
         const onStepCans = vi.fn();
         renderCard(
             aCat({
                 wetFoods: [
-                    { foodId: 'wet-food', morningQuarterCans: 1, eveningQuarterCans: 6 },
+                    aWetFood({ foodId: 'wet-food', dailyQuarterCans: 6, servingTime: 'both' }),
                     wetFood('other-wet-food', 0),
                 ],
             }),
-            onStepCans,
+            { onStepCans },
         );
 
         const block = screen.getByRole('group', { name: 'Some Wet Food' });
-        expect(within(block).getByRole('group', { name: 'Morning' }).textContent).toContain('¼');
-        expect(within(block).getByRole('group', { name: 'Evening' }).textContent).toContain('1½');
+        expect(block.textContent).toContain('1½');
         expect(screen.getAllByRole('group', { name: /Wet Food/ })).toHaveLength(2);
 
-        await userEvent.click(within(block).getByRole('button', { name: 'Less in the evening' }));
-        await userEvent.click(within(block).getByRole('button', { name: 'More in the morning' }));
+        await userEvent.click(within(block).getByRole('button', { name: 'Less a day' }));
+        await userEvent.click(within(block).getByRole('button', { name: 'More a day' }));
         const otherBlock = screen.getByRole('group', { name: 'Other Wet Food' });
-        await userEvent.click(within(otherBlock).getByRole('button', { name: 'More in the evening' }));
+        await userEvent.click(within(otherBlock).getByRole('button', { name: 'More a day' }));
 
         expect(onStepCans.mock.calls).toEqual([
-            [{ foodId: 'wet-food', meal: 'evening', direction: 'down' }],
-            [{ foodId: 'wet-food', meal: 'morning', direction: 'up' }],
-            [{ foodId: 'other-wet-food', meal: 'evening', direction: 'up' }],
+            [{ foodId: 'wet-food', direction: 'down' }],
+            [{ foodId: 'wet-food', direction: 'up' }],
+            [{ foodId: 'other-wet-food', direction: 'up' }],
         ]);
     });
 
@@ -95,7 +98,7 @@ describe('CatCard', () => {
             within(card)
                 .getAllByRole('button')
                 .map((button) => button.getAttribute('aria-label') ?? button.textContent),
-        ).toEqual(['Edit', 'Less in the morning', 'More in the morning', 'Less in the evening', 'More in the evening']);
+        ).toEqual(['Edit', 'Less a day', 'More a day']);
         expect(within(card).queryByRole('textbox')).toBeNull();
         expect(within(card).queryByRole('slider')).toBeNull();
         expect(within(card).queryByRole('combobox')).toBeNull();
@@ -104,42 +107,14 @@ describe('CatCard', () => {
     it.each([
         { case: 'it eats no Wet food', cat: aCat({ pellets: PELLETS }) },
         {
-            case: 'a food has no Program',
-            cat: aCat({ referenceWeightLb: 13, pellets: PELLETS, wetFoods: [wetFood('wet-food', 2)] }),
+            case: 'a food has left the Food catalog',
+            cat: aCat({ pellets: PELLETS, wetFoods: [wetFood('wet-food', 2), wetFood('gone-food', 2)] }),
         },
     ])('draws no Can steppers when $case', ({ cat }) => {
         renderCard(cat);
 
         expect(screen.queryByRole('group')).toBeNull();
         expect(screen.getAllByRole('button').map(({ textContent }) => textContent)).toEqual(['Edit']);
-    });
-
-    it("draws the Over target warning with the Day's percentage against the Portion size", () => {
-        renderCard(aCat({ portionSize: 80, pellets: PELLETS, wetFoods: [wetFood('wet-food', 4)] }));
-
-        expect(screen.getByRole('alert').textContent).toMatch(/100%.*80%/);
-    });
-
-    it('draws the no-Pellets line with the Nearest Can count it carries', () => {
-        renderCard(aCat({ portionSize: 80, wetFoods: [wetFood('wet-food', 2)] }));
-
-        const line = screen.getByRole('status').textContent;
-        expect(line).toMatch(/50%.*80%/);
-        expect(line).toMatch(/three quarters of a can a day.*75%/);
-    });
-
-    it('draws the no-Pellets line without a Nearest Can count when it carries none', () => {
-        renderCard(aCat({ portionSize: 80, wetFoods: [wetFood('wet-food', 1), wetFood('other-wet-food', 1)] }));
-
-        const line = screen.getByRole('status').textContent;
-        expect(line).toMatch(/50%.*80%/);
-        expect(line).not.toMatch(/a day/);
-    });
-
-    it('says the Nearest Can count is what is set when the day already serves it', () => {
-        renderCard(aCat({ portionSize: 80, wetFoods: [wetFood('wet-food', 3)] }));
-
-        expect(screen.getByRole('status').textContent).toContain('That is what is set.');
     });
 
     it('draws both Meal tiles as Nothing, then says no food is chosen yet, for a Cat with no food', () => {
@@ -153,53 +128,86 @@ describe('CatCard', () => {
 
     it.each([
         {
-            cat: aCat({
-                name: 'Cat A',
-                referenceWeightLb: 11,
-                activityLevel: 'low',
-                portionSize: 80,
-                morningShare: 60,
-                pellets: [{ foodId: 'digestive-care', share: 100 }],
-                wetFoods: [{ foodId: 'digestive-care-loaf', morningQuarterCans: 0, eveningQuarterCans: 2 }],
-            }),
+            cat: workedCatA(),
             morning: ['18 g Pellets Digestive Care'],
             evening: ['12 g Pellets Digestive Care', 'half a can Wet food Digestive Care Loaf in Sauce'],
+            daysCalories: /^144 kcal/,
         },
         {
-            cat: aCat({
-                name: 'Cat B',
-                referenceWeightLb: 13,
-                activityLevel: 'low',
-                portionSize: 108,
-                morningShare: 60,
-                pellets: [{ foodId: 'appetite-control-care', share: 100 }],
-                wetFoods: [
-                    {
-                        foodId: 'satiety-support',
-                        column: 'Post Weight-loss Maintenance',
-                        morningQuarterCans: 0,
-                        eveningQuarterCans: 4,
-                    },
-                ],
-            }),
-            morning: ['31 g Pellets Appetite Control Care'],
+            cat: workedCatB(),
+            morning: ['30 g Pellets Appetite Control Care'],
             evening: [
-                '21 g Pellets Appetite Control Care',
+                '22 g Pellets Appetite Control Care',
                 'one can Wet food Satiety Support Weight Management Thin Slices in Gravy',
             ],
+            daysCalories: /^222 kcal/,
         },
-    ])("serves $cat.name of the worked cases today's Ration from the shipped catalog", ({ cat, morning, evening }) => {
-        render(
-            <CatCard
-                cat={cat}
-                position={0}
-                catalog={parseFoodCatalog(shippedCatalog)}
-                onEdit={vi.fn()}
-                onStepCans={vi.fn()}
-            />,
-        );
+    ])(
+        "serves $cat.name of the worked cases today's Ration, its Day's calories first on the basis line",
+        ({ cat, morning, evening, daysCalories }) => {
+            renderCard(cat, { catalog: SHIPPED_CATALOG });
 
-        expect(amountsAt('Morning')).toEqual(morning);
-        expect(amountsAt('Evening')).toEqual(evening);
+            expect(amountsAt('Morning')).toEqual(morning);
+            expect(amountsAt('Evening')).toEqual(evening);
+            expect(basis()).toMatch(daysCalories);
+        },
+    );
+
+    it('adds no line when the Wet food alone outweighs a Meal: the tiles show its 0 g of Pellets', () => {
+        const cat = aCat({
+            morningShare: 50,
+            pellets: [{ foodId: 'digestive-care', dailyGrams: 10 }],
+            wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', dailyQuarterCans: 6, servingTime: 'evening' })],
+        });
+        renderCard(cat, { catalog: SHIPPED_CATALOG });
+
+        expect(amountsAt('Morning')).toEqual(['10 g Pellets Digestive Care']);
+        expect(amountsAt('Evening')).toEqual([
+            '0 g Pellets Digestive Care',
+            'one and a half cans Wet food Digestive Care Loaf in Sauce',
+        ]);
+        expect(screen.queryByRole('alert')).toBeNull();
+        expect(screen.queryByRole('status')).toBeNull();
+    });
+
+    it.each([
+        { case: 'no food', cat: aCat({ calorieTarget: 205, pellets: [], wetFoods: [] }) },
+        {
+            case: 'a food that has left the Food catalog',
+            cat: aCat({ calorieTarget: 205, pellets: PELLETS, wetFoods: [wetFood('gone-food', 2)] }),
+        },
+    ])('shows no calories, nor the Calorie target, for a Cat with $case', ({ cat }) => {
+        renderCard(cat);
+
+        expect(basis()).not.toMatch(/kcal/);
+        expect(basis()).not.toMatch(/205/);
+    });
+
+    it("reads Cat B's line: its Day's calories against its Calorie target", () => {
+        renderCard(workedCatB({ calorieTarget: 205 }), { catalog: SHIPPED_CATALOG });
+
+        expect(basis()).toBe('222 kcal · 108% of 205');
+    });
+
+    it("shows the Day's calories alone for a Cat with no Calorie target", () => {
+        renderCard(workedCatB(), { catalog: SHIPPED_CATALOG });
+
+        expect(basis()).toBe('222 kcal');
+    });
+
+    it('shows neither the Guide calories nor the Suggested calorie target of a weighed Cat', () => {
+        // At 13 lb: Guide calories 215 and 177 kcal, suggested 205 kcal.
+        renderCard(workedCatB({ measuredWeightLb: 13 }), { catalog: SHIPPED_CATALOG });
+        const shown = screen.getByRole('article', { name: 'Cat B' }).textContent;
+
+        expect(shown).not.toMatch(/215|177|205/);
+        expect(screen.queryByRole('button', { name: /Use/ })).toBeNull();
+    });
+
+    it('shows no estimate mark for a Cat whose Suggested calorie target is an estimate', () => {
+        // At 8 lb, below the Appetite Control Care guide's rows.
+        renderCard(workedCatB({ measuredWeightLb: 8 }), { catalog: SHIPPED_CATALOG });
+
+        expect(screen.getByRole('article', { name: 'Cat B' }).textContent).not.toMatch(/estimate/);
     });
 });

@@ -2,109 +2,101 @@ import { QUARTERS_PER_CAN } from './canAmount';
 import type { Cat } from './cat';
 import { DomainError } from './domainError';
 import type { Food } from './food';
+import { caloriesOf, caloriesOfCans, GRAMS_PER_KG } from './foodCalories';
 import { foodNameIn, foodOf, type FoodCatalog } from './foodCatalog';
-import { NoProgram } from './noProgram';
-import { columnOf, programOf } from './program';
+import { FoodLeftCatalog } from './foodLeftCatalog';
+import { morningQuarterCansOf } from './servingTime';
+import { sum } from './sum';
+import { WHOLE_PERCENT } from './wholePercent';
 
-interface RationPellets {
+export interface RationPellets {
     readonly food: Food;
     readonly dailyGrams: number;
     readonly morningGrams: number;
     readonly eveningGrams: number;
 }
 
-interface RationWetFood {
-    readonly food: Food;
+export interface RationWetFood {
+    readonly food: Extract<Food, { readonly kind: 'wet' }>;
+    readonly dailyQuarterCans: number;
+    // The evening gets the rest of the day's quarter-Cans.
     readonly morningQuarterCans: number;
-    readonly eveningQuarterCans: number;
-}
-
-export interface NearestCanCount {
-    readonly quarterCans: number;
-    readonly dayPercentage: number;
 }
 
 export interface ServedRation {
     readonly kind: 'served';
     readonly pellets: readonly RationPellets[];
     readonly wetFoods: readonly RationWetFood[];
-    // A whole percent, like the Portion size it is set against.
-    readonly dayPercentage: number;
-    readonly isOverTarget: boolean;
-    readonly nearestCanCount?: NearestCanCount;
 }
 
 export type Ration = { readonly kind: 'no-food' } | ServedRation;
 
-const withProgram = <Result>(catalog: FoodCatalog, foodId: string, compute: () => Result): Result => {
+const inCatalog = <Kind extends Food['kind']>(
+    catalog: FoodCatalog,
+    foodId: string,
+    kind: Kind,
+): Extract<Food, { readonly kind: Kind }> => {
     try {
-        return compute();
+        return foodOf(catalog, foodId, kind);
     } catch (error: unknown) {
         if (error instanceof DomainError) {
-            throw new NoProgram(foodNameIn(catalog, foodId));
+            throw new FoodLeftCatalog(foodNameIn(catalog, foodId));
         }
         throw error;
     }
 };
 
-interface WetFoodPart extends RationWetFood {
-    // The share of its Program that one quarter-Can of this food makes.
-    readonly quarterPart: number;
+// A whole number of these for whole grams and whole quarter-Cans, as Calorie figures are whole kcal per kg: the split
+// then works on exact values, so that an exact half gram stays a half and rounds up.
+const UNITS_PER_KCAL = GRAMS_PER_KG * QUARTERS_PER_CAN;
+const inUnits = (kcal: number): number => Math.round(kcal * UNITS_PER_KCAL);
+
+interface PelletUnits {
+    readonly morning: number;
+    readonly day: number;
 }
 
-const nearestCanCountOf = (portionSize: number, wetFoods: readonly WetFoodPart[]): NearestCanCount | undefined => {
-    const [onlyWetFood, ...otherWetFoods] = wetFoods;
-    if (onlyWetFood === undefined || otherWetFoods.length > 0) {
-        return undefined;
-    }
-    // A hint to serve no Can at all would not feed the Cat, so the hint starts at one quarter-Can.
-    const quarterCans = Math.max(1, Math.round(portionSize / 100 / onlyWetFood.quarterPart));
-    return { quarterCans, dayPercentage: Math.round(quarterCans * onlyWetFood.quarterPart * 100) };
+// The Pellets' calories in the morning and over the day: the morning's part of the Day's calories once its Wet food is
+// placed, never below none nor above all.
+const pelletUnitsOf = (
+    morningShare: number,
+    pellets: readonly Pick<RationPellets, 'food' | 'dailyGrams'>[],
+    wetFoods: readonly RationWetFood[],
+): PelletUnits => {
+    const pelletUnits = sum(pellets.map(({ food, dailyGrams }) => inUnits(caloriesOf(dailyGrams, food))));
+    const dayUnits =
+        pelletUnits +
+        sum(wetFoods.map(({ food, dailyQuarterCans }) => inUnits(caloriesOfCans(dailyQuarterCans, food))));
+    const morningWetUnits = sum(
+        wetFoods.map(({ food, morningQuarterCans }) => inUnits(caloriesOfCans(morningQuarterCans, food))),
+    );
+    // In hundredths, as the Morning share is in whole percents.
+    const morning = dayUnits * morningShare - morningWetUnits * WHOLE_PERCENT;
+    const day = pelletUnits * WHOLE_PERCENT;
+    return { morning: Math.min(Math.max(morning, 0), day), day };
 };
 
 export const ration = (cat: Cat, catalog: FoodCatalog): Ration => {
     if (cat.pellets.length === 0 && cat.wetFoods.length === 0) {
         return { kind: 'no-food' };
     }
-    const wetFoods = cat.wetFoods.map(({ foodId, column, morningQuarterCans, eveningQuarterCans }): WetFoodPart =>
-        withProgram(catalog, foodId, () => {
-            const food = foodOf(catalog, foodId, 'wet');
-            const program = programOf(food, cat.referenceWeightLb, columnOf(cat, food, column));
-            return {
-                food,
-                morningQuarterCans,
-                eveningQuarterCans,
-                quarterPart: food.canGrams / QUARTERS_PER_CAN / program,
-            };
-        }),
-    );
-    const wetPart = wetFoods.reduce(
-        (sum, { morningQuarterCans, eveningQuarterCans, quarterPart }) =>
-            sum + (morningQuarterCans + eveningQuarterCans) * quarterPart,
-        0,
-    );
-    const leftForPellets = Math.max(cat.portionSize / 100 - wetPart, 0);
-    const pellets = cat.pellets.map(({ foodId, share }) =>
-        withProgram(catalog, foodId, () => {
-            const food = foodOf(catalog, foodId, 'pellets');
-            const program = programOf(food, cat.referenceWeightLb, columnOf(cat, food));
-            const dailyGrams = Math.round((program * leftForPellets * share) / 100);
-            const morningGrams = Math.round((dailyGrams * cat.morningShare) / 100);
-            return { food, dailyGrams, morningGrams, eveningGrams: dailyGrams - morningGrams };
-        }),
-    );
-    const hasPellets = pellets.length > 0;
-    const nearestCanCount = nearestCanCountOf(cat.portionSize, wetFoods);
-    return {
-        kind: 'served',
-        pellets,
-        wetFoods: wetFoods.map(({ food, morningQuarterCans, eveningQuarterCans }) => ({
-            food,
-            morningQuarterCans,
-            eveningQuarterCans,
-        })),
-        dayPercentage: Math.round((wetPart + (hasPellets ? leftForPellets : 0)) * 100),
-        isOverTarget: wetPart * 100 > cat.portionSize,
-        ...(!hasPellets && nearestCanCount !== undefined && { nearestCanCount }),
-    };
+    const wetFoods = cat.wetFoods.map((wetFood) => {
+        return {
+            food: inCatalog(catalog, wetFood.foodId, 'wet'),
+            dailyQuarterCans: wetFood.dailyQuarterCans,
+            morningQuarterCans: morningQuarterCansOf(wetFood, cat.morningShare),
+        };
+    });
+    const daily = cat.pellets.map(({ foodId, dailyGrams }) => ({
+        food: inCatalog(catalog, foodId, 'pellets'),
+        dailyGrams,
+    }));
+    const pelletUnits = pelletUnitsOf(cat.morningShare, daily, wetFoods);
+    const pellets = daily.map(({ food, dailyGrams }) => {
+        // Pellets at 0 g have nothing to split.
+        const morningGrams =
+            pelletUnits.day === 0 ? 0 : Math.round((dailyGrams * pelletUnits.morning) / pelletUnits.day);
+        return { food, dailyGrams, morningGrams, eveningGrams: dailyGrams - morningGrams };
+    });
+    return { kind: 'served', pellets, wetFoods };
 };

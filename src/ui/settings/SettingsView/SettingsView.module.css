@@ -35,11 +35,6 @@
   font-size: 14px;
 }
 
-.hint {
-  color: var(--dim);
-  font-size: 13px;
-}
-
 .field {
   max-width: 100%;
   padding: 7px 10px;
@@ -60,4 +55,14 @@
 .use {
   padding: 6px 14px;
   font-size: 13px;
+}
+
+.target {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kcal {
+  width: 5em;
 }

@@ -4,11 +4,11 @@ import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 
 const CATALOG = [aFood({ id: 'pellets', name: 'Some Pellets' })];
-const PELLETS = [{ foodId: 'pellets', share: 100 }];
+const PELLETS = [{ foodId: 'pellets', dailyGrams: 50 }];
 
 describe('mealsServed', () => {
     it("gives the Cat's Ration and what each Meal serves", () => {
-        const meals = mealsServed(aCat({ portionSize: 100, morningShare: 60, pellets: PELLETS }), CATALOG);
+        const meals = mealsServed(aCat({ morningShare: 60, pellets: PELLETS }), CATALOG);
 
         expect(meals).toMatchObject({
             kind: 'served',
@@ -27,10 +27,10 @@ describe('mealsServed', () => {
         });
     });
 
-    it('gives the food with no Program instead of any Meal', () => {
-        const meals = mealsServed(aCat({ referenceWeightLb: 13, pellets: PELLETS }), CATALOG);
+    it('gives the food that has left the Food catalog instead of any Meal', () => {
+        const meals = mealsServed(aCat({ pellets: [{ foodId: 'gone', dailyGrams: 50 }] }), CATALOG);
 
-        expect(meals).toMatchObject({ kind: 'no-program', problem: { foodName: 'Some Pellets' } });
+        expect(meals).toMatchObject({ kind: 'food-left-catalog', ration: { foodName: 'gone' } });
         expect(meals).not.toHaveProperty('morning');
     });
 });

@@ -2,12 +2,12 @@
 // A UI test acts as a user does: it finds an element on the screen and awaits `userEvent`.
 import testingLibrary from 'eslint-plugin-testing-library';
 
-const UI_SPECS = ['**/src/ui/**/*.{test,spec}.{ts,tsx}'];
-const HOOK_SPECS = ['**/src/ui/**/use*/use*.{test,spec}.{ts,tsx}'];
+const UI_TEST_FILES = ['**/src/ui/**/*.{test,spec}.{ts,tsx}'];
+const HOOK_TEST_FILES = ['**/src/ui/**/use*/use*.{test,spec}.{ts,tsx}'];
 const LIBRARIES = ['@testing-library/react', '@testing-library/react-native'];
 
 const FIRE_EVENT_MESSAGE = 'A user never fires a bare event: use `await userEvent.*`.';
-const ACT_MESSAGE = 'No `act()`: `await userEvent.*` and `findBy*` wait for React. Only a hook spec may use it.';
+const ACT_MESSAGE = "No `act()`: `await userEvent.*` and `findBy*` wait for React. Only a hook's test file may use it.";
 const refuse = (importName, message, modules) => modules.map((name) => ({ name, importNames: [importName], message }));
 const FIRE_EVENT = refuse('fireEvent', FIRE_EVENT_MESSAGE, LIBRARIES);
 const ACT = [
@@ -17,7 +17,7 @@ const ACT = [
 
 export const uiTests = [
     {
-        files: UI_SPECS,
+        files: UI_TEST_FILES,
         plugins: { 'testing-library': testingLibrary },
         rules: {
             'no-restricted-imports': ['error', { paths: [...FIRE_EVENT, ...ACT] }],
@@ -30,9 +30,9 @@ export const uiTests = [
         },
     },
     {
-        // A hook spec may wrap fake timers and fake server events in `act()`: no user action drives them.
+        // A hook's test file may wrap fake timers and fake server events in `act()`: no user action drives them.
         // `no-unnecessary-act` still refuses an `act()` around a user action.
-        files: HOOK_SPECS,
+        files: HOOK_TEST_FILES,
         rules: { 'no-restricted-imports': ['error', { paths: FIRE_EVENT }] },
     },
 ];

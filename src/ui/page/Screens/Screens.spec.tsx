@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
+import { aWetFood } from '@/domain/mocks/aWetFood';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { memorySettingsStore } from '@/use-cases/settings/mocks/memorySettingsStore';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
@@ -12,14 +13,14 @@ const CATS = [
     aCat({
         id: 'cat-a',
         name: 'Cat A',
-        portionSize: 80,
-        wetFoods: [{ foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans: 1 }],
+        morningShare: 80,
+        wetFoods: [aWetFood({ foodId: 'wet-food', dailyQuarterCans: 1 })],
     }),
-    aCat({ id: 'cat-b', name: 'Cat B' }),
+    aCat({ id: 'cat-b', name: 'Cat B', wetFoods: [aWetFood({ foodId: 'wet-food', dailyQuarterCans: 3 })] }),
 ];
 
-// Stand-ins for the two screens: home lists the Portion sizes and evening Cans, opens a Cat, steps its Cans and
-// adds a Cat; settings shows what the Cat eats, raises its Portion size and removes the Cat.
+// Stand-ins for the two screens: home lists the Morning shares and daily Cans, opens a Cat, steps its Cans and
+// adds a Cat; settings shows what the Cat eats, raises its Morning share, steps its Cans and removes the Cat.
 const renderScreens = (
     store: SettingsStore = memorySettingsStore(),
     revision?: string,
@@ -35,7 +36,7 @@ const renderScreens = (
                 <main aria-label="Home">
                     {cats.map((cat) => (
                         <button key={cat.id} type="button" onClick={() => openSettings(cat.id)}>
-                            Edit {cat.name} at {cat.portionSize}%
+                            Edit {cat.name} at {cat.morningShare}%
                         </button>
                     ))}
                     {cats.flatMap((cat) =>
@@ -43,11 +44,9 @@ const renderScreens = (
                             <button
                                 key={`${cat.id}-${wetFood.foodId}`}
                                 type="button"
-                                onClick={() =>
-                                    stepCans(cat.id, { foodId: wetFood.foodId, meal: 'evening', direction: 'up' })
-                                }
+                                onClick={() => stepCans(cat.id, { foodId: wetFood.foodId, direction: 'up' })}
                             >
-                                {cat.name} eats {wetFood.eveningQuarterCans} quarter-Cans in the evening
+                                {cat.name} eats {wetFood.dailyQuarterCans} quarter-Cans a day
                             </button>
                         )),
                     )}
@@ -56,16 +55,21 @@ const renderScreens = (
                     </button>
                 </main>
             )}
-            settings={({ cat, change, back, remove }) => (
+            settings={({ cat, change, stepCans, back, remove }) => (
                 <main aria-label={`Settings of ${cat.name}`}>
                     <p>
-                        {cat.portionSize}% portion, {cat.morningShare}% in the morning,{' '}
-                        {cat.pellets.length + cat.wetFoods.length} foods, reference weight {cat.referenceWeightLb} lb
+                        {cat.morningShare}% in the morning, {cat.pellets.length + cat.wetFoods.length} foods
                     </p>
                     {cat.wetFoods.map((wetFood) => (
-                        <p key={wetFood.foodId}>{wetFood.eveningQuarterCans} quarter-Cans in the evening</p>
+                        <button
+                            key={wetFood.foodId}
+                            type="button"
+                            onClick={() => stepCans({ foodId: wetFood.foodId, direction: 'up' })}
+                        >
+                            {wetFood.dailyQuarterCans} quarter-Cans a day
+                        </button>
                     ))}
-                    <button type="button" onClick={() => change({ ...cat, portionSize: cat.portionSize + 1 })}>
+                    <button type="button" onClick={() => change({ ...cat, morningShare: cat.morningShare + 1 })}>
                         Raise
                     </button>
                     <button type="button" onClick={back}>
@@ -92,9 +96,9 @@ describe('Screens', () => {
     it("redraws the home screen with a Cat's Cans stepped", async () => {
         renderScreens();
 
-        await userEvent.click(screen.getByRole('button', { name: 'Cat A eats 1 quarter-Cans in the evening' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Cat A eats 1 quarter-Cans a day' }));
 
-        expect(screen.getByRole('button', { name: 'Cat A eats 2 quarter-Cans in the evening' })).toBeDefined();
+        expect(screen.getByRole('button', { name: 'Cat A eats 2 quarter-Cans a day' })).toBeDefined();
     });
 
     it('opens the settings of the Cat chosen on the home screen', async () => {
@@ -108,13 +112,20 @@ describe('Screens', () => {
 
     it('opens the settings on the Cans stepped on the home screen', async () => {
         renderScreens();
-        await userEvent.click(screen.getByRole('button', { name: 'Cat A eats 1 quarter-Cans in the evening' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Cat A eats 1 quarter-Cans a day' }));
 
         await userEvent.click(screen.getByRole('button', { name: /Edit Cat A/ }));
 
-        expect(screen.getByRole('main', { name: 'Settings of Cat A' }).textContent).toContain(
-            '2 quarter-Cans in the evening',
-        );
+        expect(screen.getByRole('main', { name: 'Settings of Cat A' }).textContent).toContain('2 quarter-Cans a day');
+    });
+
+    it("steps the open Cat's Cans from the settings screen", async () => {
+        renderScreens();
+        await userEvent.click(screen.getByRole('button', { name: /Edit Cat B/ }));
+
+        await userEvent.click(screen.getByRole('button', { name: '3 quarter-Cans a day' }));
+
+        expect(screen.getByRole('button', { name: '4 quarter-Cans a day' })).toBeDefined();
     });
 
     it('comes back home with the Try-out kept and the bar still shown', async () => {
@@ -156,7 +167,7 @@ describe('Screens', () => {
         expect(screen.getByRole('main', { name: 'Settings of New cat' })).toBeDefined();
         await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
 
-        expect(catsListed()).toEqual(['Edit Cat A at 80%', 'Edit Cat B at 100%']);
+        expect(catsListed()).toEqual(['Edit Cat A at 80%', 'Edit Cat B at 50%']);
     });
 
     it('keeps the new value and hides the bar once Save is done, its buttons disabled until then', async () => {
@@ -212,7 +223,7 @@ describe('Screens', () => {
     it('says to redo the change when Save is refused as changed elsewhere, with no try-out left', async () => {
         const store = memorySettingsStore();
         const opened = await store.save(aSettingsFile({ cats: CATS }), undefined);
-        await store.save(aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A', portionSize: 90 })] }), opened);
+        await store.save(aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A', morningShare: 90 })] }), opened);
         renderScreens(store, opened);
         await raiseCatA();
 

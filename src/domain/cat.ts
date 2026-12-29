@@ -1,22 +1,27 @@
-import type { ACTIVITY_LEVELS } from './food';
+import type { ServingTime } from './servingTime';
+
+// A food a Cat eats, by its identifier in the Food catalog.
+export interface FoodEaten {
+    readonly foodId: string;
+    // The food's Guide column, set when it has a Feeding guide.
+    readonly column?: string;
+}
 
 export interface Cat {
     readonly id: string;
     readonly name: string;
-    readonly referenceWeightLb: number;
     readonly measuredWeightLb?: number;
-    readonly activityLevel: (typeof ACTIVITY_LEVELS)[number];
-    // Whole percents.
-    readonly portionSize: number;
+    // A whole percent of the Day's calories, given at the morning Meal.
     readonly morningShare: number;
-    // Shares are whole percents adding up to 100.
-    readonly pellets: readonly { readonly foodId: string; readonly share: number }[];
-    readonly wetFoods: readonly {
-        readonly foodId: string;
-        // Set only when the food's Feeding guide is not organised by Activity level.
-        readonly column?: string;
+    // Whole kcal a day, above 0. It never changes an amount.
+    readonly calorieTarget?: number;
+    readonly pellets: readonly (FoodEaten & {
+        // Whole and never below 0, set by the Owner.
+        readonly dailyGrams: number;
+    })[];
+    readonly wetFoods: readonly (FoodEaten & {
         // Cans are counted in whole quarter-Cans.
-        readonly morningQuarterCans: number;
-        readonly eveningQuarterCans: number;
-    }[];
+        readonly dailyQuarterCans: number;
+        readonly servingTime: ServingTime;
+    })[];
 }

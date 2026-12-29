@@ -1,5 +1,7 @@
 export const ACTIVITY_LEVELS = ['low', 'normal', 'high'] as const;
 
+export type ActivityLevel = (typeof ACTIVITY_LEVELS)[number];
+
 export interface GuideRow {
     readonly lb: number;
     // Grams per day, by column: an Activity level, or a name the guide gives.
@@ -15,7 +17,10 @@ interface FoodBase {
     // Settings refer to a food by it, so renaming a product does not break a Cat.
     readonly id: string;
     readonly name: string;
-    readonly guide: FeedingGuide;
+    // kcal ME per kg, as fed.
+    readonly calorieFigure: number;
+    // A food may have none: its Calorie figure is then all the page knows of it.
+    readonly guide?: FeedingGuide;
 }
 
 export type Food =

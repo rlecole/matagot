@@ -1,7 +1,9 @@
 name: Checks change
 
-# Fails a pull request that changes a file defining the checks, or deletes a spec, until a person other
+# Fails a pull request that changes a file defining the checks, or deletes a test file, until a person other
 # than its author adds the `checks-change-approved` label. Make this job required in the branch protection.
+# In a repository with one person, the `CHECKS_CHANGE_SOLE_OWNER` repository variable holds their login, and
+# their own label then counts on their own pull request.
 #
 # `pull_request_target` runs this file and the script from the base branch, so a commit of the pull
 # request cannot rewrite either. The pull request's commits are fetched and compared, never run.
@@ -19,7 +21,9 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       PR: ${{ github.event.pull_request.number }}
-      AUTHOR: ${{ github.event.pull_request.user.login }}
+      CHECKS_CHANGE_AUTHOR: ${{ github.event.pull_request.user.login }}
+      # Set this repository variable to the login of the only person of a one-person repository.
+      CHECKS_CHANGE_SOLE_OWNER: ${{ vars.CHECKS_CHANGE_SOLE_OWNER }}
       LABEL: checks-change-approved
     steps:
       - uses: actions/checkout@v4
@@ -32,12 +36,9 @@ jobs:
         run: gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --remove-label "$LABEL" || true
       - name: Check the protected files
         run: |
-          # The last time the label was added or removed, and by whom. A bot or the author cannot approve.
-          last="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/events" --paginate --jq \
+          # The last time the label was added or removed, and by whom. The script decides whether it approves.
+          CHECKS_CHANGE_LAST_LABEL="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/events" --paginate --jq \
             '.[] | select((.event == "labeled" or .event == "unlabeled") and .label.name == env.LABEL)
                  | "\(.event) \(.actor.type) \(.actor.login)"' | tail -1)"
-          case "$last" in
-            "labeled User $AUTHOR") echo "The author cannot approve a change to the checks." ;;
-            "labeled User "*) export CHECKS_CHANGE_APPROVED=true ;;
-          esac
+          export CHECKS_CHANGE_LAST_LABEL
           sh scripts/checkProtectedFiles.sh HEAD refs/remotes/pr/head

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { FoodCatalog } from '@/domain/foodCatalog';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 import { formatLongDate } from '@/ui/common/formatLongDate';
 import type { SavedSettings } from '@/domain/settingsFile';
@@ -8,12 +9,13 @@ import { useOpenSettings } from '../useOpenSettings/useOpenSettings';
 
 interface Props {
     store: SettingsStore;
+    catalog: FoodCatalog;
     signInAgain: () => Promise<void>;
     screens: (saved: SavedSettings) => ReactNode;
 }
 
-export function OpenedSettings({ store, signInAgain, screens }: Props) {
-    const { opening, handleStartEmpty, handleSignInAndRetry } = useOpenSettings(store, signInAgain);
+export function OpenedSettings({ store, catalog, signInAgain, screens }: Props) {
+    const { opening, handleStartEmpty, handleSignInAndRetry } = useOpenSettings(store, catalog, signInAgain);
 
     switch (opening.kind) {
         case 'opening':

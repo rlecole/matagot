@@ -1,3 +1,4 @@
+import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { SettingsView } from '../SettingsView/SettingsView';
@@ -7,15 +8,16 @@ interface Props {
     cat: Cat;
     catalog: FoodCatalog;
     onChange: (cat: Cat) => void;
+    onStepCans: (step: CanStep) => void;
     onBack: () => void;
     onRemove: () => void;
 }
 
-export function SettingsScreen({ cat, catalog, onChange, onBack, onRemove }: Props) {
+export function SettingsScreen({ cat, catalog, onChange, onStepCans, onBack, onRemove }: Props) {
     return (
         <SettingsView
             cat={cat}
-            settings={useSettingsScreen(cat, catalog, onChange)}
+            settings={useSettingsScreen(cat, catalog, onChange, onStepCans)}
             onBack={onBack}
             onRemove={onRemove}
         />

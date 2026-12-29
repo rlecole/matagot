@@ -5,9 +5,9 @@ import { readFileSync } from 'node:fs';
 import { relative } from 'node:path';
 
 const SOURCE_LIMIT = 12_000;
-const SPEC_LIMIT = 16_000;
+const TEST_FILE_LIMIT = 16_000;
 const CHECKED = /\.(js|cjs|mjs|jsx|ts|tsx|css|html)$/;
-const SPEC = /\.(test|spec)\.[jt]sx?$/;
+const TEST_FILE = /\.(test|spec)\.[jt]sx?$/;
 const EXEMPT = /(^|\/)(dist|node_modules|docs)\//;
 
 const trackedFiles = (): string[] =>
@@ -18,7 +18,7 @@ const files = (args.length > 0 ? args : trackedFiles()).filter((file) => CHECKED
 
 let over = 0;
 for (const file of files) {
-    const limit = SPEC.test(file) ? SPEC_LIMIT : SOURCE_LIMIT;
+    const limit = TEST_FILE.test(file) ? TEST_FILE_LIMIT : SOURCE_LIMIT;
     const { length } = readFileSync(file, 'utf8');
     if (length <= limit) {
         continue;

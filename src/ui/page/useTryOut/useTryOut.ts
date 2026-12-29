@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { type CanStep, stepCans } from '@/domain/cans';
+import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { problemToShow } from '@/domain/domainError';
-import { catToAdd, changeCatInTryOut } from '@/domain/newCat';
-import { addCat, changeCat, removeCat, type SavedSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
+import { catToAdd, changeCatInTryOut, stepCansInTryOut } from '@/domain/newCat';
+import { addCat, removeCat, type SavedSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
 import { isTryOut } from '@/domain/tryOut';
 import { SettingsConflict, saveSettings } from '@/use-cases/settings/saveSettings';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
@@ -26,7 +26,7 @@ export const useTryOut = (
     const [isUnreadable, setIsUnreadable] = useState(false);
 
     const handleStepCans = (catId: string, step: CanStep) => {
-        setTryOut((shown) => changeCat(shown, catId, (cat) => stepCans(cat, step)));
+        setTryOut((shown) => stepCansInTryOut(shown, saved.settingsFile, catId, step, catalog));
     };
 
     const handleChange = (changed: Cat) => {
@@ -34,7 +34,7 @@ export const useTryOut = (
     };
 
     const handleAddCat = (): Cat => {
-        const added = catToAdd(tryOut, saved.settingsFile, catalog);
+        const added = catToAdd(tryOut, saved.settingsFile);
         setTryOut(addCat(tryOut, added));
         return added;
     };
@@ -69,7 +69,7 @@ export const useTryOut = (
         setProblem(undefined);
         setIsChangedElsewhere(false);
         void before
-            .then(() => saveSettings(store, settingsFile, saved.revision))
+            .then(() => saveSettings(store, catalog, settingsFile, saved.revision))
             .then((revision) => setSaved({ settingsFile, revision }), handleFailure)
             .finally(() => setIsSaving(false));
     };

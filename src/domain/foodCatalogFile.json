@@ -4,6 +4,7 @@
             "id": "appetite-control-care",
             "name": "Appetite Control Care",
             "kind": "pellets",
+            "calorieFigure": 3302,
             "guide": {
                 "columns": "activity",
                 "rows": [
@@ -29,6 +30,7 @@
             "id": "digestive-care",
             "name": "Digestive Care",
             "kind": "pellets",
+            "calorieFigure": 3659,
             "guide": {
                 "columns": "activity",
                 "rows": [
@@ -51,10 +53,37 @@
             }
         },
         {
+            "id": "dental-care",
+            "name": "Dental Care",
+            "kind": "pellets",
+            "calorieFigure": 3533,
+            "guide": {
+                "columns": "activity",
+                "rows": [
+                    {
+                        "lb": 8.8,
+                        "low": 45,
+                        "normal": 56
+                    },
+                    {
+                        "lb": 11,
+                        "low": 52,
+                        "normal": 66
+                    },
+                    {
+                        "lb": 13,
+                        "low": 60,
+                        "normal": 75
+                    }
+                ]
+            }
+        },
+        {
             "id": "digestive-care-loaf",
             "name": "Digestive Care Loaf in Sauce",
             "kind": "wet",
             "canGrams": 85,
+            "calorieFigure": 806,
             "guide": {
                 "columns": "activity",
                 "rows": [
@@ -81,6 +110,7 @@
             "name": "Satiety Support Weight Management Thin Slices in Gravy",
             "kind": "wet",
             "canGrams": 85,
+            "calorieFigure": 590,
             "guide": {
                 "columns": ["Weight Loss", "Post Weight-loss Maintenance"],
                 "rows": [

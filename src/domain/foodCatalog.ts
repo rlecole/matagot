@@ -1,6 +1,7 @@
 import { DomainError } from './domainError';
 import { isRecord } from './isRecord';
 import { ACTIVITY_LEVELS, type FeedingGuide, type Food, type GuideRow } from './food';
+import { isPositiveWholeNumber } from './positiveWholeNumber';
 
 export type FoodCatalog = readonly Food[];
 
@@ -39,7 +40,7 @@ const parseRow = (id: string, columns: readonly string[], row: unknown): GuideRo
 
 const parseGuide = (id: string, guide: unknown): FeedingGuide => {
     if (!isRecord(guide)) {
-        throw invalid(`${id} has no Feeding guide.`);
+        throw invalid(`${id} has a Feeding guide that is not an object.`);
     }
     const columns = parseColumns(id, guide.columns);
     if (!Array.isArray(guide.rows)) {
@@ -53,21 +54,25 @@ const parseFood = (food: unknown): Food => {
     if (!isRecord(food) || typeof food.id !== 'string') {
         throw invalid('a food has no identifier.');
     }
-    const { id, name, kind, canGrams } = food;
+    const { id, name, kind, canGrams, calorieFigure } = food;
     if (typeof name !== 'string') {
         throw invalid(`${id} has no name.`);
     }
-    const guide = parseGuide(id, food.guide);
+    // The morning and evening split rounds exactly only on whole Calorie figures and Can sizes.
+    if (!isPositiveWholeNumber(calorieFigure)) {
+        throw invalid(`${id} has no Calorie figure that is a positive whole number of kcal per kg.`);
+    }
+    const guided = food.guide === undefined ? {} : { guide: parseGuide(id, food.guide) };
     if (kind === 'pellets') {
-        return { id, name, kind, guide };
+        return { id, name, kind, calorieFigure, ...guided };
     }
     if (kind !== 'wet') {
         throw invalid(`${id} has a kind that is neither "pellets" nor "wet".`);
     }
-    if (typeof canGrams !== 'number') {
-        throw invalid(`${id} is a Wet food with no Can size in grams.`);
+    if (!isPositiveWholeNumber(canGrams)) {
+        throw invalid(`${id} is a Wet food with no Can size that is a positive whole number of grams.`);
     }
-    return { id, name, kind, canGrams, guide };
+    return { id, name, kind, canGrams, calorieFigure, ...guided };
 };
 
 export const parseFoodCatalog = (raw: unknown): FoodCatalog => {
@@ -83,8 +88,11 @@ export const parseFoodCatalog = (raw: unknown): FoodCatalog => {
     return foods;
 };
 
+export const foodOrNoneIn = (catalog: FoodCatalog, foodId: string): Food | undefined =>
+    catalog.find(({ id }) => id === foodId);
+
 export const foodIn = (catalog: FoodCatalog, foodId: string): Food => {
-    const food = catalog.find(({ id }) => id === foodId);
+    const food = foodOrNoneIn(catalog, foodId);
     if (food === undefined) {
         throw new DomainError('invalid', `${foodId} is not in the Food catalog.`);
     }
@@ -96,7 +104,6 @@ const KIND_NAMES = { pellets: 'Pellets', wet: 'a Wet food' } as const;
 const isOfKind = <Kind extends Food['kind']>(food: Food, kind: Kind): food is Extract<Food, { kind: Kind }> =>
     food.kind === kind;
 
-// A food listed under the other kind has no Program for the Cat, like one missing from the catalog.
 export const foodOf = <Kind extends Food['kind']>(
     catalog: FoodCatalog,
     foodId: string,
@@ -111,4 +118,4 @@ export const foodOf = <Kind extends Food['kind']>(
 
 // A food missing from the catalog has no name there, so it goes by its identifier.
 export const foodNameIn = (catalog: FoodCatalog, foodId: string): string =>
-    catalog.find(({ id }) => id === foodId)?.name ?? foodId;
+    foodOrNoneIn(catalog, foodId)?.name ?? foodId;

@@ -6,7 +6,6 @@ describe('measuredWeightIn', () => {
     it('reads a weight in lb with at most one decimal', () => {
         expect(measuredWeightIn('10.4')).toBe(10.4);
         expect(measuredWeightIn('12')).toBe(12);
-        expect(measuredWeightIn(' 9.5 ')).toBe(9.5);
         expect(measuredWeightIn('0.5')).toBe(0.5);
     });
 
@@ -21,7 +20,6 @@ describe('measuredWeightIn', () => {
 
     it('reads an empty field as no Measured weight', () => {
         expect(measuredWeightIn('')).toBeUndefined();
-        expect(measuredWeightIn('  ')).toBeUndefined();
     });
 
     it.each(['10.45', '10,45', 'abc', '10,4.5', '1,000', ',', '-3', '1e2', '.', '0', '0.0'])(

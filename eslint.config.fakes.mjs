@@ -1,4 +1,4 @@
-// In a spec, an interface that has an in-memory fake is played by that fake, as it is. The rule refuses a
+// In a test file, an interface that has an in-memory fake is played by that fake, as it is. The rule refuses a
 // spread of the fake with one of the interface's members written after it (by name, by a computed key or by
 // another spread), an object literal written where the interface is expected, and a `vi.mock` of a module
 // that declares the interface or exports what implements it.
@@ -7,13 +7,13 @@
 // file of the `mocks/` folder beside it exports a value typed as the interface, a function that returns one
 // or a class that implements it. A literal checked with `satisfies` counts as typed.
 // The rule reads the types, so it needs the same tsconfig coverage as the other type-aware rules.
-// It does not see: a literal with no type that is passed on later, a class written in the spec, a method
+// It does not see: a literal with no type that is passed on later, a class written in the test file, a method
 // replaced with `vi.spyOn`, `Object.assign` or an assignment, a literal written where a union is expected (an
 // optional parameter included), a fake with neither a type nor `satisfies`, `vi.doMock`,
 // `vi.mock(import(…))` and `jest.mock`.
 import { dirname, join } from 'node:path/posix';
 import ts from 'typescript';
-import { SPECS } from './eslint.config.restricted.mjs';
+import { TEST_FILES } from './eslint.config.restricted.mjs';
 
 const isImplements = ({ token }) => token === ts.SyntaxKind.ImplementsKeyword;
 const isSpread = ({ type }) => type === 'SpreadElement';
@@ -153,7 +153,7 @@ const useTheFake = {
 
 export const fakes = [
     {
-        files: SPECS,
+        files: TEST_FILES,
         plugins: { fakes: { rules: { 'use-the-fake': useTheFake } } },
         rules: { 'fakes/use-the-fake': 'error' },
     },

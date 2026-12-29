@@ -5,7 +5,8 @@ import { readCatalog } from './readCatalog';
 describe('readCatalog', () => {
     it('gives the foods of a valid catalog file', () => {
         const guide = { columns: 'activity', rows: [{ lb: 11, low: 50 }] };
-        const file = { foods: [{ id: 'digestive-care', name: 'Digestive Care', kind: 'pellets', guide }] };
+        const food = { id: 'digestive-care', name: 'Digestive Care', kind: 'pellets', calorieFigure: 3659, guide };
+        const file = { foods: [food] };
 
         const catalog = readCatalog(file);
 

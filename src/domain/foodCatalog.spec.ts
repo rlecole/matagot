@@ -9,6 +9,7 @@ const aRawFood = (fields: Record<string, unknown> = {}): Record<string, unknown>
     id: 'digestive-care',
     name: 'Digestive Care',
     kind: 'pellets',
+    calorieFigure: 3659,
     guide: { columns: 'activity', rows: [{ lb: 11, low: 50, normal: 62 }] },
     ...fields,
 });
@@ -26,7 +27,7 @@ const expectInvalid = (raw: unknown, message: RegExp): void => {
 };
 
 describe('parseFoodCatalog', () => {
-    it('ships the four foods in use under their identifiers, since Settings refer to a food by it', () => {
+    it('ships the five foods in use under their identifiers, since Settings refer to a food by it', () => {
         const ids = parseFoodCatalog(shippedCatalog).map(({ id }) => id);
 
         expect(ids).toEqual(
@@ -42,21 +43,41 @@ describe('parseFoodCatalog', () => {
     it('ships Satiety Support with its two named columns and 14 rows', () => {
         const satiety = parseFoodCatalog(shippedCatalog).find(({ id }) => id === 'satiety-support');
 
-        expect(satiety?.guide.columns).toEqual(['Weight Loss', 'Post Weight-loss Maintenance']);
-        expect(satiety?.guide.rows).toHaveLength(14);
+        expect(satiety?.guide?.columns).toEqual(['Weight Loss', 'Post Weight-loss Maintenance']);
+        expect(satiety?.guide?.rows).toHaveLength(14);
     });
 
-    it('ships no calories for any food', () => {
-        // Any field whose name speaks of calories or energy, at any depth.
-        expect(JSON.stringify(shippedCatalog)).not.toMatch(/"[^"]*(calor|kcal|kj|energy)[^"]*":/i);
+    it('ships Dental Care as Pellets, its guide by activity as Royal Canin publishes it', () => {
+        expect(parseFoodCatalog(shippedCatalog).find(({ id }) => id === 'dental-care')).toEqual({
+            id: 'dental-care',
+            name: 'Dental Care',
+            kind: 'pellets',
+            calorieFigure: 3533,
+            guide: {
+                columns: 'activity',
+                rows: [
+                    { lb: 8.8, grams: { low: 45, normal: 56 } },
+                    { lb: 11, grams: { low: 52, normal: 66 } },
+                    { lb: 13, grams: { low: 60, normal: 75 } },
+                ],
+            },
+        });
     });
 
     it('refuses a list where an object is expected', () => {
         const guide = { columns: 'activity', rows: [[11, 50]] };
 
         expectInvalid({ foods: [[]] }, /a food has no identifier/);
-        expectInvalid({ foods: [aRawFood({ guide: [] })] }, /digestive-care has no Feeding guide/);
+        expectInvalid({ foods: [aRawFood({ guide: [] })] }, /digestive-care has a Feeding guide that is not an object/);
         expectInvalid({ foods: [aRawFood({ guide })] }, /digestive-care.*row that is not an object/);
+    });
+
+    it('reads a food with its Calorie figure and no Feeding guide, as another brand may come', () => {
+        const { guide: none, ...unguided } = aRawFood({ id: 'other-brand', name: 'Other brand', calorieFigure: 3800 });
+
+        expect(parseFoodCatalog({ foods: [unguided] })).toEqual([
+            { id: 'other-brand', name: 'Other brand', kind: 'pellets', calorieFigure: 3800 },
+        ]);
     });
 
     it('reads a Pellets food with its identifier and its Feeding guide by Activity level', () => {
@@ -67,6 +88,7 @@ describe('parseFoodCatalog', () => {
                 id: 'digestive-care',
                 name: 'Digestive Care',
                 kind: 'pellets',
+                calorieFigure: 3659,
                 guide: { columns: 'activity', rows: [{ lb: 11, grams: { low: 50, normal: 62, high: 70 } }] },
             },
         ]);
@@ -82,6 +104,7 @@ describe('parseFoodCatalog', () => {
             expect.objectContaining({
                 kind: 'wet',
                 canGrams: 85,
+                calorieFigure: 3659,
                 guide: { columns, rows: [{ lb: 11, grams: { 'Weight Loss': 250, 'Weight Maintenance': 265 } }] },
             }),
         ]);
@@ -108,10 +131,32 @@ describe('parseFoodCatalog', () => {
         expectInvalid({ foods: [aRawFood({ kind: 'wet' })] }, /digestive-care.*Can size/);
     });
 
+    it('refuses a food with no Calorie figure, or one that is not a positive number', () => {
+        expectInvalid({ foods: [aRawFood({ calorieFigure: undefined })] }, /digestive-care.*Calorie figure/);
+        expectInvalid({ foods: [aRawFood({ calorieFigure: '3659' })] }, /digestive-care.*Calorie figure/);
+        expectInvalid({ foods: [aRawFood({ calorieFigure: 0 })] }, /digestive-care.*Calorie figure/);
+        expectInvalid({ foods: [aRawFood({ calorieFigure: -806 })] }, /digestive-care.*Calorie figure/);
+    });
+
+    it('refuses a Calorie figure that is not a whole number of kcal per kg, as the split rounds whole figures', () => {
+        expectInvalid({ foods: [aRawFood({ calorieFigure: 3533.5 })] }, /digestive-care.*Calorie figure.*whole number/);
+    });
+
+    it('refuses a Can size that is not a positive whole number of grams, as the split rounds whole figures', () => {
+        const wetOf = (canGrams: unknown): Record<string, unknown> => aRawFood({ kind: 'wet', canGrams });
+
+        expectInvalid({ foods: [wetOf(85.5)] }, /digestive-care.*Can size.*whole number/);
+        expectInvalid({ foods: [wetOf(0)] }, /digestive-care.*Can size/);
+        expectInvalid({ foods: [wetOf(-85)] }, /digestive-care.*Can size/);
+    });
+
     it('refuses a guide with no columns or no rows', () => {
         const rows = [{ lb: 11, low: 50 }];
 
-        expectInvalid({ foods: [aRawFood({ guide: 'none' })] }, /digestive-care has no Feeding guide/);
+        expectInvalid(
+            { foods: [aRawFood({ guide: 'none' })] },
+            /digestive-care has a Feeding guide that is not an object/,
+        );
         expectInvalid({ foods: [aRawFood({ guide: { rows } })] }, /digestive-care.*columns/);
         expectInvalid(
             { foods: [aRawFood({ guide: { columns: ['Weight Loss', 3], rows } })] },

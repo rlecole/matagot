@@ -8,8 +8,8 @@ const UI = `${SRC}ui/`;
 const API = `${SRC}api/`;
 const MAIN = `${SRC}main\\.tsx?$`;
 
-const SPEC = '\\.(test|spec)\\.[jt]sx?$';
-const TEST_CODE = [SPEC, '(^|/)(test|e2e)/', '(^|/)mocks/', '(^|/)setupTests\\.ts$'];
+const TEST_FILE = '\\.(test|spec)\\.[jt]sx?$';
+const TEST_CODE = [TEST_FILE, '(^|/)(test|e2e)/', '(^|/)mocks/', '(^|/)setupTests\\.ts$'];
 const CONFIG = '(^|/)(vite|vitest|jest)\\.config\\.[cm]?[jt]s$';
 const IO_MODULES = '^(node:)?(fs|fs/promises|child_process|http|https|net|os)$';
 const FRAMEWORKS = '(^|/)node_modules/(react|react-dom|react-native|expo[^/]*|express)/';
@@ -96,7 +96,7 @@ module.exports = {
             'A module nothing imports. Add your entry points to pathNot.',
             {
                 orphan: true,
-                pathNot: [SPEC, '(^|/)\\.[^/]+\\.(c?js|json)$', '\\.d\\.ts$', CONFIG, MAIN],
+                pathNot: [TEST_FILE, '(^|/)\\.[^/]+\\.(c?js|json)$', '\\.d\\.ts$', CONFIG, MAIN],
             },
             {},
         ),
@@ -113,7 +113,12 @@ module.exports = {
             { path: '^(apps|packages|src)/', pathNot: [...TEST_CODE, CONFIG] },
             { dependencyTypes: ['npm-dev'], dependencyTypesNot: ['type-only'] },
         ),
-        forbid('not-to-spec', 'Production code importing a spec.', { pathNot: TEST_CODE }, { path: SPEC }),
+        forbid(
+            'not-to-test-file',
+            'Production code importing a test file.',
+            { pathNot: TEST_CODE },
+            { path: TEST_FILE },
+        ),
         forbid('not-to-mocks', 'Production code importing a mock.', { pathNot: TEST_CODE }, { path: '(^|/)mocks/' }),
     ],
     options: {

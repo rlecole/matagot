@@ -1,6 +1,6 @@
 import type { Cat } from './cat';
 import type { FoodCatalog } from './foodCatalog';
-import { NoProgram } from './noProgram';
+import { FoodLeftCatalog } from './foodLeftCatalog';
 import type { Ration } from './ration';
 import { readRation } from './readRation';
 import { servedAt, type ServedAtMeal } from './servedAt';
@@ -12,13 +12,13 @@ export type MealsServed =
           readonly morning: ServedAtMeal;
           readonly evening: ServedAtMeal;
       }
-    // One food with no Program leaves no Meal to draw.
-    | { readonly kind: 'no-program'; readonly problem: NoProgram };
+    // One food that has left the Food catalog leaves no Meal to draw.
+    | { readonly kind: 'food-left-catalog'; readonly ration: FoodLeftCatalog };
 
 export const mealsServed = (cat: Cat, catalog: FoodCatalog): MealsServed => {
     const ration = readRation(cat, catalog);
-    if (ration instanceof NoProgram) {
-        return { kind: 'no-program', problem: ration };
+    if (ration instanceof FoodLeftCatalog) {
+        return { kind: 'food-left-catalog', ration };
     }
     return { kind: 'served', ration, morning: servedAt(ration, 'morning'), evening: servedAt(ration, 'evening') };
 };

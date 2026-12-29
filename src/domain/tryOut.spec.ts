@@ -3,9 +3,9 @@ import { aCat } from './mocks/aCat';
 import { aSettingsFile } from './mocks/aSettingsFile';
 import { isTryOut } from './tryOut';
 
-const withCans = (eveningQuarterCans: number, column?: string) =>
+const withCans = (dailyQuarterCans: number, column?: string) =>
     aSettingsFile({
-        cats: [aCat({ wetFoods: [{ foodId: 'wet-food', column, morningQuarterCans: 0, eveningQuarterCans }] })],
+        cats: [aCat({ wetFoods: [{ foodId: 'wet-food', column, dailyQuarterCans, servingTime: 'evening' }] })],
     });
 
 describe('isTryOut', () => {
@@ -14,8 +14,8 @@ describe('isTryOut', () => {
     });
 
     it('is not a try-out when the same values were set in another order', () => {
-        const wetFood = { foodId: 'wet-food', morningQuarterCans: 0, eveningQuarterCans: 2 };
-        const sameInAnotherOrder = { eveningQuarterCans: 2, morningQuarterCans: 0, foodId: 'wet-food' };
+        const wetFood = { foodId: 'wet-food', dailyQuarterCans: 2, servingTime: 'evening' } as const;
+        const sameInAnotherOrder = { servingTime: 'evening', dailyQuarterCans: 2, foodId: 'wet-food' } as const;
 
         expect(
             isTryOut(

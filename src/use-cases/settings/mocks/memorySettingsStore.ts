@@ -1,6 +1,6 @@
 import { DomainError } from '@/domain/domainError';
 import { settingsFileInUse } from '@/domain/settingsFileInUse';
-import { type SettingsFile, type StoredSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
+import { type ReadSettingsFile, type StoredSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
 import type { SettingsStore } from '../settingsStore';
 
 // A file another program wrote: text that is not JSON, or JSON that is not Settings.
@@ -8,7 +8,7 @@ type UnreadableContent = 'unreadable' | 'not Settings';
 
 interface StoredFile {
     readonly modifiedAt: Date;
-    readonly content: SettingsFile | UnreadableContent;
+    readonly content: ReadSettingsFile | UnreadableContent;
 }
 
 type HeldFile = StoredFile & { readonly revision: string };
