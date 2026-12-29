@@ -25,7 +25,15 @@ const handlers = () => ({
 });
 
 const renderGroup = (wetFoods: readonly WetFoodShown[], on = handlers(), wetFoodsToAdd = [aFood()]) =>
-    render(<WetFoodGroup wetFoods={wetFoods} guideCalories={[]} wetFoodsToAdd={wetFoodsToAdd} {...on} />);
+    render(
+        <WetFoodGroup
+            wetFoods={wetFoods}
+            foodsCalories={[]}
+            guideCalories={[]}
+            wetFoodsToAdd={wetFoodsToAdd}
+            {...on}
+        />,
+    );
 
 describe('WetFoodGroup', () => {
     it('lists each Wet food with a remove button', async () => {

@@ -24,7 +24,10 @@ const renderGroup = (
     pellets: readonly PelletsShown[],
     on = handlers(),
     pelletsToAdd = [aFood({ id: 'other', name: 'Other Pellets' })],
-) => render(<PelletsGroup pellets={pellets} guideCalories={[]} pelletsToAdd={pelletsToAdd} {...on} />);
+) =>
+    render(
+        <PelletsGroup pellets={pellets} foodsCalories={[]} guideCalories={[]} pelletsToAdd={pelletsToAdd} {...on} />,
+    );
 
 describe('PelletsGroup', () => {
     it('lists each pellet food with a remove button', async () => {

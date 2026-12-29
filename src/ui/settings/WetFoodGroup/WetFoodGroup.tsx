@@ -1,11 +1,13 @@
 import { useId } from 'react';
 import type { CanStep } from '@/domain/cans';
 import type { GuideCalories } from '@/domain/calorieSuggestions';
+import type { FoodDayCalories } from '@/domain/foodCalories';
 import type { Food } from '@/domain/food';
 import { SERVING_TIMES, type ServingTime } from '@/domain/servingTime';
 import type { WetFoodShown } from '@/domain/wetFoods';
 import { CanStepper } from '@/ui/common/CanStepper/CanStepper';
 import { AddFood } from '../AddFood/AddFood';
+import { FoodCaloriesLine } from '../FoodCaloriesLine/FoodCaloriesLine';
 import { GuideCaloriesLine } from '../GuideCaloriesLine/GuideCaloriesLine';
 import { RemoveFood } from '../RemoveFood/RemoveFood';
 import { SettingsGroup } from '../SettingsGroup/SettingsGroup';
@@ -13,6 +15,7 @@ import styles from './WetFoodGroup.module.css';
 
 interface Props {
     wetFoods: readonly WetFoodShown[];
+    foodsCalories: readonly FoodDayCalories[];
     guideCalories: readonly GuideCalories[];
     wetFoodsToAdd: readonly Food[];
     onAddWetFood: (value: string) => void;
@@ -95,6 +98,7 @@ function ColumnPicker({ wetFood, onChooseColumn }: ColumnPickerProps) {
 
 export function WetFoodGroup({
     wetFoods,
+    foodsCalories,
     guideCalories,
     wetFoodsToAdd,
     onAddWetFood,
@@ -110,6 +114,7 @@ export function WetFoodGroup({
                     <div className={styles.head}>
                         <span>
                             {wetFood.name}
+                            <FoodCaloriesLine foodId={wetFood.foodId} foodsCalories={foodsCalories} />
                             <GuideCaloriesLine foodId={wetFood.foodId} guideCalories={guideCalories} />
                         </span>
                         <RemoveFood name={wetFood.name} onRemove={() => onRemoveWetFood(wetFood.foodId)} />

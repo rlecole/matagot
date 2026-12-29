@@ -17,6 +17,7 @@ const settingsGiven = (fields: Partial<SettingsScreenValues> = {}): SettingsScre
     meals: { kind: 'served', ration: { kind: 'no-food' }, morning: NOTHING_SERVED, evening: NOTHING_SERVED },
     activityLevels: ['low'],
     calorieSuggestions: { guideCalories: [], target: { status: 'unavailable' } },
+    foodsCalories: [],
     handleUseCalorieSuggestion: vi.fn(),
     handleSetMeasuredWeight: vi.fn(),
     handleSetCalorieTarget: vi.fn(),
@@ -112,6 +113,30 @@ describe('SettingsView', () => {
         expect(settings.handleRename).toHaveBeenCalledWith('Cat Ax');
         expect(settings.handleChooseActivityLevel).toHaveBeenCalledWith('low');
         expect(onBack).toHaveBeenCalledOnce();
+    });
+
+    it("draws each food's calories for the day before its Guide calories, and none for a food not given", () => {
+        renderView(
+            settingsGiven({
+                pellets: [
+                    { foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 52 },
+                    { foodId: 'gone', name: 'gone', dailyGrams: 20 },
+                ],
+                wetFoods: [aWetFoodShown({ foodId: 'wet-1', name: 'Wet 1' })],
+                foodsCalories: [
+                    { foodId: 'pellets-1', kcal: 172 },
+                    { foodId: 'wet-1', kcal: 50 },
+                ],
+                calorieSuggestions: {
+                    guideCalories: [{ foodId: 'pellets-1', kcal: 201, isEstimate: false }],
+                    target: { status: 'unavailable' },
+                },
+            }),
+        );
+
+        expect(screen.getByRole('group', { name: 'Pellets 1' }).textContent).toMatch(/172 kcal a day.*201 kcal/);
+        expect(screen.getByRole('group', { name: 'Wet 1' }).textContent).toContain('50 kcal a day');
+        expect(screen.getByRole('group', { name: 'gone' }).textContent).not.toMatch(/kcal/);
     });
 
     it("draws each food's Guide calories on its line, marking an estimate", () => {

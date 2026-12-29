@@ -23,6 +23,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
         meals,
         activityLevels,
         calorieSuggestions,
+        foodsCalories,
         handleUseCalorieSuggestion,
         handleSetMeasuredWeight,
         handleSetCalorieTarget,
@@ -117,6 +118,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
             </SettingsGroup>
             <PelletsGroup
                 pellets={pellets}
+                foodsCalories={foodsCalories}
                 guideCalories={calorieSuggestions.guideCalories}
                 pelletsToAdd={pelletsToAdd}
                 onAddPellets={handleAddPellets}
@@ -125,6 +127,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
             />
             <WetFoodGroup
                 wetFoods={wetFoods}
+                foodsCalories={foodsCalories}
                 guideCalories={calorieSuggestions.guideCalories}
                 wetFoodsToAdd={wetFoodsToAdd}
                 onAddWetFood={handleAddWetFood}
