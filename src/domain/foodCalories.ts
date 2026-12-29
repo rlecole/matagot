@@ -3,6 +3,7 @@ import type { Cat } from './cat';
 import type { Food } from './food';
 import { foodOrNoneIn, type FoodCatalog } from './foodCatalog';
 import { percentOfCalorieTarget } from './percentOfCalorieTarget';
+import { WHOLE_PERCENT } from './wholePercent';
 
 export const GRAMS_PER_KG = 1000;
 
@@ -12,6 +13,11 @@ export const caloriesOf = (grams: number, food: Food): number => (grams * food.c
 // Unrounded: a Wet food's grams are its quarter-Cans x its Can size / 4.
 export const caloriesOfCans = (quarterCans: number, wetFood: Extract<Food, { readonly kind: 'wet' }>): number =>
     caloriesOf((quarterCans * wetFood.canGrams) / QUARTERS_PER_CAN, wetFood);
+
+// Unrounded: the grams of a food that give a percent of a Calorie target, the inverse of `caloriesOf`. The percent is
+// multiplied in before the division, so that an exact half gram stays exact.
+export const gramsForPercentOfTarget = (percent: number, calorieTarget: number, food: Food): number =>
+    (percent * calorieTarget * GRAMS_PER_KG) / (WHOLE_PERCENT * food.calorieFigure);
 
 export interface FoodCalories {
     readonly foodId: string;

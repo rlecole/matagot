@@ -1,8 +1,7 @@
 import type { Cat } from './cat';
-import { GRAMS_PER_KG } from './foodCalories';
+import { gramsForPercentOfTarget } from './foodCalories';
 import { foodOrNoneIn, type FoodCatalog } from './foodCatalog';
 import { dailyGramsIn, withDailyGrams } from './pellets';
-import { WHOLE_PERCENT } from './wholePercent';
 
 // Read as the daily grams field reads, so it is refused the same way: a cleared field is 0%.
 export const percentOfTargetIn = (text: string): number | 'refused' => dailyGramsIn(text);
@@ -21,7 +20,5 @@ export const changePercentOfTarget = (
     if (percent === 'refused' || cat.calorieTarget === undefined || food?.kind !== 'pellets') {
         return undefined;
     }
-    // Multiplied before it is divided, so that an exact half gram stays exact.
-    const grams = (percent * cat.calorieTarget * GRAMS_PER_KG) / (WHOLE_PERCENT * food.calorieFigure);
-    return withDailyGrams(cat, foodId, Math.round(grams));
+    return withDailyGrams(cat, foodId, Math.round(gramsForPercentOfTarget(percent, cat.calorieTarget, food)));
 };

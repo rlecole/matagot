@@ -3,7 +3,8 @@ import { aWetFood } from './mocks/aWetFood';
 import { daysCaloriesServed } from './daysCalories';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
-import { caloriesOf, caloriesOfCans, caloriesOfEachFood } from './foodCalories';
+import { caloriesOf, caloriesOfCans, caloriesOfEachFood, gramsForPercentOfTarget } from './foodCalories';
+import { percentOfCalorieTarget } from './percentOfCalorieTarget';
 import { aFood } from './mocks/aFood';
 import { workedCatA, workedCatB, CAT_B_WET_FOOD } from './mocks/workedCats';
 
@@ -115,4 +116,21 @@ describe('caloriesOfEachFood', () => {
         // 10.5 kcal and 10.49 kcal.
         expect(caloriesOfEachFood(cat, catalog).map(({ kcal }) => kcal)).toEqual([11, 10]);
     });
+});
+
+describe('gramsForPercentOfTarget', () => {
+    it.each([
+        { percent: 40, calorieTarget: 225, calorieFigure: 3302 },
+        { percent: 68, calorieTarget: 190, calorieFigure: 3040 },
+        { percent: 7, calorieTarget: 5, calorieFigure: 1000 },
+    ])(
+        'gives the grams whose calories are $percent% of a target of $calorieTarget at $calorieFigure kcal/kg',
+        ({ percent, calorieTarget, calorieFigure }) => {
+            const food = aFood({ calorieFigure });
+            const grams = gramsForPercentOfTarget(percent, calorieTarget, food);
+
+            expect(percentOfCalorieTarget(caloriesOf(grams, food), calorieTarget)).toBe(percent);
+            expect(caloriesOf(grams, food)).toBeCloseTo((percent * calorieTarget) / 100);
+        },
+    );
 });
