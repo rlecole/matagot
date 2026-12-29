@@ -6,8 +6,8 @@ import { aCat } from './mocks/aCat';
 import { aCatBeforePelletsServingTimes } from './mocks/aCatBeforePelletsServingTimes';
 import { aCatWithActivityLevel } from './mocks/aCatWithActivityLevel';
 import { aFood } from './mocks/aFood';
-import { aFoundSettings } from './mocks/aFoundSettings';
 import { aFormerCat } from './mocks/aFormerCat';
+import { aFoundSettings } from './mocks/aFoundSettings';
 import { aSettingsFile } from './mocks/aSettingsFile';
 import { aWetFood } from './mocks/aWetFood';
 import {
