@@ -138,6 +138,14 @@ describe('parseFoodCatalog', () => {
         expectInvalid({ foods: [aRawFood({ calorieFigure: -806 })] }, /digestive-care.*Calorie figure/);
     });
 
+    it('refuses a Calorie figure that is not a whole number of kcal per kg, as the split rounds whole figures', () => {
+        expectInvalid({ foods: [aRawFood({ calorieFigure: 3533.5 })] }, /digestive-care.*Calorie figure.*whole number/);
+        expect(parseFoodCatalog({ foods: [aRawFood({ calorieFigure: 3533 })] })[0]).toHaveProperty(
+            'calorieFigure',
+            3533,
+        );
+    });
+
     it('refuses a guide with no columns or no rows', () => {
         const rows = [{ lb: 11, low: 50 }];
 
