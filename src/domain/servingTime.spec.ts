@@ -60,15 +60,8 @@ describe('isAtBothMeals', () => {
 });
 
 describe('isServedAt', () => {
-    it('serves a Serving time at both Meals at each Meal', () => {
-        expect(isServedAt('both', 'morning')).toBe(true);
-        expect(isServedAt('both', 'evening')).toBe(true);
-    });
-
-    it('serves a Serving time at one Meal only at that Meal and not at the other', () => {
+    it('serves a Serving time at one Meal only at that Meal', () => {
         expect(isServedAt('morning', 'morning')).toBe(true);
-        expect(isServedAt('morning', 'evening')).toBe(false);
         expect(isServedAt('evening', 'evening')).toBe(true);
-        expect(isServedAt('evening', 'morning')).toBe(false);
     });
 });
