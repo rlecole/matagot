@@ -2,14 +2,13 @@ import type { CanStep } from '@/domain/cans';
 import type { GuideCalories } from '@/domain/calorieSuggestions';
 import type { FoodCalories } from '@/domain/foodCalories';
 import type { Food } from '@/domain/food';
-import { SERVING_TIMES, type ServingTime } from '@/domain/servingTime';
 import type { WetFoodShown } from '@/domain/wetFoods';
 import { CanStepper } from '@/ui/common/CanStepper/CanStepper';
 import { AddFood } from '../AddFood/AddFood';
 import { ColumnPicker } from '../ColumnPicker/ColumnPicker';
 import { FoodCaloriesLines } from '../FoodCaloriesLines/FoodCaloriesLines';
-import { FoodSelect } from '../FoodSelect/FoodSelect';
 import { RemoveFood } from '../RemoveFood/RemoveFood';
+import { ServingTimePicker } from '../ServingTimePicker/ServingTimePicker';
 import { SettingsGroup } from '../SettingsGroup/SettingsGroup';
 import styles from './WetFoodGroup.module.css';
 
@@ -24,17 +23,6 @@ interface Props {
     onChooseServingTime: (foodId: string, value: string) => void;
     onStepCans: (step: CanStep) => void;
 }
-
-const SERVING_TIME_NAMES = {
-    both: 'Both meals',
-    morning: 'Morning only',
-    evening: 'Evening only',
-} as const satisfies Record<ServingTime, string>;
-
-const SERVING_TIME_OPTIONS = SERVING_TIMES.map((servingTime) => ({
-    value: servingTime,
-    label: SERVING_TIME_NAMES[servingTime],
-}));
 
 export function WetFoodGroup({
     wetFoods,
@@ -66,10 +54,8 @@ export function WetFoodGroup({
                         quarterCans={wetFood.dailyQuarterCans}
                         onStep={(direction) => onStepCans({ foodId: wetFood.foodId, direction })}
                     />
-                    <FoodSelect
-                        label="Serving time"
-                        value={wetFood.servingTime}
-                        options={SERVING_TIME_OPTIONS}
+                    <ServingTimePicker
+                        servingTime={wetFood.servingTime}
                         onChange={(value) => onChooseServingTime(wetFood.foodId, value)}
                     />
                     <ColumnPicker

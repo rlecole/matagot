@@ -208,3 +208,30 @@ test('the owner moves the Morning share slider and the tiles follow it', async (
     await expect(pelletsAt('Evening')).toHaveText(/^0 g Pellets/);
     await expect(page.getByRole('region', { name: 'Unsaved changes' })).toBeVisible();
 });
+
+test("the owner serves Cat A's foods at one Meal each: the tiles follow, the slider greys out, Save keeps it", async ({
+    page,
+}) => {
+    const { drive, bar } = await signedInWithCatA(page);
+    await page.getByRole('article', { name: 'Cat A' }).getByRole('button', { name: 'Edit' }).click();
+    const servingTimeOf = (food: string) =>
+        page.getByRole('group', { name: food, exact: true }).getByRole('combobox', { name: 'Serving time' });
+
+    await servingTimeOf('Digestive Care').selectOption('Evening only');
+    await servingTimeOf('Digestive Care Loaf in Sauce').selectOption('Morning only');
+
+    // The spec's worked case with nothing at both Meals: half a Can in the morning, 30 g in the evening.
+    const morning = page.getByRole('region', { name: 'Morning' });
+    const evening = page.getByRole('region', { name: 'Evening' });
+    await expect(morning).toContainText('half a can');
+    await expect(evening).toContainText('30 g Pellets');
+    await expect(evening).not.toContainText('Loaf in Sauce');
+    await expect(page.getByRole('slider', { name: 'Morning share' })).toBeDisabled();
+    await expect(page.getByText('No food is served at both Meals, so the Serving times set the split.')).toBeVisible();
+    await bar.getByRole('button', { name: 'Save' }).click();
+
+    await expect(bar).toBeHidden();
+    expect(JSON.parse(drive.files[0].content)).toMatchObject({
+        cats: [{ morningShare: 45, pellets: [{ servingTime: 'evening' }], wetFoods: [{ servingTime: 'morning' }] }],
+    });
+});

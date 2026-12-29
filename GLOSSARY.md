@@ -108,5 +108,5 @@ The one line under a **Cat**'s **Meal** tiles, when there is something to say: n
 One of the two feedings of the day: morning or evening.
 
 **Morning share**:
-The part of a **Cat**'s **Day's calories** given at the morning **Meal**, as a whole percentage; the evening **Meal** gets the rest. Every food whose **Meal** is fixed is placed first (each **Wet food**, and each pellet food at one **Meal** only), and the pellet foods at both **Meals** make up the difference; when the foods whose **Meal** is fixed outweigh one **Meal**'s part, the pellet foods at both **Meals** all go to the other **Meal** and the split is as near as it can be.
+The part of a **Cat**'s **Day's calories** given at the morning **Meal**, as a whole percentage; the evening **Meal** gets the rest. Every food whose **Meal** is fixed is placed first (each **Wet food**, and each pellet food at one **Meal** only), and the pellet foods at both **Meals** make up the difference; when the foods whose **Meal** is fixed outweigh one **Meal**'s part, the pellet foods at both **Meals** all go to the other **Meal** and the split is as near as it can be. When no food is served at both **Meals**, the **Serving times** alone set the split: the **Morning share** keeps its value and is saved as it is.
 _Avoid_: Split ratio, morning ratio

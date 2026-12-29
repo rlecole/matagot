@@ -36,6 +36,7 @@ const handlers = () => ({
     onRemovePellets: vi.fn(),
     onSetDailyGrams: vi.fn(),
     onChooseColumn: vi.fn(),
+    onChooseServingTime: vi.fn(),
 });
 
 const renderGroup = (
@@ -78,6 +79,20 @@ describe('PelletsGroup', () => {
         await userEvent.selectOptions(picker, 'normal activity');
 
         expect(on.onChooseColumn.mock.calls).toEqual([['pellets-2', 'normal']]);
+    });
+
+    it('gives each pellet food a Serving time picker, its own selected, and passes on the one picked', async () => {
+        const on = handlers();
+        renderGroup([THREE[0], aPelletsShown({ ...THREE[1], servingTime: 'evening' })], on);
+
+        const picker = within(screen.getByRole('group', { name: 'Pellets 2' })).getByRole('combobox', {
+            name: 'Serving time',
+        });
+        expect(picker).toHaveProperty('value', 'evening');
+        expect(screen.getAllByRole('combobox', { name: 'Serving time' })).toHaveLength(2);
+        await userEvent.selectOptions(picker, 'Morning only');
+
+        expect(on.onChooseServingTime.mock.calls).toEqual([['pellets-2', 'morning']]);
     });
 
     it('offers to add the pellet foods it is given and reports the one picked', async () => {

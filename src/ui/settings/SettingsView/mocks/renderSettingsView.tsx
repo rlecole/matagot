@@ -1,0 +1,61 @@
+import { render } from '@testing-library/react';
+import { vi } from 'vitest';
+import { aCat } from '@/domain/mocks/aCat';
+import type { SettingsScreenValues } from '../../useSettingsScreen/useSettingsScreen';
+import { SettingsView } from '../SettingsView';
+
+const NOTHING_SERVED = { pellets: [], wetFoods: [] };
+
+// The settings the view is given, every handler a spy.
+
+export const aSettingsScreenValues = (fields: Partial<SettingsScreenValues> = {}): SettingsScreenValues => ({
+    heading: 'Cat A',
+    meals: { kind: 'served', ration: { kind: 'no-food' }, morning: NOTHING_SERVED, evening: NOTHING_SERVED },
+    calorieSuggestions: { guideCalories: [], target: { status: 'unavailable' } },
+    foodsCalories: [],
+    handleUseCalorieSuggestion: vi.fn(),
+    handleSetMeasuredWeight: vi.fn(),
+    handleSetCalorieTarget: vi.fn(),
+    handleRename: vi.fn(),
+    pellets: [],
+    pelletsToAdd: [],
+    morningShareEnds: { morning: '50%', evening: '50%' },
+    isSplitByMorningShare: true,
+    handleAddPellets: vi.fn(),
+    handleRemovePellets: vi.fn(),
+    handleSetDailyGrams: vi.fn(),
+    handleSetMorningShare: vi.fn(),
+    wetFoods: [],
+    wetFoodsToAdd: [],
+    handleAddWetFood: vi.fn(),
+    handleRemoveWetFood: vi.fn(),
+    handleChooseColumn: vi.fn(),
+    handleChooseServingTime: vi.fn(),
+    handleStepCans: vi.fn(),
+    ...fields,
+});
+
+interface RenderOptions {
+    onBack?: () => void;
+    onRemove?: () => void;
+    calorieTarget?: number;
+}
+
+// The view drawn with the settings given for Cat A: 12.4 lb, a Morning share of 35%.
+export const renderSettingsView = (
+    settings: SettingsScreenValues,
+    { onBack = vi.fn(), onRemove = vi.fn(), calorieTarget }: RenderOptions = {},
+) =>
+    render(
+        <SettingsView
+            cat={aCat({
+                name: 'Cat A',
+                morningShare: 35,
+                measuredWeightLb: 12.4,
+                calorieTarget,
+            })}
+            settings={settings}
+            onBack={onBack}
+            onRemove={onRemove}
+        />,
+    );
