@@ -121,13 +121,13 @@ describe('SettingsView', () => {
         expect(settings.handleSetMeasuredWeight).toHaveBeenCalledWith('');
     });
 
-    it('draws the Whole day, Pellets, Wet food and The cat groups in that order', () => {
+    it('draws the Whole day, Wet food, Pellets and The cat groups in that order', () => {
         renderSettingsView(aSettingsScreenValues());
 
         expect(screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)).toEqual([
             'Whole day',
-            'Pellets',
             'Wet food',
+            'Pellets',
             'The cat',
         ]);
     });

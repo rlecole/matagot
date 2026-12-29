@@ -122,6 +122,17 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                     onChange={handleSetMorningShare}
                 />
             </SettingsGroup>
+            <WetFoodGroup
+                wetFoods={wetFoods}
+                foodsCalories={foodsCalories}
+                guideCalories={calorieSuggestions.guideCalories}
+                wetFoodsToAdd={wetFoodsToAdd}
+                onAddWetFood={handleAddWetFood}
+                onRemoveWetFood={handleRemoveWetFood}
+                onChooseColumn={handleChooseColumn}
+                onChooseServingTime={handleChooseServingTime}
+                onStepCans={handleStepCans}
+            />
             <PelletsGroup
                 pellets={pellets}
                 foodsCalories={foodsCalories}
@@ -133,17 +144,6 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                 onSetPercentOfTarget={handleSetPercentOfTarget}
                 onChooseColumn={handleChooseColumn}
                 onChooseServingTime={handleChooseServingTime}
-            />
-            <WetFoodGroup
-                wetFoods={wetFoods}
-                foodsCalories={foodsCalories}
-                guideCalories={calorieSuggestions.guideCalories}
-                wetFoodsToAdd={wetFoodsToAdd}
-                onAddWetFood={handleAddWetFood}
-                onRemoveWetFood={handleRemoveWetFood}
-                onChooseColumn={handleChooseColumn}
-                onChooseServingTime={handleChooseServingTime}
-                onStepCans={handleStepCans}
             />
             <SettingsGroup title="The cat">
                 <div>
