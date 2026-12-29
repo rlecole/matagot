@@ -137,8 +137,14 @@ describe('useSettingsScreen', () => {
     });
 
     it("lists the Cat's pellet foods, each by name with its daily grams", () => {
-        expect(settingsOf(aCat({ pellets: PELLETS })).pellets).toMatchObject([
-            { foodId: 'pellets', name: 'Some Pellets', dailyGrams: 50 },
+        expect(settingsOf(aCat({ pellets: PELLETS })).pellets).toEqual([
+            {
+                foodId: 'pellets',
+                name: 'Some Pellets',
+                dailyGrams: 50,
+                column: 'low',
+                guideColumns: { isByActivity: true, offered: ['low', 'normal'] },
+            },
         ]);
     });
 
