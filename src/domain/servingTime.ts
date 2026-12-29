@@ -23,6 +23,18 @@ export const morningPartOf = (servingTime: ServingTime, whole: number, splitAtBo
     }
 };
 
+export type Meal = 'morning' | 'evening';
+
+export const isServedAt = (servingTime: ServingTime, meal: Meal): boolean => {
+    switch (servingTime) {
+        case 'morning':
+        case 'evening':
+            return servingTime === meal;
+        case AT_BOTH_MEALS:
+            return true;
+    }
+};
+
 export const servingTimeIn = (value: unknown): ServingTime | undefined =>
     SERVING_TIMES.find((known) => known === value);
 

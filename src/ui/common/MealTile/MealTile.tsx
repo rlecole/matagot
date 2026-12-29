@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { canAmount } from '@/domain/canAmount';
-import type { Meal, ServedAtMeal } from '@/domain/servedAt';
+import type { ServedAtMeal } from '@/domain/servedAt';
+import type { Meal } from '@/domain/servingTime';
 import { MEALS } from '../meals';
 import styles from './MealTile.module.css';
 

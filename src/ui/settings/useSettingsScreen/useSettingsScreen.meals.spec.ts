@@ -4,7 +4,7 @@ import type { Cat } from '@/domain/cat';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { aPellets } from '@/domain/mocks/aPellets';
-import type { Meal } from '@/domain/servedAt';
+import type { Meal } from '@/domain/servingTime';
 import { useSettingsScreen } from './useSettingsScreen';
 
 const CATALOG = [aFood({ id: 'pellets' })];

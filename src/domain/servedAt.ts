@@ -1,18 +1,13 @@
 import type { Food } from './food';
 import type { Ration } from './ration';
-import { isAtBothMeals, type ServingTime } from './servingTime';
-
-export type Meal = 'morning' | 'evening';
+import { isServedAt, type Meal } from './servingTime';
 
 export interface ServedAtMeal {
     readonly pellets: readonly { readonly food: Food; readonly grams: number }[];
     readonly wetFoods: readonly { readonly food: Food; readonly quarterCans: number }[];
 }
 
-const isServedAt = (servingTime: ServingTime, meal: Meal): boolean =>
-    isAtBothMeals({ servingTime }) || servingTime === meal;
-
-// A pellet food is listed at each Meal of its Serving time, at 0 g too, so the Owner sees where the Ration rule put
+// A pellet food is listed at each Meal of its Serving time, at 0 g too, so the Owner sees where the Ration put
 // nothing; a Wet food appears only at a Meal where it is served.
 export const servedAt = (ration: Ration, meal: Meal): ServedAtMeal => {
     if (ration.kind === 'no-food') {

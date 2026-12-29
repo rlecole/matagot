@@ -44,7 +44,7 @@ describe('servedAt', () => {
         expect(servedAt(aServedRation({ pellets }), 'evening').pellets).toEqual([]);
     });
 
-    it('keeps at 0 g a pellet food at both Meals that the Ration rule gives none at that Meal', () => {
+    it('keeps at 0 g a pellet food at both Meals that the Ration gives none at that Meal', () => {
         const pellets = [aRationPellets({ food: PELLETS, servingTime: 'both', morningGrams: 0, eveningGrams: 30 })];
 
         expect(servedAt(aServedRation({ pellets }), 'morning').pellets).toEqual([{ food: PELLETS, grams: 0 }]);
