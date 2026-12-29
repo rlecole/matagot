@@ -1,0 +1,131 @@
+import { expect, type Locator, type Page, test } from '@playwright/test';
+import { driveHolding, standInGoogle } from './standIns';
+
+// Cat B eats one pellet food, so its percent field shows beside its daily grams, and one Wet food, so the longest
+// name of the catalog is offered in "+ Add wet food".
+const CAT_B = {
+    id: 'cat-b',
+    name: 'Cat B',
+    measuredWeightLb: 11,
+    morningShare: 50,
+    calorieTarget: 250,
+    pellets: [{ foodId: 'digestive-care', column: 'low', dailyGrams: 40, servingTime: 'both' }],
+    wetFoods: [{ foodId: 'digestive-care-loaf', column: 'low', dailyQuarterCans: 2, servingTime: 'evening' }],
+};
+
+test.beforeEach(async ({ page }) => {
+    await standInGoogle(page);
+});
+
+const boxOf = async (locator: Locator) => {
+    const box = await locator.boundingBox();
+    if (box === null) {
+        throw new Error('The element is not shown.');
+    }
+    return { left: box.x, right: box.x + box.width, top: box.y, bottom: box.y + box.height };
+};
+
+// The Owner on Cat B's settings screen, with a change not saved yet.
+const catBSettingsWithAChange = async (page: Page, width: number) => {
+    await page.setViewportSize({ width, height: 800 });
+    await driveHolding(page, { formatVersion: 7, cats: [CAT_B] });
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Sign in with Google' }).click();
+    await page.getByRole('article', { name: 'Cat B' }).getByRole('button', { name: 'Edit' }).click();
+    await page.getByRole('textbox', { name: 'Daily grams of Digestive Care' }).fill('41');
+    await expect(page.getByRole('region', { name: 'Unsaved changes' })).toBeVisible();
+};
+
+test('at 320 px no picker of the settings screen is wider than its line, and a name too long for it is cut', async ({
+    page,
+}) => {
+    await catBSettingsWithAChange(page, 320);
+    const pickers = await page.getByRole('combobox').all();
+    // "+ Add pellets", "+ Add wet food", and a Serving time picker and a guide column picker for each food.
+    expect(pickers).toHaveLength(6);
+
+    for (const picker of pickers) {
+        const box = await boxOf(picker);
+        const line = await boxOf(picker.locator('xpath=..'));
+        expect(box.left).toBeGreaterThanOrEqual(line.left);
+        expect(box.right).toBeLessThanOrEqual(line.right);
+        // A closed picker shows its name on one line: the "…" is the only sign that it was cut.
+        expect(await picker.evaluate((element) => getComputedStyle(element).textOverflow)).toBe('ellipsis');
+    }
+    const longest = page.getByRole('combobox', { name: 'Add wet food' }).getByRole('option').last();
+    await expect(longest).toHaveText('Satiety Support Weight Management Thin Slices in Gravy');
+});
+
+const expectInsideScreen = async (page: Page, locator: Locator) => {
+    const box = await boxOf(locator);
+    expect(box.left).toBeGreaterThanOrEqual(0);
+    expect(box.right).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
+};
+
+// The daily grams field, the percent field and the remove button of Cat B's pellet food, and its name with its
+// calories.
+const pelletsLineOf = (page: Page) => {
+    const pellets = page.getByRole('group', { name: 'Digestive Care', exact: true });
+    return {
+        pellets,
+        name: pellets.getByText(/^Digestive Care/),
+        fields: [
+            pellets.getByRole('textbox', { name: 'Daily grams of Digestive Care' }),
+            pellets.getByRole('textbox', { name: 'Percent of target of Digestive Care' }),
+            pellets.getByRole('button', { name: 'Remove Digestive Care' }),
+        ],
+    };
+};
+
+test("at 320 px a pellet food's fields sit on a line under its name, kept to the right", async ({ page }) => {
+    await catBSettingsWithAChange(page, 320);
+    const { pellets, name, fields } = pelletsLineOf(page);
+    const nameBox = await boxOf(name);
+
+    for (const field of fields) {
+        expect((await boxOf(field)).top).toBeGreaterThanOrEqual(nameBox.bottom);
+        await expectInsideScreen(page, field);
+    }
+    const remove = await boxOf(fields[2]);
+    expect(remove.right).toBeCloseTo((await boxOf(pellets)).right, 0);
+});
+
+test("at 390 px a pellet food's fields stay on its name's line", async ({ page }) => {
+    await catBSettingsWithAChange(page, 390);
+    const { name, fields } = pelletsLineOf(page);
+    const nameBox = await boxOf(name);
+
+    for (const field of fields) {
+        expect((await boxOf(field)).top).toBeLessThan(nameBox.bottom);
+    }
+});
+
+const PHONE_WIDTHS = [320, 390] as const;
+
+// How far the page reaches sideways: wider than the screen, it scrolls.
+const pageWidthOf = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth);
+
+for (const width of PHONE_WIDTHS) {
+    test(`at ${width} px the settings screen does not scroll sideways and its Unsaved changes bar fits`, async ({
+        page,
+    }) => {
+        await catBSettingsWithAChange(page, width);
+
+        expect(await pageWidthOf(page)).toBeLessThanOrEqual(width);
+        const bar = page.getByRole('region', { name: 'Unsaved changes' });
+        await expectInsideScreen(page, bar);
+        await expectInsideScreen(page, bar.getByRole('button', { name: 'Save' }));
+        await expectInsideScreen(page, bar.getByRole('button', { name: 'Cancel' }));
+    });
+}
+
+test('at 320 px the home screen with an unsaved change does not scroll sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await driveHolding(page, { formatVersion: 7, cats: [CAT_B] });
+    await page.goto('./');
+    await page.getByRole('button', { name: 'Sign in with Google' }).click();
+    await page.getByRole('article', { name: 'Cat B' }).getByRole('button', { name: 'More a day' }).click();
+    await expect(page.getByRole('region', { name: 'Unsaved changes' })).toBeVisible();
+
+    expect(await pageWidthOf(page)).toBeLessThanOrEqual(320);
+});
