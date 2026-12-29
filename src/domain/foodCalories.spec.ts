@@ -28,7 +28,7 @@ describe('caloriesOfEachFood', () => {
         const cat = workedCatB();
 
         // 52 g at 3302 kcal/kg: 171.704 kcal; one 85 g Can at 590 kcal/kg: 50.15 kcal.
-        expect(caloriesOfEachFood(cat, SHIPPED_CATALOG)).toEqual([
+        expect(caloriesOfEachFood(cat, SHIPPED_CATALOG)).toStrictEqual([
             { foodId: 'appetite-control-care', kcal: 172 },
             { foodId: 'satiety-support', kcal: 50 },
         ]);
