@@ -212,6 +212,24 @@ describe('useSettingsScreen', () => {
         ]);
     });
 
+    it("follows the grams typed and a Can step at once with each food's calories for the day", () => {
+        const onChange = vi.fn<(cat: Cat) => void>();
+        const { result, rerender } = renderHook(
+            ({ cat }: { cat: Cat }) => useSettingsScreen(cat, CATALOG, onChange, vi.fn()),
+            { initialProps: { cat: aCat({ pellets: PELLETS, wetFoods: [aWetFood({ foodId: 'wet' })] }) } },
+        );
+
+        result.current.handleSetDailyGrams('pellets', '30');
+        const [[typed]] = onChange.mock.calls;
+        rerender({ cat: { ...typed, wetFoods: [aWetFood({ foodId: 'wet', dailyQuarterCans: 2 })] } });
+
+        // 30 g at 1000 kcal/kg; half an 85 g Can at 1000 kcal/kg: 42.5 kcal.
+        expect(result.current.foodsCalories).toEqual([
+            { foodId: 'pellets', kcal: 30 },
+            { foodId: 'wet', kcal: 43 },
+        ]);
+    });
+
     it('sets the Morning share the slider gives', () => {
         const cat = aCat({ morningShare: 60, pellets: PELLETS });
         const onChange = vi.fn();
