@@ -7,9 +7,8 @@ import type { WetFoodShown } from '@/domain/wetFoods';
 import { CanStepper } from '@/ui/common/CanStepper/CanStepper';
 import { AddFood } from '../AddFood/AddFood';
 import { ColumnPicker } from '../ColumnPicker/ColumnPicker';
-import { FoodCaloriesLine } from '../FoodCaloriesLine/FoodCaloriesLine';
+import { FoodCaloriesLines } from '../FoodCaloriesLines/FoodCaloriesLines';
 import { FoodSelect } from '../FoodSelect/FoodSelect';
-import { GuideCaloriesLine } from '../GuideCaloriesLine/GuideCaloriesLine';
 import { RemoveFood } from '../RemoveFood/RemoveFood';
 import { SettingsGroup } from '../SettingsGroup/SettingsGroup';
 import styles from './WetFoodGroup.module.css';
@@ -55,8 +54,11 @@ export function WetFoodGroup({
                     <div className={styles.head}>
                         <span>
                             {wetFood.name}
-                            <FoodCaloriesLine foodId={wetFood.foodId} foodsCalories={foodsCalories} />
-                            <GuideCaloriesLine foodId={wetFood.foodId} guideCalories={guideCalories} />
+                            <FoodCaloriesLines
+                                foodId={wetFood.foodId}
+                                foodsCalories={foodsCalories}
+                                guideCalories={guideCalories}
+                            />
                         </span>
                         <RemoveFood name={wetFood.name} onRemove={() => onRemoveWetFood(wetFood.foodId)} />
                     </div>
