@@ -29,3 +29,28 @@ export const withGuideColumns = (cat: Cat, catalog: FoodCatalog): Cat => ({
     pellets: cat.pellets.map((food) => withColumn(food, convertedColumn(cat, catalog, food))),
     wetFoods: cat.wetFoods.map((food) => withColumn(food, convertedColumn(cat, catalog, food))),
 });
+
+// A column the food's guide does not offer, or a food gone from the Food catalog, changes nothing.
+export const chooseColumn = (cat: Cat, catalog: FoodCatalog, foodId: string, column: string): Cat | undefined => {
+    const food = foodOrNoneIn(catalog, foodId);
+    if (food === undefined || !columnsOffered(food).includes(column)) {
+        return undefined;
+    }
+    const chosen = <Eaten extends FoodEaten>(eaten: Eaten): Eaten =>
+        eaten.foodId === foodId ? { ...eaten, column } : eaten;
+    return { ...cat, pellets: cat.pellets.map(chosen), wetFoods: cat.wetFoods.map(chosen) };
+};
+
+export interface GuideColumnsShown {
+    readonly isByActivity: boolean;
+    // None for a food with no Feeding guide or gone from the Food catalog.
+    readonly offered: readonly string[];
+}
+
+export const guideColumnsShown = (catalog: FoodCatalog, foodId: string): GuideColumnsShown => {
+    const food = foodOrNoneIn(catalog, foodId);
+    return {
+        isByActivity: food?.guide?.columns === 'activity',
+        offered: food === undefined ? [] : columnsOffered(food),
+    };
+};

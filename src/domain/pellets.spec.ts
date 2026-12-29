@@ -77,10 +77,28 @@ describe('changeDailyGrams', () => {
 describe('pelletsShown', () => {
     const CATALOG = [aFood({ id: 'pellets-1', name: 'Pellets 1' })];
 
-    it('gives each pellet food its name and daily grams, by its identifier when it left the Food catalog', () => {
-        expect(pelletsShown(eating(26, 24), CATALOG)).toEqual([
-            { foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 26 },
-            { foodId: 'pellets-2', name: 'pellets-2', dailyGrams: 24 },
+    it('gives each pellet food its name, daily grams, column and the columns its guide offers', () => {
+        const cat = aCat({
+            pellets: [
+                { foodId: 'pellets-1', column: 'normal', dailyGrams: 26 },
+                { foodId: 'pellets-2', dailyGrams: 24 },
+            ],
+        });
+
+        expect(pelletsShown(cat, CATALOG)).toEqual([
+            {
+                foodId: 'pellets-1',
+                name: 'Pellets 1',
+                column: 'normal',
+                dailyGrams: 26,
+                guideColumns: { isByActivity: true, offered: ['low', 'normal'] },
+            },
+            {
+                foodId: 'pellets-2',
+                name: 'pellets-2',
+                dailyGrams: 24,
+                guideColumns: { isByActivity: false, offered: [] },
+            },
         ]);
     });
 });

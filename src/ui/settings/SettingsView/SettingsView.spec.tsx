@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
+import { aPelletsShown } from '@/domain/mocks/aPelletsShown';
 import { aWetFoodShown } from '@/domain/mocks/aWetFoodShown';
 import { FoodLeftCatalog } from '@/domain/foodLeftCatalog';
 import type { SettingsScreenValues } from '../useSettingsScreen/useSettingsScreen';
@@ -102,8 +103,8 @@ describe('SettingsView', () => {
         renderView(
             settingsGiven({
                 pellets: [
-                    { foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 52 },
-                    { foodId: 'gone', name: 'gone', dailyGrams: 20 },
+                    aPelletsShown({ foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 52 }),
+                    aPelletsShown({ foodId: 'gone', name: 'gone', dailyGrams: 20 }),
                 ],
                 wetFoods: [aWetFoodShown({ foodId: 'wet-1', name: 'Wet 1' })],
                 foodsCalories: [
@@ -129,7 +130,7 @@ describe('SettingsView', () => {
         ];
         renderView(
             settingsGiven({
-                pellets: [{ foodId: 'pellets', name: 'Some Pellets', dailyGrams: 30 }],
+                pellets: [aPelletsShown({ foodId: 'pellets', name: 'Some Pellets', dailyGrams: 30 })],
                 wetFoods: [aWetFoodShown({ foodId: 'wet-1', name: 'Wet 1' })],
                 calorieSuggestions: { guideCalories, target: { status: 'unavailable' } },
             }),
@@ -148,8 +149,8 @@ describe('SettingsView', () => {
         renderView(
             settingsGiven({
                 pellets: [
-                    { foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 30 },
-                    { foodId: 'pellets-2', name: 'Pellets 2', dailyGrams: 20 },
+                    aPelletsShown({ foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 30 }),
+                    aPelletsShown({ foodId: 'pellets-2', name: 'Pellets 2', dailyGrams: 20 }),
                 ],
                 wetFoods: [aWetFoodShown({ foodId: 'wet-1', name: 'Wet 1' })],
                 calorieSuggestions: { guideCalories, target: { status: 'unavailable' } },
@@ -249,7 +250,7 @@ describe('SettingsView', () => {
     });
 
     it.each([
-        { case: 'with Pellets', pellets: [{ foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 26 }] },
+        { case: 'with Pellets', pellets: [aPelletsShown({ foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 26 })] },
         { case: 'with no Pellets', pellets: [] },
     ])(
         'sets the Morning share in the Whole day group for a Cat $case, in steps of 5%, both ends labelled',
@@ -270,8 +271,14 @@ describe('SettingsView', () => {
     it('passes the Pellets group the pellet foods and foods to add given, and the matching handlers', async () => {
         const settings = settingsGiven({
             pellets: [
-                { foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 26 },
-                { foodId: 'pellets-2', name: 'Pellets 2', dailyGrams: 24 },
+                aPelletsShown({ foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 26 }),
+                aPelletsShown({
+                    foodId: 'pellets-2',
+                    name: 'Pellets 2',
+                    column: 'low',
+                    dailyGrams: 24,
+                    guideColumns: { isByActivity: true, offered: ['low', 'normal'] },
+                }),
             ],
             pelletsToAdd: [aFood({ id: 'other', name: 'Other Pellets' })],
         });
@@ -280,8 +287,10 @@ describe('SettingsView', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Remove Pellets 2' }));
         await userEvent.type(screen.getByRole('textbox', { name: 'Daily grams of Pellets 1' }), '5');
         await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Add pellets' }), 'Other Pellets');
+        await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Guide column' }), 'normal activity');
 
         expect(settings.handleRemovePellets).toHaveBeenCalledWith('pellets-2');
+        expect(settings.handleChooseColumn).toHaveBeenCalledWith('pellets-2', 'normal');
         expect(settings.handleSetDailyGrams).toHaveBeenCalledWith('pellets-1', '265');
         expect(settings.handleAddPellets).toHaveBeenCalledWith('other');
     });
@@ -293,7 +302,7 @@ describe('SettingsView', () => {
                     foodId: 'wet-1',
                     name: 'Wet 1',
                     column: 'Weight Loss',
-                    columns: ['Weight Loss', 'Post Weight-loss Maintenance'],
+                    guideColumns: { isByActivity: false, offered: ['Weight Loss', 'Post Weight-loss Maintenance'] },
                 }),
             ],
             wetFoodsToAdd: [aFood({ id: 'other-wet', name: 'Other Wet' })],

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { withGuideColumns } from './guideColumns';
+import { chooseColumn, withGuideColumns } from './guideColumns';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { aCat } from './mocks/aCat';
@@ -72,5 +72,39 @@ describe('withGuideColumns', () => {
 
         expect(pellets).toStrictEqual([{ foodId: 'no-guide', dailyGrams: 20 }]);
         expect(wetFoods).toEqual([aWetFood({ foodId: 'gone', column: 'Weight Loss' })]);
+    });
+});
+
+describe('chooseColumn', () => {
+    const cat = aCat({
+        pellets: [
+            { foodId: 'digestive-care', column: 'low', dailyGrams: 30 },
+            { foodId: 'appetite-control-care', column: 'low', dailyGrams: 20 },
+        ],
+        wetFoods: [aWetFood({ foodId: 'satiety-support', column: MAINTENANCE, dailyQuarterCans: 4 })],
+    });
+
+    it('sets the column of one pellet food, the other foods unchanged', () => {
+        expect(chooseColumn(cat, CATALOG, 'appetite-control-care', 'normal')).toEqual({
+            ...cat,
+            pellets: [
+                { foodId: 'digestive-care', column: 'low', dailyGrams: 30 },
+                { foodId: 'appetite-control-care', column: 'normal', dailyGrams: 20 },
+            ],
+        });
+    });
+
+    it('sets the column of one Wet food, its Cans and the other foods unchanged', () => {
+        expect(chooseColumn(cat, CATALOG, 'satiety-support', 'Weight Loss')).toEqual({
+            ...cat,
+            wetFoods: [aWetFood({ foodId: 'satiety-support', column: 'Weight Loss', dailyQuarterCans: 4 })],
+        });
+    });
+
+    it("refuses a column the food's guide does not give on every row, and a food gone from the Food catalog", () => {
+        // The shipped guides by activity give no high column.
+        expect(chooseColumn(cat, CATALOG, 'digestive-care', 'high')).toBeUndefined();
+        expect(chooseColumn(cat, CATALOG, 'satiety-support', 'normal')).toBeUndefined();
+        expect(chooseColumn(cat, CATALOG, 'gone', 'low')).toBeUndefined();
     });
 });

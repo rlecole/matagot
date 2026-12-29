@@ -1,6 +1,7 @@
 import type { Cat } from './cat';
 import { foodsOfferedToAdd, startingColumn } from './choicesOffered';
-import { foodNameIn, foodOrNoneIn, type FoodCatalog } from './foodCatalog';
+import { foodNameIn, type FoodCatalog } from './foodCatalog';
+import { type GuideColumnsShown, guideColumnsShown } from './guideColumns';
 import { servingTimeIn } from './servingTime';
 
 type WetFood = Cat['wetFoods'][number];
@@ -21,22 +22,6 @@ export const removeWetFood = (cat: Cat, foodId: string): Cat => ({
     wetFoods: cat.wetFoods.filter((wetFood) => wetFood.foodId !== foodId),
 });
 
-// None for a guide organised by Activity level, a food with no Feeding guide, or one that left the Food catalog.
-const namedColumnsOf = (catalog: FoodCatalog, foodId: string): readonly string[] | undefined => {
-    const columns = foodOrNoneIn(catalog, foodId)?.guide?.columns;
-    return typeof columns === 'object' ? columns : undefined;
-};
-
-export const chooseColumn = (cat: Cat, catalog: FoodCatalog, foodId: string, column: string): Cat | undefined => {
-    if (!namedColumnsOf(catalog, foodId)?.includes(column)) {
-        return undefined;
-    }
-    return {
-        ...cat,
-        wetFoods: cat.wetFoods.map((wetFood) => (wetFood.foodId === foodId ? { ...wetFood, column } : wetFood)),
-    };
-};
-
 // Any other value than a Serving time changes nothing.
 export const chooseServingTime = (cat: Cat, foodId: string, value: string): Cat | undefined => {
     const servingTime = servingTimeIn(value);
@@ -51,29 +36,13 @@ export const chooseServingTime = (cat: Cat, foodId: string, value: string): Cat 
 
 export interface WetFoodShown extends WetFood {
     readonly name: string;
-    // The guide's own column names, given only when its guide is not organised by Activity level.
-    readonly columns?: readonly string[];
-    // A column held that the guide no longer names, after a change to the Food catalog: shown, not chosen.
-    readonly columnNoLongerNamed?: string;
+    readonly guideColumns: GuideColumnsShown;
 }
 
-const columnShown = (
-    columns: readonly string[],
-    column: string | undefined,
-): Pick<WetFoodShown, 'column' | 'columnNoLongerNamed'> => {
-    if (column === undefined) {
-        return {};
-    }
-    return columns.includes(column) ? { column } : { columnNoLongerNamed: column };
-};
-
-// A food that left the Food catalog goes by its identifier and offers no column.
+// A food that left the Food catalog goes by its identifier.
 export const wetFoodsShown = ({ wetFoods }: Cat, catalog: FoodCatalog): readonly WetFoodShown[] =>
-    wetFoods.map(({ column, ...wetFood }) => {
-        const columns = namedColumnsOf(catalog, wetFood.foodId);
-        return {
-            ...wetFood,
-            name: foodNameIn(catalog, wetFood.foodId),
-            ...(columns !== undefined && { columns, ...columnShown(columns, column) }),
-        };
-    });
+    wetFoods.map((wetFood) => ({
+        ...wetFood,
+        name: foodNameIn(catalog, wetFood.foodId),
+        guideColumns: guideColumnsShown(catalog, wetFood.foodId),
+    }));

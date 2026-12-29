@@ -1,0 +1,11 @@
+.column {
+  composes: column from '../WetFoodGroup/WetFoodGroup.module.css';
+}
+
+.sub {
+  composes: sub from '../WetFoodGroup/WetFoodGroup.module.css';
+}
+
+.field {
+  composes: field from '../WetFoodGroup/WetFoodGroup.module.css';
+}

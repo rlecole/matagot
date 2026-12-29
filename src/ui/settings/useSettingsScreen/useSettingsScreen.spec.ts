@@ -137,7 +137,7 @@ describe('useSettingsScreen', () => {
     });
 
     it("lists the Cat's pellet foods, each by name with its daily grams", () => {
-        expect(settingsOf(aCat({ pellets: PELLETS })).pellets).toEqual([
+        expect(settingsOf(aCat({ pellets: PELLETS })).pellets).toMatchObject([
             { foodId: 'pellets', name: 'Some Pellets', dailyGrams: 50 },
         ]);
     });
@@ -282,13 +282,17 @@ describe('useSettingsScreen', () => {
         expect(onChange.mock.calls).toEqual([[{ ...cat, wetFoods: [NAMED_WET] }]]);
     });
 
-    it('sets the column picked', () => {
-        const cat = aCat({ wetFoods: [NAMED_WET] });
+    it('sets the column picked for a pellet food or a Wet food, and changes nothing for one not offered', () => {
+        const cat = aCat({ pellets: PELLETS, wetFoods: [NAMED_WET] });
         const onChange = vi.fn();
+        const settings = settingsOf(cat, onChange);
 
-        settingsOf(cat, onChange).handleChooseColumn('named-wet', 'Post Weight-loss Maintenance');
+        settings.handleChooseColumn('pellets', 'normal');
+        settings.handleChooseColumn('named-wet', 'Post Weight-loss Maintenance');
+        settings.handleChooseColumn('pellets', 'high');
 
         expect(onChange.mock.calls).toEqual([
+            [{ ...cat, pellets: [{ ...PELLETS[0], column: 'normal' }] }],
             [{ ...cat, wetFoods: [{ ...NAMED_WET, column: 'Post Weight-loss Maintenance' }] }],
         ]);
     });

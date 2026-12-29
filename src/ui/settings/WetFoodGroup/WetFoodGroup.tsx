@@ -7,6 +7,7 @@ import { SERVING_TIMES, type ServingTime } from '@/domain/servingTime';
 import type { WetFoodShown } from '@/domain/wetFoods';
 import { CanStepper } from '@/ui/common/CanStepper/CanStepper';
 import { AddFood } from '../AddFood/AddFood';
+import { ColumnPicker } from '../ColumnPicker/ColumnPicker';
 import { FoodCaloriesLine } from '../FoodCaloriesLine/FoodCaloriesLine';
 import { GuideCaloriesLine } from '../GuideCaloriesLine/GuideCaloriesLine';
 import { RemoveFood } from '../RemoveFood/RemoveFood';
@@ -59,43 +60,6 @@ function ServingTimePicker({ wetFood, onChooseServingTime }: ServingTimePickerPr
     );
 }
 
-interface ColumnPickerProps {
-    wetFood: WetFoodShown;
-    onChooseColumn: Props['onChooseColumn'];
-}
-
-function ColumnPicker({ wetFood, onChooseColumn }: ColumnPickerProps) {
-    const columnId = useId();
-    const { columns } = wetFood;
-    if (columns === undefined) {
-        return null;
-    }
-    return (
-        <div className={styles.column}>
-            <label htmlFor={columnId} className={styles.sub}>
-                Guide column
-            </label>
-            <select
-                id={columnId}
-                className={styles.field}
-                value={wetFood.column ?? wetFood.columnNoLongerNamed ?? ''}
-                onChange={(event) => onChooseColumn(wetFood.foodId, event.target.value)}
-            >
-                {wetFood.column === undefined && (
-                    <option value={wetFood.columnNoLongerNamed ?? ''} disabled>
-                        {wetFood.columnNoLongerNamed ?? 'Choose a column'}
-                    </option>
-                )}
-                {columns.map((column) => (
-                    <option key={column} value={column}>
-                        {column}
-                    </option>
-                ))}
-            </select>
-        </div>
-    );
-}
-
 export function WetFoodGroup({
     wetFoods,
     foodsCalories,
@@ -124,7 +88,12 @@ export function WetFoodGroup({
                         onStep={(direction) => onStepCans({ foodId: wetFood.foodId, direction })}
                     />
                     <ServingTimePicker wetFood={wetFood} onChooseServingTime={onChooseServingTime} />
-                    <ColumnPicker wetFood={wetFood} onChooseColumn={onChooseColumn} />
+                    <ColumnPicker
+                        foodId={wetFood.foodId}
+                        column={wetFood.column}
+                        guideColumns={wetFood.guideColumns}
+                        onChooseColumn={onChooseColumn}
+                    />
                 </div>
             ))}
             <AddFood label="Add wet food" foods={wetFoodsToAdd} onAdd={onAddWetFood} />
