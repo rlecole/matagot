@@ -93,9 +93,9 @@ redone.
 Every other test of the Settings file runs on a stand-in for Drive. The live check, in
 `src/infrastructure/google/driveSettingsStore.live.spec.ts`, runs the same loads and saves against the real Google
 Drive, every day at 06:00 UTC and on demand (the "Live tests" workflow). It never blocks a merge. It writes only to the
-Drive of a Google account kept for it alone, never the owner's: that separate account is what protects the owner's file. It deletes for good each file it
-created. If a run is killed, the file it left makes the next runs stop, writing nothing: delete "Matagot settings.json"
-from that account's Drive, in the bin too.
+Drive of a Google account kept for it alone, never the owner's: that separate account is what protects the owner's file.
+It deletes for good each file it created. If a run is killed, the file it left makes the next runs stop, writing
+nothing: delete "Matagot settings.json" from that account's Drive, in the bin too.
 
 Set it up once:
 
