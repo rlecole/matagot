@@ -113,20 +113,18 @@ describe('SettingsView, its Whole day group', () => {
     it.each([
         {
             case: 'over the Calorie target',
-            day: { kcal: 222, percentOfTarget: 108 },
-            target: 205,
+            day: { kcal: 222, percentOfTarget: 108, calorieTarget: 205 },
             shown: '222 kcal · 108% of 205',
         },
         {
             case: 'at the Calorie target',
-            day: { kcal: 144, percentOfTarget: 100 },
-            target: 144,
+            day: { kcal: 144, percentOfTarget: 100, calorieTarget: 144 },
             shown: '144 kcal · 100% of 144',
         },
-        { case: 'alone with no Calorie target', day: { kcal: 222 }, target: undefined, shown: '222 kcal' },
-        { case: 'not at all for a Cat served nothing', day: undefined, target: undefined, shown: '' },
-    ])("words the Day's calories $case, with no warning", ({ day, target, shown }) => {
-        renderSettingsView(aSettingsScreenValues({ day }), { calorieTarget: target });
+        { case: 'alone with no Calorie target', day: { kcal: 222 }, shown: '222 kcal' },
+        { case: 'not at all for a Cat served nothing', day: undefined, shown: '' },
+    ])("words the Day's calories $case, with no warning", ({ day, shown }) => {
+        renderSettingsView(aSettingsScreenValues({ day }));
 
         expect(screen.getByTestId('days-calories').textContent).toBe(shown);
         expect(screen.queryByRole('alert')).toBeNull();

@@ -64,7 +64,11 @@ describe('daysCaloriesAgainstTarget', () => {
     });
 
     it("gives the Day's calories and their percent of the Calorie target", () => {
-        expect(daysCaloriesAgainstTarget(CAT_B_RATION, 205)).toEqual({ kcal: 222, percentOfTarget: 108 });
+        expect(daysCaloriesAgainstTarget(CAT_B_RATION, 205)).toEqual({
+            kcal: 222,
+            percentOfTarget: 108,
+            calorieTarget: 205,
+        });
     });
 
     it("gives the Day's calories alone with no Calorie target", () => {

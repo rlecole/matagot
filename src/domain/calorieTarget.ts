@@ -26,7 +26,10 @@ export const changeCalorieTarget = (cat: Cat, text: string): Cat | undefined => 
     return kcal === 'refused' ? undefined : withCalorieTarget(cat, kcal);
 };
 
-export type DaysCaloriesShown = CaloriesShown;
+export interface DaysCaloriesShown extends CaloriesShown {
+    // The Calorie target the percent is of, given with it so that the two cannot part.
+    readonly calorieTarget?: number;
+}
 
 // What the card and the settings screen say of the day: nothing for a Cat served nothing, the Day's calories alone
 // with no Calorie target.
@@ -38,5 +41,5 @@ export const daysCaloriesAgainstTarget = (
     if (served === undefined) {
         return undefined;
     }
-    return caloriesAgainstTarget(daysCalories(served), calorieTarget);
+    return { ...caloriesAgainstTarget(daysCalories(served), calorieTarget), calorieTarget };
 };

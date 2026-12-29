@@ -54,7 +54,7 @@ describe('useSettingsScreen, the Day’s calories', () => {
             saved: CAT_B_AT_205,
             change: (shown: SettingsScreenValues) => shown.handleSetDailyGrams('appetite-control-care', '40'),
             // 132.1 kcal of Pellets and 50.2 kcal of Wet food.
-            day: { kcal: 182, percentOfTarget: 89 },
+            day: { kcal: 182, percentOfTarget: 89, calorieTarget: 205 },
         },
         {
             case: 'a Can step',
@@ -62,38 +62,38 @@ describe('useSettingsScreen, the Day’s calories', () => {
             change: (shown: SettingsScreenValues) =>
                 shown.handleStepCans({ foodId: 'satiety-support', direction: 'up' }),
             // 48 g of Pellets, 158.5 kcal, and one and a quarter Cans, 62.7 kcal.
-            day: { kcal: 221, percentOfTarget: 108 },
+            day: { kcal: 221, percentOfTarget: 108, calorieTarget: 205 },
         },
         {
             case: 'a food added',
             saved: aCat({ calorieTarget: 205 }),
             change: (shown: SettingsScreenValues) => shown.handleAddPellets('appetite-control-care'),
-            day: { kcal: 0, percentOfTarget: 0 },
+            day: { kcal: 0, percentOfTarget: 0, calorieTarget: 205 },
         },
         {
             case: 'a Wet food removed',
             saved: CAT_B_AT_205,
             change: (shown: SettingsScreenValues) => shown.handleRemoveWetFood('satiety-support'),
-            day: { kcal: 172, percentOfTarget: 84 },
+            day: { kcal: 172, percentOfTarget: 84, calorieTarget: 205 },
         },
         {
             case: 'a Calorie target typed',
             saved: workedCatB(),
             change: (shown: SettingsScreenValues) => shown.handleSetCalorieTarget('205'),
-            day: { kcal: 222, percentOfTarget: 108 },
+            day: { kcal: 222, percentOfTarget: 108, calorieTarget: 205 },
         },
         {
             // Cat A's Day: 30 g of Digestive Care and half a Can of Digestive Care Loaf in Sauce.
             case: 'a Calorie target typed that the Day meets',
             saved: workedCatA(),
             change: (shown: SettingsScreenValues) => shown.handleSetCalorieTarget('144'),
-            day: { kcal: 144, percentOfTarget: 100 },
+            day: { kcal: 144, percentOfTarget: 100, calorieTarget: 144 },
         },
         {
             case: 'the Calorie target changed',
             saved: CAT_B_AT_205,
             change: (shown: SettingsScreenValues) => shown.handleSetCalorieTarget('225'),
-            day: { kcal: 222, percentOfTarget: 99 },
+            day: { kcal: 222, percentOfTarget: 99, calorieTarget: 225 },
         },
         {
             case: 'the Calorie target cleared',
