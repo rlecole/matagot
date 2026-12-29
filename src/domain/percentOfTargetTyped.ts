@@ -4,16 +4,19 @@ import { foodOrNoneIn, type FoodCatalog } from './foodCatalog';
 import { dailyGramsIn, withDailyGrams } from './pellets';
 import { WHOLE_PERCENT } from './wholePercent';
 
+// Read as the daily grams field reads, so it is refused the same way: a cleared field is 0%.
+export const percentOfTargetIn = (text: string): number | 'refused' => dailyGramsIn(text);
+
 // The percent typed for a pellet food sets its daily grams, to the whole gram, a half up. Undefined, and the Cat stays
 // as it is, when it has no Calorie target, when the food is not Pellets of the Food catalog, or when what is typed is
-// refused: the percent field reads what it is given as the daily grams field does.
+// refused.
 export const changePercentOfTarget = (
     cat: Cat,
     catalog: FoodCatalog,
     foodId: string,
     text: string,
 ): Cat | undefined => {
-    const percent = dailyGramsIn(text);
+    const percent = percentOfTargetIn(text);
     const food = foodOrNoneIn(catalog, foodId);
     if (percent === 'refused' || cat.calorieTarget === undefined || food?.kind !== 'pellets') {
         return undefined;
