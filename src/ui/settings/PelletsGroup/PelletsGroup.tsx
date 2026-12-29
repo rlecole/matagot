@@ -44,7 +44,7 @@ export function PelletsGroup({
                 return (
                     <div key={foodId} role="group" aria-label={name} className={styles.pellets}>
                         <div className={styles.head}>
-                            <span>
+                            <span className={styles.name}>
                                 {name}
                                 <FoodCaloriesLines
                                     foodId={foodId}

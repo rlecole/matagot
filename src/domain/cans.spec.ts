@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type CanStep, stepCans } from './cans';
+import { type CanStep, doesCatEatWetFoodAndPellets, stepCans } from './cans';
 import type { Cat } from './cat';
 import { daysCaloriesServed } from './daysCalories';
 import { parseFoodCatalog } from './foodCatalog';
@@ -155,5 +155,19 @@ describe('stepCans, for the Pellets', () => {
             pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
             wetFoods: [{ dailyQuarterCans: 5 }],
         });
+    });
+});
+
+describe('doesCatEatWetFoodAndPellets', () => {
+    it('holds for a Cat that eats a Wet food and a pellet food', () => {
+        expect(doesCatEatWetFoodAndPellets(aCat({ pellets: [{}], wetFoods: [aWetFood()] }))).toBe(true);
+    });
+
+    it.each([
+        ['Wet food only', aCat({ wetFoods: [aWetFood()] })],
+        ['pellet foods only', aCat({ pellets: [{}, { foodId: 'other-pellets' }] })],
+        ['no food', aCat()],
+    ])('does not hold for a Cat that eats %s', (_case, cat) => {
+        expect(doesCatEatWetFoodAndPellets(cat)).toBe(false);
     });
 });
