@@ -287,3 +287,47 @@ test('at 320 px no picker of the settings screen is wider than its line, and a n
     const longest = page.getByRole('combobox', { name: 'Add wet food' }).getByRole('option').last();
     await expect(longest).toHaveText('Satiety Support Weight Management Thin Slices in Gravy');
 });
+
+const expectInsideScreen = async (page: Page, locator: Locator) => {
+    const box = await boxOf(locator);
+    expect(box.left).toBeGreaterThanOrEqual(0);
+    expect(box.right).toBeLessThanOrEqual(page.viewportSize()?.width ?? 0);
+};
+
+// The daily grams field, the percent field and the remove button of Cat B's pellet food, and its name with its
+// calories.
+const pelletsLineOf = (page: Page) => {
+    const pellets = page.getByRole('group', { name: 'Digestive Care', exact: true });
+    return {
+        pellets,
+        name: pellets.getByText(/^Digestive Care/),
+        fields: [
+            pellets.getByRole('textbox', { name: 'Daily grams of Digestive Care' }),
+            pellets.getByRole('textbox', { name: 'Percent of target of Digestive Care' }),
+            pellets.getByRole('button', { name: 'Remove Digestive Care' }),
+        ],
+    };
+};
+
+test("at 320 px a pellet food's fields sit on a line under its name, kept to the right", async ({ page }) => {
+    await catBSettingsWithAChange(page, 320);
+    const { pellets, name, fields } = pelletsLineOf(page);
+    const nameBox = await boxOf(name);
+
+    for (const field of fields) {
+        expect((await boxOf(field)).top).toBeGreaterThanOrEqual(nameBox.bottom);
+        await expectInsideScreen(page, field);
+    }
+    const remove = await boxOf(fields[2]);
+    expect(remove.right).toBeCloseTo((await boxOf(pellets)).right, 0);
+});
+
+test("at 390 px a pellet food's fields stay on its name's line", async ({ page }) => {
+    await catBSettingsWithAChange(page, 390);
+    const { name, fields } = pelletsLineOf(page);
+    const nameBox = await boxOf(name);
+
+    for (const field of fields) {
+        expect((await boxOf(field)).top).toBeLessThan(nameBox.bottom);
+    }
+});
