@@ -5,7 +5,13 @@ import type { Food } from './food';
 import { caloriesOf, caloriesOfCans, GRAMS_PER_KG } from './foodCalories';
 import { foodNameIn, foodOf, type FoodCatalog } from './foodCatalog';
 import { FoodLeftCatalog } from './foodLeftCatalog';
-import { morningQuarterCansOf } from './servingTime';
+import {
+    isAtBothMeals,
+    isServedAtMorningOnly,
+    morningPartOf,
+    morningQuarterCansOf,
+    type ServingTime,
+} from './servingTime';
 import { sum } from './sum';
 import { WHOLE_PERCENT } from './wholePercent';
 
@@ -14,6 +20,7 @@ export interface RationPellets {
     readonly dailyGrams: number;
     readonly morningGrams: number;
     readonly eveningGrams: number;
+    readonly servingTime: ServingTime;
 }
 
 export interface RationWetFood {
@@ -56,25 +63,35 @@ interface PelletUnits {
     readonly day: number;
 }
 
-// The Pellets' calories in the morning and over the day: the morning's part of the Day's calories once its Wet food is
-// placed, never below none nor above all.
+type DailyPellets = Pick<RationPellets, 'food' | 'dailyGrams' | 'servingTime'>;
+
+const unitsOfPellets = (pellets: readonly DailyPellets[]): number =>
+    sum(pellets.map(({ food, dailyGrams }) => inUnits(caloriesOf(dailyGrams, food))));
+
+// The calories of the pellet foods at both Meals, in the morning and over the day: the morning's part of the Day's
+// calories once the foods whose Meal is fixed are placed, never below none nor above all.
 const pelletUnitsOf = (
     morningShare: number,
-    pellets: readonly Pick<RationPellets, 'food' | 'dailyGrams'>[],
+    pellets: readonly DailyPellets[],
     wetFoods: readonly RationWetFood[],
 ): PelletUnits => {
-    const pelletUnits = sum(pellets.map(({ food, dailyGrams }) => inUnits(caloriesOf(dailyGrams, food))));
     const dayUnits =
-        pelletUnits +
+        unitsOfPellets(pellets) +
         sum(wetFoods.map(({ food, dailyQuarterCans }) => inUnits(caloriesOfCans(dailyQuarterCans, food))));
-    const morningWetUnits = sum(
-        wetFoods.map(({ food, morningQuarterCans }) => inUnits(caloriesOfCans(morningQuarterCans, food))),
-    );
+    const morningFixedUnits =
+        unitsOfPellets(pellets.filter(isServedAtMorningOnly)) +
+        sum(wetFoods.map(({ food, morningQuarterCans }) => inUnits(caloriesOfCans(morningQuarterCans, food))));
     // In hundredths, as the Morning share is in whole percents.
-    const morning = dayUnits * morningShare - morningWetUnits * WHOLE_PERCENT;
-    const day = pelletUnits * WHOLE_PERCENT;
+    const morning = dayUnits * morningShare - morningFixedUnits * WHOLE_PERCENT;
+    const day = unitsOfPellets(pellets.filter(isAtBothMeals)) * WHOLE_PERCENT;
     return { morning: Math.min(Math.max(morning, 0), day), day };
 };
+
+const morningGramsOf = ({ dailyGrams, servingTime }: DailyPellets, units: PelletUnits): number =>
+    // Pellets at 0 g have nothing to split.
+    morningPartOf(servingTime, dailyGrams, () =>
+        units.day === 0 ? 0 : Math.round((dailyGrams * units.morning) / units.day),
+    );
 
 export const ration = (cat: Cat, catalog: FoodCatalog): Ration => {
     if (cat.pellets.length === 0 && cat.wetFoods.length === 0) {
@@ -87,16 +104,21 @@ export const ration = (cat: Cat, catalog: FoodCatalog): Ration => {
             morningQuarterCans: morningQuarterCansOf(wetFood, cat.morningShare),
         };
     });
-    const daily = cat.pellets.map(({ foodId, dailyGrams }) => ({
+    const daily = cat.pellets.map(({ foodId, dailyGrams, servingTime }) => ({
         food: inCatalog(catalog, foodId, 'pellets'),
         dailyGrams,
+        servingTime,
     }));
     const pelletUnits = pelletUnitsOf(cat.morningShare, daily, wetFoods);
-    const pellets = daily.map(({ food, dailyGrams }) => {
-        // Pellets at 0 g have nothing to split.
-        const morningGrams =
-            pelletUnits.day === 0 ? 0 : Math.round((dailyGrams * pelletUnits.morning) / pelletUnits.day);
-        return { food, dailyGrams, morningGrams, eveningGrams: dailyGrams - morningGrams };
+    const pellets = daily.map((pellets) => {
+        const morningGrams = morningGramsOf(pellets, pelletUnits);
+        return {
+            food: pellets.food,
+            dailyGrams: pellets.dailyGrams,
+            morningGrams,
+            eveningGrams: pellets.dailyGrams - morningGrams,
+            servingTime: pellets.servingTime,
+        };
     });
     return { kind: 'served', pellets, wetFoods };
 };

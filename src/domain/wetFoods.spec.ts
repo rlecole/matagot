@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aWetFood } from './mocks/aWetFood';
-import { addOfferedWetFood, chooseServingTime, removeWetFood, wetFoodsShown } from './wetFoods';
+import { addOfferedWetFood, removeWetFood, wetFoodsShown } from './wetFoods';
 
 const BY_ACTIVITY = aFood({ id: 'by-activity', name: 'By Activity', kind: 'wet' });
 const NAMED_COLUMNS = aFood({
@@ -60,29 +60,6 @@ describe('removeWetFood', () => {
     it('removes one Wet food and keeps the others', () => {
         const kept = aWetFood({ foodId: 'kept' });
         expect(removeWetFood(aCat({ wetFoods: [EATEN, kept] }), 'eaten').wetFoods).toEqual([kept]);
-    });
-});
-
-describe('chooseServingTime', () => {
-    const eating = aCat({ wetFoods: [EATEN, aWetFood({ foodId: 'by-activity', dailyQuarterCans: 2 })] });
-
-    it('sets the Serving time of one Wet food, its Cans and the other foods unchanged', () => {
-        expect(chooseServingTime(eating, 'by-activity', 'morning')?.wetFoods).toEqual([
-            EATEN,
-            aWetFood({ foodId: 'by-activity', dailyQuarterCans: 2, servingTime: 'morning' }),
-        ]);
-        expect(chooseServingTime(eating, 'by-activity', 'both')?.wetFoods[1]).toHaveProperty('servingTime', 'both');
-    });
-
-    it('leaves the daily grams of the Pellets unchanged', () => {
-        const pellets = [{ foodId: 'pellets', dailyGrams: 52 }];
-        const cat = aCat({ pellets, wetFoods: [aWetFood({ foodId: 'by-activity', dailyQuarterCans: 2 })] });
-
-        expect(chooseServingTime(cat, 'by-activity', 'morning')?.pellets).toEqual(pellets);
-    });
-
-    it('refuses a value that is not a Serving time', () => {
-        expect(chooseServingTime(eating, 'by-activity', 'noon')).toBeUndefined();
     });
 });
 

@@ -1,20 +1,30 @@
 import type { GuideCalories } from '@/domain/calorieSuggestions';
-import type { FoodCalories } from '@/domain/foodCalories';
+import { caloriesShownOf, type FoodCaloriesShown } from '@/domain/foodCalories';
 import styles from './FoodCaloriesLines.module.css';
 
 interface Props {
     foodId: string;
-    foodsCalories: readonly FoodCalories[];
+    foodsCalories: readonly FoodCaloriesShown[];
     guideCalories: readonly GuideCalories[];
+    // A pellet food's percent of the Calorie target sits in its own field, and not on the line.
+    hasPercentField?: boolean;
 }
 
-// A food's calories for the day, then its Guide calories, each on its own line when the food has it.
-export function FoodCaloriesLines({ foodId, foodsCalories, guideCalories }: Props) {
-    const figure = foodsCalories.find((food) => food.foodId === foodId);
+// A food's calories for the day with its percent of the Calorie target, then its Guide calories, each on its own line
+// when the food has it.
+export function FoodCaloriesLines({ foodId, foodsCalories, guideCalories, hasPercentField = false }: Props) {
+    const figure = caloriesShownOf(foodsCalories, foodId);
     const reading = guideCalories.find((food) => food.foodId === foodId);
     return (
         <>
-            {figure && <span className={styles.line}>{figure.kcal} kcal a day</span>}
+            {figure && (
+                <span className={styles.line}>
+                    {figure.kcal} kcal a day
+                    {!hasPercentField &&
+                        figure.percentOfTarget !== undefined &&
+                        ` · ${figure.percentOfTarget}% of target`}
+                </span>
+            )}
             {reading && (
                 <span className={styles.guide}>
                     Royal Canin&apos;s guide alone: {reading.kcal} kcal a day

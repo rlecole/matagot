@@ -7,6 +7,7 @@ import { aCatWithActivityLevel } from './mocks/aCatWithActivityLevel';
 import { aFood } from './mocks/aFood';
 import { aWetFood } from './mocks/aWetFood';
 import { MAINTENANCE } from './mocks/workedCats';
+import { aPellets } from './mocks/aPellets';
 
 const CATALOG = [
     ...parseFoodCatalog(shippedCatalog),
@@ -41,7 +42,7 @@ describe('withGuideColumns', () => {
         });
 
         expect(withGuideColumns(cat, CATALOG).pellets).toEqual([
-            { foodId: 'appetite-control-care', column: 'low', dailyGrams: 52 },
+            aPellets({ foodId: 'appetite-control-care', column: 'low', dailyGrams: 52 }),
         ]);
     });
 
@@ -64,7 +65,7 @@ describe('withGuideColumns', () => {
 
         const { pellets, wetFoods } = withGuideColumns(cat, CATALOG);
 
-        expect(pellets).toEqual([{ foodId: 'named-pellets', column: 'Weight Loss', dailyGrams: 20 }]);
+        expect(pellets).toEqual([aPellets({ foodId: 'named-pellets', column: 'Weight Loss', dailyGrams: 20 })]);
         expect(wetFoods).toEqual([aWetFood({ foodId: 'satiety-support', column: 'Weight Loss' })]);
     });
 
@@ -76,7 +77,7 @@ describe('withGuideColumns', () => {
 
         const { pellets, wetFoods } = withGuideColumns(cat, CATALOG);
 
-        expect(pellets).toStrictEqual([{ foodId: 'no-guide', dailyGrams: 20 }]);
+        expect(pellets).toStrictEqual([aPellets({ foodId: 'no-guide', dailyGrams: 20 })]);
         expect(wetFoods).toEqual([aWetFood({ foodId: 'gone', column: 'Weight Loss' })]);
     });
 });

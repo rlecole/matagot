@@ -1,35 +1,40 @@
 import { useEffect } from 'react';
 import { type CalorieSuggestions, calorieSuggestionsOf } from '@/domain/calorieSuggestions';
-import { changeCalorieTarget, withCalorieTarget } from '@/domain/calorieTarget';
+import {
+    changeCalorieTarget,
+    type DaysCaloriesShown,
+    daysCaloriesAgainstTarget,
+    withCalorieTarget,
+} from '@/domain/calorieTarget';
 import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import { foodsOfferedToAdd } from '@/domain/choicesOffered';
 import { offeredOrNone } from '@/domain/choicesShown';
 import type { Food } from '@/domain/food';
-import { caloriesOfEachFood, type FoodCalories } from '@/domain/foodCalories';
+import { caloriesOfEachFood, type FoodCaloriesShown } from '@/domain/foodCalories';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { chooseColumn } from '@/domain/guideColumns';
+import { chooseServingTime } from '@/domain/chooseServingTime';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
 import { changeMeasuredWeight } from '@/domain/measuredWeight';
-import { type MorningShareEnds, morningShareEnds, morningShareOf } from '@/domain/morningShare';
+import { isSplitByMorningShare, type MorningShareEnds, morningShareEnds, morningShareOf } from '@/domain/morningShare';
+import { changePercentOfTarget } from '@/domain/percentOfTargetTyped';
 import { addOfferedPellets, changeDailyGrams, type PelletsShown, pelletsShown, removePellets } from '@/domain/pellets';
-import {
-    addOfferedWetFood,
-    chooseServingTime,
-    removeWetFood,
-    type WetFoodShown,
-    wetFoodsShown,
-} from '@/domain/wetFoods';
+import { addOfferedWetFood, removeWetFood, type WetFoodShown, wetFoodsShown } from '@/domain/wetFoods';
 
 export interface SettingsScreenValues {
     // Never empty, so the screen always has a title.
     heading: string;
     meals: MealsServed;
+    // Undefined for a Cat served nothing.
+    day: DaysCaloriesShown | undefined;
     calorieSuggestions: CalorieSuggestions;
-    foodsCalories: readonly FoodCalories[];
+    foodsCalories: readonly FoodCaloriesShown[];
     pellets: readonly PelletsShown[];
     pelletsToAdd: readonly Food[];
     morningShareEnds: MorningShareEnds;
+    // False when no food is served at both Meals: the Serving times set the split, and the slider is greyed out.
+    isSplitByMorningShare: boolean;
     wetFoods: readonly WetFoodShown[];
     wetFoodsToAdd: readonly Food[];
     // Copies the Suggested calorie target into the Calorie target as a Try-out.
@@ -41,6 +46,7 @@ export interface SettingsScreenValues {
     handleAddPellets: (value: string) => void;
     handleRemovePellets: (foodId: string) => void;
     handleSetDailyGrams: (foodId: string, text: string) => void;
+    handleSetPercentOfTarget: (foodId: string, text: string) => void;
     handleSetMorningShare: (value: string) => void;
     handleAddWetFood: (value: string) => void;
     handleRemoveWetFood: (foodId: string) => void;
@@ -49,8 +55,8 @@ export interface SettingsScreenValues {
     handleStepCans: (step: CanStep) => void;
 }
 
-// A change the rule refuses (a food not offered, a column the guide does not offer, grams that are not whole, a value
-// that is not a Serving time) leaves the Cat as it is.
+// A change the rule refuses (a food not offered, a column the guide does not offer, grams or a percent that are not
+// whole, a value that is not a Serving time) leaves the Cat as it is.
 const changeUnlessRefused = (onChange: (cat: Cat) => void, changed: Cat | undefined): void => {
     if (changed !== undefined) {
         onChange(changed);
@@ -70,15 +76,18 @@ export function useSettingsScreen(
     }, [cat.id]);
 
     const calorieSuggestions = calorieSuggestionsOf(cat, catalog);
+    const meals = mealsServed(cat, catalog);
 
     return {
         heading: cat.name.trim() === '' ? 'Unnamed' : cat.name,
-        meals: mealsServed(cat, catalog),
+        meals,
+        day: daysCaloriesAgainstTarget(meals.ration, cat.calorieTarget),
         calorieSuggestions,
         foodsCalories: caloriesOfEachFood(cat, catalog),
         pellets: pelletsShown(cat, catalog),
         pelletsToAdd: offeredOrNone(() => foodsOfferedToAdd(cat, catalog, 'pellets')),
         morningShareEnds: morningShareEnds(cat),
+        isSplitByMorningShare: isSplitByMorningShare(cat),
         wetFoods: wetFoodsShown(cat, catalog),
         wetFoodsToAdd: offeredOrNone(() => foodsOfferedToAdd(cat, catalog, 'wet')),
         handleUseCalorieSuggestion: () => {
@@ -93,6 +102,8 @@ export function useSettingsScreen(
         handleAddPellets: (value) => changeUnlessRefused(onChange, addOfferedPellets(cat, catalog, value)),
         handleRemovePellets: (foodId) => onChange(removePellets(cat, foodId)),
         handleSetDailyGrams: (foodId, text) => changeUnlessRefused(onChange, changeDailyGrams(cat, foodId, text)),
+        handleSetPercentOfTarget: (foodId, text) =>
+            changeUnlessRefused(onChange, changePercentOfTarget(cat, catalog, foodId, text)),
         handleSetMorningShare: (value) => {
             const morningShare = morningShareOf(value);
             if (morningShare !== undefined) {

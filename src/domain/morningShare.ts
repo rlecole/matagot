@@ -1,4 +1,5 @@
 import type { Cat } from './cat';
+import { isAtBothMeals } from './servingTime';
 import { wholeNumberIn } from './typedText';
 import { WHOLE_PERCENT } from './wholePercent';
 
@@ -19,6 +20,11 @@ export const morningShareEnds = ({ morningShare }: Cat): MorningShareEnds => ({
     morning: partLabel(morningShare),
     evening: partLabel(WHOLE_PERCENT - morningShare),
 });
+
+// With no food at both Meals, the Serving times set the split and the Morning share has nothing to split. A Cat with
+// no food still counts as split by its Morning share.
+export const isSplitByMorningShare = ({ pellets, wetFoods }: Cat): boolean =>
+    (pellets.length === 0 && wetFoods.length === 0) || [...pellets, ...wetFoods].some(isAtBothMeals);
 
 export const MORNING_SHARE_STEP = 5;
 

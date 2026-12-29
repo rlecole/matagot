@@ -63,6 +63,23 @@
   gap: 6px;
 }
 
+/* Wide enough for the "Set a target" an empty field reads. */
 .kcal {
-  width: 5em;
+  width: 8.5em;
+}
+
+/* Kept in view while the Owner scrolls down the foods; the background hides what passes under it. */
+.day {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 -14px;
+  padding: 8px 20px;
+  background: var(--bg);
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.day:empty {
+  display: none;
 }

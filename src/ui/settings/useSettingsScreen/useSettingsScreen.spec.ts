@@ -5,6 +5,8 @@ import type { Cat } from '@/domain/cat';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { aWetFood } from '@/domain/mocks/aWetFood';
+import { aPellets } from '@/domain/mocks/aPellets';
+import type { ServingTime } from '@/domain/servingTime';
 import { useSettingsScreen } from './useSettingsScreen';
 
 const CATALOG = [
@@ -32,10 +34,10 @@ const CATALOG = [
         },
     }),
 ];
-const PELLETS = [{ foodId: 'pellets', column: 'low', dailyGrams: 50 }];
+const PELLETS = [aPellets({ foodId: 'pellets', column: 'low', dailyGrams: 50 })];
 const TWO_PELLETS = [
-    { foodId: 'pellets', dailyGrams: 26 },
-    { foodId: 'other-pellets', dailyGrams: 24 },
+    aPellets({ foodId: 'pellets', dailyGrams: 26 }),
+    aPellets({ foodId: 'other-pellets', dailyGrams: 24 }),
 ];
 
 const WET = aWetFood({ foodId: 'wet' });
@@ -142,6 +144,7 @@ describe('useSettingsScreen', () => {
                 foodId: 'pellets',
                 name: 'Some Pellets',
                 dailyGrams: 50,
+                servingTime: 'both',
                 column: 'low',
                 columnChoices: [
                     { column: 'low', label: 'low activity' },
@@ -166,7 +169,7 @@ describe('useSettingsScreen', () => {
         settings.handleAddPellets('other-pellets');
 
         expect(onChange.mock.calls).toEqual([
-            [{ ...cat, pellets: [{ foodId: 'other-pellets', column: 'low', dailyGrams: 0 }] }],
+            [{ ...cat, pellets: [aPellets({ foodId: 'other-pellets', column: 'low', dailyGrams: 0 })] }],
         ]);
     });
 
@@ -192,8 +195,8 @@ describe('useSettingsScreen', () => {
                 {
                     ...cat,
                     pellets: [
-                        { foodId: 'pellets', dailyGrams: 26 },
-                        { foodId: 'other-pellets', dailyGrams: 30 },
+                        aPellets({ foodId: 'pellets', dailyGrams: 26 }),
+                        aPellets({ foodId: 'other-pellets', dailyGrams: 30 }),
                     ],
                 },
             ],
@@ -247,6 +250,14 @@ describe('useSettingsScreen', () => {
 
     it("labels the slider's ends from the Cat's Morning share", () => {
         expect(settingsOf(aCat({ morningShare: 0 })).morningShareEnds).toEqual({ morning: 'none', evening: 'all' });
+    });
+
+    it('leaves the Morning share to set the split only while a food is served at both Meals', () => {
+        const pellets = [aPellets({ foodId: 'pellets', dailyGrams: 30, servingTime: 'evening' })];
+        const wetFoodAt = (servingTime: ServingTime) => [aWetFood({ foodId: 'wet', servingTime })];
+
+        expect(settingsOf(aCat({ pellets, wetFoods: wetFoodAt('morning') })).isSplitByMorningShare).toBe(false);
+        expect(settingsOf(aCat({ pellets, wetFoods: wetFoodAt('both') })).isSplitByMorningShare).toBe(true);
     });
 
     it('leaves the Cat as it is when the slider gives a value that is not a Morning share', () => {

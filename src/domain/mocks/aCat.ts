@@ -1,10 +1,11 @@
 import type { Cat } from '../cat';
+import { pelletsOf, type WithPelletsFields } from './aPellets';
 
-export const aCat = (fields: Partial<Cat> = {}): Cat => ({
+export const aCat = ({ pellets, ...fields }: WithPelletsFields<Cat> = {}): Cat => ({
     id: 'cat-a',
     name: 'Cat A',
     morningShare: 50,
-    pellets: [],
     wetFoods: [],
     ...fields,
+    pellets: pelletsOf(pellets),
 });

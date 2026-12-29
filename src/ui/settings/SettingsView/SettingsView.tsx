@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import type { Cat } from '@/domain/cat';
+import { DaysCaloriesText } from '@/ui/common/DaysCaloriesText/DaysCaloriesText';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
 import { MeasuredWeightField } from '../MeasuredWeightField/MeasuredWeightField';
 import { MorningShareSlider } from '../MorningShareSlider/MorningShareSlider';
@@ -21,6 +22,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
     const {
         heading,
         meals,
+        day,
         calorieSuggestions,
         foodsCalories,
         handleUseCalorieSuggestion,
@@ -30,9 +32,11 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
         pellets,
         pelletsToAdd,
         morningShareEnds,
+        isSplitByMorningShare,
         handleAddPellets,
         handleRemovePellets,
         handleSetDailyGrams,
+        handleSetPercentOfTarget,
         handleSetMorningShare,
         wetFoods,
         wetFoodsToAdd,
@@ -65,6 +69,9 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                     <MealTile meal="evening" served={meals.evening} isSmall />
                 </div>
             )}
+            <p className={styles.day} data-testid="days-calories">
+                <DaysCaloriesText day={day} />
+            </p>
             <SettingsGroup title="Whole day">
                 <div>
                     <label htmlFor={targetId}>Calorie target</label>
@@ -75,6 +82,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                             type="text"
                             inputMode="numeric"
                             value={cat.calorieTarget ?? ''}
+                            placeholder="Set a target"
                             onChange={(event) => handleSetCalorieTarget(event.target.value)}
                         />
                         kcal
@@ -110,6 +118,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                 <MorningShareSlider
                     morningShare={cat.morningShare}
                     ends={morningShareEnds}
+                    isDisabled={!isSplitByMorningShare}
                     onChange={handleSetMorningShare}
                 />
             </SettingsGroup>
@@ -121,7 +130,9 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                 onAddPellets={handleAddPellets}
                 onRemovePellets={handleRemovePellets}
                 onSetDailyGrams={handleSetDailyGrams}
+                onSetPercentOfTarget={handleSetPercentOfTarget}
                 onChooseColumn={handleChooseColumn}
+                onChooseServingTime={handleChooseServingTime}
             />
             <WetFoodGroup
                 wetFoods={wetFoods}

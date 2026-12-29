@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-    calorieTargetIn,
-    changeCalorieTarget,
-    daysCaloriesAgainstTarget,
-    percentOfCalorieTarget,
-    withCalorieTarget,
-} from './calorieTarget';
+import { calorieTargetIn, changeCalorieTarget, daysCaloriesAgainstTarget, withCalorieTarget } from './calorieTarget';
 import { FoodLeftCatalog } from './foodLeftCatalog';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
@@ -49,25 +43,6 @@ describe('changeCalorieTarget', () => {
     });
 });
 
-describe('percentOfCalorieTarget', () => {
-    it.each([
-        { daysCalories: 222, calorieTarget: 222, percent: 100 },
-        { daysCalories: 222, calorieTarget: 205, percent: 108 },
-        { daysCalories: 218, calorieTarget: 222, percent: 98 },
-    ])(
-        'gives $daysCalories kcal as $percent% of a Calorie target of $calorieTarget',
-        ({ daysCalories, calorieTarget, percent }) => {
-            expect(percentOfCalorieTarget(daysCalories, calorieTarget)).toBe(percent);
-        },
-    );
-
-    it('gives a whole percent, a half up', () => {
-        // 12.5% and 37.5%
-        expect(percentOfCalorieTarget(1, 8)).toBe(13);
-        expect(percentOfCalorieTarget(3, 8)).toBe(38);
-    });
-});
-
 describe('daysCaloriesAgainstTarget', () => {
     // 52 g at 3302 kcal/kg and one Can of 85 g at 590 kcal/kg: Cat B's 222 kcal.
     const CAT_B_RATION = aServedRation({
@@ -89,7 +64,11 @@ describe('daysCaloriesAgainstTarget', () => {
     });
 
     it("gives the Day's calories and their percent of the Calorie target", () => {
-        expect(daysCaloriesAgainstTarget(CAT_B_RATION, 205)).toEqual({ kcal: 222, percentOfTarget: 108 });
+        expect(daysCaloriesAgainstTarget(CAT_B_RATION, 205)).toEqual({
+            kcal: 222,
+            percentOfTarget: 108,
+            calorieTarget: 205,
+        });
     });
 
     it("gives the Day's calories alone with no Calorie target", () => {

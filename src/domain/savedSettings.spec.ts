@@ -3,6 +3,7 @@ import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { calorieSuggestionsOf } from './calorieSuggestions';
 import { aCat } from './mocks/aCat';
+import { aCatBeforePelletsServingTimes } from './mocks/aCatBeforePelletsServingTimes';
 import { aCatWithActivityLevel } from './mocks/aCatWithActivityLevel';
 import { aFood } from './mocks/aFood';
 import { aFormerCat } from './mocks/aFormerCat';
@@ -22,6 +23,7 @@ import { addOfferedPellets } from './pellets';
 import { ration } from './ration';
 import { savedSettingsOf } from './savedSettings';
 import { type ReadSettingsFile, type StoredSettings, UnreadableSettingsFile } from './settingsFile';
+import { aPellets } from './mocks/aPellets';
 
 const CAT_A = aCat({
     id: 'cat-a',
@@ -101,9 +103,22 @@ describe('savedSettingsOf', () => {
         );
     });
 
+    it('opens a file of the format 6 in the current one, each pellet food at both Meals, as spec 16 gives', () => {
+        const { settingsFile } = savedSettingsOf(
+            found({ formatVersion: 6, cats: [workedCatA(), workedCatB()].map(aCatBeforePelletsServingTimes) }),
+            CATALOG,
+        );
+
+        expect(settingsFile).toEqual(aSettingsFile({ cats: [workedCatA(), workedCatB()] }));
+        expect(settingsFile.cats.map((cat) => ration(cat, CATALOG))).toMatchObject([
+            { pellets: [{ morningGrams: 18, eveningGrams: 12 }] },
+            { pellets: [{ morningGrams: 30, eveningGrams: 22 }] },
+        ]);
+    });
+
     it('starts from a Settings file with no Cat and no Revision when there is no file', () => {
         expect(savedSettingsOf({ kind: 'none' }, CATALOG)).toEqual({
-            settingsFile: { formatVersion: 6, cats: [] },
+            settingsFile: { formatVersion: 7, cats: [] },
             revision: undefined,
         });
     });
@@ -209,7 +224,7 @@ describe('savedSettingsOf', () => {
 
         const [cat] = savedSettingsOf(found({ formatVersion: 1, cats: [offTheRows] }), CATALOG).settingsFile.cats;
 
-        expect(cat?.pellets).toEqual([{ foodId: 'digestive-care', column: 'low', dailyGrams: 0 }]);
+        expect(cat?.pellets).toEqual([aPellets({ foodId: 'digestive-care', column: 'low', dailyGrams: 0 })]);
         expect(cat).not.toHaveProperty('calorieTarget');
     });
 

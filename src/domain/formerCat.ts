@@ -5,6 +5,7 @@ import type { CatWithMealCans } from './catWithMealCans';
 import { DomainError } from './domainError';
 import type { ActivityLevel, Food } from './food';
 import { foodOf, type FoodCatalog } from './foodCatalog';
+import { AT_BOTH_MEALS } from './servingTime';
 import { WHOLE_PERCENT } from './wholePercent';
 
 // A Cat as Settings files of formats 1 and 2 hold it: its Pellets came from a Portion size, a whole percent of the
@@ -44,7 +45,11 @@ const gramsFromFigures = (cat: FormerCat, catalog: FoodCatalog): Cat['pellets'] 
     return cat.pellets.map(({ foodId, share }) => {
         const food = foodOf(catalog, foodId, 'pellets');
         const figure = figureAt(cat, food);
-        return { foodId, dailyGrams: Math.round((figure * leftForPellets * share) / WHOLE_PERCENT) };
+        return {
+            foodId,
+            dailyGrams: Math.round((figure * leftForPellets * share) / WHOLE_PERCENT),
+            servingTime: AT_BOTH_MEALS,
+        };
     });
 };
 

@@ -20,3 +20,14 @@
   padding: 0;
   accent-color: var(--accent);
 }
+
+.slider:disabled {
+  opacity: 0.4;
+  accent-color: var(--dim);
+}
+
+.note {
+  margin: 6px 0 0;
+  color: var(--dim);
+  font-size: 13px;
+}

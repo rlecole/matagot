@@ -5,6 +5,7 @@ import { aFood } from '@/domain/mocks/aFood';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { aWetFood } from '@/domain/mocks/aWetFood';
 import { memorySettingsStore } from '@/use-cases/settings/mocks/memorySettingsStore';
+import { aPellets } from '@/domain/mocks/aPellets';
 import { useTryOut } from './useTryOut';
 
 const rowsGiving = (lightGrams: number, heavyGrams: number) => [
@@ -36,7 +37,7 @@ describe('useTryOut, for a new Cat', () => {
             result.current.handleChange({
                 ...added,
                 measuredWeightLb: 10.2,
-                pellets: [{ foodId: 'a-food', column: 'low', dailyGrams: 0 }],
+                pellets: [aPellets({ foodId: 'a-food', column: 'low', dailyGrams: 0 })],
                 wetFoods: [aWetFood({ column: 'low' })],
             }),
         );

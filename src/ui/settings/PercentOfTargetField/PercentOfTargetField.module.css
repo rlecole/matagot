@@ -1,0 +1,8 @@
+.percent {
+  composes: field from '../TypedInput/TypedInput.module.css';
+}
+
+.input {
+  composes: input from '../TypedInput/TypedInput.module.css';
+  width: 3.5em;
+}

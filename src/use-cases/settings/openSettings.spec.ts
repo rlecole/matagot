@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { DomainError } from '@/domain/domainError';
 import { aCat } from '@/domain/mocks/aCat';
+import { aCatBeforePelletsServingTimes } from '@/domain/mocks/aCatBeforePelletsServingTimes';
 import { aCatWithMealCans } from '@/domain/mocks/aCatWithMealCans';
 import { aFood } from '@/domain/mocks/aFood';
 import { aFormerCat } from '@/domain/mocks/aFormerCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { aWetFood } from '@/domain/mocks/aWetFood';
+import { aPellets } from '@/domain/mocks/aPellets';
 import { memorySettingsStore } from './mocks/memorySettingsStore';
 import { openSettings } from './openSettings';
 import { saveSettings } from './saveSettings';
@@ -44,7 +46,7 @@ describe('openSettings', () => {
                     {
                         ...kept,
                         wetFoods: [],
-                        pellets: [{ foodId: 'pellets', column: 'low', dailyGrams: 50 }],
+                        pellets: [aPellets({ foodId: 'pellets', column: 'low', dailyGrams: 50 })],
                         calorieTarget: 183,
                     },
                 ],
@@ -72,13 +74,31 @@ describe('openSettings', () => {
                     {
                         ...kept,
                         wetFoods: [],
-                        pellets: [{ foodId: 'pellets', column: 'low', dailyGrams: 50 }],
+                        pellets: [aPellets({ foodId: 'pellets', column: 'low', dailyGrams: 50 })],
                         calorieTarget: 190,
                     },
                 ],
             }),
         );
         await expect(store.load()).resolves.toMatchObject({ settingsFile: { formatVersion: 2, cats: [cat] } });
+    });
+
+    it('opens a file of the format 6 in the current one, written in it only at the next Save', async () => {
+        const cat = aCatBeforePelletsServingTimes(
+            aCat({ pellets: [{ foodId: 'pellets', column: 'low', dailyGrams: 30 }] }),
+        );
+        const store = memorySettingsStore({
+            files: [{ modifiedAt: new Date('2026-12-01'), content: { formatVersion: 6, cats: [cat] } }],
+        });
+
+        const { saved } = await openSettings(store, CATALOG);
+
+        expect(saved.settingsFile).toEqual({ formatVersion: 7, cats: [cat] });
+        await expect(store.load()).resolves.toMatchObject({ settingsFile: { formatVersion: 6, cats: [cat] } });
+
+        await saveSettings(store, CATALOG, saved.settingsFile, saved.revision);
+
+        await expect(store.load()).resolves.toMatchObject({ settingsFile: { formatVersion: 7, cats: [cat] } });
     });
 
     it.each([3, 4] as const)(
@@ -114,7 +134,7 @@ describe('openSettings', () => {
         const store = memorySettingsStore();
 
         await expect(openSettings(store, CATALOG)).resolves.toEqual({
-            saved: { settingsFile: { formatVersion: 6, cats: [] }, revision: undefined },
+            saved: { settingsFile: { formatVersion: 7, cats: [] }, revision: undefined },
             stored: { kind: 'none' },
         });
         await expect(store.load()).resolves.toEqual({ kind: 'none' });
