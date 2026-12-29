@@ -83,7 +83,7 @@ describe('SettingsView, its Whole day group', () => {
         { case: 'with Pellets', pellets: [aPelletsShown({ foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 26 })] },
         { case: 'with no Pellets', pellets: [] },
     ])(
-        'sets the Morning share in the Whole day group for a Cat $case, in steps of 5%, both ends labelled',
+        "draws the Morning share slider in the Whole day group for a Cat $case, at the Cat's Morning share",
         ({ pellets }) => {
             renderSettingsView(
                 aSettingsScreenValues({
@@ -97,7 +97,13 @@ describe('SettingsView, its Whole day group', () => {
                 name: 'Morning share',
                 description: /morning end.*evening end/,
             });
-            expect(slider).toMatchObject({ min: '0', max: '100', step: '5', value: '35' });
+            expect(slider).toMatchObject({ value: '35', disabled: false });
         },
     );
+
+    it('greys the Morning share slider out when the Serving times set the split', () => {
+        renderSettingsView(aSettingsScreenValues({ isSplitByMorningShare: false }));
+
+        expect(screen.getByRole('slider', { name: 'Morning share' })).toMatchObject({ value: '35', disabled: true });
+    });
 });

@@ -30,6 +30,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
         pellets,
         pelletsToAdd,
         morningShareEnds,
+        isSplitByMorningShare,
         handleAddPellets,
         handleRemovePellets,
         handleSetDailyGrams,
@@ -110,6 +111,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                 <MorningShareSlider
                     morningShare={cat.morningShare}
                     ends={morningShareEnds}
+                    isDisabled={!isSplitByMorningShare}
                     onChange={handleSetMorningShare}
                 />
             </SettingsGroup>

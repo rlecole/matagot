@@ -12,7 +12,7 @@ import { chooseColumn } from '@/domain/guideColumns';
 import { chooseServingTime } from '@/domain/chooseServingTime';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
 import { changeMeasuredWeight } from '@/domain/measuredWeight';
-import { type MorningShareEnds, morningShareEnds, morningShareOf } from '@/domain/morningShare';
+import { isSplitByMorningShare, type MorningShareEnds, morningShareEnds, morningShareOf } from '@/domain/morningShare';
 import { addOfferedPellets, changeDailyGrams, type PelletsShown, pelletsShown, removePellets } from '@/domain/pellets';
 import { addOfferedWetFood, removeWetFood, type WetFoodShown, wetFoodsShown } from '@/domain/wetFoods';
 
@@ -25,6 +25,8 @@ export interface SettingsScreenValues {
     pellets: readonly PelletsShown[];
     pelletsToAdd: readonly Food[];
     morningShareEnds: MorningShareEnds;
+    // False when no food is served at both Meals: the Serving times set the split, and the slider is greyed out.
+    isSplitByMorningShare: boolean;
     wetFoods: readonly WetFoodShown[];
     wetFoodsToAdd: readonly Food[];
     // Copies the Suggested calorie target into the Calorie target as a Try-out.
@@ -74,6 +76,7 @@ export function useSettingsScreen(
         pellets: pelletsShown(cat, catalog),
         pelletsToAdd: offeredOrNone(() => foodsOfferedToAdd(cat, catalog, 'pellets')),
         morningShareEnds: morningShareEnds(cat),
+        isSplitByMorningShare: isSplitByMorningShare(cat),
         wetFoods: wetFoodsShown(cat, catalog),
         wetFoodsToAdd: offeredOrNone(() => foodsOfferedToAdd(cat, catalog, 'wet')),
         handleUseCalorieSuggestion: () => {

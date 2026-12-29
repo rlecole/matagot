@@ -20,6 +20,7 @@ export const aSettingsScreenValues = (fields: Partial<SettingsScreenValues> = {}
     pellets: [],
     pelletsToAdd: [],
     morningShareEnds: { morning: '50%', evening: '50%' },
+    isSplitByMorningShare: true,
     handleAddPellets: vi.fn(),
     handleRemovePellets: vi.fn(),
     handleSetDailyGrams: vi.fn(),
