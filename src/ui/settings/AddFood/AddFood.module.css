@@ -1,8 +1,11 @@
+/* A list is as wide as its longest name unless its width is held: it keeps to its line. */
 .add {
+  max-width: 100%;
   padding: 2px 0;
   border: 0;
   background: none;
   color: var(--accent-ink);
   font: inherit;
   font-weight: 600;
+  text-overflow: ellipsis;
 }
