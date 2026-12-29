@@ -11,7 +11,7 @@ import type { Cat } from '@/domain/cat';
 import { foodsOfferedToAdd } from '@/domain/choicesOffered';
 import { offeredOrNone } from '@/domain/choicesShown';
 import type { Food } from '@/domain/food';
-import { caloriesOfEachFood, type FoodCalories } from '@/domain/foodCalories';
+import { caloriesOfEachFood, type FoodCaloriesShown } from '@/domain/foodCalories';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { chooseColumn } from '@/domain/guideColumns';
 import { chooseServingTime } from '@/domain/chooseServingTime';
@@ -28,7 +28,7 @@ export interface SettingsScreenValues {
     // Undefined for a Cat served nothing.
     day: DaysCaloriesShown | undefined;
     calorieSuggestions: CalorieSuggestions;
-    foodsCalories: readonly FoodCalories[];
+    foodsCalories: readonly FoodCaloriesShown[];
     pellets: readonly PelletsShown[];
     pelletsToAdd: readonly Food[];
     morningShareEnds: MorningShareEnds;

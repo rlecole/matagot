@@ -114,4 +114,10 @@ describe('changeCatInTryOut, for the Calorie target', () => {
             shownAfter(unserved, workedCatB({ measuredWeightLb: 13, calorieTarget: 222 }), saved)?.calorieTarget,
         ).toBe(222);
     });
+
+    it('gives a saved Cat with no Calorie target none when the suggestion moves', () => {
+        const saved = aSettingsFile({ cats: [unserved] });
+
+        expect(shownAfter(unserved, workedCatB({ measuredWeightLb: 13 }), saved)).not.toHaveProperty('calorieTarget');
+    });
 });

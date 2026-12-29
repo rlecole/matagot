@@ -1,10 +1,10 @@
 import type { Cat } from './cat';
 import { daysCalories, servedOnly } from './daysCalories';
 import type { FoodLeftCatalog } from './foodLeftCatalog';
+import { percentOfCalorieTarget } from './percentOfCalorieTarget';
 import { isPositiveWholeNumber } from './positiveWholeNumber';
 import type { Ration } from './ration';
 import { clearableFieldIn, wholeNumberIn } from './typedText';
-import { WHOLE_PERCENT } from './wholePercent';
 
 export const isCalorieTarget = (kcal: number): boolean => isPositiveWholeNumber(kcal);
 
@@ -25,10 +25,6 @@ export const changeCalorieTarget = (cat: Cat, text: string): Cat | undefined => 
     const kcal = calorieTargetIn(text);
     return kcal === 'refused' ? undefined : withCalorieTarget(cat, kcal);
 };
-
-// A whole percent, a half up.
-export const percentOfCalorieTarget = (daysCalories: number, calorieTarget: number): number =>
-    Math.round((daysCalories * WHOLE_PERCENT) / calorieTarget);
 
 export interface DaysCaloriesShown {
     readonly kcal: number;

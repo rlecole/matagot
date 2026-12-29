@@ -1,5 +1,5 @@
 import type { GuideCalories } from '@/domain/calorieSuggestions';
-import type { FoodCalories } from '@/domain/foodCalories';
+import type { FoodCaloriesShown } from '@/domain/foodCalories';
 import type { Food } from '@/domain/food';
 import type { PelletsShown } from '@/domain/pellets';
 import { AddFood } from '../AddFood/AddFood';
@@ -13,7 +13,7 @@ import styles from './PelletsGroup.module.css';
 
 interface Props {
     pellets: readonly PelletsShown[];
-    foodsCalories: readonly FoodCalories[];
+    foodsCalories: readonly FoodCaloriesShown[];
     guideCalories: readonly GuideCalories[];
     pelletsToAdd: readonly Food[];
     onAddPellets: (value: string) => void;

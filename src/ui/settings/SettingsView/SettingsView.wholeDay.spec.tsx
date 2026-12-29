@@ -73,10 +73,13 @@ describe('SettingsView, its Whole day group', () => {
         expect(settings.handleSetCalorieTarget).toHaveBeenCalledWith('2225');
     });
 
-    it('shows an empty Calorie target field for a Cat with none', () => {
+    it('shows an empty Calorie target field reading "Set a target" for a Cat with none', () => {
         renderSettingsView(aSettingsScreenValues());
 
-        expect(screen.getByRole('textbox', { name: 'Calorie target' })).toHaveProperty('value', '');
+        expect(screen.getByRole('textbox', { name: 'Calorie target' })).toMatchObject({
+            value: '',
+            placeholder: 'Set a target',
+        });
     });
 
     it.each([
