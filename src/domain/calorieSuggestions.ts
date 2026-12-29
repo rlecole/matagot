@@ -1,6 +1,6 @@
 import type { Cat, FoodEaten } from './cat';
-import { caloriesOfFoods, servedOnly, unroundedDaysCalories } from './daysCalories';
-import { caloriesOf } from './foodCalories';
+import { servedOnly, unroundedDaysCalories } from './daysCalories';
+import { caloriesOf, caloriesOfFoods } from './foodCalories';
 import { DomainError } from './domainError';
 import type { Food } from './food';
 import { foodIn, foodOrNoneIn, type FoodCatalog } from './foodCatalog';
