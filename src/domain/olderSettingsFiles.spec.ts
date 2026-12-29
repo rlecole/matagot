@@ -3,9 +3,12 @@ import type { Cat } from './cat';
 import { parseFoodCatalog } from './foodCatalog';
 import shippedCatalog from './foodCatalogFile.json';
 import { mealsServed } from './mealsServed';
+import { aSettingsFile } from './mocks/aSettingsFile';
+import { workedCatA, workedCatB } from './mocks/workedCats';
 import type { ServedAtMeal } from './servedAt';
 import { parseSettingsFile } from './parseSettingsFile';
 import { savedSettingsOf } from './savedSettings';
+import type { SettingsFile } from './settingsFile';
 import format1 from './olderSettingsFiles/format-1.json';
 import shownByFormat1 from './olderSettingsFiles/format-1.shown.json';
 import format2 from './olderSettingsFiles/format-2.json';
@@ -72,6 +75,9 @@ const opened = (file: unknown) =>
         CATALOG,
     ).settingsFile;
 
+// The store writes the Settings file as JSON text.
+const savedAndOpened = (settingsFile: SettingsFile): SettingsFile => opened(JSON.parse(JSON.stringify(settingsFile)));
+
 const mealOf = ({ pellets, wetFoods }: ServedAtMeal): ShownMeal => ({
     pellets: pellets.map(({ food, grams }) => ({ foodId: food.id, grams })),
     wetFoods: wetFoods.map(({ food, quarterCans }) => ({ foodId: food.id, quarterCans })),
@@ -108,4 +114,28 @@ describe('a Settings file of an older format', () => {
             expect(opened(file).cats.map(shownNow)).toEqual(movedBy(shown, moves));
         },
     );
+
+    it.each(KEPT)(
+        'gives back the same Settings once the file of the format $format is saved and opened again',
+        ({ file }) => {
+            const settingsFile = opened(file);
+
+            expect(savedAndOpened(settingsFile)).toEqual(settingsFile);
+        },
+    );
+});
+
+describe('a Settings file of the current format', () => {
+    it('gives back the same Settings once saved and opened again', () => {
+        const settingsFile = aSettingsFile({
+            cats: [
+                workedCatA({
+                    pellets: [{ foodId: 'digestive-care', column: 'low', dailyGrams: 30, servingTime: 'morning' }],
+                }),
+                workedCatB({ calorieTarget: 222, measuredWeightLb: 12.8 }),
+            ],
+        });
+
+        expect(savedAndOpened(settingsFile)).toEqual(settingsFile);
+    });
 });
