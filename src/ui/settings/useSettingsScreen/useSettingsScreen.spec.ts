@@ -230,6 +230,24 @@ describe('useSettingsScreen', () => {
         ]);
     });
 
+    it("follows a food added or removed at once with each food's calories for the day", () => {
+        const onChange = vi.fn<(cat: Cat) => void>();
+        const { result, rerender } = renderHook(
+            ({ cat }: { cat: Cat }) => useSettingsScreen(cat, CATALOG, onChange, vi.fn()),
+            { initialProps: { cat: aCat({ pellets: PELLETS }) } },
+        );
+
+        result.current.handleAddPellets('other-pellets');
+        const [[added]] = onChange.mock.calls;
+        rerender({ cat: added });
+        expect(result.current.foodsCalories.map(({ foodId }) => foodId)).toEqual(['pellets', 'other-pellets']);
+
+        result.current.handleRemovePellets('pellets');
+        const [, [removed]] = onChange.mock.calls;
+        rerender({ cat: removed });
+        expect(result.current.foodsCalories.map(({ foodId }) => foodId)).toEqual(['other-pellets']);
+    });
+
     it('sets the Morning share the slider gives', () => {
         const cat = aCat({ morningShare: 60, pellets: PELLETS });
         const onChange = vi.fn();

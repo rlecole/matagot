@@ -83,6 +83,9 @@ What a **Cat** is served in a day, from its **Settings** and the **Food catalog*
 **Day's calories**:
 The calories of everything a **Cat** is served in a day: each food's grams times its **Calorie figure**, added up, in whole kcal.
 
+**Food's calories**:
+The calories of one food a **Cat** is served in a day, in whole kcal: its grams times its **Calorie figure**. Each is rounded on its own, so they may add up to 1 kcal off the **Day's calories**.
+
 **Calorie target**:
 The daily calories a **Cat** is meant to eat, in whole kcal, set by the **Owner** and saved in its **Settings**: the baseline its **Day's calories** are compared with. It never changes an amount. A **Cat** may have none.
 

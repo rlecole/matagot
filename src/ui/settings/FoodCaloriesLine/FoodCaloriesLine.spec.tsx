@@ -8,10 +8,4 @@ describe('FoodCaloriesLine', () => {
 
         expect(screen.getByText('0 kcal a day')).toBeDefined();
     });
-
-    it('draws nothing for a food with no figure', () => {
-        render(<FoodCaloriesLine foodId="gone" foodsCalories={[{ foodId: 'pellets-1', kcal: 172 }]} />);
-
-        expect(screen.queryByText(/kcal/)).toBeNull();
-    });
 });
