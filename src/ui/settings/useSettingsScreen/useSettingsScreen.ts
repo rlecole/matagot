@@ -9,17 +9,12 @@ import type { Food } from '@/domain/food';
 import { caloriesOfEachFood, type FoodCalories } from '@/domain/foodCalories';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { chooseColumn } from '@/domain/guideColumns';
+import { chooseServingTime } from '@/domain/chooseServingTime';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
 import { changeMeasuredWeight } from '@/domain/measuredWeight';
 import { type MorningShareEnds, morningShareEnds, morningShareOf } from '@/domain/morningShare';
 import { addOfferedPellets, changeDailyGrams, type PelletsShown, pelletsShown, removePellets } from '@/domain/pellets';
-import {
-    addOfferedWetFood,
-    chooseServingTime,
-    removeWetFood,
-    type WetFoodShown,
-    wetFoodsShown,
-} from '@/domain/wetFoods';
+import { addOfferedWetFood, removeWetFood, type WetFoodShown, wetFoodsShown } from '@/domain/wetFoods';
 
 export interface SettingsScreenValues {
     // Never empty, so the screen always has a title.
