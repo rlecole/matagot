@@ -1,42 +1,42 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import type { GuideColumnsShown } from '@/domain/guideColumns';
+import type { ColumnChoice } from '@/domain/guideColumns';
 import { ColumnPicker } from './ColumnPicker';
 
-const renderPicker = (guideColumns: GuideColumnsShown, column?: string, onChooseColumn = vi.fn()) =>
-    render(
-        <ColumnPicker foodId="a-food" column={column} guideColumns={guideColumns} onChooseColumn={onChooseColumn} />,
-    );
+// Which columns are offered, and by which label, is owned by columnChoicesOf; this spec checks that the picker draws
+// them.
+
+const renderPicker = (choices: readonly ColumnChoice[], column?: string, onChooseColumn = vi.fn()) =>
+    render(<ColumnPicker foodId="a-food" column={column} choices={choices} onChooseColumn={onChooseColumn} />);
 
 const picker = () => screen.getByRole('combobox', { name: 'Guide column' });
 
-const optionsShown = () =>
-    within(picker())
-        .getAllByRole('option')
-        .map(({ textContent }) => textContent);
-
 describe('ColumnPicker', () => {
-    it('offers the Activity levels of a guide by activity as low, normal and high activity', () => {
-        renderPicker({ isByActivity: true, offered: ['low', 'normal', 'high'] }, 'normal');
-
-        expect(optionsShown()).toEqual(['low activity', 'normal activity', 'high activity']);
-        expect(picker()).toHaveProperty('value', 'normal');
-    });
-
-    it('offers the columns a guide names by their own names, and reports the one picked for its food', async () => {
+    it('offers each choice by its label, the column held selected, and reports the one picked', async () => {
         const onChooseColumn = vi.fn();
-        renderPicker({ isByActivity: false, offered: ['Weight Loss', 'Maintenance'] }, 'Weight Loss', onChooseColumn);
+        renderPicker(
+            [
+                { column: 'low', label: 'low activity' },
+                { column: 'normal', label: 'normal activity' },
+            ],
+            'low',
+            onChooseColumn,
+        );
 
-        await userEvent.selectOptions(picker(), 'Maintenance');
+        expect(picker()).toHaveProperty('value', 'low');
+        await userEvent.selectOptions(picker(), 'normal activity');
 
-        expect(optionsShown()).toEqual(['Weight Loss', 'Maintenance']);
-        expect(onChooseColumn.mock.calls).toEqual([['a-food', 'Maintenance']]);
+        expect(
+            within(picker())
+                .getAllByRole('option')
+                .map(({ textContent }) => textContent),
+        ).toEqual(['low activity', 'normal activity']);
+        expect(onChooseColumn.mock.calls).toEqual([['a-food', 'normal']]);
     });
 
-    it('shows no picker for a guide of a single column, nor for a food with none', () => {
-        renderPicker({ isByActivity: true, offered: ['low'] }, 'low');
-        renderPicker({ isByActivity: false, offered: [] });
+    it('shows no picker when there is no choice to make', () => {
+        renderPicker([]);
 
         expect(screen.queryByRole('combobox')).toBeNull();
     });

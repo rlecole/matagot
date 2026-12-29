@@ -91,13 +91,16 @@ describe('pelletsShown', () => {
                 name: 'Pellets 1',
                 column: 'normal',
                 dailyGrams: 26,
-                guideColumns: { isByActivity: true, offered: ['low', 'normal'] },
+                columnChoices: [
+                    { column: 'low', label: 'low activity' },
+                    { column: 'normal', label: 'normal activity' },
+                ],
             },
             {
                 foodId: 'pellets-2',
                 name: 'pellets-2',
                 dailyGrams: 24,
-                guideColumns: { isByActivity: false, offered: [] },
+                columnChoices: [],
             },
         ]);
     });

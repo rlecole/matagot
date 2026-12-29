@@ -34,7 +34,7 @@ export function PelletsGroup({
 }: Props) {
     return (
         <SettingsGroup title="Pellets">
-            {pellets.map(({ foodId, name, column, dailyGrams, guideColumns }) => (
+            {pellets.map(({ foodId, name, column, dailyGrams, columnChoices }) => (
                 <div key={foodId} role="group" aria-label={name} className={styles.pellets}>
                     <div className={styles.head}>
                         <span>
@@ -54,7 +54,7 @@ export function PelletsGroup({
                     <ColumnPicker
                         foodId={foodId}
                         column={column}
-                        guideColumns={guideColumns}
+                        choices={columnChoices}
                         onChooseColumn={onChooseColumn}
                     />
                 </div>

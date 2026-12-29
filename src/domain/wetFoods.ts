@@ -1,7 +1,7 @@
 import type { Cat } from './cat';
 import { foodsOfferedToAdd } from './choicesOffered';
 import { foodNameIn, type FoodCatalog } from './foodCatalog';
-import { type GuideColumnsShown, guideColumnsShown, startingColumn } from './guideColumns';
+import { type ColumnChoice, columnChoicesOf, startingColumn } from './guideColumns';
 import { servingTimeIn } from './servingTime';
 
 type WetFood = Cat['wetFoods'][number];
@@ -36,7 +36,7 @@ export const chooseServingTime = (cat: Cat, foodId: string, value: string): Cat 
 
 export interface WetFoodShown extends WetFood {
     readonly name: string;
-    readonly guideColumns: GuideColumnsShown;
+    readonly columnChoices: readonly ColumnChoice[];
 }
 
 // A food that left the Food catalog goes by its identifier.
@@ -44,5 +44,5 @@ export const wetFoodsShown = ({ wetFoods }: Cat, catalog: FoodCatalog): readonly
     wetFoods.map((wetFood) => ({
         ...wetFood,
         name: foodNameIn(catalog, wetFood.foodId),
-        guideColumns: guideColumnsShown(catalog, wetFood.foodId),
+        columnChoices: columnChoicesOf(catalog, wetFood.foodId),
     }));

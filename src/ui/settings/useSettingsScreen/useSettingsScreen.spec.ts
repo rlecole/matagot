@@ -143,7 +143,10 @@ describe('useSettingsScreen', () => {
                 name: 'Some Pellets',
                 dailyGrams: 50,
                 column: 'low',
-                guideColumns: { isByActivity: true, offered: ['low', 'normal'] },
+                columnChoices: [
+                    { column: 'low', label: 'low activity' },
+                    { column: 'normal', label: 'normal activity' },
+                ],
             },
         ]);
     });

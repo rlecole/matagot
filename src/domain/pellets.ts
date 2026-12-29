@@ -1,7 +1,7 @@
 import type { Cat } from './cat';
 import { foodsOfferedToAdd } from './choicesOffered';
 import { foodNameIn, type FoodCatalog } from './foodCatalog';
-import { type GuideColumnsShown, guideColumnsShown, startingColumn } from './guideColumns';
+import { type ColumnChoice, columnChoicesOf, startingColumn } from './guideColumns';
 import { clearableFieldIn, wholeNumberIn } from './typedText';
 
 // Whole grams. An empty field reads as 0 g, so the Owner can clear it to type another number.
@@ -35,12 +35,12 @@ export interface PelletsShown {
     readonly name: string;
     readonly column?: string;
     readonly dailyGrams: number;
-    readonly guideColumns: GuideColumnsShown;
+    readonly columnChoices: readonly ColumnChoice[];
 }
 
 export const pelletsShown = ({ pellets }: Cat, catalog: FoodCatalog): readonly PelletsShown[] =>
     pellets.map((food) => ({
         ...food,
         name: foodNameIn(catalog, food.foodId),
-        guideColumns: guideColumnsShown(catalog, food.foodId),
+        columnChoices: columnChoicesOf(catalog, food.foodId),
     }));

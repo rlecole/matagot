@@ -91,7 +91,7 @@ export function WetFoodGroup({
                     <ColumnPicker
                         foodId={wetFood.foodId}
                         column={wetFood.column}
-                        guideColumns={wetFood.guideColumns}
+                        choices={wetFood.columnChoices}
                         onChooseColumn={onChooseColumn}
                     />
                 </div>

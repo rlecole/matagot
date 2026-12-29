@@ -42,16 +42,19 @@ export const chooseColumn = (cat: Cat, catalog: FoodCatalog, foodId: string, col
     return { ...cat, pellets: cat.pellets.map(chosen), wetFoods: cat.wetFoods.map(chosen) };
 };
 
-export interface GuideColumnsShown {
-    readonly isByActivity: boolean;
-    // None for a food with no Feeding guide or gone from the Food catalog.
-    readonly offered: readonly string[];
+export interface ColumnChoice {
+    readonly column: string;
+    readonly label: string;
 }
 
-export const guideColumnsShown = (catalog: FoodCatalog, foodId: string): GuideColumnsShown => {
+// A guide of a single column needs no choice: its food is read in it. None either for a food with no Feeding guide or
+// gone from the Food catalog.
+export const columnChoicesOf = (catalog: FoodCatalog, foodId: string): readonly ColumnChoice[] => {
     const food = foodOrNoneIn(catalog, foodId);
-    return {
-        isByActivity: food?.guide?.columns === 'activity',
-        offered: food === undefined ? [] : columnsOffered(food),
-    };
+    const offered = food === undefined ? [] : columnsOffered(food);
+    if (offered.length < 2) {
+        return [];
+    }
+    const isByActivity = food?.guide?.columns === 'activity';
+    return offered.map((column) => ({ column, label: isByActivity ? `${column} activity` : column }));
 };
