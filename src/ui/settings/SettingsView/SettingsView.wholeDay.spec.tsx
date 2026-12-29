@@ -117,6 +117,12 @@ describe('SettingsView, its Whole day group', () => {
             target: 205,
             shown: '222 kcal · 108% of 205',
         },
+        {
+            case: 'at the Calorie target',
+            day: { kcal: 144, percentOfTarget: 100 },
+            target: 144,
+            shown: '144 kcal · 100% of 144',
+        },
         { case: 'alone with no Calorie target', day: { kcal: 222 }, target: undefined, shown: '222 kcal' },
         { case: 'not at all for a Cat served nothing', day: undefined, target: undefined, shown: '' },
     ])("words the Day's calories $case, with no warning", ({ day, target, shown }) => {

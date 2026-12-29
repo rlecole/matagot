@@ -7,7 +7,7 @@ import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { aPellets } from '@/domain/mocks/aPellets';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
-import { workedCatB } from '@/domain/mocks/workedCats';
+import { workedCatA, workedCatB } from '@/domain/mocks/workedCats';
 import { changeCatInTryOut, stepCansInTryOut } from '@/domain/newCat';
 import { type SettingsScreenValues, useSettingsScreen } from './useSettingsScreen';
 
@@ -81,6 +81,13 @@ describe('useSettingsScreen, the Day’s calories', () => {
             saved: workedCatB(),
             change: (shown: SettingsScreenValues) => shown.handleSetCalorieTarget('205'),
             day: { kcal: 222, percentOfTarget: 108 },
+        },
+        {
+            // Cat A's Day: 30 g of Digestive Care and half a Can of Digestive Care Loaf in Sauce.
+            case: 'a Calorie target typed that the Day meets',
+            saved: workedCatA(),
+            change: (shown: SettingsScreenValues) => shown.handleSetCalorieTarget('144'),
+            day: { kcal: 144, percentOfTarget: 100 },
         },
         {
             case: 'the Calorie target changed',
