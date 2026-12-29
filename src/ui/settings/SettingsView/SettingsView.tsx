@@ -124,6 +124,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                 onRemovePellets={handleRemovePellets}
                 onSetDailyGrams={handleSetDailyGrams}
                 onChooseColumn={handleChooseColumn}
+                onChooseServingTime={handleChooseServingTime}
             />
             <WetFoodGroup
                 wetFoods={wetFoods}

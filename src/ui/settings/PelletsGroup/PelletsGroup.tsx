@@ -7,6 +7,7 @@ import { ColumnPicker } from '../ColumnPicker/ColumnPicker';
 import { DailyGramsField } from '../DailyGramsField/DailyGramsField';
 import { FoodCaloriesLines } from '../FoodCaloriesLines/FoodCaloriesLines';
 import { RemoveFood } from '../RemoveFood/RemoveFood';
+import { ServingTimePicker } from '../ServingTimePicker/ServingTimePicker';
 import { SettingsGroup } from '../SettingsGroup/SettingsGroup';
 import styles from './PelletsGroup.module.css';
 
@@ -19,6 +20,7 @@ interface Props {
     onRemovePellets: (foodId: string) => void;
     onSetDailyGrams: (foodId: string, text: string) => void;
     onChooseColumn: (foodId: string, value: string) => void;
+    onChooseServingTime: (foodId: string, value: string) => void;
 }
 
 export function PelletsGroup({
@@ -30,10 +32,11 @@ export function PelletsGroup({
     onRemovePellets,
     onSetDailyGrams,
     onChooseColumn,
+    onChooseServingTime,
 }: Props) {
     return (
         <SettingsGroup title="Pellets">
-            {pellets.map(({ foodId, name, column, dailyGrams, columnChoices }) => (
+            {pellets.map(({ foodId, name, column, dailyGrams, servingTime, columnChoices }) => (
                 <div key={foodId} role="group" aria-label={name} className={styles.pellets}>
                     <div className={styles.head}>
                         <span>
@@ -53,6 +56,10 @@ export function PelletsGroup({
                             <RemoveFood name={name} onRemove={() => onRemovePellets(foodId)} />
                         </span>
                     </div>
+                    <ServingTimePicker
+                        servingTime={servingTime}
+                        onChange={(value) => onChooseServingTime(foodId, value)}
+                    />
                     <ColumnPicker
                         foodId={foodId}
                         column={column}

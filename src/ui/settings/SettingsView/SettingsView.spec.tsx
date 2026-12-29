@@ -155,8 +155,13 @@ describe('SettingsView', () => {
         await userEvent.type(screen.getByRole('textbox', { name: 'Daily grams of Pellets 1' }), '5');
         await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Add pellets' }), 'Other Pellets');
         await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Guide column' }), 'normal activity');
+        const servingTimeOfPellets1 = within(screen.getByRole('group', { name: 'Pellets 1' })).getByRole('combobox', {
+            name: 'Serving time',
+        });
+        await userEvent.selectOptions(servingTimeOfPellets1, 'Evening only');
 
         expect(settings.handleRemovePellets).toHaveBeenCalledWith('pellets-2');
+        expect(settings.handleChooseServingTime).toHaveBeenCalledWith('pellets-1', 'evening');
         expect(settings.handleChooseColumn).toHaveBeenCalledWith('pellets-2', 'normal');
         expect(settings.handleSetDailyGrams).toHaveBeenCalledWith('pellets-1', '265');
         expect(settings.handleAddPellets).toHaveBeenCalledWith('other');
