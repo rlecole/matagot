@@ -8,6 +8,16 @@ import { parseSettingsFile } from './parseSettingsFile';
 import { savedSettingsOf } from './savedSettings';
 import format1 from './olderSettingsFiles/format-1.json';
 import shownByFormat1 from './olderSettingsFiles/format-1.shown.json';
+import format2 from './olderSettingsFiles/format-2.json';
+import shownByFormat2 from './olderSettingsFiles/format-2.shown.json';
+import format3 from './olderSettingsFiles/format-3.json';
+import shownByFormat3 from './olderSettingsFiles/format-3.shown.json';
+import format4 from './olderSettingsFiles/format-4.json';
+import shownByFormat4 from './olderSettingsFiles/format-4.shown.json';
+import format5 from './olderSettingsFiles/format-5.json';
+import shownByFormat5 from './olderSettingsFiles/format-5.shown.json';
+import format6 from './olderSettingsFiles/format-6.json';
+import shownByFormat6 from './olderSettingsFiles/format-6.shown.json';
 
 const CATALOG = parseFoodCatalog(shippedCatalog);
 
@@ -36,13 +46,18 @@ interface KeptFile {
 // The grams a spec moves each pellet food of a Cat by, at each Meal, when its file opens.
 type Moves = Readonly<Record<string, { readonly morning: number; readonly evening: number }>>;
 
-// Spec 49 makes the Morning share one of the whole day, to the nearest 5%: Cat B's Meals move by one gram, 31 g and
-// 21 g becoming 30 g and 22 g, its daily grams unchanged.
+// Spec 49 makes the Morning share one of the whole day, to the nearest 5%, in the formats after 4: Cat B's Meals move
+// by one gram, 31 g and 21 g becoming 30 g and 22 g, its daily grams unchanged.
 const MOVED_BY_THE_WHOLE_DAY_SHARE: Moves = { 'cat-b': { morning: -1, evening: 1 } };
 
 // Each file was written by the page's code of its format, and kept with what that code showed for each Cat.
 const KEPT: readonly KeptFile[] = [
     { format: 1, file: format1, shown: shownByFormat1, moves: MOVED_BY_THE_WHOLE_DAY_SHARE },
+    { format: 2, file: format2, shown: shownByFormat2, moves: MOVED_BY_THE_WHOLE_DAY_SHARE },
+    { format: 3, file: format3, shown: shownByFormat3, moves: MOVED_BY_THE_WHOLE_DAY_SHARE },
+    { format: 4, file: format4, shown: shownByFormat4, moves: MOVED_BY_THE_WHOLE_DAY_SHARE },
+    { format: 5, file: format5, shown: shownByFormat5, moves: {} },
+    { format: 6, file: format6, shown: shownByFormat6, moves: {} },
 ];
 
 const opened = (file: unknown) =>
