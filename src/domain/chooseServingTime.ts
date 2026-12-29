@@ -1,7 +1,7 @@
 import type { Cat, FoodEaten } from './cat';
 import { servingTimeIn } from './servingTime';
 
-// Sets the Serving time of the pellet food or the Wet food asked. Any other value than a Serving time changes nothing.
+// Undefined, and the Cat stays as it is, when the value is not a Serving time.
 export const chooseServingTime = (cat: Cat, foodId: string, value: string): Cat | undefined => {
     const servingTime = servingTimeIn(value);
     if (servingTime === undefined) {
