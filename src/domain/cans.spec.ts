@@ -56,13 +56,13 @@ describe('stepCans, for the Pellets', () => {
         expect(gramsAfter(workedCatB(), MORE)).toEqual([48]);
     });
 
-    it('moves a pellet food at evening only as at both Meals, and serves it all in the evening: 0 g, then 48 g', () => {
+    it('moves a pellet food at evening only as at both Meals, and serves it all in the evening: 48 g', () => {
         const cat = workedCatB({
             pellets: [aPellets({ foodId: 'appetite-control-care', dailyGrams: 52, servingTime: 'evening' })],
         });
 
         expect(mealsServed(stepCans(cat, MORE, CATALOG), CATALOG)).toMatchObject({
-            morning: { pellets: [{ grams: 0 }], wetFoods: [] },
+            morning: { pellets: [], wetFoods: [] },
             evening: { pellets: [{ grams: 48 }], wetFoods: [{ quarterCans: 5 }] },
         });
     });

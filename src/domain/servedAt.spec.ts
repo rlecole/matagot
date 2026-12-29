@@ -32,6 +32,12 @@ describe('servedAt', () => {
         ]).toMatchObject([{ wetFoods: [{ quarterCans: 2 }] }, { wetFoods: [{ quarterCans: 1 }] }]);
     });
 
+    it('leaves out of the morning Meal a pellet food at evening only, so that Meal serves nothing', () => {
+        const pellets = [aRationPellets({ servingTime: 'evening', morningGrams: 0, eveningGrams: 30 })];
+
+        expect(servedAt(aServedRation({ pellets, wetFoods: [] }), 'morning')).toEqual({ pellets: [], wetFoods: [] });
+    });
+
     it('keeps Pellets at 0 g', () => {
         const pellets = [aRationPellets({ food: PELLETS, dailyGrams: 0, morningGrams: 0, eveningGrams: 0 })];
 

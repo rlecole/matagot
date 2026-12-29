@@ -6,6 +6,7 @@ export const aRationPellets = (fields: Partial<RationPellets> = {}): RationPelle
     dailyGrams: 30,
     morningGrams: 18,
     eveningGrams: 12,
+    servingTime: 'both',
     ...fields,
 });
 
