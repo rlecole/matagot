@@ -6,6 +6,10 @@ export type FoodCatalog = readonly Food[];
 
 const invalid = (message: string): DomainError => new DomainError('invalid', `Food catalog: ${message}`);
 
+// The morning and evening split rounds exactly only on whole Calorie figures and Can sizes.
+const isPositiveWholeNumber = (figure: unknown): figure is number =>
+    typeof figure === 'number' && Number.isInteger(figure) && figure > 0;
+
 const parseColumns = (id: string, columns: unknown): FeedingGuide['columns'] => {
     if (columns === 'activity') {
         return columns;
@@ -57,8 +61,8 @@ const parseFood = (food: unknown): Food => {
     if (typeof name !== 'string') {
         throw invalid(`${id} has no name.`);
     }
-    if (typeof calorieFigure !== 'number' || !(calorieFigure > 0)) {
-        throw invalid(`${id} has no Calorie figure that is a positive number of kcal per kg.`);
+    if (!isPositiveWholeNumber(calorieFigure)) {
+        throw invalid(`${id} has no Calorie figure that is a positive whole number of kcal per kg.`);
     }
     const guided = food.guide === undefined ? {} : { guide: parseGuide(id, food.guide) };
     if (kind === 'pellets') {
@@ -67,8 +71,8 @@ const parseFood = (food: unknown): Food => {
     if (kind !== 'wet') {
         throw invalid(`${id} has a kind that is neither "pellets" nor "wet".`);
     }
-    if (typeof canGrams !== 'number') {
-        throw invalid(`${id} is a Wet food with no Can size in grams.`);
+    if (!isPositiveWholeNumber(canGrams)) {
+        throw invalid(`${id} is a Wet food with no Can size that is a positive whole number of grams.`);
     }
     return { id, name, kind, canGrams, calorieFigure, ...guided };
 };
