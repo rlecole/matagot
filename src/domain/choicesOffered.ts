@@ -8,8 +8,8 @@ const foodsEaten = (cat: Cat, catalog: FoodCatalog): readonly Food[] => [
     ...cat.wetFoods.map(({ foodId }) => foodOf(catalog, foodId, 'wet')),
 ];
 
-// A column the guide gives on every one of its rows, so the guide can be read at any Measured weight, in the order of
-// the Food catalog.
+// A column the guide gives on every one of its rows, so the guide can be read at any Measured weight: for a guide by
+// activity in the order of the Activity levels, low to high, else in the order of the Food catalog.
 export const columnsOffered = ({ guide }: Food): readonly string[] => {
     if (guide === undefined) {
         return [];
