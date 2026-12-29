@@ -23,7 +23,7 @@ import {
 // of the format before Calorie targets opens at 100% of its Calorie target; one served nothing, served no calories or
 // whose Ration cannot be worked out opens with none, as a Calorie target is above 0 and the Day's calories of such a
 // Cat would count its Cans alone.
-const withActivityLevels = (
+const convertedToCatsWithActivityLevel = (
     settingsFile: Exclude<ReadSettingsFile, SettingsFile>,
     catalog: FoodCatalog,
 ): readonly CatWithActivityLevel[] => {
@@ -52,7 +52,9 @@ const inCurrentFormat = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): 
         ? settingsFile
         : {
               formatVersion: FILE_FORMAT,
-              cats: withActivityLevels(settingsFile, catalog).map((cat) => withGuideColumns(cat, catalog)),
+              cats: convertedToCatsWithActivityLevel(settingsFile, catalog).map((cat) =>
+                  withGuideColumns(cat, catalog),
+              ),
           };
 
 // A food's column is checked against its guide, which the Settings file does not hold: a file of the current format
