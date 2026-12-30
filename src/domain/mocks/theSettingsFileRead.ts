@@ -1,12 +1,5 @@
-import { expect } from 'vitest';
-import { DomainError } from '../domainError';
 import { parseSettingsFile } from '../parseSettingsFile';
 import type { ReadSettingsFile } from '../settingsFile';
+import { theValueOf } from './theValueOf';
 
-export const theSettingsFileRead = (raw: unknown): ReadSettingsFile => {
-    const settingsFile = parseSettingsFile(raw);
-    if (settingsFile instanceof DomainError) {
-        return expect.unreachable(settingsFile.message);
-    }
-    return settingsFile;
-};
+export const theSettingsFileRead = (raw: unknown): ReadSettingsFile => theValueOf(parseSettingsFile(raw));

@@ -1,5 +1,4 @@
-import { expect } from 'vitest';
-import { DomainError } from '@/domain/domainError';
+import { theValueOf } from '@/domain/mocks/theValueOf';
 import type { SettingsFile } from '@/domain/settingsFile';
 import type { SettingsStore } from '../settingsStore';
 
@@ -8,10 +7,4 @@ export const theRevisionSaved = async (
     store: SettingsStore,
     settingsFile: SettingsFile,
     loadedRevision?: string,
-): Promise<string> => {
-    const revision = await store.save(settingsFile, loadedRevision);
-    if (revision instanceof DomainError) {
-        return expect.unreachable(revision.message);
-    }
-    return revision;
-};
+): Promise<string> => theValueOf(await store.save(settingsFile, loadedRevision));
