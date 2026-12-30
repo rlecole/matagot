@@ -80,7 +80,7 @@ export const memorySettingsStore = ({
                 modifiedAt: file.modifiedAt,
             };
         },
-        save: async (settingsFile, loadedRevision): Promise<string | DomainError> => {
+        save: async (settingsFile, loadedRevision): Promise<string | DomainError<'conflict'>> => {
             await savesWaitFor;
             checkReachable('save');
             const file = latest();
