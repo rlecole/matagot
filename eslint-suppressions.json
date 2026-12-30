@@ -1,9 +1,4 @@
 {
-    "src/domain/choicesShown.ts": {
-        "no-restricted-syntax": {
-            "count": 1
-        }
-    },
     "src/domain/foodCatalog.ts": {
         "no-restricted-syntax": {
             "count": 2

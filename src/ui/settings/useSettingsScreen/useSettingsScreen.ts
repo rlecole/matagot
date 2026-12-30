@@ -9,7 +9,6 @@ import {
 import { type CanStep, doesCatEatWetFoodAndPellets } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import { foodsOfferedToAdd } from '@/domain/choicesOffered';
-import { offeredOrNone } from '@/domain/choicesShown';
 import type { Food } from '@/domain/food';
 import { caloriesOfEachFood, type FoodCaloriesShown } from '@/domain/foodCalories';
 import type { FoodCatalog } from '@/domain/foodCatalog';
@@ -87,11 +86,11 @@ export function useSettingsScreen(
         calorieSuggestions,
         foodsCalories: caloriesOfEachFood(cat, catalog),
         pellets: pelletsShown(cat, catalog),
-        pelletsToAdd: offeredOrNone(() => foodsOfferedToAdd(cat, catalog, 'pellets')),
+        pelletsToAdd: foodsOfferedToAdd(cat, catalog, 'pellets'),
         morningShareEnds: morningShareEnds(cat),
         isSplitByMorningShare: isSplitByMorningShare(cat),
         wetFoods: wetFoodsShown(cat, catalog),
-        wetFoodsToAdd: offeredOrNone(() => foodsOfferedToAdd(cat, catalog, 'wet')),
+        wetFoodsToAdd: foodsOfferedToAdd(cat, catalog, 'wet'),
         isCanStepLineShown: doesCatEatWetFoodAndPellets(cat),
         handleUseCalorieSuggestion: () => {
             const { target } = calorieSuggestions;
