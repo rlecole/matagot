@@ -45,10 +45,18 @@ describe('driveSettingsStore', () => {
         });
     });
 
-    it('reports a file holding JSON that is not Settings as unreadable', async () => {
-        driveHolding({ modifiedTime: new Date('2026-12-01'), content: '{ "formatVersion": 2, "cats": [{}] }' });
+    it.each([
+        ['JSON that is not Settings', '{ "formatVersion": 2, "cats": [{}] }'],
+        ['text that is not JSON', '{ "formatVersion": 2, "cats": '],
+    ])('reports a file holding %s as unreadable, with its Revision', async (_case, content) => {
+        const drive = driveHolding({ modifiedTime: new Date('2026-12-01'), content });
 
-        await expect(driveSettingsStore(() => 'token-1').load()).rejects.toBeInstanceOf(UnreadableSettingsFile);
+        const failure: unknown = await driveSettingsStore(() => 'token-1')
+            .load()
+            .catch((error: unknown) => error);
+
+        expect(failure).toBeInstanceOf(UnreadableSettingsFile);
+        expect(failure).toHaveProperty('revision', `file-1@${drive.files[0].headRevisionId}`);
     });
 
     it('fails as upstream, not unreadable, when the download of the file breaks off', async () => {

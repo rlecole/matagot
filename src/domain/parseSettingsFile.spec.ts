@@ -6,6 +6,7 @@ import { aCatWithMealCans } from './mocks/aCatWithMealCans';
 import { aFormerCat } from './mocks/aFormerCat';
 import { aSettingsFile } from './mocks/aSettingsFile';
 import { aWetFood } from './mocks/aWetFood';
+import { theSettingsFileRead } from './mocks/theSettingsFileRead';
 import { parseSettingsFile } from './parseSettingsFile';
 
 const CAT_A = aCat({
@@ -67,15 +68,11 @@ const fileWithFormerCat = (fields: Record<string, unknown>): unknown => ({
     cats: [{ ...FORMER_CAT_A, ...fields }],
 });
 
-const expectUnreadable = (raw: unknown): void => {
-    let failure: unknown;
-    try {
-        parseSettingsFile(raw);
-    } catch (error: unknown) {
-        failure = error;
-    }
-    expect(failure).toBeInstanceOf(DomainError);
-    expect(failure).toHaveProperty('kind', 'invalid');
+const expectUnreadable = (raw: unknown, message = ''): void => {
+    const refusal = parseSettingsFile(raw);
+    expect(refusal).toBeInstanceOf(DomainError);
+    expect(refusal).toHaveProperty('kind', 'invalid');
+    expect(refusal).toHaveProperty('message', expect.stringContaining(message));
 };
 
 describe('parseSettingsFile', () => {
@@ -86,46 +83,31 @@ describe('parseSettingsFile', () => {
     });
 
     it.each([
-        ['a file that is not an object', ['not', 'an', 'object']],
         ['another format version', { formatVersion: 8, cats: [] }],
         ['Cats that are not a list', { formatVersion: 7, cats: {} }],
-        ['a Cat that is not an object', { formatVersion: 7, cats: ['Cat A'] }],
         ["a list holding a Cat's fields as a Cat", { formatVersion: 7, cats: [Object.assign([], CAT_A)] }],
         [
             'two Cats with the same identifier',
             { formatVersion: 7, cats: [CAT_A, aCat({ id: CAT_A.id, name: 'Cat B' })] },
         ],
         ['a Calorie target that is not a number', fileWithCat({ calorieTarget: '205' })],
-        ['a Cat with no identifier', fileWithCat({ id: undefined })],
         ['a name that is not text', fileWithCat({ name: 7 })],
         ['a Measured weight that is not a number', fileWithCat({ measuredWeightLb: '10.4' })],
         ['no Morning share', fileWithCat({ morningShare: undefined })],
         ['Pellets that are not a list', fileWithCat({ pellets: 'digestive-care' })],
-        ['Pellets that are not an object', fileWithCat({ pellets: ['digestive-care'] })],
         ['Pellets with no food identifier', fileWithCat({ pellets: [{ ...RAW_PELLETS, foodId: undefined }] })],
         ['daily grams that are not a number', fileWithCat({ pellets: [{ ...RAW_PELLETS, dailyGrams: '30' }] })],
         ['a guide column of Pellets that is not text', fileWithCat({ pellets: [{ ...RAW_PELLETS, column: 2 }] })],
         ['Pellets with no daily grams, as a Share', fileWithCat({ pellets: [RAW_SHARE] })],
         ['Pellets with no Serving time', fileWithCat({ pellets: [{ ...RAW_PELLETS, servingTime: undefined }] })],
-        ['Pellets with an unknown Serving time', fileWithCat({ pellets: [{ ...RAW_PELLETS, servingTime: 'noon' }] })],
         ['no Wet foods', fileWithCat({ wetFoods: undefined })],
         ['a Wet food that is not an object', fileWithCat({ wetFoods: [3] })],
         ['a Wet food with no food identifier', fileWithCat({ wetFoods: [{ ...RAW_WET_FOOD, foodId: 4 }] })],
         ['a guide column that is not text', fileWithCat({ wetFoods: [{ ...RAW_WET_FOOD, column: 2 }] })],
         ['daily Cans that are not a number', fileWithCat({ wetFoods: [{ ...RAW_WET_FOOD, dailyQuarterCans: '3' }] })],
         ['no Serving time', fileWithCat({ wetFoods: [{ ...RAW_WET_FOOD, servingTime: undefined }] })],
-        ['an unknown Serving time', fileWithCat({ wetFoods: [{ ...RAW_WET_FOOD, servingTime: 'noon' }] })],
         ['Cans at each Meal in the current format', fileWithCat({ wetFoods: [RAW_MEAL_CANS] })],
-    ])('refuses %s as unreadable', (_case, raw) => {
-        expectUnreadable(raw);
-    });
-
-    it.each([
-        ['a Measured weight with more than one decimal', fileWithCat({ measuredWeightLb: 10.45 })],
-        ['a Measured weight of 0', fileWithCat({ measuredWeightLb: 0 })],
         ['a Measured weight below 0', fileWithCat({ measuredWeightLb: -10.4 })],
-        ['a Calorie target that is not whole kcal', fileWithCat({ calorieTarget: 205.5 })],
-        ['a Calorie target of 0 kcal', fileWithCat({ calorieTarget: 0 })],
         ['a Morning share that is not a whole percent', fileWithCat({ morningShare: 37.5 })],
         ['a Morning share below 0%', fileWithCat({ morningShare: -5 })],
         ['a Morning share over 100%', fileWithCat({ morningShare: 105 })],
@@ -141,12 +123,50 @@ describe('parseSettingsFile', () => {
     });
 
     it.each([
+        ['a file that is not an object', ['not', 'an', 'object'], 'the file is not an object'],
+        ['a Cat that is not an object', { formatVersion: 7, cats: ['Cat A'] }, 'a Cat is not an object'],
+        ['a Cat with no identifier', fileWithCat({ id: undefined }), 'the identifier of a Cat is not text'],
+        [
+            'Pellets that are not an object',
+            fileWithCat({ pellets: ['digestive-care'] }),
+            "one of cat-a's Pellets is not an object",
+        ],
+    ])('refuses %s, naming that fault and not one that follows from it', (_case, raw, fault) => {
+        expectUnreadable(raw, fault);
+    });
+
+    it.each([
         ['that is not whole kcal', 205.5],
         ['of 0 kcal', 0],
     ])('refuses a Calorie target %s, saying it is not a whole number in its range', (_case, calorieTarget) => {
-        expect(() => parseSettingsFile(fileWithCat({ calorieTarget }))).toThrow(
+        expectUnreadable(
+            fileWithCat({ calorieTarget }),
             'Settings file: the Calorie target of cat-a is not a whole number in its range.',
         );
+    });
+
+    it.each([
+        ['a Measured weight of 0 lb', fileWithCat({ measuredWeightLb: 0 })],
+        ['a Measured weight with more than one decimal', fileWithCat({ measuredWeightLb: 4.55 })],
+        ['Pellets with an unknown Serving time', fileWithCat({ pellets: [{ ...RAW_PELLETS, servingTime: 'noon' }] })],
+        [
+            'a Wet food with an unknown Serving time',
+            fileWithCat({ wetFoods: [{ ...RAW_WET_FOOD, servingTime: 'noon' }] }),
+        ],
+        ['fewer than no morning Cans', fileWithFormerCat({ wetFoods: [{ ...RAW_MEAL_CANS, morningQuarterCans: -1 }] })],
+        ['fewer than no evening Cans', fileWithFormerCat({ wetFoods: [{ ...RAW_MEAL_CANS, eveningQuarterCans: -1 }] })],
+        [
+            'Shares that do not add up to 100%',
+            fileWithFormerCat({
+                pellets: [
+                    { foodId: 'digestive-care', share: 60 },
+                    { foodId: 'appetite-control-care', share: 30 },
+                ],
+            }),
+        ],
+        ['a Share over 100%', fileWithFormerCat({ pellets: [{ ...RAW_SHARE, share: 101 }] })],
+    ])('refuses %s, naming the Cat', (_case, raw) => {
+        expectUnreadable(raw, 'cat-a');
     });
 
     it('accepts a Morning share of 0% and of 100%, 0 g of Pellets, no Can, and a Cat with no Pellets', () => {
@@ -182,7 +202,7 @@ describe('parseSettingsFile', () => {
                 cats: [{ ...cat, pellets: [{ ...RAW_PELLETS, servingTime: 'morning' }] }],
             };
 
-            expect(parseSettingsFile(raw).cats[0]?.pellets).toEqual([
+            expect(theSettingsFileRead(raw).cats[0]?.pellets).toEqual([
                 { foodId: 'digestive-care', dailyGrams: 30, servingTime: 'both' },
             ]);
         },
@@ -194,7 +214,7 @@ describe('parseSettingsFile', () => {
             cats: [{ ...CAT_A, pellets: [{ ...RAW_PELLETS, column: 'low', servingTime: 'morning' }] }],
         };
 
-        expect(parseSettingsFile(raw).cats[0]?.pellets).toEqual([
+        expect(theSettingsFileRead(raw).cats[0]?.pellets).toEqual([
             { foodId: 'digestive-care', column: 'low', dailyGrams: 30, servingTime: 'both' },
         ]);
     });
@@ -225,8 +245,8 @@ describe('parseSettingsFile', () => {
     it.each([
         [5, CAT_A_WITH_ACTIVITY_LEVEL],
         [4, CAT_A_WITH_MEAL_CANS],
-    ])('refuses a file of the format %i with an unknown Activity level as unreadable', (format, cat) => {
-        expectUnreadable({ formatVersion: format, cats: [{ ...cat, activityLevel: 'medium' }] });
+    ])('refuses a file of the format %i with an unknown Activity level, naming the Cat', (format, cat) => {
+        expectUnreadable({ formatVersion: format, cats: [{ ...cat, activityLevel: 'medium' }] }, 'cat-a');
     });
 
     it('reads a file of the format before Serving times as such, with the Cans of each Meal', () => {
@@ -250,8 +270,6 @@ describe('parseSettingsFile', () => {
             fileWithMealCans({ wetFoods: [{ ...RAW_MEAL_CANS, morningQuarterCans: '2' }] }),
         ],
         ['no evening Cans', fileWithMealCans({ wetFoods: [{ ...RAW_MEAL_CANS, eveningQuarterCans: undefined }] })],
-        ['fewer than no morning Cans', fileWithMealCans({ wetFoods: [{ ...RAW_MEAL_CANS, morningQuarterCans: -1 }] })],
-        ['fewer than no evening Cans', fileWithMealCans({ wetFoods: [{ ...RAW_MEAL_CANS, eveningQuarterCans: -1 }] })],
         [
             'Cans that are not whole quarter-Cans',
             fileWithMealCans({ wetFoods: [{ ...RAW_MEAL_CANS, morningQuarterCans: 1.5 }] }),
@@ -302,10 +320,6 @@ describe('parseSettingsFile', () => {
         ['a Portion size that is not a whole percent', fileWithFormerCat({ portionSize: 90.5 })],
         ['a Share that is not a number', fileWithFormerCat({ pellets: [{ ...RAW_SHARE, share: '100' }] })],
         ['a Share that is not a whole percent', fileWithFormerCat({ pellets: [{ ...RAW_SHARE, share: 99.5 }] })],
-        [
-            'Shares that do not add up to 100%',
-            fileWithFormerCat({ pellets: [RAW_SHARE, { foodId: 'appetite-control-care', share: 10 }] }),
-        ],
         [
             'a Share below 0%, even when the Shares add up to 100%',
             fileWithFormerCat({

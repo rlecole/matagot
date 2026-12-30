@@ -6,38 +6,42 @@ export type Fields = Record<string, unknown>;
 
 export const invalid = (message: string): DomainError => new DomainError('invalid', `Settings file: ${message}`);
 
-export const fieldsOf = (value: unknown, what: string): Fields => {
+export const fieldsOf = (value: unknown, what: string): Fields | DomainError => {
     if (!isRecord(value)) {
-        throw invalid(`${what} is not an object.`);
+        return invalid(`${what} is not an object.`);
     }
     return value;
 };
 
-export const listOf = (value: unknown, what: string): readonly unknown[] => {
+export const listOf = (value: unknown, what: string): readonly unknown[] | DomainError => {
     if (!Array.isArray(value)) {
-        throw invalid(`${what} is not a list.`);
+        return invalid(`${what} is not a list.`);
     }
-    return value;
+    const items: readonly unknown[] = value;
+    return items;
 };
 
-export const textOf = (value: unknown, what: string): string => {
+export const textOf = (value: unknown, what: string): string | DomainError => {
     if (typeof value !== 'string') {
-        throw invalid(`${what} is not text.`);
+        return invalid(`${what} is not text.`);
     }
     return value;
 };
 
-export const numberOf = (value: unknown, what: string): number => {
+export const numberOf = (value: unknown, what: string): number | DomainError => {
     if (typeof value !== 'number') {
-        throw invalid(`${what} is not a number.`);
+        return invalid(`${what} is not a number.`);
     }
     return value;
 };
 
-export const wholeOf = (value: unknown, what: string, least = -Infinity, most = Infinity): number => {
+export const wholeOf = (value: unknown, what: string, least = -Infinity, most = Infinity): number | DomainError => {
     const whole = numberOf(value, what);
+    if (whole instanceof DomainError) {
+        return whole;
+    }
     if (!Number.isInteger(whole) || whole < least || whole > most) {
-        throw invalid(`${what} is not a whole number in its range.`);
+        return invalid(`${what} is not a whole number in its range.`);
     }
     return whole;
 };
