@@ -15,15 +15,11 @@ const aRawFood = (fields: Record<string, unknown> = {}): Record<string, unknown>
 });
 
 const expectInvalid = (raw: unknown, message: RegExp): void => {
-    let failure: unknown;
-    try {
-        parseFoodCatalog(raw);
-    } catch (error: unknown) {
-        failure = error;
-    }
-    expect(failure).toBeInstanceOf(DomainError);
-    expect(failure).toHaveProperty('kind', 'invalid');
-    expect(String(failure)).toMatch(message);
+    const refusal = parseFoodCatalog(raw);
+
+    expect(refusal).toBeInstanceOf(DomainError);
+    expect(refusal).toHaveProperty('kind', 'invalid');
+    expect(String(refusal)).toMatch(message);
 };
 
 describe('parseFoodCatalog', () => {

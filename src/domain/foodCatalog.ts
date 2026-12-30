@@ -7,83 +7,107 @@ export type FoodCatalog = readonly Food[];
 
 const invalid = (message: string): DomainError => new DomainError('invalid', `Food catalog: ${message}`);
 
-const parseColumns = (id: string, columns: unknown): FeedingGuide['columns'] => {
+// Each item is read in turn, and the first refusal stops the reading.
+const eachOrRefusal = <T>(items: readonly unknown[], read: (item: unknown) => T | DomainError): T[] | DomainError => {
+    const values: T[] = [];
+    for (const item of items) {
+        const value = read(item);
+        if (value instanceof DomainError) {
+            return value;
+        }
+        values.push(value);
+    }
+    return values;
+};
+
+const parseColumns = (id: string, columns: unknown): FeedingGuide['columns'] | DomainError => {
     if (columns === 'activity') {
         return columns;
     }
     if (Array.isArray(columns) && columns.every((column) => typeof column === 'string')) {
         return columns;
     }
-    throw invalid(`${id} has guide columns that are neither "activity" nor a list of names.`);
+    return invalid(`${id} has guide columns that are neither "activity" nor a list of names.`);
 };
 
-const parseRow = (id: string, columns: readonly string[], row: unknown): GuideRow => {
+const parseRow = (id: string, columns: readonly string[], row: unknown): GuideRow | DomainError => {
     if (!isRecord(row)) {
-        throw invalid(`${id} has a guide row that is not an object.`);
+        return invalid(`${id} has a guide row that is not an object.`);
     }
     const { lb, ...figures } = row;
     if (typeof lb !== 'number') {
-        throw invalid(`${id} has a guide row whose weight is not a number of lb.`);
+        return invalid(`${id} has a guide row whose weight is not a number of lb.`);
     }
     const grams: Record<string, number> = {};
     for (const [column, figure] of Object.entries(figures)) {
         if (!columns.includes(column)) {
-            throw invalid(`${id} has a guide column "${column}" its guide does not give.`);
+            return invalid(`${id} has a guide column "${column}" its guide does not give.`);
         }
         if (typeof figure !== 'number') {
-            throw invalid(`${id} has a "${column}" figure at ${lb} lb that is not a number of grams.`);
+            return invalid(`${id} has a "${column}" figure at ${lb} lb that is not a number of grams.`);
         }
         grams[column] = figure;
     }
     return { lb, grams };
 };
 
-const parseGuide = (id: string, guide: unknown): FeedingGuide => {
+const parseGuide = (id: string, guide: unknown): FeedingGuide | DomainError => {
     if (!isRecord(guide)) {
-        throw invalid(`${id} has a Feeding guide that is not an object.`);
+        return invalid(`${id} has a Feeding guide that is not an object.`);
     }
     const columns = parseColumns(id, guide.columns);
+    if (columns instanceof DomainError) {
+        return columns;
+    }
     if (!Array.isArray(guide.rows)) {
-        throw invalid(`${id} has a Feeding guide with no list of rows.`);
+        return invalid(`${id} has a Feeding guide with no list of rows.`);
     }
     const allowed: readonly string[] = columns === 'activity' ? ACTIVITY_LEVELS : columns;
-    return { columns, rows: guide.rows.map((row: unknown) => parseRow(id, allowed, row)) };
+    const rows = eachOrRefusal(guide.rows, (row) => parseRow(id, allowed, row));
+    return rows instanceof DomainError ? rows : { columns, rows };
 };
 
-const parseFood = (food: unknown): Food => {
+const parseFood = (food: unknown): Food | DomainError => {
     if (!isRecord(food) || typeof food.id !== 'string') {
-        throw invalid('a food has no identifier.');
+        return invalid('a food has no identifier.');
     }
     const { id, name, kind, canGrams, calorieFigure } = food;
     if (typeof name !== 'string') {
-        throw invalid(`${id} has no name.`);
+        return invalid(`${id} has no name.`);
     }
     // The morning and evening split rounds exactly only on whole Calorie figures and Can sizes.
     if (!isPositiveWholeNumber(calorieFigure)) {
-        throw invalid(`${id} has no Calorie figure that is a positive whole number of kcal per kg.`);
+        return invalid(`${id} has no Calorie figure that is a positive whole number of kcal per kg.`);
     }
-    const guided = food.guide === undefined ? {} : { guide: parseGuide(id, food.guide) };
+    const guide = food.guide === undefined ? undefined : parseGuide(id, food.guide);
+    if (guide instanceof DomainError) {
+        return guide;
+    }
+    const guided = guide === undefined ? {} : { guide };
     if (kind === 'pellets') {
         return { id, name, kind, calorieFigure, ...guided };
     }
     if (kind !== 'wet') {
-        throw invalid(`${id} has a kind that is neither "pellets" nor "wet".`);
+        return invalid(`${id} has a kind that is neither "pellets" nor "wet".`);
     }
     if (!isPositiveWholeNumber(canGrams)) {
-        throw invalid(`${id} is a Wet food with no Can size that is a positive whole number of grams.`);
+        return invalid(`${id} is a Wet food with no Can size that is a positive whole number of grams.`);
     }
     return { id, name, kind, canGrams, calorieFigure, ...guided };
 };
 
-export const parseFoodCatalog = (raw: unknown): FoodCatalog => {
+export const parseFoodCatalog = (raw: unknown): FoodCatalog | DomainError => {
     if (!isRecord(raw) || !Array.isArray(raw.foods)) {
-        throw invalid('the file holds no list of foods.');
+        return invalid('the file holds no list of foods.');
     }
-    const foods = raw.foods.map(parseFood);
+    const foods = eachOrRefusal(raw.foods, parseFood);
+    if (foods instanceof DomainError) {
+        return foods;
+    }
     const ids = foods.map(({ id }) => id);
     const repeated = ids.find((id, index) => ids.indexOf(id) !== index);
     if (repeated !== undefined) {
-        throw invalid(`${repeated} is used twice.`);
+        return invalid(`${repeated} is used twice.`);
     }
     return foods;
 };

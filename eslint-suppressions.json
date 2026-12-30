@@ -21,7 +21,7 @@
     },
     "src/domain/foodCatalog.ts": {
         "no-restricted-syntax": {
-            "count": 16
+            "count": 2
         }
     },
     "src/domain/formerCat.ts": {
