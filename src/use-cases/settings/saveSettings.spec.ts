@@ -6,6 +6,7 @@ import { aFormerCat } from '@/domain/mocks/aFormerCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { UnreadableSettingsFile } from '@/domain/settingsFile';
 import { memorySettingsStore } from './mocks/memorySettingsStore';
+import { theRevisionSaved } from './mocks/theRevisionSaved';
 import { SettingsConflict, saveSettings } from './saveSettings';
 
 const CAT_A = aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A' })] });
@@ -24,8 +25,8 @@ describe('saveSettings', () => {
 
     it('refuses a save over Settings changed elsewhere, with the latest Settings', async () => {
         const store = memorySettingsStore();
-        const loadedRevision = await store.save(CAT_A, undefined);
-        const latestRevision = await store.save(CAT_B, loadedRevision);
+        const loadedRevision = await theRevisionSaved(store, CAT_A);
+        const latestRevision = await theRevisionSaved(store, CAT_B, loadedRevision);
 
         const failure: unknown = await saveSettings(store, CATALOG, CAT_A, loadedRevision).catch(
             (error: unknown) => error,
@@ -87,6 +88,20 @@ describe('saveSettings', () => {
         expect(failure).toBeInstanceOf(SettingsConflict);
         expect(failure).toHaveProperty('latest', { settingsFile: { formatVersion: 7, cats: [] }, revision: undefined });
     });
+
+    it.each(['unauthenticated', 'upstream'] as const)(
+        'passes on the %s failure of the store when the latest Settings of a refused save cannot be loaded',
+        async (kind) => {
+            const store = memorySettingsStore({ failure: kind, failingCall: 'load' });
+
+            const failure: unknown = await saveSettings(store, CATALOG, CAT_A, 'revision-loaded').catch(
+                (error: unknown) => error,
+            );
+
+            expect(failure).not.toBeInstanceOf(SettingsConflict);
+            expect(failure).toHaveProperty('kind', kind);
+        },
+    );
 
     it('passes on a Sign-in failure of the save without loading the latest Settings', async () => {
         const store = memorySettingsStore({ failure: 'unauthenticated', failingCall: 'save' });

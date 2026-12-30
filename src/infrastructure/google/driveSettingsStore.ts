@@ -96,19 +96,19 @@ const filesOf = (raw: unknown): DriveFile[] => {
 const fileContentOf = (settingsFile: SettingsFile): string => `${JSON.stringify(settingsFile, null, 4)}\n`;
 
 // A download that breaks off is Drive's failure, not the file's.
-const readable = async (revision: string, download: Response): Promise<ReadSettingsFile> => {
+const readable = async (revision: string, download: Response): Promise<ReadSettingsFile | UnreadableSettingsFile> => {
     const content = await bodyOf(download);
     let raw: unknown;
     try {
         raw = JSON.parse(content);
     } catch (error: unknown) {
-        throw error instanceof SyntaxError ? new UnreadableSettingsFile(revision) : error;
+        if (error instanceof SyntaxError) {
+            return new UnreadableSettingsFile(revision);
+        }
+        throw error;
     }
     const settingsFile = parseSettingsFile(raw);
-    if (settingsFile instanceof DomainError) {
-        throw new UnreadableSettingsFile(revision);
-    }
-    return settingsFile;
+    return settingsFile instanceof DomainError ? new UnreadableSettingsFile(revision) : settingsFile;
 };
 
 // The reasons of a 403 that a new Sign-in can fix: the page's access was withdrawn or no longer holds.
@@ -165,7 +165,7 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
     const findFiles = async (): Promise<DriveFile[]> =>
         filesOf(await answerOf(await call(`${FILES}?${FIND_THE_FILE}`)));
 
-    const download = async ({ id, revision }: DriveFile): Promise<ReadSettingsFile> =>
+    const download = async ({ id, revision }: DriveFile): Promise<ReadSettingsFile | UnreadableSettingsFile> =>
         readable(revision, await call(`${FILES}/${encodeURIComponent(id)}?alt=media`));
 
     const create = async (settingsFile: SettingsFile): Promise<Response> => {
@@ -199,9 +199,13 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
             if (file === undefined) {
                 return { kind: 'none' };
             }
+            const settingsFile = await download(file);
+            if (settingsFile instanceof UnreadableSettingsFile) {
+                throw settingsFile;
+            }
             return {
                 kind: 'found',
-                settingsFile: await download(file),
+                settingsFile,
                 revision: file.revision,
                 isOneOfSeveral: files.length > 1,
                 modifiedAt: file.modifiedAt,
@@ -209,19 +213,17 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
         },
         // Drive's files.update takes no precondition on the revision, so the check comes just before the write:
         // two devices saving within that moment can both pass it, and the later write wins.
-        save: async (settingsFile, loadedRevision): Promise<string> => {
+        save: async (settingsFile, loadedRevision): Promise<string | DomainError> => {
             const file = settingsFileInUse(await findFiles());
             if (file?.revision !== loadedRevision) {
-                throw new DomainError('conflict', CHANGED_ELSEWHERE);
+                return new DomainError('conflict', CHANGED_ELSEWHERE);
             }
             if (file === undefined) {
                 return revisionOf(await answerOf(await create(settingsFile)));
             }
             // A file that cannot be read is reported to the Owner, never written over.
-            try {
-                await download(file);
-            } catch (error: unknown) {
-                throw error instanceof UnreadableSettingsFile ? new DomainError('conflict', CHANGED_ELSEWHERE) : error;
+            if ((await download(file)) instanceof UnreadableSettingsFile) {
+                return new DomainError('conflict', CHANGED_ELSEWHERE);
             }
             return revisionOf(await answerOf(await replace(file, settingsFile)));
         },
