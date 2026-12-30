@@ -1,9 +1,4 @@
 {
-    "src/domain/calorieSuggestions.ts": {
-        "no-restricted-syntax": {
-            "count": 1
-        }
-    },
     "src/domain/cans.ts": {
         "no-restricted-syntax": {
             "count": 1

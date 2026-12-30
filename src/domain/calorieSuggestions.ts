@@ -1,9 +1,8 @@
 import type { Cat, FoodEaten } from './cat';
 import { servedOnly, unroundedDaysCalories } from './daysCalories';
 import { caloriesOf, caloriesOfFoods } from './foodCalories';
-import { DomainError } from './domainError';
 import type { Food } from './food';
-import { foodIn, foodOrNoneIn, type FoodCatalog } from './foodCatalog';
+import { foodOrNoneIn, type FoodCatalog } from './foodCatalog';
 import { guideGramsAt } from './guideGrams';
 import { readRation } from './readRation';
 import { sum } from './sum';
@@ -43,22 +42,18 @@ const UNWEIGHED: CalorieSuggestions = { guideCalories: [], target: { status: 'un
 const NO_FOOD: CalorieSuggestions = { guideCalories: [], target: { status: 'unavailable' } };
 
 const readingOf = (catalog: FoodCatalog, { foodId, column }: FoodEaten, lb: number): GuideReading | undefined => {
-    try {
-        const food = foodIn(catalog, foodId);
-        const reading = column === undefined ? undefined : guideGramsAt(food, column, lb);
-        return (
-            reading && {
-                foodId,
-                unroundedKcal: caloriesOf(reading.grams, food),
-                isEstimate: reading.isEstimate,
-            }
-        );
-    } catch (error: unknown) {
-        if (error instanceof DomainError) {
-            return undefined;
-        }
-        throw error;
+    const food = foodOrNoneIn(catalog, foodId);
+    if (food === undefined || column === undefined) {
+        return undefined;
     }
+    const reading = guideGramsAt(food, column, lb);
+    return (
+        reading && {
+            foodId,
+            unroundedKcal: caloriesOf(reading.grams, food),
+            isEstimate: reading.isEstimate,
+        }
+    );
 };
 
 // 1 / Σ (the food's share of the Day's calories / its Guide calories), or the plain average while nothing is served.
