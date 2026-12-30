@@ -9,6 +9,7 @@ import { caloriesOfEachFood, type FoodCaloriesShown } from '@/domain/foodCalorie
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { chooseColumn } from '@/domain/guideColumns';
 import { chooseServingTime } from '@/domain/chooseServingTime';
+import { servingTimeIn } from '@/domain/servingTime';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
 import { withMeasuredWeight } from '@/domain/measuredWeight';
 import { isSplitByMorningShare } from '@/domain/morningShare';
@@ -16,7 +17,7 @@ import { addOfferedPellets, removePellets, withDailyGrams, withPercentOfTarget }
 import { addOfferedWetFood, removeWetFood } from '@/domain/wetFoods';
 import { type PelletsShown, pelletsShown, type WetFoodShown, wetFoodsShown } from '../foodsShown';
 import { type MorningShareEnds, morningShareEnds } from '../morningShareEnds';
-import { calorieTargetIn, dailyGramsIn, measuredWeightIn, morningShareOf, percentOfTargetIn } from '../typedText';
+import { calorieTargetIn, dailyGramsIn, measuredWeightIn, morningShareIn, percentOfTargetIn } from '../typedText';
 
 export interface SettingsScreenValues {
     // Never empty, so the screen always has a title.
@@ -53,8 +54,8 @@ export interface SettingsScreenValues {
     handleStepCans: (step: CanStep) => void;
 }
 
-// A change the rule refuses (a food not offered, a column the guide does not offer, a percent with no Calorie target, a
-// value that is not a Serving time) leaves the Cat as it is.
+// A change the rule refuses (a food not offered, a column the guide does not offer, a percent with no Calorie target)
+// leaves the Cat as it is.
 const changeUnlessRefused = (onChange: (cat: Cat) => void, changed: Cat | undefined): void => {
     if (changed !== undefined) {
         onChange(changed);
@@ -121,17 +122,17 @@ export function useSettingsScreen(
             changeUnlessTextRefused(onChange, percentOfTargetIn(text), (percent) =>
                 withPercentOfTarget(cat, catalog, foodId, percent),
             ),
-        handleSetMorningShare: (value) => {
-            const morningShare = morningShareOf(value);
-            if (morningShare !== undefined) {
-                onChange({ ...cat, morningShare });
-            }
-        },
+        handleSetMorningShare: (value) =>
+            changeUnlessTextRefused(onChange, morningShareIn(value), (morningShare) => ({ ...cat, morningShare })),
         handleAddWetFood: (value) => changeUnlessRefused(onChange, addOfferedWetFood(cat, catalog, value)),
         handleRemoveWetFood: (foodId) => onChange(removeWetFood(cat, foodId)),
         handleChooseColumn: (foodId, value) => changeUnlessRefused(onChange, chooseColumn(cat, catalog, foodId, value)),
-        handleChooseServingTime: (foodId, value) =>
-            changeUnlessRefused(onChange, chooseServingTime(cat, foodId, value)),
+        handleChooseServingTime: (foodId, value) => {
+            const servingTime = servingTimeIn(value);
+            if (servingTime !== undefined) {
+                onChange(chooseServingTime(cat, foodId, servingTime));
+            }
+        },
         handleStepCans: onStepCans,
     };
 }

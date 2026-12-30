@@ -1,7 +1,7 @@
 import type { Cat } from './cat';
 import { foodsOfferedToAdd } from './choicesOffered';
 import { gramsForPercentOfTarget } from './foodCalories';
-import { foodOrNoneIn, type FoodCatalog } from './foodCatalog';
+import { foodOrNoneOf, type FoodCatalog } from './foodCatalog';
 import { startingColumn } from './guideColumns';
 import { AT_BOTH_MEALS } from './servingTime';
 
@@ -19,8 +19,8 @@ export const withPercentOfTarget = (
     foodId: string,
     percent: number,
 ): Cat | undefined => {
-    const food = foodOrNoneIn(catalog, foodId);
-    if (cat.calorieTarget === undefined || food?.kind !== 'pellets') {
+    const food = foodOrNoneOf(catalog, foodId, 'pellets');
+    if (cat.calorieTarget === undefined || food === undefined) {
         return undefined;
     }
     return withDailyGrams(cat, foodId, Math.round(gramsForPercentOfTarget(percent, cat.calorieTarget, food)));

@@ -1,6 +1,7 @@
 import type { GuideCalories } from '@/domain/calorieSuggestions';
-import { caloriesShownOf, type FoodCaloriesShown } from '@/domain/foodCalories';
+import type { FoodCaloriesShown } from '@/domain/foodCalories';
 import type { Food } from '@/domain/food';
+import { caloriesShownOf } from '../caloriesShownOf';
 import type { PelletsShown } from '../foodsShown';
 import { AddFood } from '../AddFood/AddFood';
 import { ColumnPicker } from '../ColumnPicker/ColumnPicker';

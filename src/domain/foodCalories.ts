@@ -25,11 +25,6 @@ export interface FoodCalories {
 
 export interface FoodCaloriesShown extends FoodCalories, CaloriesShown {}
 
-export const caloriesShownOf = (
-    foodsCalories: readonly FoodCaloriesShown[],
-    foodId: string,
-): FoodCaloriesShown | undefined => foodsCalories.find((food) => food.foodId === foodId);
-
 interface FoodsServed {
     readonly pellets: readonly { readonly food: Food; readonly dailyGrams: number }[];
     readonly wetFoods: readonly {

@@ -213,7 +213,7 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
         },
         // Drive's files.update takes no precondition on the revision, so the check comes just before the write:
         // two devices saving within that moment can both pass it, and the later write wins.
-        save: async (settingsFile, loadedRevision): Promise<string | DomainError> => {
+        save: async (settingsFile, loadedRevision): Promise<string | DomainError<'conflict'>> => {
             const file = settingsFileInUse(await findFiles());
             if (file?.revision !== loadedRevision) {
                 return new DomainError('conflict', CHANGED_ELSEWHERE);

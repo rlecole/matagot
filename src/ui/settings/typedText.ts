@@ -42,8 +42,8 @@ export const dailyGramsIn = (text: string): number | 'refused' => clearableField
 // Read as the daily grams field reads, so it is refused the same way: a cleared field is 0%.
 export const percentOfTargetIn = (text: string): number | 'refused' => dailyGramsIn(text);
 
-// A Morning share is a whole percentage from 0 to 100, in steps of 5%; any other text is none.
-export const morningShareOf = (value: string): number | undefined => {
+// A Morning share is a whole percentage from 0 to 100, in steps of 5%; any other text is refused.
+export const morningShareIn = (value: string): number | 'refused' => {
     const share = wholeNumberIn(value);
-    return share !== undefined && share <= WHOLE_PERCENT && share % MORNING_SHARE_STEP === 0 ? share : undefined;
+    return share !== undefined && share <= WHOLE_PERCENT && share % MORNING_SHARE_STEP === 0 ? share : 'refused';
 };
