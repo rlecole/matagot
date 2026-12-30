@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
+import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { mealsServed } from './mealsServed';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
@@ -29,7 +28,7 @@ describe('mealsServed', () => {
             wetFoods: [aWetFood({ ...CAT_A_WET_FOOD, servingTime: 'morning' })],
         });
 
-        const meals = mealsServed(cat, parseFoodCatalog(shippedCatalog));
+        const meals = mealsServed(cat, theShippedCatalog());
 
         expect(meals).toMatchObject({
             morning: { pellets: [], wetFoods: [{ food: { name: 'Digestive Care Loaf in Sauce' }, quarterCans: 2 }] },

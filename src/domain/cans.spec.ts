@@ -2,15 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { type CanStep, doesCatEatWetFoodAndPellets, stepCans } from './cans';
 import type { Cat } from './cat';
 import { daysCaloriesServed } from './daysCalories';
-import { parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
+import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { mealsServed } from './mealsServed';
 import { aCat } from './mocks/aCat';
 import { aPellets } from './mocks/aPellets';
 import { aWetFood } from './mocks/aWetFood';
 import { workedCatA, CAT_A_WET_FOOD, workedCatB, CAT_B_WET_FOOD } from './mocks/workedCats';
 
-const CATALOG = parseFoodCatalog(shippedCatalog);
+const CATALOG = theShippedCatalog();
 
 const eatingCans = (dailyQuarterCans: number) =>
     aCat({

@@ -1,8 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Cat } from '@/domain/cat';
-import { parseFoodCatalog } from '@/domain/foodCatalog';
-import shippedCatalog from '@/domain/foodCatalogFile.json';
+import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { aPellets } from '@/domain/mocks/aPellets';
@@ -11,7 +10,7 @@ import { workedCatA, workedCatB } from '@/domain/mocks/workedCats';
 import { changeCatInTryOut, stepCansInTryOut } from '@/domain/newCat';
 import { type SettingsScreenValues, useSettingsScreen } from './useSettingsScreen';
 
-const SHIPPED_CATALOG = parseFoodCatalog(shippedCatalog);
+const SHIPPED_CATALOG = theShippedCatalog();
 
 // Every food is 1000 kcal/kg.
 const CATALOG = [aFood({ id: 'pellets' }), aFood({ id: 'other-pellets' })];

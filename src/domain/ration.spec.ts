@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Cat } from './cat';
-import { parseFoodCatalog } from './foodCatalog';
 import { FoodLeftCatalog } from './foodLeftCatalog';
-import shippedCatalog from './foodCatalogFile.json';
+import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aPellets } from './mocks/aPellets';
@@ -12,7 +11,7 @@ import { MAINTENANCE, workedCatA, CAT_A_WET_FOOD, workedCatB } from './mocks/wor
 import { ration } from './ration';
 import { SERVING_TIMES, type ServingTime } from './servingTime';
 
-const CATALOG = parseFoodCatalog(shippedCatalog);
+const CATALOG = theShippedCatalog();
 const satietySupport = (dailyQuarterCans: number, servingTime: ServingTime): Cat['wetFoods'] => [
     aWetFood({ foodId: 'satiety-support', column: MAINTENANCE, dailyQuarterCans, servingTime }),
 ];

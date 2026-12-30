@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { DomainError } from './domainError';
 import { foodIn, foodNameIn, parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
 import { aFood } from './mocks/aFood';
 import { expectRefusalNaming } from './mocks/expectRefusalNaming';
+import { theShippedCatalog } from './mocks/theShippedCatalog';
 
 const aRawFood = (fields: Record<string, unknown> = {}): Record<string, unknown> => ({
     id: 'digestive-care',
@@ -15,20 +15,16 @@ const aRawFood = (fields: Record<string, unknown> = {}): Record<string, unknown>
 });
 
 const expectInvalid = (raw: unknown, message: RegExp): void => {
-    let failure: unknown;
-    try {
-        parseFoodCatalog(raw);
-    } catch (error: unknown) {
-        failure = error;
-    }
-    expect(failure).toBeInstanceOf(DomainError);
-    expect(failure).toHaveProperty('kind', 'invalid');
-    expect(String(failure)).toMatch(message);
+    const refusal = parseFoodCatalog(raw);
+
+    expect(refusal).toBeInstanceOf(DomainError);
+    expect(refusal).toHaveProperty('kind', 'invalid');
+    expect(String(refusal)).toMatch(message);
 };
 
 describe('parseFoodCatalog', () => {
     it('ships the five foods in use under their identifiers, since Settings refer to a food by it', () => {
-        const ids = parseFoodCatalog(shippedCatalog).map(({ id }) => id);
+        const ids = theShippedCatalog().map(({ id }) => id);
 
         expect(ids).toEqual(
             expect.arrayContaining([
@@ -41,14 +37,14 @@ describe('parseFoodCatalog', () => {
     });
 
     it('ships Satiety Support with its two named columns and 14 rows', () => {
-        const satiety = parseFoodCatalog(shippedCatalog).find(({ id }) => id === 'satiety-support');
+        const satiety = theShippedCatalog().find(({ id }) => id === 'satiety-support');
 
         expect(satiety?.guide?.columns).toEqual(['Weight Loss', 'Post Weight-loss Maintenance']);
         expect(satiety?.guide?.rows).toHaveLength(14);
     });
 
     it('ships Dental Care as Pellets, its guide by activity as Royal Canin publishes it', () => {
-        expect(parseFoodCatalog(shippedCatalog).find(({ id }) => id === 'dental-care')).toEqual({
+        expect(theShippedCatalog().find(({ id }) => id === 'dental-care')).toEqual({
             id: 'dental-care',
             name: 'Dental Care',
             kind: 'pellets',
@@ -179,6 +175,17 @@ describe('parseFoodCatalog', () => {
         expectInvalid({ foods: [guideOf(['11 lb'])] }, /digestive-care.*row that is not an object/);
         expectInvalid({ foods: [guideOf([{ lb: '11', low: 50 }])] }, /digestive-care.*weight/);
         expectInvalid({ foods: [guideOf([{ lb: 11, low: '50' }])] }, /digestive-care.*"low" figure at 11 lb/);
+    });
+
+    it('lets a failure that is not a catalog problem through, as a bug stops the page', () => {
+        const bug = new Error('not a catalog problem');
+        const file = {
+            get foods(): never {
+                throw bug;
+            },
+        };
+
+        expect(() => parseFoodCatalog(file)).toThrow(bug);
     });
 });
 

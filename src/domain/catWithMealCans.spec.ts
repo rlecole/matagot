@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { withDailyCans } from './catWithMealCans';
-import { parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
+import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { aCatWithMealCans } from './mocks/aCatWithMealCans';
 import { aFood } from './mocks/aFood';
 import { aWetFood } from './mocks/aWetFood';
 import { MAINTENANCE, workedMealCansCatA, workedMealCansCatB } from './mocks/workedCats';
 
-const CATALOG = parseFoodCatalog(shippedCatalog);
+const CATALOG = theShippedCatalog();
 // One quarter-Can of it is one gram, and one kcal.
 const KCAL_A_QUARTER = aFood({ id: 'kcal-a-quarter', kind: 'wet', canGrams: 4, calorieFigure: 1000 });
 const eatingQuarters = (morningQuarterCans: number, eveningQuarterCans: number, morningShare = 0) =>

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Cat } from './cat';
-import { parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
+import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { mealsServed } from './mealsServed';
 import { aFoundSettings } from './mocks/aFoundSettings';
 import { aSettingsFile } from './mocks/aSettingsFile';
@@ -23,7 +22,7 @@ import shownByFormat5 from './olderSettingsFiles/format-5.shown.json';
 import format6 from './olderSettingsFiles/format-6.json';
 import shownByFormat6 from './olderSettingsFiles/format-6.shown.json';
 
-const CATALOG = parseFoodCatalog(shippedCatalog);
+const CATALOG = theShippedCatalog();
 
 interface ShownMeal {
     readonly pellets: readonly { readonly foodId: string; readonly grams: number }[];

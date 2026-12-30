@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { GuideRow } from './food';
-import { foodIn, parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
+import { foodIn } from './foodCatalog';
+import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { guideGramsAt } from './guideGrams';
 import { aFood } from './mocks/aFood';
 import { aGuideRow } from './mocks/aGuideRow';
 import { expectRefusalNaming } from './mocks/expectRefusalNaming';
 
-const CATALOG = parseFoodCatalog(shippedCatalog);
+const CATALOG = theShippedCatalog();
 const APPETITE_CONTROL_CARE = foodIn(CATALOG, 'appetite-control-care');
 const SATIETY_SUPPORT = foodIn(CATALOG, 'satiety-support');
 
