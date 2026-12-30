@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
+import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aPellets } from './mocks/aPellets';
 import { workedCatB } from './mocks/workedCats';
 import { changePercentOfTarget } from './percentOfTargetTyped';
 
-const SHIPPED_CATALOG = parseFoodCatalog(shippedCatalog);
+const SHIPPED_CATALOG = theShippedCatalog();
 
 // Appetite Control Care is 3302 kcal/kg.
 const CAT_B_AT_225 = workedCatB({ calorieTarget: 225 });

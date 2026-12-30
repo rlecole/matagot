@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { aWetFood } from './mocks/aWetFood';
 import { daysCaloriesServed } from './daysCalories';
-import { parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
+import { theShippedCatalog } from './mocks/theShippedCatalog';
 import {
     caloriesOf,
     caloriesOfCans,
@@ -29,7 +28,7 @@ describe('caloriesOfCans', () => {
 });
 
 describe('caloriesOfEachFood', () => {
-    const SHIPPED_CATALOG = parseFoodCatalog(shippedCatalog);
+    const SHIPPED_CATALOG = theShippedCatalog();
 
     it("gives Cat B's two foods their calories, adding up to its Day's calories, and no percent untargeted", () => {
         const cat = workedCatB();

@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Food } from './food';
 import { foodsOfferedToAdd } from './choicesOffered';
-import { parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
+import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aWetFood } from './mocks/aWetFood';
@@ -77,7 +76,7 @@ describe('foodsOfferedToAdd', () => {
     });
 
     it('offers a New Cat with no food every Pellets and every Wet food of the shipped catalog', () => {
-        const shipped = parseFoodCatalog(shippedCatalog);
+        const shipped = theShippedCatalog();
         const idsOfKind = (kind: Food['kind']) => shipped.filter((food) => food.kind === kind).map(({ id }) => id);
 
         expect(foodsOfferedToAdd(aCat(), shipped, 'pellets').map(({ id }) => id)).toEqual(idsOfKind('pellets'));

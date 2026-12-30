@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
+import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { formerDailyGrams } from './formerCat';
 import { aFood } from './mocks/aFood';
 import { workedFormerCatA, workedFormerCatB } from './mocks/workedCats';
 import { aPellets } from './mocks/aPellets';
 
-const CATALOG = parseFoodCatalog(shippedCatalog);
+const CATALOG = theShippedCatalog();
 const FIGURE_60 = aFood({ id: 'figure-60', guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 60 } }] } });
 const WET_85 = aFood({
     id: 'wet-85',

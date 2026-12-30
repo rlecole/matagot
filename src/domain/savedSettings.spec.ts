@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
+import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { calorieSuggestionsOf } from './calorieSuggestions';
 import { aCat } from './mocks/aCat';
 import { aCatBeforePelletsServingTimes } from './mocks/aCatBeforePelletsServingTimes';
@@ -33,7 +32,7 @@ const CAT_A = aCat({
     pellets: [{ foodId: 'digestive-care', column: 'low', dailyGrams: 21 }],
 });
 
-const CATALOG = parseFoodCatalog(shippedCatalog);
+const CATALOG = theShippedCatalog();
 
 const WITH_NO_GUIDE = [...CATALOG, aFood({ id: 'no-guide', guide: undefined })];
 

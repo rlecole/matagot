@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import { aCat } from '@/domain/mocks/aCat';
-import { type FoodCatalog, parseFoodCatalog } from '@/domain/foodCatalog';
-import shippedCatalog from '@/domain/foodCatalogFile.json';
+import type { FoodCatalog } from '@/domain/foodCatalog';
+import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';
 import { aFood } from '@/domain/mocks/aFood';
 import { aWetFood } from '@/domain/mocks/aWetFood';
 import { workedCatA, workedCatB } from '@/domain/mocks/workedCats';
@@ -22,7 +22,7 @@ const PELLETS = [{ foodId: 'pellets', dailyGrams: 50 }];
 const wetFood = (foodId: string, dailyQuarterCans: number): Cat['wetFoods'][number] =>
     aWetFood({ foodId, dailyQuarterCans });
 
-const SHIPPED_CATALOG = parseFoodCatalog(shippedCatalog);
+const SHIPPED_CATALOG = theShippedCatalog();
 
 interface RenderOptions {
     catalog?: FoodCatalog;
