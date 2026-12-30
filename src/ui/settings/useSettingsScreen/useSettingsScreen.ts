@@ -54,8 +54,8 @@ export interface SettingsScreenValues {
     handleStepCans: (step: CanStep) => void;
 }
 
-// A change the rule refuses (a food not offered, a column the guide does not offer, a percent with no Calorie target, a
-// value that is not a Serving time) leaves the Cat as it is.
+// A change the rule refuses (a food not offered, a column the guide does not offer, a percent with no Calorie target)
+// leaves the Cat as it is.
 const changeUnlessRefused = (onChange: (cat: Cat) => void, changed: Cat | undefined): void => {
     if (changed !== undefined) {
         onChange(changed);
