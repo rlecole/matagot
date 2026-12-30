@@ -1,5 +1,7 @@
-// Mutation tests: each rule of domain/ and use-cases/ and each hook of ui/ is changed in turn, and a unit or
-// component test must fail. infrastructure/ is left out: its tests need an engine, too slow to run per mutant.
+// Mutation tests: each rule of domain/ and use-cases/, each hook of ui/ and each file of its display logic is
+// changed in turn, and a unit or component test must fail. In ui/, a .ts file is a hook or display logic, and
+// a .tsx file is a component unless it is named as a hook. infrastructure/ is left out: its tests need an
+// engine, too slow to run per mutant.
 // Coverage says a line ran; this says a test would notice if the line were wrong.
 export default {
     testRunner: 'vitest',
@@ -9,7 +11,9 @@ export default {
     mutate: [
         'src/domain/**/*.ts',
         'src/use-cases/**/*.ts',
-        'src/ui/**/use[A-Z]*.{ts,tsx}',
+        'src/ui/**/*.ts',
+        'src/ui/**/use[A-Z]*.tsx',
+        '!src/**/*.d.ts',
         '!src/**/*.spec.{ts,tsx}',
         '!src/**/mocks/**',
     ],

@@ -1,5 +1,6 @@
 {
     "$schema": "https://unpkg.com/knip@6/schema.json",
-    "entry": ["src/main.{ts,tsx}", "scripts/*.ts", "eslint.config.*.mjs"],
-    "project": ["src/**/*.{ts,tsx}", "scripts/*.ts"]
+    "entry": ["src/main.{ts,tsx}"],
+    "project": ["src/**/*.{ts,tsx}"],
+    "ignoreDependencies": ["dependency-cruiser"]
 }
