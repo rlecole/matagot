@@ -19,11 +19,6 @@
             "count": 2
         }
     },
-    "src/domain/formerCat.ts": {
-        "no-restricted-syntax": {
-            "count": 2
-        }
-    },
     "src/domain/parseSettingsFile.ts": {
         "no-restricted-syntax": {
             "count": 7

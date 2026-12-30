@@ -127,6 +127,15 @@ const KIND_NAMES = { pellets: 'Pellets', wet: 'a Wet food' } as const;
 const isOfKind = <Kind extends Food['kind']>(food: Food, kind: Kind): food is Extract<Food, { kind: Kind }> =>
     food.kind === kind;
 
+export const foodOrNoneOf = <Kind extends Food['kind']>(
+    catalog: FoodCatalog,
+    foodId: string,
+    kind: Kind,
+): Extract<Food, { kind: Kind }> | undefined => {
+    const food = foodOrNoneIn(catalog, foodId);
+    return food !== undefined && isOfKind(food, kind) ? food : undefined;
+};
+
 export const foodOf = <Kind extends Food['kind']>(
     catalog: FoodCatalog,
     foodId: string,
