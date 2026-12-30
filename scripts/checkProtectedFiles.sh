@@ -28,10 +28,12 @@ defines_checks() {
   esac
   case "${1##*/}" in
     CLAUDE.md | CLAUDE.local.md | AGENTS.md | CODEOWNERS) return 0 ;;
-    # The glossary lists the words that scripts/checkGlossary.ts refuses.
+    # The glossary lists the words that the glossary check refuses.
     GLOSSARY.md) return 0 ;;
-    .eslintrc | .eslintrc.* | eslint.config.* | .eslintignore) return 0 ;;
-    .dependency-cruiser.* | knip.json | knip.jsonc | knip.ts | knip.config.*) return 0 ;;
+    # The package of the lint configs and the check scripts, as the project holds it.
+    eunomia-standards-*.tgz) return 0 ;;
+    .eslintrc | .eslintrc.* | eslint.config.* | .eslintignore | eslint-suppressions.json) return 0 ;;
+    .dependency-cruiser.* | .dependency-cruiser-known-violations.json | knip.json | knip.jsonc | knip.ts | knip.config.*) return 0 ;;
     tsconfig.json | tsconfig.*.json | vitest.config.* | jest.config.*) return 0 ;;
     vite.config.* | vitest.workspace.* | playwright.config.* | stryker.config.* | .strykerrc*) return 0 ;;
     setupTests.* | vitest.setup.* | jest.setup.*) return 0 ;;
@@ -55,15 +57,53 @@ is_test_file() {
 # Prints the keys of package.json that define the checks, as one line of JSON, at a commit.
 package_checks() {
   git show "$1:$2" 2>/dev/null |
-    jq -cS '{scripts, "lint-staged": ."lint-staged", eslintConfig, commitlint, prettier, audit: .pnpm.auditConfig}' \
-      2>/dev/null
+    jq -cS '{scripts, "lint-staged": ."lint-staged", eslintConfig, commitlint, prettier, audit: .pnpm.auditConfig,
+      standards, package: [.dependencies, .devDependencies] | map(.["eunomia-standards"])}' 2>/dev/null
 }
 
-# Succeeds when package.json changed in a key that defines the checks. A dependency is not one.
+# Succeeds when package.json changed in a key that defines the checks. A dependency is not one, but for the
+# package of the checks: its version decides what they refuse.
 # Without jq the keys cannot be read, so any change to the file counts.
 package_checks_changed() {
   command -v jq >/dev/null 2>&1 || return 0
   [ "$(package_checks "$MERGE_BASE" "$1")" != "$(package_checks "$HEAD_REF" "$1")" ]
+}
+
+# Succeeds when the path is a list of known places: the places a tool refuses and leaves out until a
+# ticket fixes them. ESLint and dependency-cruiser each keep one.
+is_known_places() {
+  case "${1##*/}" in
+    eslint-suppressions.json | .dependency-cruiser-known-violations.json) return 0 ;;
+  esac
+  return 1
+}
+
+# Succeeds when the list of known places holds a place at the head that it did not hold at the base: a place
+# more that the check leaves out. A list that only got shorter is what a ticket leaves behind, and a list
+# that is gone leaves nothing out. Without jq, or with a list that cannot be read, it is taken as longer.
+known_places_grew() {
+  newer="$(git show "$HEAD_REF:$1" 2>/dev/null)"
+  [ -n "$newer" ] || return 1
+  command -v jq >/dev/null 2>&1 || return 0
+  case "${1##*/}" in
+    eslint-suppressions.json)
+      filter='($old[0] // {}) as $before
+        | [$new[0] | paths(type == "number") as $place
+            | select(getpath($place) > ($before | getpath($place) // 0))]
+        | length > 0'
+      ;;
+    *)
+      filter='def place: {type, from, to, rule: .rule.name};
+        (($new[0] // []) | map(place)) - (($old[0] // []) | map(place)) | length > 0'
+      ;;
+  esac
+  lists="$(mktemp -d)" || return 0
+  git show "$MERGE_BASE:$1" >"$lists/old" 2>/dev/null
+  printf '%s' "$newer" >"$lists/new"
+  jq -en --slurpfile old "$lists/old" --slurpfile new "$lists/new" "$filter" >/dev/null 2>&1
+  grew=$?
+  rm -rf "$lists"
+  [ "$grew" -ne 1 ]
 }
 
 found=''
@@ -73,7 +113,9 @@ note() {
 }
 
 inspect() {
-  if defines_checks "$1"; then
+  if is_known_places "$1"; then
+    ! known_places_grew "$1" || note "$1 holds more places that a check leaves out"
+  elif defines_checks "$1"; then
     note "$1 defines the checks"
   elif [ "${1##*/}" = package.json ] && package_checks_changed "$1"; then
     note "$1 changes its scripts or a check config"

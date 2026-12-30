@@ -8,5 +8,5 @@
         "types": ["vite/client"],
         "paths": { "@/*": ["./src/*"] }
     },
-    "include": ["src", "scripts", "e2e", "*.ts", "*.mjs", "*.cjs", "setupTests.console.ts"]
+    "include": ["src", "e2e", "*.ts", "*.mjs", "*.cjs", "setupTests.console.ts"]
 }
