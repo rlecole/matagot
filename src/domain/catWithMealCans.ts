@@ -1,3 +1,4 @@
+import { allOrNone } from './allOrNone';
 import type { FoodEaten } from './cat';
 import { caloriesOf, caloriesOfCans } from './foodCalories';
 import { foodOrNoneOf, type FoodCatalog } from './foodCatalog';
@@ -35,7 +36,7 @@ interface MealCalories {
 // The calories of the Meals as that Morning share served them: each pellet food's morning grams were its daily grams
 // x the Morning share, to the gram, a half up. None when a food has left the Food catalog or is of the other kind.
 const mealCaloriesOf = (cat: CatWithMealCans, catalog: FoodCatalog): readonly MealCalories[] | undefined => {
-    const meals = [
+    return allOrNone([
         ...cat.pellets.map(({ foodId, dailyGrams }) => {
             const food = foodOrNoneOf(catalog, foodId, 'pellets');
             const morningGrams = Math.round((dailyGrams * cat.morningShare) / WHOLE_PERCENT);
@@ -50,9 +51,7 @@ const mealCaloriesOf = (cat: CatWithMealCans, catalog: FoodCatalog): readonly Me
                 }
             );
         }),
-    ];
-    const read = meals.filter((meal) => meal !== undefined);
-    return read.length === meals.length ? read : undefined;
+    ]);
 };
 
 // The part of the Day's calories its Meals gave in the morning, to the nearest 5%, a half up, so the bowls stay

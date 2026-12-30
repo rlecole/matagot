@@ -1,3 +1,4 @@
+import { allOrNone } from './allOrNone';
 import { QUARTERS_PER_CAN } from './canAmount';
 import type { Cat } from './cat';
 import { columnHeld } from './catWithActivityLevel';
@@ -53,11 +54,9 @@ const figuresOf = (cat: FormerCat, catalog: FoodCatalog) => {
         const figure = food && figureAt(cat, food);
         return figure === undefined ? undefined : { foodId, share, figure };
     });
-    const readWetParts = wetParts.filter((part) => part !== undefined);
-    const readPellets = pellets.filter((food) => food !== undefined);
-    return readWetParts.length === wetParts.length && readPellets.length === pellets.length
-        ? { wetPart: sum(readWetParts), pellets: readPellets }
-        : undefined;
+    const readWetParts = allOrNone(wetParts);
+    const readPellets = allOrNone(pellets);
+    return readWetParts && readPellets ? { wetPart: sum(readWetParts), pellets: readPellets } : undefined;
 };
 
 // The daily grams of each pellet food that the former Ration gave, so the bowls stay as they were. None for a Cat
