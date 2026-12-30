@@ -7,7 +7,6 @@ export type FoodCatalog = readonly Food[];
 
 const invalid = (message: string): DomainError => new DomainError('invalid', `Food catalog: ${message}`);
 
-// Each item is read in turn, and the first refusal stops the reading.
 const eachOrRefusal = <T>(items: readonly unknown[], read: (item: unknown) => T | DomainError): T[] | DomainError => {
     const values: T[] = [];
     for (const item of items) {
