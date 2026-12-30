@@ -274,11 +274,17 @@ describe('ration', () => {
         expect(ration(cat, [...CATALOG, namedPellets])).toMatchObject({ pellets: [{ dailyGrams: 30 }] });
     });
 
-    it('refuses, naming the food, a food the Food catalog holds as another kind', () => {
+    it('gives the food that left the Food catalog instead of a Ration, naming it by its identifier', () => {
+        const gone = workedCatA({ pellets: [{ foodId: 'gone-from-the-catalog', dailyGrams: 30 }] });
+
+        expect(ration(gone, CATALOG)).toEqual(new FoodLeftCatalog('gone-from-the-catalog'));
+    });
+
+    it('gives a food the Food catalog holds as another kind instead of a Ration, naming it', () => {
         const pelletsAsWet = workedCatA({
             wetFoods: [aWetFood({ foodId: 'digestive-care', dailyQuarterCans: 2 })],
         });
 
-        expect(() => ration(pelletsAsWet, CATALOG)).toThrow(new FoodLeftCatalog('Digestive Care'));
+        expect(ration(pelletsAsWet, CATALOG)).toEqual(new FoodLeftCatalog('Digestive Care'));
     });
 });

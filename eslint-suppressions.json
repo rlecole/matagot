@@ -1,32 +1,7 @@
 {
-    "src/domain/cans.ts": {
-        "no-restricted-syntax": {
-            "count": 1
-        }
-    },
-    "src/domain/choicesShown.ts": {
-        "no-restricted-syntax": {
-            "count": 1
-        }
-    },
-    "src/domain/foodCatalog.ts": {
-        "no-restricted-syntax": {
-            "count": 2
-        }
-    },
     "src/domain/parseSettingsFile.ts": {
         "no-restricted-syntax": {
             "count": 7
-        }
-    },
-    "src/domain/ration.ts": {
-        "no-restricted-syntax": {
-            "count": 2
-        }
-    },
-    "src/domain/readRation.ts": {
-        "no-restricted-syntax": {
-            "count": 1
         }
     },
     "src/domain/savedSettings.ts": {

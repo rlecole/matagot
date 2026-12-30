@@ -144,6 +144,15 @@ describe('stepCans, for the Pellets', () => {
         });
     });
 
+    it('steps only the Cans of a Cat whose Pellets are a food the Food catalog lists as a Wet food', () => {
+        const cat = workedCatB({ pellets: [{ foodId: 'digestive-care-loaf', dailyGrams: 52 }] });
+
+        expect(stepCans(cat, MORE, CATALOG)).toMatchObject({
+            pellets: [{ dailyGrams: 52 }],
+            wetFoods: [{ dailyQuarterCans: 5 }],
+        });
+    });
+
     it('moves only the Cans of a Wet food missing from the Food catalog, the Pellets staying as they are', () => {
         const cat = aCat({
             pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],

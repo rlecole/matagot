@@ -205,6 +205,15 @@ describe('calorieSuggestionsOf', () => {
         });
     });
 
+    it('gives no suggestion to a Cat eating Pellets of the Food catalog as a Wet food', () => {
+        const cat = workedCatB({
+            measuredWeightLb: 13,
+            wetFoods: [aWetFood({ foodId: 'digestive-care', column: 'normal' })],
+        });
+
+        expect(calorieSuggestionsOf(cat, CATALOG).target).toEqual({ status: 'unavailable' });
+    });
+
     it('leaves out a food missing from the Food catalog', () => {
         const cat = workedCatB({ measuredWeightLb: 13, pellets: [{ foodId: 'a-missing-food', dailyGrams: 52 }] });
 

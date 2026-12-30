@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { GuideRow } from './food';
-import { foodIn } from './foodCatalog';
+import { foodOrNoneIn } from './foodCatalog';
 import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { guideGramsAt } from './guideGrams';
 import { aFood } from './mocks/aFood';
 import { aGuideRow } from './mocks/aGuideRow';
 
 const CATALOG = theShippedCatalog();
-const APPETITE_CONTROL_CARE = foodIn(CATALOG, 'appetite-control-care');
-const SATIETY_SUPPORT = foodIn(CATALOG, 'satiety-support');
+const shippedFood = (id: string) => foodOrNoneIn(CATALOG, id) ?? expect.unreachable(`${id} is not shipped.`);
+const APPETITE_CONTROL_CARE = shippedFood('appetite-control-care');
+const SATIETY_SUPPORT = shippedFood('satiety-support');
 
 const aGuide = (rows: readonly GuideRow[]) => aFood({ guide: { columns: ['first', 'second'], rows } });
 

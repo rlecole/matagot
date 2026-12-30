@@ -1,8 +1,7 @@
 import type { Cat } from './cat';
 import type { FoodCatalog } from './foodCatalog';
 import { FoodLeftCatalog } from './foodLeftCatalog';
-import type { Ration } from './ration';
-import { readRation } from './readRation';
+import { ration, type Ration } from './ration';
 import { servedAt, type ServedAtMeal } from './servedAt';
 
 export type MealsServed =
@@ -16,9 +15,9 @@ export type MealsServed =
     | { readonly kind: 'food-left-catalog'; readonly ration: FoodLeftCatalog };
 
 export const mealsServed = (cat: Cat, catalog: FoodCatalog): MealsServed => {
-    const ration = readRation(cat, catalog);
-    if (ration instanceof FoodLeftCatalog) {
-        return { kind: 'food-left-catalog', ration };
+    const given = ration(cat, catalog);
+    if (given instanceof FoodLeftCatalog) {
+        return { kind: 'food-left-catalog', ration: given };
     }
-    return { kind: 'served', ration, morning: servedAt(ration, 'morning'), evening: servedAt(ration, 'evening') };
+    return { kind: 'served', ration: given, morning: servedAt(given, 'morning'), evening: servedAt(given, 'evening') };
 };
