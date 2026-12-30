@@ -17,6 +17,6 @@ export const servedOnly = (ration: Ration | FoodLeftCatalog): ServedRation | und
 
 // None for a Cat served nothing.
 export const daysCaloriesServed = (cat: Cat, catalog: FoodCatalog): number | undefined => {
-    const served = servedOnly(rationOf(cat, catalog));
-    return served && daysCalories(served);
+    const ration = servedOnly(rationOf(cat, catalog));
+    return ration && daysCalories(ration);
 };
