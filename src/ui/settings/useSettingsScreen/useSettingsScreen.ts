@@ -12,15 +12,9 @@ import { chooseServingTime } from '@/domain/chooseServingTime';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
 import { withMeasuredWeight } from '@/domain/measuredWeight';
 import { isSplitByMorningShare } from '@/domain/morningShare';
-import {
-    addOfferedPellets,
-    type PelletsShown,
-    pelletsShown,
-    removePellets,
-    withDailyGrams,
-    withPercentOfTarget,
-} from '@/domain/pellets';
-import { addOfferedWetFood, removeWetFood, type WetFoodShown, wetFoodsShown } from '@/domain/wetFoods';
+import { addOfferedPellets, removePellets, withDailyGrams, withPercentOfTarget } from '@/domain/pellets';
+import { addOfferedWetFood, removeWetFood } from '@/domain/wetFoods';
+import { type PelletsShown, pelletsShown, type WetFoodShown, wetFoodsShown } from '../foodsShown';
 import { type MorningShareEnds, morningShareEnds } from '../morningShareEnds';
 import { calorieTargetIn, dailyGramsIn, measuredWeightIn, morningShareOf, percentOfTargetIn } from '../typedText';
 

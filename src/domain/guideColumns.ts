@@ -47,18 +47,3 @@ export const chooseColumn = (cat: Cat, catalog: FoodCatalog, foodId: string, col
         eaten.foodId === foodId ? { ...eaten, column } : eaten;
     return { ...cat, pellets: cat.pellets.map(chosen), wetFoods: cat.wetFoods.map(chosen) };
 };
-
-export interface ColumnChoice {
-    readonly column: string;
-    readonly label: string;
-}
-
-// None for a food gone from the Food catalog.
-export const columnChoicesOf = (catalog: FoodCatalog, foodId: string): readonly ColumnChoice[] => {
-    const food = foodOrNoneIn(catalog, foodId);
-    if (food === undefined) {
-        return [];
-    }
-    const isByActivity = food.guide?.columns === 'activity';
-    return columnsToChooseFrom(food).map((column) => ({ column, label: isByActivity ? `${column} activity` : column }));
-};

@@ -2,9 +2,9 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { aFood } from '@/domain/mocks/aFood';
-import { aPelletsShown } from '@/domain/mocks/aPelletsShown';
 import type { FoodCaloriesShown } from '@/domain/foodCalories';
-import type { PelletsShown } from '@/domain/pellets';
+import type { PelletsShown } from '../foodsShown';
+import { aPelletsShown } from '../mocks/aPelletsShown';
 import { PelletsGroup } from './PelletsGroup';
 
 // The hook's spec owns which foods are offered; this spec checks that the group draws them.

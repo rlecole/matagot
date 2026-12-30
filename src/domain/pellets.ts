@@ -1,11 +1,9 @@
 import type { Cat } from './cat';
 import { foodsOfferedToAdd } from './choicesOffered';
 import { gramsForPercentOfTarget } from './foodCalories';
-import { foodNameIn, foodOrNoneIn, type FoodCatalog } from './foodCatalog';
-import { type ColumnChoice, columnChoicesOf, startingColumn } from './guideColumns';
+import { foodOrNoneIn, type FoodCatalog } from './foodCatalog';
+import { startingColumn } from './guideColumns';
 import { AT_BOTH_MEALS } from './servingTime';
-
-type Pellets = Cat['pellets'][number];
 
 // The other foods keep their grams.
 export const withDailyGrams = (cat: Cat, foodId: string, dailyGrams: number): Cat => ({
@@ -43,15 +41,3 @@ export const removePellets = (cat: Cat, foodId: string): Cat => ({
     ...cat,
     pellets: cat.pellets.filter((pellets) => pellets.foodId !== foodId),
 });
-
-export interface PelletsShown extends Pellets {
-    readonly name: string;
-    readonly columnChoices: readonly ColumnChoice[];
-}
-
-export const pelletsShown = ({ pellets }: Cat, catalog: FoodCatalog): readonly PelletsShown[] =>
-    pellets.map((food) => ({
-        ...food,
-        name: foodNameIn(catalog, food.foodId),
-        columnChoices: columnChoicesOf(catalog, food.foodId),
-    }));

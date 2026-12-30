@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chooseColumn, columnChoicesOf, columnsOffered, columnsToChooseFrom } from './guideColumns';
+import { chooseColumn, columnsOffered, columnsToChooseFrom } from './guideColumns';
 import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
@@ -7,14 +7,7 @@ import { aWetFood } from './mocks/aWetFood';
 import { MAINTENANCE } from './mocks/workedCats';
 import { aPellets } from './mocks/aPellets';
 
-const CATALOG = [
-    ...theShippedCatalog(),
-    aFood({ id: 'no-guide', guide: undefined }),
-    aFood({
-        id: 'named-pellets',
-        guide: { columns: ['Weight Loss'], rows: [{ lb: 11, grams: { 'Weight Loss': 40 } }] },
-    }),
-];
+const CATALOG = theShippedCatalog();
 
 describe('columnsOffered', () => {
     it('offers the Activity levels a guide by activity gives on every one of its rows, from low to high', () => {
@@ -75,29 +68,6 @@ describe('columnsToChooseFrom', () => {
 
         expect(columnsToChooseFrom(singleColumn)).toEqual([]);
         expect(columnsToChooseFrom(aFood({ guide: undefined }))).toEqual([]);
-    });
-});
-
-describe('columnChoicesOf', () => {
-    it('offers the Activity levels of a guide by activity as low and normal activity', () => {
-        // The shipped guides by activity give low and normal only.
-        expect(columnChoicesOf(CATALOG, 'digestive-care')).toEqual([
-            { column: 'low', label: 'low activity' },
-            { column: 'normal', label: 'normal activity' },
-        ]);
-    });
-
-    it('offers the columns a guide names by their own names', () => {
-        expect(columnChoicesOf(CATALOG, 'satiety-support')).toEqual([
-            { column: 'Weight Loss', label: 'Weight Loss' },
-            { column: MAINTENANCE, label: MAINTENANCE },
-        ]);
-    });
-
-    it('offers no choice for a guide of a single column, a food with no Feeding guide or a food gone', () => {
-        expect(columnChoicesOf(CATALOG, 'named-pellets')).toEqual([]);
-        expect(columnChoicesOf(CATALOG, 'no-guide')).toEqual([]);
-        expect(columnChoicesOf(CATALOG, 'gone')).toEqual([]);
     });
 });
 
