@@ -10,6 +10,7 @@ import { aWetFood } from '@/domain/mocks/aWetFood';
 import { aPellets } from '@/domain/mocks/aPellets';
 import { UnreadableSettingsFile } from '@/domain/settingsFile';
 import { memorySettingsStore } from './mocks/memorySettingsStore';
+import { theRevisionSaved } from './mocks/theRevisionSaved';
 import { openSettings } from './openSettings';
 import { saveSettings } from './saveSettings';
 
@@ -23,7 +24,7 @@ describe('openSettings', () => {
     it('returns the saved Settings and the revision they were loaded at', async () => {
         const store = memorySettingsStore();
         const settingsFile = aSettingsFile({ cats: [aCat({ name: 'Cat A' })] });
-        const revision = await store.save(settingsFile, undefined);
+        const revision = await theRevisionSaved(store, settingsFile);
 
         await expect(openSettings(store, CATALOG)).resolves.toMatchObject({
             saved: { settingsFile, revision },

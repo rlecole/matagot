@@ -22,13 +22,10 @@ export const saveSettings = async (
     settingsFile: SettingsFile,
     loadedRevision: string | undefined,
 ): Promise<string> => {
-    try {
-        return await store.save(settingsFile, loadedRevision);
-    } catch (error: unknown) {
-        if (error instanceof DomainError && error.kind === 'conflict') {
-            const latest = savedSettingsOf(await store.load(), catalog);
-            throw latest instanceof UnreadableSettingsFile ? latest : new SettingsConflict(latest);
-        }
-        throw error;
+    const revision = await store.save(settingsFile, loadedRevision);
+    if (!(revision instanceof DomainError)) {
+        return revision;
     }
+    const latest = savedSettingsOf(await store.load(), catalog);
+    throw latest instanceof UnreadableSettingsFile ? latest : new SettingsConflict(latest);
 };

@@ -26,6 +26,9 @@ const driveHolding = (...files: Parameters<ReturnType<typeof standInDrive>['addF
     return drive;
 };
 
+// The Revision of the one file Drive holds: its identifier with its head revision.
+const revisionIn = (drive: ReturnType<typeof standInDrive>): string => `file-1@${drive.files[0].headRevisionId}`;
+
 afterEach(() => {
     vi.unstubAllGlobals();
 });
@@ -56,7 +59,7 @@ describe('driveSettingsStore', () => {
             .catch((error: unknown) => error);
 
         expect(failure).toBeInstanceOf(UnreadableSettingsFile);
-        expect(failure).toHaveProperty('revision', `file-1@${drive.files[0].headRevisionId}`);
+        expect(failure).toHaveProperty('revision', revisionIn(drive));
     });
 
     it('fails as upstream, not unreadable, when the download of the file breaks off', async () => {
@@ -89,8 +92,8 @@ describe('driveSettingsStore', () => {
         });
         const store = driveSettingsStore(() => 'token-1');
 
-        const revision = await store.save(CAT_A, undefined);
-        await store.save(CAT_B, revision);
+        await store.save(CAT_A, undefined);
+        await store.save(CAT_B, revisionIn(drive));
 
         expect(requests.length).toBeGreaterThan(0);
         for (const { url, body } of requests) {
@@ -124,10 +127,10 @@ describe('driveSettingsStore', () => {
     it('keeps the Settings file as readable JSON text through every save', async () => {
         const drive = driveHolding();
         const store = driveSettingsStore(() => 'token-1');
-        const created = await store.save(CAT_A, undefined);
+        await store.save(CAT_A, undefined);
         const createdText = drive.files[0].content;
 
-        await store.save(CAT_B, created);
+        await store.save(CAT_B, revisionIn(drive));
 
         expect(JSON.parse(createdText)).toEqual(CAT_A);
         expect(JSON.parse(drive.files[0].content)).toEqual(CAT_B);
@@ -268,7 +271,10 @@ describe('driveSettingsStore', () => {
     ])('fails as upstream when Drive answers a %s with text that is not JSON', async (_call, method) => {
         const drive = driveHolding();
         const store = driveSettingsStore(() => 'token-1');
-        const revision = method === 'PATCH' ? await store.save(CAT_A, undefined) : undefined;
+        if (method === 'PATCH') {
+            await store.save(CAT_A, undefined);
+        }
+        const revision = method === 'PATCH' ? revisionIn(drive) : undefined;
         vi.stubGlobal('fetch', async (input: string, init?: RequestInit) =>
             (init?.method ?? 'GET') === method && !input.includes('alt=media')
                 ? new Response('<html>Drive</html>', { status: 200 })

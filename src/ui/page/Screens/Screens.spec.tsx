@@ -6,6 +6,7 @@ import { aFood } from '@/domain/mocks/aFood';
 import { aWetFood } from '@/domain/mocks/aWetFood';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { memorySettingsStore } from '@/use-cases/settings/mocks/memorySettingsStore';
+import { theRevisionSaved } from '@/use-cases/settings/mocks/theRevisionSaved';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 import { Screens } from './Screens';
 
@@ -222,7 +223,7 @@ describe('Screens', () => {
 
     it('says to redo the change when Save is refused as changed elsewhere, with no try-out left', async () => {
         const store = memorySettingsStore();
-        const opened = await store.save(aSettingsFile({ cats: CATS }), undefined);
+        const opened = await theRevisionSaved(store, aSettingsFile({ cats: CATS }));
         await store.save(aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A', morningShare: 90 })] }), opened);
         renderScreens(store, opened);
         await raiseCatA();
@@ -235,7 +236,7 @@ describe('Screens', () => {
 
     it('shows only that the Settings file cannot be read when a refused Save finds it so', async () => {
         const store = memorySettingsStore();
-        const opened = await store.save(aSettingsFile({ cats: CATS }), undefined);
+        const opened = await theRevisionSaved(store, aSettingsFile({ cats: CATS }));
         store.addFile({ modifiedAt: new Date('2026-12-20'), content: 'unreadable' });
         renderScreens(store, opened);
         await raiseCatA();
