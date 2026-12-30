@@ -28,6 +28,10 @@ describe('columnChoicesOf', () => {
         ]);
     });
 
+    it('offers no choice for a food with no Feeding guide', () => {
+        expect(columnChoicesOf([aFood({ id: 'no-guide', guide: undefined })], 'no-guide')).toEqual([]);
+    });
+
     it('offers no choice for a food gone from the Food catalog', () => {
         expect(columnChoicesOf(CATALOG, 'gone')).toEqual([]);
     });
