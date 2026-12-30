@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chooseColumn, columnChoicesOf, columnsOffered } from './guideColumns';
+import { chooseColumn, columnChoicesOf, columnsOffered, columnsToChooseFrom } from './guideColumns';
 import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
@@ -47,6 +47,34 @@ describe('columnsOffered', () => {
 
     it('offers no column for a food with no Feeding guide', () => {
         expect(columnsOffered(aFood({ guide: undefined }))).toEqual([]);
+    });
+});
+
+describe('columnsToChooseFrom', () => {
+    it('gives the columns offered when there are two or more', () => {
+        const twoColumns = aFood({
+            guide: {
+                columns: ['Weight Loss', 'Senior Care'],
+                rows: [{ lb: 11, grams: { 'Weight Loss': 40, 'Senior Care': 50 } }],
+            },
+        });
+
+        expect(columnsToChooseFrom(twoColumns)).toEqual(['Weight Loss', 'Senior Care']);
+    });
+
+    it('gives none for a guide that offers a single column, or a food with no Feeding guide', () => {
+        const singleColumn = aFood({
+            guide: {
+                columns: ['Weight Loss', 'Senior Care'],
+                rows: [
+                    { lb: 11, grams: { 'Weight Loss': 40, 'Senior Care': 50 } },
+                    { lb: 13, grams: { 'Weight Loss': 45 } },
+                ],
+            },
+        });
+
+        expect(columnsToChooseFrom(singleColumn)).toEqual([]);
+        expect(columnsToChooseFrom(aFood({ guide: undefined }))).toEqual([]);
     });
 });
 
