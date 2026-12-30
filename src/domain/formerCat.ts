@@ -1,9 +1,8 @@
 import { allOrNone } from './allOrNone';
-import { QUARTERS_PER_CAN } from './canAmount';
 import type { Cat } from './cat';
 import { columnHeld } from './catWithActivityLevel';
 import type { CatWithMealCans } from './catWithMealCans';
-import type { ActivityLevel, Food } from './food';
+import { type ActivityLevel, type Food, QUARTERS_PER_CAN } from './food';
 import { foodOrNoneOf, type FoodCatalog } from './foodCatalog';
 import { AT_BOTH_MEALS } from './servingTime';
 import { sum } from './sum';
