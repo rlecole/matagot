@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calorieTargetIn, dailyGramsIn, measuredWeightIn, morningShareOf, percentOfTargetIn } from './typedText';
+import { calorieTargetIn, dailyGramsIn, measuredWeightIn, morningShareIn, percentOfTargetIn } from './typedText';
 
 describe('measuredWeightIn', () => {
     it.each([
@@ -81,19 +81,19 @@ describe('percentOfTargetIn', () => {
     });
 });
 
-describe('morningShareOf', () => {
+describe('morningShareIn', () => {
     it.each([
         { value: '0', share: 0 },
         { value: '55', share: 55 },
         { value: '100', share: 100 },
     ])('reads "$value" as a whole percentage from 0 to 100 on the 5% grid', ({ value, share }) => {
-        expect(morningShareOf(value)).toBe(share);
+        expect(morningShareIn(value)).toBe(share);
     });
 
     it.each(['52', '105', '5.5', '1e1', ''])(
-        'reads %j as no Morning share: off the grid, out of range or not a whole number',
+        'refuses %j as a Morning share: off the grid, out of range or not a whole number',
         (value) => {
-            expect(morningShareOf(value)).toBeUndefined();
+            expect(morningShareIn(value)).toBe('refused');
         },
     );
 });

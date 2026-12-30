@@ -16,7 +16,7 @@ import { addOfferedPellets, removePellets, withDailyGrams, withPercentOfTarget }
 import { addOfferedWetFood, removeWetFood } from '@/domain/wetFoods';
 import { type PelletsShown, pelletsShown, type WetFoodShown, wetFoodsShown } from '../foodsShown';
 import { type MorningShareEnds, morningShareEnds } from '../morningShareEnds';
-import { calorieTargetIn, dailyGramsIn, measuredWeightIn, morningShareOf, percentOfTargetIn } from '../typedText';
+import { calorieTargetIn, dailyGramsIn, measuredWeightIn, morningShareIn, percentOfTargetIn } from '../typedText';
 
 export interface SettingsScreenValues {
     // Never empty, so the screen always has a title.
@@ -121,12 +121,8 @@ export function useSettingsScreen(
             changeUnlessTextRefused(onChange, percentOfTargetIn(text), (percent) =>
                 withPercentOfTarget(cat, catalog, foodId, percent),
             ),
-        handleSetMorningShare: (value) => {
-            const morningShare = morningShareOf(value);
-            if (morningShare !== undefined) {
-                onChange({ ...cat, morningShare });
-            }
-        },
+        handleSetMorningShare: (value) =>
+            changeUnlessTextRefused(onChange, morningShareIn(value), (morningShare) => ({ ...cat, morningShare })),
         handleAddWetFood: (value) => changeUnlessRefused(onChange, addOfferedWetFood(cat, catalog, value)),
         handleRemoveWetFood: (foodId) => onChange(removeWetFood(cat, foodId)),
         handleChooseColumn: (foodId, value) => changeUnlessRefused(onChange, chooseColumn(cat, catalog, foodId, value)),
