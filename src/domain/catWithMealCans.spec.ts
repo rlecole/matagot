@@ -46,6 +46,21 @@ describe('withDailyCans', () => {
         expect(withDailyCans(workedMealCansCatA(), []).morningShare).toBe(60);
     });
 
+    it('keeps the Morning share of a Cat with a food listed under the other kind', () => {
+        const pelletsAsWet = aCatWithMealCans({
+            morningShare: 60,
+            wetFoods: [{ foodId: 'kcal-a-gram', morningQuarterCans: 1, eveningQuarterCans: 3 }],
+        });
+        const wetAsPellets = aCatWithMealCans({
+            morningShare: 50,
+            pellets: [{ foodId: 'kcal-a-quarter', dailyGrams: 5 }],
+        });
+        const catalog = [aFood({ id: 'kcal-a-gram' }), KCAL_A_QUARTER];
+
+        expect(withDailyCans(pelletsAsWet, catalog).morningShare).toBe(60);
+        expect(withDailyCans(wetAsPellets, catalog).morningShare).toBe(50);
+    });
+
     it("gives each Wet food the day's Cans of both Meals, with the Serving time its Meals had", () => {
         const cat = aCatWithMealCans({
             wetFoods: [
