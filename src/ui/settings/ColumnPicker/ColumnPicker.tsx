@@ -1,4 +1,4 @@
-import type { ColumnChoice } from '@/domain/guideColumns';
+import type { ColumnChoice } from '../columnChoices';
 import { FoodSelect } from '../FoodSelect/FoodSelect';
 
 interface Props {

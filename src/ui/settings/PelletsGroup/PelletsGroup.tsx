@@ -1,7 +1,7 @@
 import type { GuideCalories } from '@/domain/calorieSuggestions';
 import { caloriesShownOf, type FoodCaloriesShown } from '@/domain/foodCalories';
 import type { Food } from '@/domain/food';
-import type { PelletsShown } from '@/domain/pellets';
+import type { PelletsShown } from '../foodsShown';
 import { AddFood } from '../AddFood/AddFood';
 import { ColumnPicker } from '../ColumnPicker/ColumnPicker';
 import { DailyGramsField } from '../DailyGramsField/DailyGramsField';

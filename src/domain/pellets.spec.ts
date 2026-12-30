@@ -5,7 +5,7 @@ import { aFood } from './mocks/aFood';
 import { aPellets } from './mocks/aPellets';
 import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { workedCatB } from './mocks/workedCats';
-import { addOfferedPellets, pelletsShown, removePellets, withDailyGrams, withPercentOfTarget } from './pellets';
+import { addOfferedPellets, removePellets, withDailyGrams, withPercentOfTarget } from './pellets';
 
 const eating = (...grams: number[]): Cat =>
     aCat({ pellets: grams.map((dailyGrams, index) => ({ foodId: `pellets-${index + 1}`, dailyGrams })) });
@@ -113,39 +113,5 @@ describe('withPercentOfTarget', () => {
 
         expect(withPercentOfTarget(AT_5, catalog, 'pellets-1', 40)).toBeUndefined();
         expect(withPercentOfTarget(AT_5, catalog, 'pellets-2', 40)).toBeUndefined();
-    });
-});
-
-describe('pelletsShown', () => {
-    const CATALOG = [aFood({ id: 'pellets-1', name: 'Pellets 1' })];
-
-    it('gives each pellet food its name, daily grams, column and the columns its guide offers', () => {
-        const cat = aCat({
-            pellets: [
-                { foodId: 'pellets-1', column: 'normal', dailyGrams: 26 },
-                { foodId: 'pellets-2', dailyGrams: 24 },
-            ],
-        });
-
-        expect(pelletsShown(cat, CATALOG)).toEqual([
-            {
-                foodId: 'pellets-1',
-                name: 'Pellets 1',
-                column: 'normal',
-                dailyGrams: 26,
-                servingTime: 'both',
-                columnChoices: [
-                    { column: 'low', label: 'low activity' },
-                    { column: 'normal', label: 'normal activity' },
-                ],
-            },
-            {
-                foodId: 'pellets-2',
-                name: 'pellets-2',
-                dailyGrams: 24,
-                servingTime: 'both',
-                columnChoices: [],
-            },
-        ]);
     });
 });

@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import type { ColumnChoice } from '@/domain/guideColumns';
+import type { ColumnChoice } from '../columnChoices';
 import { ColumnPicker } from './ColumnPicker';
 
 // Which columns are offered, and by which label, is owned by columnChoicesOf; this spec checks that the picker draws

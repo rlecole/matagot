@@ -12,6 +12,12 @@ export const columnsOffered = ({ guide }: Food): readonly string[] => {
     return columns.filter((column) => guide.rows.every(({ grams }) => Object.hasOwn(grams, column)));
 };
 
+// A guide of a single column leaves nothing to choose: its food is read in it.
+export const columnsToChooseFrom = (food: Food): readonly string[] => {
+    const offered = columnsOffered(food);
+    return offered.length < 2 ? [] : offered;
+};
+
 // The Guide column field of a food eaten: none when it has no column.
 export const columnField = (column: string | undefined): Pick<FoodEaten, 'column'> =>
     column === undefined ? {} : { column };
@@ -40,21 +46,4 @@ export const chooseColumn = (cat: Cat, catalog: FoodCatalog, foodId: string, col
     const chosen = <Eaten extends FoodEaten>(eaten: Eaten): Eaten =>
         eaten.foodId === foodId ? { ...eaten, column } : eaten;
     return { ...cat, pellets: cat.pellets.map(chosen), wetFoods: cat.wetFoods.map(chosen) };
-};
-
-export interface ColumnChoice {
-    readonly column: string;
-    readonly label: string;
-}
-
-// A guide of a single column needs no choice: its food is read in it. None either for a food with no Feeding guide or
-// gone from the Food catalog.
-export const columnChoicesOf = (catalog: FoodCatalog, foodId: string): readonly ColumnChoice[] => {
-    const food = foodOrNoneIn(catalog, foodId);
-    const offered = food === undefined ? [] : columnsOffered(food);
-    if (offered.length < 2) {
-        return [];
-    }
-    const isByActivity = food?.guide?.columns === 'activity';
-    return offered.map((column) => ({ column, label: isByActivity ? `${column} activity` : column }));
 };
