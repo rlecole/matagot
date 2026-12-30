@@ -85,9 +85,13 @@ describe('driveSettingsStore', () => {
 
     it('never asks Drive to put the Settings file in the hidden app folder', async () => {
         const drive = driveHolding();
-        const requests: { url: string; body: string }[] = [];
+        const requests: { method: string; url: string; body: string }[] = [];
         vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
-            requests.push({ url: input, body: typeof init?.body === 'string' ? init.body : '' });
+            requests.push({
+                method: init?.method ?? 'GET',
+                url: input,
+                body: typeof init?.body === 'string' ? init.body : '',
+            });
             return drive.fetch(input, init);
         });
         const store = driveSettingsStore(() => 'token-1');
@@ -95,7 +99,7 @@ describe('driveSettingsStore', () => {
         await store.save(CAT_A, undefined);
         await store.save(CAT_B, revisionIn(drive));
 
-        expect(requests.length).toBeGreaterThan(0);
+        expect(requests.map(({ method }) => method)).toEqual(expect.arrayContaining(['POST', 'PATCH']));
         for (const { url, body } of requests) {
             expect(url).not.toContain('appDataFolder');
             expect(body).not.toContain('appDataFolder');
