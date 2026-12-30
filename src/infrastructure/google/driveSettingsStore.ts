@@ -95,17 +95,20 @@ const filesOf = (raw: unknown): DriveFile[] => {
 // Readable as text, so the file outlives the page.
 const fileContentOf = (settingsFile: SettingsFile): string => `${JSON.stringify(settingsFile, null, 4)}\n`;
 
-// The body is read before the try: a download that breaks off is Drive's failure, not the file's.
+// A download that breaks off is Drive's failure, not the file's.
 const readable = async (revision: string, download: Response): Promise<ReadSettingsFile> => {
     const content = await bodyOf(download);
+    let raw: unknown;
     try {
-        return parseSettingsFile(JSON.parse(content));
+        raw = JSON.parse(content);
     } catch (error: unknown) {
-        if (error instanceof SyntaxError || error instanceof DomainError) {
-            throw new UnreadableSettingsFile(revision);
-        }
-        throw error;
+        throw error instanceof SyntaxError ? new UnreadableSettingsFile(revision) : error;
     }
+    const settingsFile = parseSettingsFile(raw);
+    if (settingsFile instanceof DomainError) {
+        throw new UnreadableSettingsFile(revision);
+    }
+    return settingsFile;
 };
 
 // The reasons of a 403 that a new Sign-in can fix: the page's access was withdrawn or no longer holds.
