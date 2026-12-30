@@ -1,4 +1,3 @@
-import { DomainError } from './domainError';
 import type { Food, GuideRow } from './food';
 
 export interface GuideGrams {
@@ -7,12 +6,8 @@ export interface GuideGrams {
     readonly isEstimate: boolean;
 }
 
-const gramsIn = ({ name }: Food, row: GuideRow, column: string): number => {
-    if (!Object.hasOwn(row.grams, column)) {
-        throw new DomainError('invalid', `${name} has a row near the Measured weight with no "${column}" figure.`);
-    }
-    return row.grams[column];
-};
+const gramsIn = (row: GuideRow, column: string): number | undefined =>
+    Object.hasOwn(row.grams, column) ? row.grams[column] : undefined;
 
 // The two rows the line goes through: those around the Measured weight, or the two nearest ones beyond the guide.
 const rowsAround = (rows: readonly GuideRow[], lb: number): readonly [GuideRow, GuideRow] | undefined => {
@@ -25,23 +20,27 @@ const rowsAround = (rows: readonly GuideRow[], lb: number): readonly [GuideRow, 
 };
 
 // The grams per day a food's Feeding guide gives at a Measured weight, in one column, on the straight line between
-// the two rows around it. Undefined for a food with no Feeding guide, and for a guide of one row away from that row:
-// no line goes through it.
+// the two rows around it. Undefined for a food with no Feeding guide, for a guide of one row away from that row, as no
+// line goes through it, and when a row it reads lacks the column.
 export const guideGramsAt = (food: Food, column: string, lb: number): GuideGrams | undefined => {
     if (food.guide === undefined) {
         return undefined;
     }
     const onRow = food.guide.rows.find((row) => row.lb === lb);
     if (onRow !== undefined) {
-        return { grams: gramsIn(food, onRow, column), isEstimate: false };
+        const grams = gramsIn(onRow, column);
+        return grams === undefined ? undefined : { grams, isEstimate: false };
     }
     const around = rowsAround(food.guide.rows, lb);
     if (around === undefined) {
         return undefined;
     }
     const [lower, upper] = around;
-    const lowerGrams = gramsIn(food, lower, column);
-    const upperGrams = gramsIn(food, upper, column);
+    const lowerGrams = gramsIn(lower, column);
+    const upperGrams = gramsIn(upper, column);
+    if (lowerGrams === undefined || upperGrams === undefined) {
+        return undefined;
+    }
     return {
         grams: lowerGrams + ((upperGrams - lowerGrams) * (lb - lower.lb)) / (upper.lb - lower.lb),
         isEstimate: lb < lower.lb || lb > upper.lb,

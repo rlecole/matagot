@@ -5,7 +5,6 @@ import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { guideGramsAt } from './guideGrams';
 import { aFood } from './mocks/aFood';
 import { aGuideRow } from './mocks/aGuideRow';
-import { expectRefusalNaming } from './mocks/expectRefusalNaming';
 
 const CATALOG = theShippedCatalog();
 const APPETITE_CONTROL_CARE = foodIn(CATALOG, 'appetite-control-care');
@@ -71,10 +70,11 @@ describe('guideGramsAt', () => {
         expect(guideGramsAt(food, 'first', 12)).toBeUndefined();
     });
 
-    it('fails, naming the food, when a row the line goes through lacks the column', () => {
+    it('reads no grams when the row at the Measured weight, or a row the line goes through, lacks the column', () => {
         const rows = [aGuideRow(10, { first: 100 }), aGuideRow(12, { second: 120 }), aGuideRow(14, { first: 140 })];
 
-        expectRefusalNaming(/A food/, () => guideGramsAt(aGuide(rows), 'first', 11));
-        expectRefusalNaming(/A food/, () => guideGramsAt(aGuide(rows), 'first', 15));
+        expect(guideGramsAt(aGuide(rows), 'first', 12)).toBeUndefined();
+        expect(guideGramsAt(aGuide(rows), 'first', 11)).toBeUndefined();
+        expect(guideGramsAt(aGuide(rows), 'first', 15)).toBeUndefined();
     });
 });

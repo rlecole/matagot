@@ -29,11 +29,6 @@
             "count": 2
         }
     },
-    "src/domain/guideGrams.ts": {
-        "no-restricted-syntax": {
-            "count": 1
-        }
-    },
     "src/domain/parseSettingsFile.ts": {
         "no-restricted-syntax": {
             "count": 7
