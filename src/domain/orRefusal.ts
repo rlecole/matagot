@@ -1,6 +1,5 @@
 import { DomainError } from './domainError';
 
-// Each item read, or the refusal of the first one that cannot be.
 export const eachOrRefusal = <T>(
     items: readonly unknown[],
     read: (item: unknown) => T | DomainError,
