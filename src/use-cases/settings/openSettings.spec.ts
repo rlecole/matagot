@@ -8,6 +8,7 @@ import { aFormerCat } from '@/domain/mocks/aFormerCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { aWetFood } from '@/domain/mocks/aWetFood';
 import { aPellets } from '@/domain/mocks/aPellets';
+import { UnreadableSettingsFile } from '@/domain/settingsFile';
 import { memorySettingsStore } from './mocks/memorySettingsStore';
 import { openSettings } from './openSettings';
 import { saveSettings } from './saveSettings';
@@ -138,6 +139,18 @@ describe('openSettings', () => {
             stored: { kind: 'none' },
         });
         await expect(store.load()).resolves.toEqual({ kind: 'none' });
+    });
+
+    it('fails as unreadable, with its Revision, when the file holds a column its guide does not give', async () => {
+        const content = aSettingsFile({
+            cats: [aCat({ pellets: [{ foodId: 'pellets', column: 'high', dailyGrams: 50 }] })],
+        });
+        const store = memorySettingsStore({ files: [{ modifiedAt: new Date('2026-12-01'), content }] });
+
+        const error: unknown = await openSettings(store, CATALOG).catch((caught: unknown) => caught);
+
+        expect(error).toBeInstanceOf(UnreadableSettingsFile);
+        expect(error).toHaveProperty('revision', '1');
     });
 
     it.each(['unauthenticated', 'upstream'] as const)('passes on a %s failure of the store', async (failure) => {

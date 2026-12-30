@@ -71,16 +71,16 @@ const inCurrentFormat = (settingsFile: ReadSettingsFile, catalog: FoodCatalog): 
 // whose column a guide does not give cannot be read, as a file holding any other invalid value. The check sits here,
 // not in the store, as only the Food catalog holds the guides. The store's guard against writing over an unreadable
 // file need not see it: such a file is never opened, so its revision is never the one a Save is made over.
-const readableIn = (stored: Extract<StoredSettings, { kind: 'found' }>, catalog: FoodCatalog): SettingsFile => {
-    const settingsFile = inCurrentFormat(stored.settingsFile, catalog);
-    if (!settingsFile.cats.every((cat) => holdsColumnsOffered(cat, catalog))) {
-        throw new UnreadableSettingsFile(stored.revision);
+export const savedSettingsOf = (
+    stored: StoredSettings,
+    catalog: FoodCatalog,
+): SavedSettings | UnreadableSettingsFile => {
+    // With no Settings file yet, the Owner starts from an empty one, created at the first save.
+    if (stored.kind === 'none') {
+        return { settingsFile: { formatVersion: FILE_FORMAT, cats: [] }, revision: undefined };
     }
-    return settingsFile;
+    const settingsFile = inCurrentFormat(stored.settingsFile, catalog);
+    return settingsFile.cats.every((cat) => holdsColumnsOffered(cat, catalog))
+        ? { settingsFile, revision: stored.revision }
+        : new UnreadableSettingsFile(stored.revision);
 };
-
-// With no Settings file yet, the Owner starts from an empty one, created at the first save.
-export const savedSettingsOf = (stored: StoredSettings, catalog: FoodCatalog): SavedSettings =>
-    stored.kind === 'found'
-        ? { settingsFile: readableIn(stored, catalog), revision: stored.revision }
-        : { settingsFile: { formatVersion: FILE_FORMAT, cats: [] }, revision: undefined };

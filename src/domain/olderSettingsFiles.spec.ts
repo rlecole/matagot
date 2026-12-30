@@ -4,10 +4,10 @@ import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { mealsServed } from './mealsServed';
 import { aFoundSettings } from './mocks/aFoundSettings';
 import { aSettingsFile } from './mocks/aSettingsFile';
+import { theSavedSettings } from './mocks/theSavedSettings';
 import { theSettingsFileRead } from './mocks/theSettingsFileRead';
 import { workedCatA, workedCatB } from './mocks/workedCats';
 import type { ServedAtMeal } from './servedAt';
-import { savedSettingsOf } from './savedSettings';
 import type { SettingsFile } from './settingsFile';
 import format1 from './olderSettingsFiles/format-1.json';
 import shownByFormat1 from './olderSettingsFiles/format-1.shown.json';
@@ -63,7 +63,7 @@ const KEPT: readonly KeptFile[] = [
     { format: 6, file: format6, shown: shownByFormat6, moves: {} },
 ];
 
-const opened = (file: unknown) => savedSettingsOf(aFoundSettings(theSettingsFileRead(file)), CATALOG).settingsFile;
+const opened = (file: unknown) => theSavedSettings(aFoundSettings(theSettingsFileRead(file)), CATALOG).settingsFile;
 
 // The store writes the Settings file as JSON text.
 const savedAndOpened = (settingsFile: SettingsFile): SettingsFile => opened(JSON.parse(JSON.stringify(settingsFile)));

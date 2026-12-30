@@ -1,7 +1,7 @@
 import { DomainError } from '@/domain/domainError';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { savedSettingsOf } from '@/domain/savedSettings';
-import type { SavedSettings, SettingsFile } from '@/domain/settingsFile';
+import { type SavedSettings, type SettingsFile, UnreadableSettingsFile } from '@/domain/settingsFile';
 import type { SettingsStore } from './settingsStore';
 
 // The Settings file changed since it was loaded: the Owner redoes the change on the latest Settings.
@@ -26,7 +26,8 @@ export const saveSettings = async (
         return await store.save(settingsFile, loadedRevision);
     } catch (error: unknown) {
         if (error instanceof DomainError && error.kind === 'conflict') {
-            throw new SettingsConflict(savedSettingsOf(await store.load(), catalog));
+            const latest = savedSettingsOf(await store.load(), catalog);
+            throw latest instanceof UnreadableSettingsFile ? latest : new SettingsConflict(latest);
         }
         throw error;
     }

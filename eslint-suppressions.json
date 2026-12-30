@@ -1,7 +1,1 @@
-{
-    "src/domain/savedSettings.ts": {
-        "no-restricted-syntax": {
-            "count": 1
-        }
-    }
-}
+{}
