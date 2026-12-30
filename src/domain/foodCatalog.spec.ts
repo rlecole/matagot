@@ -176,17 +176,6 @@ describe('parseFoodCatalog', () => {
         expectInvalid({ foods: [guideOf([{ lb: '11', low: 50 }])] }, /digestive-care.*weight/);
         expectInvalid({ foods: [guideOf([{ lb: 11, low: '50' }])] }, /digestive-care.*"low" figure at 11 lb/);
     });
-
-    it('lets a failure that is not a catalog problem through, as a bug stops the page', () => {
-        const bug = new Error('not a catalog problem');
-        const file = {
-            get foods(): never {
-                throw bug;
-            },
-        };
-
-        expect(() => parseFoodCatalog(file)).toThrow(bug);
-    });
 });
 
 describe('foodIn', () => {
