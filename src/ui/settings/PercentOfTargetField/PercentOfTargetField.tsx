@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { percentOfTargetIn } from '@/domain/percentOfTargetTyped';
 import { TypedInput } from '../TypedInput/TypedInput';
+import { percentOfTargetIn } from '../typedText';
 import styles from './PercentOfTargetField.module.css';
 
 interface Props {

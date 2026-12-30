@@ -1,5 +1,5 @@
-import { dailyGramsIn } from '@/domain/pellets';
 import { TypedInput } from '../TypedInput/TypedInput';
+import { dailyGramsIn } from '../typedText';
 import styles from './DailyGramsField.module.css';
 
 interface Props {

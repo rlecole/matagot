@@ -1,6 +1,6 @@
 import { useId } from 'react';
-import { measuredWeightIn } from '@/domain/measuredWeight';
 import { TypedInput } from '../TypedInput/TypedInput';
+import { measuredWeightIn } from '../typedText';
 import styles from './MeasuredWeightField.module.css';
 
 interface Props {

@@ -86,15 +86,16 @@ describe('useSettingsScreen', () => {
         expect(onChange.mock.calls).toEqual([[{ ...cat, name: 'Renamed' }]]);
     });
 
-    it('records the Measured weight typed, and leaves the Cat as it is when the weight is refused', () => {
+    it('records the Measured weight typed or cleared, and leaves the Cat as it is when the weight is refused', () => {
         const cat = aCat({ measuredWeightLb: 12, pellets: PELLETS });
         const onChange = vi.fn();
         const settings = settingsOf(cat, onChange);
 
         settings.handleSetMeasuredWeight('12.5');
+        settings.handleSetMeasuredWeight('');
         settings.handleSetMeasuredWeight('12.55');
 
-        expect(onChange.mock.calls).toEqual([[{ ...cat, measuredWeightLb: 12.5 }]]);
+        expect(onChange.mock.calls).toStrictEqual([[{ ...cat, measuredWeightLb: 12.5 }], [aCat({ pellets: PELLETS })]]);
     });
 
     it('records the Calorie target typed or cleared, and leaves the Cat as it is when the target is refused', () => {
@@ -200,6 +201,20 @@ describe('useSettingsScreen', () => {
                     ],
                 },
             ],
+        ]);
+    });
+
+    it('sets the daily grams of the percent of target typed, and leaves the Cat as it is when it is refused', () => {
+        // Every food is 1000 kcal/kg: 40% of 200 kcal is 80 g.
+        const cat = aCat({ calorieTarget: 200, pellets: PELLETS });
+        const onChange = vi.fn();
+        const settings = settingsOf(cat, onChange);
+
+        settings.handleSetPercentOfTarget('pellets', '40');
+        settings.handleSetPercentOfTarget('pellets', '4.5');
+
+        expect(onChange.mock.calls).toEqual([
+            [{ ...cat, pellets: [aPellets({ foodId: 'pellets', column: 'low', dailyGrams: 80 })] }],
         ]);
     });
 
