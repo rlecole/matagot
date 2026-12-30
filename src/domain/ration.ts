@@ -84,7 +84,7 @@ const morningGramsOf = ({ dailyGrams, servingTime }: DailyPellets, units: Pellet
         units.day === 0 ? 0 : Math.round((dailyGrams * units.morning) / units.day),
     );
 
-export const ration = (cat: Cat, catalog: FoodCatalog): Ration | FoodLeftCatalog => {
+export const rationOf = (cat: Cat, catalog: FoodCatalog): Ration | FoodLeftCatalog => {
     if (cat.pellets.length === 0 && cat.wetFoods.length === 0) {
         return { kind: 'no-food' };
     }

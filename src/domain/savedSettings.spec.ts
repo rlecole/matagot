@@ -21,7 +21,7 @@ import {
     workedMealCansCatB,
 } from './mocks/workedCats';
 import { addOfferedPellets } from './pellets';
-import { ration } from './ration';
+import { rationOf } from './ration';
 import { savedSettingsOf } from './savedSettings';
 import { UnreadableSettingsFile } from './settingsFile';
 import { aPellets } from './mocks/aPellets';
@@ -104,7 +104,7 @@ describe('savedSettingsOf', () => {
         );
 
         expect(settingsFile).toEqual(aSettingsFile({ cats: [workedCatA(), workedCatB()] }));
-        expect(settingsFile.cats.map((cat) => ration(cat, CATALOG))).toMatchObject([
+        expect(settingsFile.cats.map((cat) => rationOf(cat, CATALOG))).toMatchObject([
             { pellets: [{ morningGrams: 18, eveningGrams: 12 }] },
             { pellets: [{ morningGrams: 30, eveningGrams: 22 }] },
         ]);
@@ -184,7 +184,7 @@ describe('savedSettingsOf', () => {
         const [catB] = theSavedSettings(aFoundSettings({ formatVersion: 4, cats: [workedMealCansCatB()] }), CATALOG)
             .settingsFile.cats;
 
-        expect(catB && ration(catB, CATALOG)).toMatchObject({
+        expect(catB && rationOf(catB, CATALOG)).toMatchObject({
             pellets: [{ dailyGrams: 52, morningGrams: 30, eveningGrams: 22 }],
         });
     });
