@@ -213,7 +213,9 @@ describe('useSettingsScreen', () => {
         settings.handleSetPercentOfTarget('pellets', '40');
         settings.handleSetPercentOfTarget('pellets', '4.5');
 
-        expect(onChange.mock.calls).toEqual([[{ ...cat, pellets: [{ ...PELLETS[0], dailyGrams: 80 }] }]]);
+        expect(onChange.mock.calls).toEqual([
+            [{ ...cat, pellets: [aPellets({ foodId: 'pellets', column: 'low', dailyGrams: 80 })] }],
+        ]);
     });
 
     it("follows the grams typed and a Can step at once with each food's calories for the day", () => {
