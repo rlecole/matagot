@@ -9,6 +9,7 @@ import { caloriesOfEachFood, type FoodCaloriesShown } from '@/domain/foodCalorie
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { chooseColumn } from '@/domain/guideColumns';
 import { chooseServingTime } from '@/domain/chooseServingTime';
+import { servingTimeIn } from '@/domain/servingTime';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
 import { withMeasuredWeight } from '@/domain/measuredWeight';
 import { isSplitByMorningShare } from '@/domain/morningShare';
@@ -126,8 +127,12 @@ export function useSettingsScreen(
         handleAddWetFood: (value) => changeUnlessRefused(onChange, addOfferedWetFood(cat, catalog, value)),
         handleRemoveWetFood: (foodId) => onChange(removeWetFood(cat, foodId)),
         handleChooseColumn: (foodId, value) => changeUnlessRefused(onChange, chooseColumn(cat, catalog, foodId, value)),
-        handleChooseServingTime: (foodId, value) =>
-            changeUnlessRefused(onChange, chooseServingTime(cat, foodId, value)),
+        handleChooseServingTime: (foodId, value) => {
+            const servingTime = servingTimeIn(value);
+            if (servingTime !== undefined) {
+                onChange(chooseServingTime(cat, foodId, servingTime));
+            }
+        },
         handleStepCans: onStepCans,
     };
 }

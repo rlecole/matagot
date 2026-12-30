@@ -10,18 +10,18 @@ describe('chooseServingTime', () => {
     const eating = aCat({ wetFoods: [EATEN, aWetFood({ foodId: 'by-activity', dailyQuarterCans: 2 })] });
 
     it('sets the Serving time of one Wet food, its Cans and the other foods unchanged', () => {
-        expect(chooseServingTime(eating, 'by-activity', 'morning')?.wetFoods).toEqual([
+        expect(chooseServingTime(eating, 'by-activity', 'morning').wetFoods).toEqual([
             EATEN,
             aWetFood({ foodId: 'by-activity', dailyQuarterCans: 2, servingTime: 'morning' }),
         ]);
-        expect(chooseServingTime(eating, 'by-activity', 'both')?.wetFoods[1]).toHaveProperty('servingTime', 'both');
+        expect(chooseServingTime(eating, 'by-activity', 'both').wetFoods[1]).toHaveProperty('servingTime', 'both');
     });
 
     it('leaves the daily grams of the Pellets unchanged', () => {
         const pellets = [aPellets({ foodId: 'pellets', dailyGrams: 52 })];
         const cat = aCat({ pellets, wetFoods: [aWetFood({ foodId: 'by-activity', dailyQuarterCans: 2 })] });
 
-        expect(chooseServingTime(cat, 'by-activity', 'morning')?.pellets).toEqual(pellets);
+        expect(chooseServingTime(cat, 'by-activity', 'morning').pellets).toEqual(pellets);
     });
 
     it('sets the Serving time of one pellet food, its daily grams and the other foods unchanged', () => {
@@ -34,9 +34,5 @@ describe('chooseServingTime', () => {
                 wetFoods: [EATEN],
             }),
         );
-    });
-
-    it('refuses a value that is not a Serving time', () => {
-        expect(chooseServingTime(eating, 'by-activity', 'noon')).toBeUndefined();
     });
 });
