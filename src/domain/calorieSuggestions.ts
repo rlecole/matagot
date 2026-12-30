@@ -4,7 +4,7 @@ import { caloriesOf, caloriesOfFoods } from './foodCalories';
 import type { Food } from './food';
 import { foodOrNoneIn, type FoodCatalog } from './foodCatalog';
 import { guideGramsAt } from './guideGrams';
-import { readRation } from './readRation';
+import { ration } from './ration';
 import { sum } from './sum';
 
 // In whole kcal.
@@ -58,12 +58,12 @@ const readingOf = (catalog: FoodCatalog, { foodId, column }: FoodEaten, lb: numb
 
 // 1 / Σ (the food's share of the Day's calories / its Guide calories), or the plain average while nothing is served.
 const targetFrom = (cat: Cat, catalog: FoodCatalog, readings: readonly GuideReading[]): number | undefined => {
-    const ration = servedOnly(readRation(cat, catalog));
-    if (ration === undefined) {
+    const given = servedOnly(ration(cat, catalog));
+    if (given === undefined) {
         return undefined;
     }
-    const served = caloriesOfFoods(ration);
-    const day = unroundedDaysCalories(ration);
+    const served = caloriesOfFoods(given);
+    const day = unroundedDaysCalories(given);
     if (day === 0) {
         return sum(readings.map(({ unroundedKcal }) => unroundedKcal)) / readings.length;
     }
