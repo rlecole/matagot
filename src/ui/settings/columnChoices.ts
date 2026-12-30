@@ -6,7 +6,6 @@ export interface ColumnChoice {
     readonly label: string;
 }
 
-// None for a food gone from the Food catalog.
 export const columnChoicesOf = (catalog: FoodCatalog, foodId: string): readonly ColumnChoice[] => {
     const food = foodOrNoneIn(catalog, foodId);
     if (food === undefined) {
