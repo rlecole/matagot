@@ -40,29 +40,29 @@ const servingTimeOf = (food: Fields, foodId: string, cat: string): ServingTime |
 const dailyGramsOf = (food: Fields, cat: string): number | DomainError =>
     wholeOf(food.dailyGrams, `the daily grams of a pellet food of ${cat}`, 0);
 
-export const parsePellets = (value: unknown, cat: string): Cat['pellets'] | DomainError =>
+// The Pellets of a Cat, each with the Serving time its format gives it.
+const pelletsWith = <Time extends ServingTime>(
+    value: unknown,
+    cat: string,
+    servingTimeOfFood: (food: Fields, foodId: string) => Time | DomainError,
+) =>
     foodsOf(value, 'Pellets', cat, (food, foodId) =>
         fieldsOrRefusal({
             foodId,
             dailyGrams: dailyGramsOf(food, cat),
             ...columnIn(food, foodId, cat),
-            servingTime: servingTimeOf(food, foodId, cat),
+            servingTime: servingTimeOfFood(food, foodId),
         }),
     );
+
+export const parsePellets = (value: unknown, cat: string): Cat['pellets'] | DomainError =>
+    pelletsWith(value, cat, (food, foodId) => servingTimeOf(food, foodId, cat));
 
 // Before format 7 no pellet food held a Serving time: a field of that name is not read, and each opens at both Meals.
 export const parsePelletsAtBothMeals = (
     value: unknown,
     cat: string,
-): CatBeforePelletsServingTimes['pellets'] | DomainError =>
-    foodsOf(value, 'Pellets', cat, (food, foodId) =>
-        fieldsOrRefusal({
-            foodId,
-            dailyGrams: dailyGramsOf(food, cat),
-            ...columnIn(food, foodId, cat),
-            servingTime: AT_BOTH_MEALS,
-        }),
-    );
+): CatBeforePelletsServingTimes['pellets'] | DomainError => pelletsWith(value, cat, () => AT_BOTH_MEALS);
 
 // Before format 6 the Pellets held no guide column: a field of that name is not read.
 export const parsePelletsWithNoColumn = (value: unknown, cat: string): Cat['pellets'] | DomainError =>
