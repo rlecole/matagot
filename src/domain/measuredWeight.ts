@@ -17,12 +17,14 @@ export const measuredWeightIn = (text: string): MeasuredWeightTyped =>
         return ONE_DECIMAL.test(trimmed) && isMeasuredWeight(lb) ? lb : undefined;
     });
 
+// Undefined takes the Measured weight away.
+export const withMeasuredWeight = (cat: Cat, lb: number | undefined): Cat => {
+    const { measuredWeightLb: replaced, ...unweighed } = cat;
+    return lb === undefined ? unweighed : { ...unweighed, measuredWeightLb: lb };
+};
+
 // Undefined when the weight typed is refused: the Cat stays as it is.
 export const changeMeasuredWeight = (cat: Cat, text: string): Cat | undefined => {
     const lb = measuredWeightIn(text);
-    if (lb === 'refused') {
-        return undefined;
-    }
-    const { measuredWeightLb: replaced, ...unweighed } = cat;
-    return lb === undefined ? unweighed : { ...unweighed, measuredWeightLb: lb };
+    return lb === 'refused' ? undefined : withMeasuredWeight(cat, lb);
 };

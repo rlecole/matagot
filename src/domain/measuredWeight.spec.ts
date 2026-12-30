@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changeMeasuredWeight, measuredWeightIn } from './measuredWeight';
+import { changeMeasuredWeight, measuredWeightIn, withMeasuredWeight } from './measuredWeight';
 import { aCat } from './mocks/aCat';
 
 describe('measuredWeightIn', () => {
@@ -41,5 +41,15 @@ describe('changeMeasuredWeight', () => {
 
     it('leaves no Cat to change when the weight typed is refused', () => {
         expect(changeMeasuredWeight(aCat({ measuredWeightLb: 10.4 }), '10.45')).toBeUndefined();
+    });
+});
+
+describe('withMeasuredWeight', () => {
+    it('gives the Cat the Measured weight, in place of the one it had', () => {
+        expect(withMeasuredWeight(aCat({ measuredWeightLb: 12 }), 10.4)).toEqual(aCat({ measuredWeightLb: 10.4 }));
+    });
+
+    it('takes the Measured weight away when given none', () => {
+        expect(withMeasuredWeight(aCat({ measuredWeightLb: 10.4 }), undefined)).toStrictEqual(aCat());
     });
 });
