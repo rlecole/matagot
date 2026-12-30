@@ -3,6 +3,7 @@ import { type Food, QUARTERS_PER_CAN } from './food';
 import { caloriesOf, caloriesOfCans, GRAMS_PER_KG } from './foodCalories';
 import { foodNameIn, foodOrNoneOf, type FoodCatalog } from './foodCatalog';
 import { FoodLeftCatalog } from './foodLeftCatalog';
+import { eachOrRefusal } from './orRefusal';
 import {
     isAtBothMeals,
     isServedAtMorningOnly,
@@ -87,25 +88,25 @@ export const ration = (cat: Cat, catalog: FoodCatalog): Ration | FoodLeftCatalog
     if (cat.pellets.length === 0 && cat.wetFoods.length === 0) {
         return { kind: 'no-food' };
     }
-    const wetFoods: RationWetFood[] = [];
-    for (const wetFood of cat.wetFoods) {
+    const wetFoods = eachOrRefusal(cat.wetFoods, (wetFood): RationWetFood | FoodLeftCatalog => {
         const food = inCatalog(catalog, wetFood.foodId, 'wet');
-        if (food instanceof FoodLeftCatalog) {
-            return food;
-        }
-        wetFoods.push({
-            food,
-            dailyQuarterCans: wetFood.dailyQuarterCans,
-            morningQuarterCans: morningQuarterCansOf(wetFood, cat.morningShare),
-        });
+        return food instanceof FoodLeftCatalog
+            ? food
+            : {
+                  food,
+                  dailyQuarterCans: wetFood.dailyQuarterCans,
+                  morningQuarterCans: morningQuarterCansOf(wetFood, cat.morningShare),
+              };
+    });
+    if (wetFoods instanceof FoodLeftCatalog) {
+        return wetFoods;
     }
-    const daily: DailyPellets[] = [];
-    for (const { foodId, dailyGrams, servingTime } of cat.pellets) {
+    const daily = eachOrRefusal(cat.pellets, ({ foodId, dailyGrams, servingTime }): DailyPellets | FoodLeftCatalog => {
         const food = inCatalog(catalog, foodId, 'pellets');
-        if (food instanceof FoodLeftCatalog) {
-            return food;
-        }
-        daily.push({ food, dailyGrams, servingTime });
+        return food instanceof FoodLeftCatalog ? food : { food, dailyGrams, servingTime };
+    });
+    if (daily instanceof FoodLeftCatalog) {
+        return daily;
     }
     const pelletUnits = pelletUnitsOf(cat.morningShare, daily, wetFoods);
     const pellets = daily.map((pellets) => {

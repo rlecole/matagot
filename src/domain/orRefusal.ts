@@ -1,10 +1,13 @@
 import { DomainError } from './domainError';
 
-export const eachOrRefusal = <T>(
-    items: readonly unknown[],
-    read: (item: unknown) => T | DomainError,
-): T[] | DomainError => {
-    const values: T[] = [];
+// Every item read, or the refusal of the first one, in their order, that cannot be. The overload states what the
+// compiler cannot follow: with no refusal among them, each value is what was read.
+export function eachOrRefusal<Item, Result>(
+    items: readonly Item[],
+    read: (item: Item) => Result,
+): Exclude<Result, DomainError>[] | Extract<Result, DomainError>;
+export function eachOrRefusal(items: readonly unknown[], read: (item: unknown) => unknown): unknown[] | DomainError {
+    const values: unknown[] = [];
     for (const item of items) {
         const value = read(item);
         if (value instanceof DomainError) {
@@ -13,7 +16,7 @@ export const eachOrRefusal = <T>(
         values.push(value);
     }
     return values;
-};
+}
 
 type FieldsRead<Fields> = { readonly [Name in keyof Fields]: Exclude<Fields[Name], DomainError> };
 
