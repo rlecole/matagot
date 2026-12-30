@@ -5,15 +5,7 @@ import { aFood } from './mocks/aFood';
 import { aPellets } from './mocks/aPellets';
 import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { workedCatB } from './mocks/workedCats';
-import {
-    addOfferedPellets,
-    changeDailyGrams,
-    dailyGramsIn,
-    pelletsShown,
-    removePellets,
-    withDailyGrams,
-    withPercentOfTarget,
-} from './pellets';
+import { addOfferedPellets, pelletsShown, removePellets, withDailyGrams, withPercentOfTarget } from './pellets';
 
 const eating = (...grams: number[]): Cat =>
     aCat({ pellets: grams.map((dailyGrams, index) => ({ foodId: `pellets-${index + 1}`, dailyGrams })) });
@@ -54,34 +46,6 @@ describe('removePellets', () => {
     it('keeps the Morning share when the last pellet food is removed', () => {
         const cat = aCat({ morningShare: 35, pellets: [{ foodId: 'pellets-1', dailyGrams: 30 }] });
         expect(removePellets(cat, 'pellets-1')).toMatchObject({ pellets: [], morningShare: 35 });
-    });
-});
-
-describe('dailyGramsIn', () => {
-    it('reads whole grams', () => {
-        expect(dailyGramsIn('52')).toBe(52);
-        expect(dailyGramsIn('0')).toBe(0);
-    });
-
-    it('reads an empty field as 0 g', () => {
-        expect(dailyGramsIn('')).toBe(0);
-    });
-
-    it('refuses "1e3", which is not whole grams', () => {
-        expect(dailyGramsIn('1e3')).toBe('refused');
-    });
-});
-
-describe('changeDailyGrams', () => {
-    it("changes only that pellet food's daily grams", () => {
-        expect(changeDailyGrams(eating(26, 24), 'pellets-2', '30')?.pellets).toEqual([
-            aPellets({ foodId: 'pellets-1', dailyGrams: 26 }),
-            aPellets({ foodId: 'pellets-2', dailyGrams: 30 }),
-        ]);
-    });
-
-    it('leaves the Cat as it is when the grams typed are refused', () => {
-        expect(changeDailyGrams(eating(26, 24), 'pellets-2', '3.5')).toBeUndefined();
     });
 });
 

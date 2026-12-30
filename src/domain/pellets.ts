@@ -4,21 +4,8 @@ import { gramsForPercentOfTarget } from './foodCalories';
 import { foodNameIn, foodOrNoneIn, type FoodCatalog } from './foodCatalog';
 import { type ColumnChoice, columnChoicesOf, startingColumn } from './guideColumns';
 import { AT_BOTH_MEALS } from './servingTime';
-import { clearableFieldIn, wholeNumberIn } from './typedText';
 
 type Pellets = Cat['pellets'][number];
-
-// Whole grams. An empty field reads as 0 g, so the Owner can clear it to type another number.
-export const dailyGramsIn = (text: string): number | 'refused' => clearableFieldIn(text, wholeNumberIn) ?? 0;
-
-// Undefined when the grams typed are refused: the Cat stays as it is.
-export const changeDailyGrams = (cat: Cat, foodId: string, text: string): Cat | undefined => {
-    const dailyGrams = dailyGramsIn(text);
-    if (dailyGrams === 'refused') {
-        return undefined;
-    }
-    return withDailyGrams(cat, foodId, dailyGrams);
-};
 
 // The other foods keep their grams.
 export const withDailyGrams = (cat: Cat, foodId: string, dailyGrams: number): Cat => ({

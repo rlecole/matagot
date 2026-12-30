@@ -1,6 +1,5 @@
 import type { Cat } from './cat';
 import { isAtBothMeals } from './servingTime';
-import { wholeNumberIn } from './typedText';
 import { WHOLE_PERCENT } from './wholePercent';
 
 const partLabel = (part: number): string => {
@@ -27,9 +26,3 @@ export const isSplitByMorningShare = ({ pellets, wetFoods }: Cat): boolean =>
     (pellets.length === 0 && wetFoods.length === 0) || [...pellets, ...wetFoods].some(isAtBothMeals);
 
 export const MORNING_SHARE_STEP = 5;
-
-// A Morning share is a whole percentage from 0 to 100, in steps of 5%; any other text is none.
-export const morningShareOf = (value: string): number | undefined => {
-    const share = wholeNumberIn(value);
-    return share !== undefined && share <= WHOLE_PERCENT && share % MORNING_SHARE_STEP === 0 ? share : undefined;
-};

@@ -1,23 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { calorieTargetIn, changeCalorieTarget, daysCaloriesAgainstTarget, withCalorieTarget } from './calorieTarget';
+import { daysCaloriesAgainstTarget, withCalorieTarget } from './calorieTarget';
 import { FoodLeftCatalog } from './foodLeftCatalog';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aRationPellets, aRationWetFood, aServedRation } from './mocks/aServedRation';
-
-describe('calorieTargetIn', () => {
-    it('reads whole kcal a day', () => {
-        expect(calorieTargetIn('205')).toBe(205);
-    });
-
-    it('reads an empty field as no Calorie target', () => {
-        expect(calorieTargetIn('')).toBeUndefined();
-    });
-
-    it.each(['1e3', '0', '00'])('refuses %j, which is not whole kcal above 0', (text) => {
-        expect(calorieTargetIn(text)).toBe('refused');
-    });
-});
 
 describe('withCalorieTarget', () => {
     it('gives the Cat the Calorie target, in place of the one it had', () => {
@@ -26,20 +12,6 @@ describe('withCalorieTarget', () => {
 
     it('takes the Calorie target away when given none', () => {
         expect(withCalorieTarget(aCat({ calorieTarget: 222 }), undefined)).toStrictEqual(aCat());
-    });
-});
-
-describe('changeCalorieTarget', () => {
-    it('records the Calorie target typed', () => {
-        expect(changeCalorieTarget(aCat(), '205')).toEqual(aCat({ calorieTarget: 205 }));
-    });
-
-    it('removes the Calorie target when the field is cleared', () => {
-        expect(changeCalorieTarget(aCat({ calorieTarget: 205 }), '')).toStrictEqual(aCat());
-    });
-
-    it('leaves no Cat to change when the Calorie target typed is refused', () => {
-        expect(changeCalorieTarget(aCat({ calorieTarget: 205 }), '20.5')).toBeUndefined();
     });
 });
 
