@@ -1,6 +1,5 @@
-import { QUARTERS_PER_CAN } from './canAmount';
 import type { Cat } from './cat';
-import type { Food } from './food';
+import { type Food, QUARTERS_PER_CAN } from './food';
 import { foodOrNoneIn, type FoodCatalog } from './foodCatalog';
 import { caloriesAgainstTarget, type CaloriesShown } from './percentOfCalorieTarget';
 import { WHOLE_PERCENT } from './wholePercent';

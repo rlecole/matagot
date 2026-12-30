@@ -1,5 +1,5 @@
-import { canFigure } from '@/domain/canFigure';
 import type { StepDirection } from '@/domain/stepDirection';
+import { canFigure } from './canFigure';
 import styles from './CanStepper.module.css';
 
 interface Props {
