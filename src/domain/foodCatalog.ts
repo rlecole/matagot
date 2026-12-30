@@ -1,23 +1,12 @@
 import { DomainError } from './domainError';
 import { isRecord } from './isRecord';
 import { ACTIVITY_LEVELS, type FeedingGuide, type Food, type GuideRow } from './food';
+import { eachOrRefusal } from './orRefusal';
 import { isPositiveWholeNumber } from './positiveWholeNumber';
 
 export type FoodCatalog = readonly Food[];
 
 const invalid = (message: string): DomainError => new DomainError('invalid', `Food catalog: ${message}`);
-
-const eachOrRefusal = <T>(items: readonly unknown[], read: (item: unknown) => T | DomainError): T[] | DomainError => {
-    const values: T[] = [];
-    for (const item of items) {
-        const value = read(item);
-        if (value instanceof DomainError) {
-            return value;
-        }
-        values.push(value);
-    }
-    return values;
-};
 
 const parseColumns = (id: string, columns: unknown): FeedingGuide['columns'] | DomainError => {
     if (columns === 'activity') {
