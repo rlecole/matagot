@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DomainError } from './domainError';
-import { foodIn, foodNameIn, parseFoodCatalog } from './foodCatalog';
+import { foodIn, foodNameIn, foodOrNoneOf, parseFoodCatalog } from './foodCatalog';
 import { aFood } from './mocks/aFood';
 import { expectRefusalNaming } from './mocks/expectRefusalNaming';
 import { theShippedCatalog } from './mocks/theShippedCatalog';
@@ -188,6 +188,21 @@ describe('foodIn', () => {
 
     it('refuses, naming it, an identifier the Food catalog does not hold', () => {
         expectRefusalNaming(/gone/, () => foodIn([aFood()], 'gone'));
+    });
+});
+
+describe('foodOrNoneOf', () => {
+    it('gives the food of the Food catalog with that identifier, of the kind asked', () => {
+        const catalog = [aFood({ id: 'other', kind: 'wet' }), aFood({ id: 'digestive-care', kind: 'pellets' })];
+
+        expect(foodOrNoneOf(catalog, 'digestive-care', 'pellets')).toHaveProperty('id', 'digestive-care');
+    });
+
+    it('gives none for a food of the other kind, or one the Food catalog does not hold', () => {
+        const catalog = [aFood({ id: 'digestive-care', kind: 'pellets' })];
+
+        expect(foodOrNoneOf(catalog, 'digestive-care', 'wet')).toBeUndefined();
+        expect(foodOrNoneOf(catalog, 'gone', 'pellets')).toBeUndefined();
     });
 });
 
