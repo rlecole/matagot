@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
+import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { formerDailyGrams } from './formerCat';
 import { aFood } from './mocks/aFood';
 import { workedFormerCatA, workedFormerCatB } from './mocks/workedCats';
 import { aPellets } from './mocks/aPellets';
 
-const CATALOG = parseFoodCatalog(shippedCatalog);
+const CATALOG = theShippedCatalog();
 const FIGURE_60 = aFood({ id: 'figure-60', guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 60 } }] } });
 const WET_85 = aFood({
     id: 'wet-85',
@@ -80,6 +79,7 @@ describe('formerDailyGrams', () => {
 
     it.each([
         { case: 'has left the Food catalog', foodId: 'gone-from-the-catalog', column: undefined },
+        { case: 'is Pellets listed as a Wet food', foodId: 'appetite-control-care', column: undefined },
         { case: 'has no row at its Reference weight', foodId: 'twelve-only', column: undefined },
         { case: 'has no figure in its column', foodId: 'satiety-support', column: 'Senior Care' },
         { case: 'has no column chosen', foodId: 'satiety-support', column: undefined },
@@ -97,5 +97,16 @@ describe('formerDailyGrams', () => {
         const wetFoods = [{ foodId, ...(column && { column }), morningQuarterCans: 0, eveningQuarterCans: 2 }];
 
         expect(formerDailyGrams(workedFormerCatA({ wetFoods }), catalog)).toBeUndefined();
+    });
+
+    it('gives no daily grams when a Wet food is listed as Pellets', () => {
+        const wetFigure60 = aFood({
+            id: 'wet-figure-60',
+            kind: 'wet',
+            guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 60 } }] },
+        });
+        const pellets = [{ foodId: 'wet-figure-60', share: 100 }];
+
+        expect(formerDailyGrams(workedFormerCatB({ pellets }), [...CATALOG, wetFigure60])).toBeUndefined();
     });
 });

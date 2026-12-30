@@ -2,9 +2,9 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { aFood } from '@/domain/mocks/aFood';
-import { aPelletsShown } from '@/domain/mocks/aPelletsShown';
-import { aWetFoodShown } from '@/domain/mocks/aWetFoodShown';
 import { FoodLeftCatalog } from '@/domain/foodLeftCatalog';
+import { aPelletsShown } from '../mocks/aPelletsShown';
+import { aWetFoodShown } from '../mocks/aWetFoodShown';
 import { aSettingsScreenValues, renderSettingsView } from './mocks/renderSettingsView';
 
 // The hook's spec owns what it computes; this spec checks only that the view draws it and reports the Owner's taps.

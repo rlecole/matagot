@@ -2,8 +2,7 @@ import type { Cat } from './cat';
 import { caloriesOfFoods } from './foodCalories';
 import type { FoodCatalog } from './foodCatalog';
 import { FoodLeftCatalog } from './foodLeftCatalog';
-import type { Ration, ServedRation } from './ration';
-import { readRation } from './readRation';
+import { rationOf, type Ration, type ServedRation } from './ration';
 import { sum } from './sum';
 
 // Counted on the grams served, so the figure is the day as it is on the tiles.
@@ -18,6 +17,6 @@ export const servedOnly = (ration: Ration | FoodLeftCatalog): ServedRation | und
 
 // None for a Cat served nothing.
 export const daysCaloriesServed = (cat: Cat, catalog: FoodCatalog): number | undefined => {
-    const ration = servedOnly(readRation(cat, catalog));
+    const ration = servedOnly(rationOf(cat, catalog));
     return ration && daysCalories(ration);
 };

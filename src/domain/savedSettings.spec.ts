@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
+import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { calorieSuggestionsOf } from './calorieSuggestions';
 import { aCat } from './mocks/aCat';
 import { aCatBeforePelletsServingTimes } from './mocks/aCatBeforePelletsServingTimes';
@@ -10,6 +9,7 @@ import { aFormerCat } from './mocks/aFormerCat';
 import { aFoundSettings } from './mocks/aFoundSettings';
 import { aSettingsFile } from './mocks/aSettingsFile';
 import { aWetFood } from './mocks/aWetFood';
+import { theSavedSettings } from './mocks/theSavedSettings';
 import {
     workedCatA,
     CAT_A_WET_FOOD,
@@ -21,7 +21,7 @@ import {
     workedMealCansCatB,
 } from './mocks/workedCats';
 import { addOfferedPellets } from './pellets';
-import { ration } from './ration';
+import { rationOf } from './ration';
 import { savedSettingsOf } from './savedSettings';
 import { UnreadableSettingsFile } from './settingsFile';
 import { aPellets } from './mocks/aPellets';
@@ -33,7 +33,7 @@ const CAT_A = aCat({
     pellets: [{ foodId: 'digestive-care', column: 'low', dailyGrams: 21 }],
 });
 
-const CATALOG = parseFoodCatalog(shippedCatalog);
+const CATALOG = theShippedCatalog();
 
 const WITH_NO_GUIDE = [...CATALOG, aFood({ id: 'no-guide', guide: undefined })];
 
@@ -44,7 +44,7 @@ describe('savedSettingsOf', () => {
     it('gives the Settings found with the Revision they were read at', () => {
         const settingsFile = aSettingsFile({ cats: [CAT_A] });
 
-        expect(savedSettingsOf(aFoundSettings(settingsFile), CATALOG)).toEqual({
+        expect(theSavedSettings(aFoundSettings(settingsFile), CATALOG)).toEqual({
             settingsFile,
             revision: 'revision-1',
         });
@@ -65,15 +65,11 @@ describe('savedSettingsOf', () => {
             const stored = aFoundSettings(
                 aSettingsFile({ cats: [workedCatA(), aCat({ id: 'cat-b', pellets, wetFoods })] }),
             );
-            let failure: unknown;
-            try {
-                savedSettingsOf(stored, WITH_NO_GUIDE);
-            } catch (error: unknown) {
-                failure = error;
-            }
 
-            expect(failure).toBeInstanceOf(UnreadableSettingsFile);
-            expect(failure).toHaveProperty('revision', 'revision-1');
+            const refusal = savedSettingsOf(stored, WITH_NO_GUIDE);
+
+            expect(refusal).toBeInstanceOf(UnreadableSettingsFile);
+            expect(refusal).toHaveProperty('revision', 'revision-1');
         },
     );
 
@@ -82,7 +78,7 @@ describe('savedSettingsOf', () => {
             cats: [aCat({ pellets: [{ foodId: 'gone', column: 'high', dailyGrams: 30 }] })],
         });
 
-        expect(savedSettingsOf(aFoundSettings(settingsFile), CATALOG).settingsFile).toEqual(settingsFile);
+        expect(theSavedSettings(aFoundSettings(settingsFile), CATALOG).settingsFile).toEqual(settingsFile);
     });
 
     it('reads a file of the current format with no column on a food with no Feeding guide as it is', () => {
@@ -90,32 +86,32 @@ describe('savedSettingsOf', () => {
             cats: [aCat({ pellets: [{ foodId: 'no-guide', dailyGrams: 30 }], wetFoods: [aWetFood(CAT_A_WET_FOOD)] })],
         });
 
-        expect(savedSettingsOf(aFoundSettings(settingsFile), WITH_NO_GUIDE).settingsFile).toEqual(settingsFile);
+        expect(theSavedSettings(aFoundSettings(settingsFile), WITH_NO_GUIDE).settingsFile).toEqual(settingsFile);
     });
 
     it('opens a file of an older format with a food with no Feeding guide, which gets no column', () => {
         const cat = aCatWithActivityLevel({ pellets: [{ foodId: 'no-guide', dailyGrams: 30 }] });
 
-        expect(savedSettingsOf(aFoundSettings({ formatVersion: 5, cats: [cat] }), WITH_NO_GUIDE).settingsFile).toEqual(
+        expect(theSavedSettings(aFoundSettings({ formatVersion: 5, cats: [cat] }), WITH_NO_GUIDE).settingsFile).toEqual(
             aSettingsFile({ cats: [aCat({ pellets: [{ foodId: 'no-guide', dailyGrams: 30 }] })] }),
         );
     });
 
     it('opens a file of the format 6 in the current one, each pellet food at both Meals, as spec 16 gives', () => {
-        const { settingsFile } = savedSettingsOf(
+        const { settingsFile } = theSavedSettings(
             aFoundSettings({ formatVersion: 6, cats: [workedCatA(), workedCatB()].map(aCatBeforePelletsServingTimes) }),
             CATALOG,
         );
 
         expect(settingsFile).toEqual(aSettingsFile({ cats: [workedCatA(), workedCatB()] }));
-        expect(settingsFile.cats.map((cat) => ration(cat, CATALOG))).toMatchObject([
+        expect(settingsFile.cats.map((cat) => rationOf(cat, CATALOG))).toMatchObject([
             { pellets: [{ morningGrams: 18, eveningGrams: 12 }] },
             { pellets: [{ morningGrams: 30, eveningGrams: 22 }] },
         ]);
     });
 
     it('starts from a Settings file with no Cat and no Revision when there is no file', () => {
-        expect(savedSettingsOf({ kind: 'none' }, CATALOG)).toEqual({
+        expect(theSavedSettings({ kind: 'none' }, CATALOG)).toEqual({
             settingsFile: { formatVersion: 7, cats: [] },
             revision: undefined,
         });
@@ -124,7 +120,7 @@ describe('savedSettingsOf', () => {
     it('opens a file of the format before daily grams with the daily grams its Ration gave, keeping the rest', () => {
         const cats = [workedFormerCatA({ calorieTarget: 150 }), workedFormerCatB({ ...WEIGHED, calorieTarget: 205 })];
 
-        expect(savedSettingsOf(aFoundSettings({ formatVersion: 2, cats }), CATALOG)).toEqual({
+        expect(theSavedSettings(aFoundSettings({ formatVersion: 2, cats }), CATALOG)).toEqual({
             settingsFile: aSettingsFile({
                 cats: [workedCatA({ calorieTarget: 150 }), workedCatB({ ...WEIGHED, calorieTarget: 205 })],
             }),
@@ -135,7 +131,7 @@ describe('savedSettingsOf', () => {
     it("opens a file of the format before Calorie targets with each Cat's Calorie target at its Day's calories", () => {
         const cats = [workedFormerCatA(), workedFormerCatB(WEIGHED)];
 
-        expect(savedSettingsOf(aFoundSettings({ formatVersion: 1, cats }), CATALOG).settingsFile).toEqual(
+        expect(theSavedSettings(aFoundSettings({ formatVersion: 1, cats }), CATALOG).settingsFile).toEqual(
             aSettingsFile({
                 cats: [workedCatA({ calorieTarget: 144 }), workedCatB({ ...WEIGHED, calorieTarget: 222 })],
             }),
@@ -149,7 +145,7 @@ describe('savedSettingsOf', () => {
             pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
         });
 
-        expect(savedSettingsOf(aFoundSettings({ formatVersion: 5, cats: [catB] }), CATALOG).settingsFile).toEqual(
+        expect(theSavedSettings(aFoundSettings({ formatVersion: 5, cats: [catB] }), CATALOG).settingsFile).toEqual(
             aSettingsFile({ cats: [workedCatB()] }),
         );
     });
@@ -161,7 +157,7 @@ describe('savedSettingsOf', () => {
             measuredWeightLb: 13,
             wetFoods: [aWetFood(CAT_B_WET_FOOD)],
         });
-        const [opened] = savedSettingsOf(aFoundSettings({ formatVersion: 5, cats: [onSatiety] }), CATALOG).settingsFile
+        const [opened] = theSavedSettings(aFoundSettings({ formatVersion: 5, cats: [onSatiety] }), CATALOG).settingsFile
             .cats;
 
         const given = opened && addOfferedPellets(opened, CATALOG, 'appetite-control-care');
@@ -179,16 +175,16 @@ describe('savedSettingsOf', () => {
     it('opens a file of the format before Serving times with Cans by the day and a whole-day share', () => {
         const cats = [workedMealCansCatA({ calorieTarget: 144 }), workedMealCansCatB({ calorieTarget: 222 })];
 
-        expect(savedSettingsOf(aFoundSettings({ formatVersion: 4, cats }), CATALOG).settingsFile).toEqual(
+        expect(theSavedSettings(aFoundSettings({ formatVersion: 4, cats }), CATALOG).settingsFile).toEqual(
             aSettingsFile({ cats: [workedCatA({ calorieTarget: 144 }), workedCatB({ calorieTarget: 222 })] }),
         );
     });
 
     it("moves Cat B's Meals by one gram, 31 g and 21 g becoming 30 g and 22 g, its daily grams unchanged", () => {
-        const [catB] = savedSettingsOf(aFoundSettings({ formatVersion: 4, cats: [workedMealCansCatB()] }), CATALOG)
+        const [catB] = theSavedSettings(aFoundSettings({ formatVersion: 4, cats: [workedMealCansCatB()] }), CATALOG)
             .settingsFile.cats;
 
-        expect(catB && ration(catB, CATALOG)).toMatchObject({
+        expect(catB && rationOf(catB, CATALOG)).toMatchObject({
             pellets: [{ dailyGrams: 52, morningGrams: 30, eveningGrams: 22 }],
         });
     });
@@ -196,7 +192,7 @@ describe('savedSettingsOf', () => {
     it('opens a file of the format before the Reference weight went in the current format, keeping every Cat', () => {
         const cats = [workedMealCansCatA({ calorieTarget: 144 })];
 
-        expect(savedSettingsOf(aFoundSettings({ formatVersion: 3, cats }), CATALOG).settingsFile).toEqual(
+        expect(theSavedSettings(aFoundSettings({ formatVersion: 3, cats }), CATALOG).settingsFile).toEqual(
             aSettingsFile({ cats: [workedCatA({ calorieTarget: 144 })] }),
         );
     });
@@ -204,7 +200,7 @@ describe('savedSettingsOf', () => {
     it('opens a Cat of the current format with no Calorie target with none, though it is served', () => {
         const settingsFile = aSettingsFile({ cats: [workedCatB(WEIGHED)] });
 
-        expect(savedSettingsOf(aFoundSettings(settingsFile), CATALOG).settingsFile).toEqual(settingsFile);
+        expect(theSavedSettings(aFoundSettings(settingsFile), CATALOG).settingsFile).toEqual(settingsFile);
     });
 
     it('opens a former Cat with no food, or with a food gone from the Food catalog, with no Calorie target', () => {
@@ -212,7 +208,7 @@ describe('savedSettingsOf', () => {
         const unworked = aFormerCat({ id: 'unworked', pellets: [{ foodId: 'gone', share: 100 }] });
 
         expect(
-            savedSettingsOf(aFoundSettings({ formatVersion: 1, cats: [noFood, unworked] }), CATALOG).settingsFile,
+            theSavedSettings(aFoundSettings({ formatVersion: 1, cats: [noFood, unworked] }), CATALOG).settingsFile,
         ).toEqual(
             aSettingsFile({
                 cats: [aCat({ id: 'no-food' }), aCat({ id: 'unworked', pellets: [{ foodId: 'gone', dailyGrams: 0 }] })],
@@ -223,7 +219,7 @@ describe('savedSettingsOf', () => {
     it("opens a former Cat off its guides' rows with 0 g of Pellets and no Calorie target, whatever its Cans", () => {
         const offTheRows = workedFormerCatA({ referenceWeightLb: 11.5 });
 
-        const [cat] = savedSettingsOf(aFoundSettings({ formatVersion: 1, cats: [offTheRows] }), CATALOG).settingsFile
+        const [cat] = theSavedSettings(aFoundSettings({ formatVersion: 1, cats: [offTheRows] }), CATALOG).settingsFile
             .cats;
 
         expect(cat?.pellets).toEqual([aPellets({ foodId: 'digestive-care', column: 'low', dailyGrams: 0 })]);
@@ -233,8 +229,8 @@ describe('savedSettingsOf', () => {
     it('opens a former Cat served no calories with no Calorie target, so its next Save can be read', () => {
         const servedNothing = aFormerCat({ portionSize: 0, pellets: [{ foodId: 'digestive-care', share: 100 }] });
 
-        const [cat] = savedSettingsOf(aFoundSettings({ formatVersion: 1, cats: [servedNothing] }), CATALOG).settingsFile
-            .cats;
+        const [cat] = theSavedSettings(aFoundSettings({ formatVersion: 1, cats: [servedNothing] }), CATALOG)
+            .settingsFile.cats;
 
         expect(cat).toEqual(aCat({ pellets: [{ foodId: 'digestive-care', column: 'low', dailyGrams: 0 }] }));
     });

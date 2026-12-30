@@ -2,8 +2,8 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { aFood } from '@/domain/mocks/aFood';
-import { aWetFoodShown } from '@/domain/mocks/aWetFoodShown';
-import type { WetFoodShown } from '@/domain/wetFoods';
+import type { WetFoodShown } from '../foodsShown';
+import { aWetFoodShown } from '../mocks/aWetFoodShown';
 import { WetFoodGroup } from './WetFoodGroup';
 
 // The hook's spec owns which Wet foods, columns and foods to add show; this spec checks that the group draws them.

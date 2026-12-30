@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { withGuideColumns } from './catWithActivityLevel';
-import { parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
+import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { aCat } from './mocks/aCat';
 import { aCatWithActivityLevel } from './mocks/aCatWithActivityLevel';
 import { aFood } from './mocks/aFood';
@@ -10,7 +9,7 @@ import { MAINTENANCE } from './mocks/workedCats';
 import { aPellets } from './mocks/aPellets';
 
 const CATALOG = [
-    ...parseFoodCatalog(shippedCatalog),
+    ...theShippedCatalog(),
     aFood({ id: 'no-guide', guide: undefined }),
     aFood({
         id: 'named-pellets',

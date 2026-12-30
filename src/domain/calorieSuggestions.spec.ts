@@ -1,12 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { calorieSuggestionsOf } from './calorieSuggestions';
-import { parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
+import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { aFood } from './mocks/aFood';
 import { aWetFood } from './mocks/aWetFood';
 import { MAINTENANCE, workedCatA, CAT_A_WET_FOOD, workedCatB } from './mocks/workedCats';
 
-const CATALOG = parseFoodCatalog(shippedCatalog);
+const CATALOG = theShippedCatalog();
 
 // A Wet food whose guide gives that many grams at 11 lb in the low column.
 const aWetFoodGiving = (id: string, low: number) =>
@@ -204,6 +203,15 @@ describe('calorieSuggestionsOf', () => {
             status: 'no-guide',
             foodName: 'First pellets',
         });
+    });
+
+    it('gives no suggestion to a Cat eating Pellets of the Food catalog as a Wet food', () => {
+        const cat = workedCatB({
+            measuredWeightLb: 13,
+            wetFoods: [aWetFood({ foodId: 'digestive-care', column: 'normal' })],
+        });
+
+        expect(calorieSuggestionsOf(cat, CATALOG).target).toEqual({ status: 'unavailable' });
     });
 
     it('leaves out a food missing from the Food catalog', () => {

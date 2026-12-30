@@ -23,8 +23,8 @@ export interface StoreSetup {
 }
 
 interface MemorySetup extends StoreSetup {
-    // Limits the failure to saves, as when the network drops during a save and is back for the next load.
-    readonly failingCall?: 'save';
+    // Limits the failure to saves or to loads, as when the network drops during a save and is back for the next load.
+    readonly failingCall?: 'load' | 'save';
     // Each save waits for it, as on a slow connection.
     readonly savesWaitFor?: Promise<void>;
 }
@@ -80,12 +80,12 @@ export const memorySettingsStore = ({
                 modifiedAt: file.modifiedAt,
             };
         },
-        save: async (settingsFile, loadedRevision): Promise<string> => {
+        save: async (settingsFile, loadedRevision): Promise<string | DomainError<'conflict'>> => {
             await savesWaitFor;
             checkReachable('save');
             const file = latest();
             if (typeof file?.content === 'string' || file?.revision !== loadedRevision) {
-                throw new DomainError('conflict', 'The settings file changed since it was loaded');
+                return new DomainError('conflict', 'The settings file changed since it was loaded');
             }
             const revision = nextRevision();
             // Stands in for the time of the save without a clock: later than every file held.

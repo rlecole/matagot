@@ -4,26 +4,12 @@ import type { FoodLeftCatalog } from './foodLeftCatalog';
 import { caloriesAgainstTarget, type CaloriesShown } from './percentOfCalorieTarget';
 import { isPositiveWholeNumber } from './positiveWholeNumber';
 import type { Ration } from './ration';
-import { clearableFieldIn, wholeNumberIn } from './typedText';
 
 export const isCalorieTarget = (kcal: number): boolean => isPositiveWholeNumber(kcal);
-
-// Undefined when the field is cleared.
-export const calorieTargetIn = (text: string): number | undefined | 'refused' =>
-    clearableFieldIn(text, (trimmed) => {
-        const kcal = wholeNumberIn(trimmed);
-        return kcal !== undefined && isCalorieTarget(kcal) ? kcal : undefined;
-    });
 
 export const withCalorieTarget = (cat: Cat, kcal: number | undefined): Cat => {
     const { calorieTarget: replaced, ...untargeted } = cat;
     return kcal === undefined ? untargeted : { ...untargeted, calorieTarget: kcal };
-};
-
-// Undefined when the Calorie target typed is refused: the Cat stays as it is.
-export const changeCalorieTarget = (cat: Cat, text: string): Cat | undefined => {
-    const kcal = calorieTargetIn(text);
-    return kcal === 'refused' ? undefined : withCalorieTarget(cat, kcal);
 };
 
 export interface DaysCaloriesShown extends CaloriesShown {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { problemToShow } from '@/domain/domainError';
+import { problemToShow } from '@/ui/common/problemToShow';
 import type { GoogleAccount } from '@/use-cases/signIn/googleAccount';
 import type { SignIn } from '@/domain/signIn';
 import { signIn } from '@/use-cases/signIn/signIn';

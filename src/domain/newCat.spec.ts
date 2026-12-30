@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { aCat } from './mocks/aCat';
 import { aSettingsFile } from './mocks/aSettingsFile';
 import type { Cat } from './cat';
-import { parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
+import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { aWetFood } from './mocks/aWetFood';
 import { MAINTENANCE, workedCatB } from './mocks/workedCats';
 import { catToAdd, changeCatInTryOut, newCat, stepCansInTryOut } from './newCat';
@@ -45,7 +44,7 @@ describe('catToAdd', () => {
 });
 
 describe('changeCatInTryOut, for the Calorie target', () => {
-    const SHIPPED = parseFoodCatalog(shippedCatalog);
+    const SHIPPED = theShippedCatalog();
     const NO_CAN = [aWetFood({ foodId: 'satiety-support', column: MAINTENANCE })];
     // Cat B at 13 lb: suggested 205 kcal. With no Can, the day is Appetite Control Care alone:
     // its Guide calories at 13 lb, 214.6 kcal.

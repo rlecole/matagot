@@ -1,6 +1,6 @@
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { savedSettingsOf } from '@/domain/savedSettings';
-import type { SavedSettings, StoredSettings } from '@/domain/settingsFile';
+import { type SavedSettings, type StoredSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
 import type { SettingsStore } from './settingsStore';
 
 interface SettingsOpened {
@@ -11,5 +11,9 @@ interface SettingsOpened {
 // A file of an older format opens converted, and is written in the current one only at the next Save.
 export const openSettings = async (store: SettingsStore, catalog: FoodCatalog): Promise<SettingsOpened> => {
     const stored = await store.load();
-    return { saved: savedSettingsOf(stored, catalog), stored };
+    const saved = savedSettingsOf(stored, catalog);
+    if (saved instanceof UnreadableSettingsFile) {
+        throw saved;
+    }
+    return { saved, stored };
 };

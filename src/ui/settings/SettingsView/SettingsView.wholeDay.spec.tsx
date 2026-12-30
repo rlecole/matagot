@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { aPelletsShown } from '@/domain/mocks/aPelletsShown';
+import { aPelletsShown } from '../mocks/aPelletsShown';
 import { aSettingsScreenValues, renderSettingsView } from './mocks/renderSettingsView';
 
 // The hook's spec owns what it computes; this spec checks only that the Whole day group draws it and reports the

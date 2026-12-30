@@ -1,5 +1,5 @@
-import type { WetFoodShown } from '../wetFoods';
-import { aWetFood } from './aWetFood';
+import { aWetFood } from '@/domain/mocks/aWetFood';
+import type { WetFoodShown } from '../foodsShown';
 
 export const aWetFoodShown = (fields: Partial<WetFoodShown> = {}): WetFoodShown => ({
     ...aWetFood(),

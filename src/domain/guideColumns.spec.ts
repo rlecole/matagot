@@ -1,21 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { chooseColumn, columnChoicesOf, columnsOffered } from './guideColumns';
-import { parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
+import { chooseColumn, columnsOffered, columnsToChooseFrom } from './guideColumns';
+import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aWetFood } from './mocks/aWetFood';
 import { MAINTENANCE } from './mocks/workedCats';
 import { aPellets } from './mocks/aPellets';
 
-const CATALOG = [
-    ...parseFoodCatalog(shippedCatalog),
-    aFood({ id: 'no-guide', guide: undefined }),
-    aFood({
-        id: 'named-pellets',
-        guide: { columns: ['Weight Loss'], rows: [{ lb: 11, grams: { 'Weight Loss': 40 } }] },
-    }),
-];
+const CATALOG = theShippedCatalog();
 
 describe('columnsOffered', () => {
     it('offers the Activity levels a guide by activity gives on every one of its rows, from low to high', () => {
@@ -51,26 +43,31 @@ describe('columnsOffered', () => {
     });
 });
 
-describe('columnChoicesOf', () => {
-    it('offers the Activity levels of a guide by activity as low and normal activity', () => {
-        // The shipped guides by activity give low and normal only.
-        expect(columnChoicesOf(CATALOG, 'digestive-care')).toEqual([
-            { column: 'low', label: 'low activity' },
-            { column: 'normal', label: 'normal activity' },
-        ]);
+describe('columnsToChooseFrom', () => {
+    it('gives the columns offered when there are two or more', () => {
+        const twoColumns = aFood({
+            guide: {
+                columns: ['Weight Loss', 'Senior Care'],
+                rows: [{ lb: 11, grams: { 'Weight Loss': 40, 'Senior Care': 50 } }],
+            },
+        });
+
+        expect(columnsToChooseFrom(twoColumns)).toEqual(['Weight Loss', 'Senior Care']);
     });
 
-    it('offers the columns a guide names by their own names', () => {
-        expect(columnChoicesOf(CATALOG, 'satiety-support')).toEqual([
-            { column: 'Weight Loss', label: 'Weight Loss' },
-            { column: MAINTENANCE, label: MAINTENANCE },
-        ]);
-    });
+    it('gives none for a guide that offers a single column, or a food with no Feeding guide', () => {
+        const singleColumn = aFood({
+            guide: {
+                columns: ['Weight Loss', 'Senior Care'],
+                rows: [
+                    { lb: 11, grams: { 'Weight Loss': 40, 'Senior Care': 50 } },
+                    { lb: 13, grams: { 'Weight Loss': 45 } },
+                ],
+            },
+        });
 
-    it('offers no choice for a guide of a single column, a food with no Feeding guide or a food gone', () => {
-        expect(columnChoicesOf(CATALOG, 'named-pellets')).toEqual([]);
-        expect(columnChoicesOf(CATALOG, 'no-guide')).toEqual([]);
-        expect(columnChoicesOf(CATALOG, 'gone')).toEqual([]);
+        expect(columnsToChooseFrom(singleColumn)).toEqual([]);
+        expect(columnsToChooseFrom(aFood({ guide: undefined }))).toEqual([]);
     });
 });
 

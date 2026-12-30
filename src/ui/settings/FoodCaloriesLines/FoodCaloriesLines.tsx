@@ -1,5 +1,6 @@
 import type { GuideCalories } from '@/domain/calorieSuggestions';
-import { caloriesShownOf, type FoodCaloriesShown } from '@/domain/foodCalories';
+import type { FoodCaloriesShown } from '@/domain/foodCalories';
+import { caloriesShownOf } from '../caloriesShownOf';
 import styles from './FoodCaloriesLines.module.css';
 
 interface Props {

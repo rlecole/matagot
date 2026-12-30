@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { withDailyCans } from './catWithMealCans';
-import { parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
+import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { aCatWithMealCans } from './mocks/aCatWithMealCans';
 import { aFood } from './mocks/aFood';
 import { aWetFood } from './mocks/aWetFood';
 import { MAINTENANCE, workedMealCansCatA, workedMealCansCatB } from './mocks/workedCats';
 
-const CATALOG = parseFoodCatalog(shippedCatalog);
+const CATALOG = theShippedCatalog();
 // One quarter-Can of it is one gram, and one kcal.
 const KCAL_A_QUARTER = aFood({ id: 'kcal-a-quarter', kind: 'wet', canGrams: 4, calorieFigure: 1000 });
 const eatingQuarters = (morningQuarterCans: number, eveningQuarterCans: number, morningShare = 0) =>
@@ -45,6 +44,36 @@ describe('withDailyCans', () => {
 
     it('keeps the Morning share of a Cat with a food that has left the Food catalog', () => {
         expect(withDailyCans(workedMealCansCatA(), []).morningShare).toBe(60);
+    });
+
+    it('keeps the Morning share of a Cat with a food listed under the other kind', () => {
+        const pelletsAsWet = aCatWithMealCans({
+            morningShare: 60,
+            wetFoods: [{ foodId: 'kcal-a-gram', morningQuarterCans: 1, eveningQuarterCans: 3 }],
+        });
+        const wetAsPellets = aCatWithMealCans({
+            morningShare: 50,
+            pellets: [{ foodId: 'kcal-a-quarter', dailyGrams: 5 }],
+        });
+        const catalog = [aFood({ id: 'kcal-a-gram' }), KCAL_A_QUARTER];
+
+        expect(withDailyCans(pelletsAsWet, catalog).morningShare).toBe(60);
+        expect(withDailyCans(wetAsPellets, catalog).morningShare).toBe(50);
+    });
+
+    it('keeps the Morning share of a Cat with one food read and another gone or listed under the other kind', () => {
+        const withAlso = (foodId: string) =>
+            aCatWithMealCans({
+                morningShare: 60,
+                wetFoods: [
+                    { foodId: 'kcal-a-quarter', morningQuarterCans: 1, eveningQuarterCans: 3 },
+                    { foodId, morningQuarterCans: 2, eveningQuarterCans: 2 },
+                ],
+            });
+        const catalog = [aFood({ id: 'kcal-a-gram' }), KCAL_A_QUARTER];
+
+        expect(withDailyCans(withAlso('gone'), catalog).morningShare).toBe(60);
+        expect(withDailyCans(withAlso('kcal-a-gram'), catalog).morningShare).toBe(60);
     });
 
     it("gives each Wet food the day's Cans of both Meals, with the Serving time its Meals had", () => {

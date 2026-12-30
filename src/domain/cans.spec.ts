@@ -2,15 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { type CanStep, doesCatEatWetFoodAndPellets, stepCans } from './cans';
 import type { Cat } from './cat';
 import { daysCaloriesServed } from './daysCalories';
-import { parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
+import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { mealsServed } from './mealsServed';
 import { aCat } from './mocks/aCat';
 import { aPellets } from './mocks/aPellets';
 import { aWetFood } from './mocks/aWetFood';
 import { workedCatA, CAT_A_WET_FOOD, workedCatB, CAT_B_WET_FOOD } from './mocks/workedCats';
 
-const CATALOG = parseFoodCatalog(shippedCatalog);
+const CATALOG = theShippedCatalog();
 
 const eatingCans = (dailyQuarterCans: number) =>
     aCat({
@@ -138,6 +137,15 @@ describe('stepCans, for the Pellets', () => {
 
     it('steps only the Cans of a Cat whose food left the Food catalog', () => {
         const cat = workedCatB({ pellets: [{ foodId: 'gone-from-the-catalog', dailyGrams: 52 }] });
+
+        expect(stepCans(cat, MORE, CATALOG)).toMatchObject({
+            pellets: [{ dailyGrams: 52 }],
+            wetFoods: [{ dailyQuarterCans: 5 }],
+        });
+    });
+
+    it('steps only the Cans of a Cat whose Pellets are a food the Food catalog lists as a Wet food', () => {
+        const cat = workedCatB({ pellets: [{ foodId: 'digestive-care-loaf', dailyGrams: 52 }] });
 
         expect(stepCans(cat, MORE, CATALOG)).toMatchObject({
             pellets: [{ dailyGrams: 52 }],

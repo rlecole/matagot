@@ -1,10 +1,9 @@
-import { QUARTERS_PER_CAN } from './canAmount';
 import type { Cat } from './cat';
-import { DomainError } from './domainError';
-import type { Food } from './food';
+import { type Food, QUARTERS_PER_CAN } from './food';
 import { caloriesOf, caloriesOfCans, GRAMS_PER_KG } from './foodCalories';
-import { foodNameIn, foodOf, type FoodCatalog } from './foodCatalog';
+import { foodNameIn, foodOrNoneOf, type FoodCatalog } from './foodCatalog';
 import { FoodLeftCatalog } from './foodLeftCatalog';
+import { eachOrRefusal } from './orRefusal';
 import {
     isAtBothMeals,
     isServedAtMorningOnly,
@@ -42,16 +41,8 @@ const inCatalog = <Kind extends Food['kind']>(
     catalog: FoodCatalog,
     foodId: string,
     kind: Kind,
-): Extract<Food, { readonly kind: Kind }> => {
-    try {
-        return foodOf(catalog, foodId, kind);
-    } catch (error: unknown) {
-        if (error instanceof DomainError) {
-            throw new FoodLeftCatalog(foodNameIn(catalog, foodId));
-        }
-        throw error;
-    }
-};
+): Extract<Food, { readonly kind: Kind }> | FoodLeftCatalog =>
+    foodOrNoneOf(catalog, foodId, kind) ?? new FoodLeftCatalog(foodNameIn(catalog, foodId));
 
 // A whole number of these for whole grams and whole quarter-Cans, as Calorie figures are whole kcal per kg: the split
 // then works on exact values, so that an exact half gram stays a half and rounds up.
@@ -93,22 +84,30 @@ const morningGramsOf = ({ dailyGrams, servingTime }: DailyPellets, units: Pellet
         units.day === 0 ? 0 : Math.round((dailyGrams * units.morning) / units.day),
     );
 
-export const ration = (cat: Cat, catalog: FoodCatalog): Ration => {
+export const rationOf = (cat: Cat, catalog: FoodCatalog): Ration | FoodLeftCatalog => {
     if (cat.pellets.length === 0 && cat.wetFoods.length === 0) {
         return { kind: 'no-food' };
     }
-    const wetFoods = cat.wetFoods.map((wetFood) => {
-        return {
-            food: inCatalog(catalog, wetFood.foodId, 'wet'),
-            dailyQuarterCans: wetFood.dailyQuarterCans,
-            morningQuarterCans: morningQuarterCansOf(wetFood, cat.morningShare),
-        };
+    const wetFoods = eachOrRefusal(cat.wetFoods, (wetFood): RationWetFood | FoodLeftCatalog => {
+        const food = inCatalog(catalog, wetFood.foodId, 'wet');
+        return food instanceof FoodLeftCatalog
+            ? food
+            : {
+                  food,
+                  dailyQuarterCans: wetFood.dailyQuarterCans,
+                  morningQuarterCans: morningQuarterCansOf(wetFood, cat.morningShare),
+              };
     });
-    const daily = cat.pellets.map(({ foodId, dailyGrams, servingTime }) => ({
-        food: inCatalog(catalog, foodId, 'pellets'),
-        dailyGrams,
-        servingTime,
-    }));
+    if (wetFoods instanceof FoodLeftCatalog) {
+        return wetFoods;
+    }
+    const daily = eachOrRefusal(cat.pellets, ({ foodId, dailyGrams, servingTime }): DailyPellets | FoodLeftCatalog => {
+        const food = inCatalog(catalog, foodId, 'pellets');
+        return food instanceof FoodLeftCatalog ? food : { food, dailyGrams, servingTime };
+    });
+    if (daily instanceof FoodLeftCatalog) {
+        return daily;
+    }
     const pelletUnits = pelletUnitsOf(cat.morningShare, daily, wetFoods);
     const pellets = daily.map((pellets) => {
         const morningGrams = morningGramsOf(pellets, pelletUnits);

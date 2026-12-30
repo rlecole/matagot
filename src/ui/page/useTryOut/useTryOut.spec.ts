@@ -8,6 +8,7 @@ import { aFood } from '@/domain/mocks/aFood';
 import { aWetFood } from '@/domain/mocks/aWetFood';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { memorySettingsStore } from '@/use-cases/settings/mocks/memorySettingsStore';
+import { theRevisionSaved } from '@/use-cases/settings/mocks/theRevisionSaved';
 import { aPellets } from '@/domain/mocks/aPellets';
 import { useTryOut } from './useTryOut';
 
@@ -266,7 +267,7 @@ describe('useTryOut', () => {
 
     it('loads the latest Settings when a Save is refused as changed elsewhere, and saves over them next', async () => {
         const store = memorySettingsStore();
-        const opened = await store.save(SAVED, undefined);
+        const opened = await theRevisionSaved(store, SAVED);
         const latest = aSettingsFile({ cats: [eatingCans('cat-a', 4)] });
         await store.save(latest, opened);
         const { result } = renderTryOut(store, opened);

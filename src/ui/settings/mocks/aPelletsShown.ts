@@ -1,4 +1,4 @@
-import type { PelletsShown } from '../pellets';
+import type { PelletsShown } from '../foodsShown';
 
 export const aPelletsShown = (fields: Partial<PelletsShown> = {}): PelletsShown => ({
     foodId: 'a-food',

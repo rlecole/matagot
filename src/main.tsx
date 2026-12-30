@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { parseFoodCatalog } from '@/domain/foodCatalog';
 import foodCatalogFile from '@/domain/foodCatalogFile.json';
 import { gisGoogleAccount } from '@/infrastructure/google/gisGoogleAccount';
 import { driveSettingsStore } from '@/infrastructure/google/driveSettingsStore';
@@ -8,7 +9,6 @@ import { HomeScreen } from '@/ui/home/HomeScreen/HomeScreen';
 import { OpenedSettings } from '@/ui/page/OpenedSettings/OpenedSettings';
 import { Page } from '@/ui/page/Page/Page';
 import { Screens } from '@/ui/page/Screens/Screens';
-import { readCatalog } from '@/domain/readCatalog';
 import { SettingsScreen } from '@/ui/settings/SettingsScreen/SettingsScreen';
 import { SignInGate } from '@/ui/signIn/SignInGate/SignInGate';
 
@@ -26,7 +26,7 @@ if (!root) {
 createRoot(root).render(
     <StrictMode>
         <Page
-            catalog={readCatalog(foodCatalogFile)}
+            catalog={parseFoodCatalog(foodCatalogFile)}
             app={(catalog) => (
                 <SignInGate
                     account={GOOGLE_ACCOUNT}

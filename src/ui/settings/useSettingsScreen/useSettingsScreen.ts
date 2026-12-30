@@ -1,26 +1,23 @@
 import { useEffect } from 'react';
 import { type CalorieSuggestions, calorieSuggestionsOf } from '@/domain/calorieSuggestions';
-import {
-    changeCalorieTarget,
-    type DaysCaloriesShown,
-    daysCaloriesAgainstTarget,
-    withCalorieTarget,
-} from '@/domain/calorieTarget';
+import { type DaysCaloriesShown, daysCaloriesAgainstTarget, withCalorieTarget } from '@/domain/calorieTarget';
 import { type CanStep, doesCatEatWetFoodAndPellets } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import { foodsOfferedToAdd } from '@/domain/choicesOffered';
-import { offeredOrNone } from '@/domain/choicesShown';
 import type { Food } from '@/domain/food';
 import { caloriesOfEachFood, type FoodCaloriesShown } from '@/domain/foodCalories';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { chooseColumn } from '@/domain/guideColumns';
 import { chooseServingTime } from '@/domain/chooseServingTime';
+import { servingTimeIn } from '@/domain/servingTime';
 import { mealsServed, type MealsServed } from '@/domain/mealsServed';
-import { changeMeasuredWeight } from '@/domain/measuredWeight';
-import { isSplitByMorningShare, type MorningShareEnds, morningShareEnds, morningShareOf } from '@/domain/morningShare';
-import { changePercentOfTarget } from '@/domain/percentOfTargetTyped';
-import { addOfferedPellets, changeDailyGrams, type PelletsShown, pelletsShown, removePellets } from '@/domain/pellets';
-import { addOfferedWetFood, removeWetFood, type WetFoodShown, wetFoodsShown } from '@/domain/wetFoods';
+import { withMeasuredWeight } from '@/domain/measuredWeight';
+import { isSplitByMorningShare } from '@/domain/morningShare';
+import { addOfferedPellets, removePellets, withDailyGrams, withPercentOfTarget } from '@/domain/pellets';
+import { addOfferedWetFood, removeWetFood } from '@/domain/wetFoods';
+import { type PelletsShown, pelletsShown, type WetFoodShown, wetFoodsShown } from '../foodsShown';
+import { type MorningShareEnds, morningShareEnds } from '../morningShareEnds';
+import { calorieTargetIn, dailyGramsIn, measuredWeightIn, morningShareIn, percentOfTargetIn } from '../typedText';
 
 export interface SettingsScreenValues {
     // Never empty, so the screen always has a title.
@@ -57,11 +54,22 @@ export interface SettingsScreenValues {
     handleStepCans: (step: CanStep) => void;
 }
 
-// A change the rule refuses (a food not offered, a column the guide does not offer, grams or a percent that are not
-// whole, a value that is not a Serving time) leaves the Cat as it is.
+// A change the rule refuses (a food not offered, a column the guide does not offer, a percent with no Calorie target)
+// leaves the Cat as it is.
 const changeUnlessRefused = (onChange: (cat: Cat) => void, changed: Cat | undefined): void => {
     if (changed !== undefined) {
         onChange(changed);
+    }
+};
+
+// A text that its field refuses leaves the Cat as it is.
+const changeUnlessTextRefused = <Value>(
+    onChange: (cat: Cat) => void,
+    typed: Value | 'refused',
+    changedTo: (value: Value) => Cat | undefined,
+): void => {
+    if (typed !== 'refused') {
+        changeUnlessRefused(onChange, changedTo(typed));
     }
 };
 
@@ -87,11 +95,11 @@ export function useSettingsScreen(
         calorieSuggestions,
         foodsCalories: caloriesOfEachFood(cat, catalog),
         pellets: pelletsShown(cat, catalog),
-        pelletsToAdd: offeredOrNone(() => foodsOfferedToAdd(cat, catalog, 'pellets')),
+        pelletsToAdd: foodsOfferedToAdd(cat, catalog, 'pellets'),
         morningShareEnds: morningShareEnds(cat),
         isSplitByMorningShare: isSplitByMorningShare(cat),
         wetFoods: wetFoodsShown(cat, catalog),
-        wetFoodsToAdd: offeredOrNone(() => foodsOfferedToAdd(cat, catalog, 'wet')),
+        wetFoodsToAdd: foodsOfferedToAdd(cat, catalog, 'wet'),
         isCanStepLineShown: doesCatEatWetFoodAndPellets(cat),
         handleUseCalorieSuggestion: () => {
             const { target } = calorieSuggestions;
@@ -99,25 +107,32 @@ export function useSettingsScreen(
                 onChange(withCalorieTarget(cat, target.kcal));
             }
         },
-        handleSetMeasuredWeight: (text) => changeUnlessRefused(onChange, changeMeasuredWeight(cat, text)),
-        handleSetCalorieTarget: (text) => changeUnlessRefused(onChange, changeCalorieTarget(cat, text)),
+        handleSetMeasuredWeight: (text) =>
+            changeUnlessTextRefused(onChange, measuredWeightIn(text), (lb) => withMeasuredWeight(cat, lb)),
+        handleSetCalorieTarget: (text) =>
+            changeUnlessTextRefused(onChange, calorieTargetIn(text), (kcal) => withCalorieTarget(cat, kcal)),
         handleRename: (name) => onChange({ ...cat, name }),
         handleAddPellets: (value) => changeUnlessRefused(onChange, addOfferedPellets(cat, catalog, value)),
         handleRemovePellets: (foodId) => onChange(removePellets(cat, foodId)),
-        handleSetDailyGrams: (foodId, text) => changeUnlessRefused(onChange, changeDailyGrams(cat, foodId, text)),
+        handleSetDailyGrams: (foodId, text) =>
+            changeUnlessTextRefused(onChange, dailyGramsIn(text), (dailyGrams) =>
+                withDailyGrams(cat, foodId, dailyGrams),
+            ),
         handleSetPercentOfTarget: (foodId, text) =>
-            changeUnlessRefused(onChange, changePercentOfTarget(cat, catalog, foodId, text)),
-        handleSetMorningShare: (value) => {
-            const morningShare = morningShareOf(value);
-            if (morningShare !== undefined) {
-                onChange({ ...cat, morningShare });
-            }
-        },
+            changeUnlessTextRefused(onChange, percentOfTargetIn(text), (percent) =>
+                withPercentOfTarget(cat, catalog, foodId, percent),
+            ),
+        handleSetMorningShare: (value) =>
+            changeUnlessTextRefused(onChange, morningShareIn(value), (morningShare) => ({ ...cat, morningShare })),
         handleAddWetFood: (value) => changeUnlessRefused(onChange, addOfferedWetFood(cat, catalog, value)),
         handleRemoveWetFood: (foodId) => onChange(removeWetFood(cat, foodId)),
         handleChooseColumn: (foodId, value) => changeUnlessRefused(onChange, chooseColumn(cat, catalog, foodId, value)),
-        handleChooseServingTime: (foodId, value) =>
-            changeUnlessRefused(onChange, chooseServingTime(cat, foodId, value)),
+        handleChooseServingTime: (foodId, value) => {
+            const servingTime = servingTimeIn(value);
+            if (servingTime !== undefined) {
+                onChange(chooseServingTime(cat, foodId, servingTime));
+            }
+        },
         handleStepCans: onStepCans,
     };
 }

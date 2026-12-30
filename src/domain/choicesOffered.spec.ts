@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Food } from './food';
 import { foodsOfferedToAdd } from './choicesOffered';
-import { parseFoodCatalog } from './foodCatalog';
-import shippedCatalog from './foodCatalogFile.json';
+import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aWetFood } from './mocks/aWetFood';
-import { expectRefusalNaming } from './mocks/expectRefusalNaming';
 
 const ELEVEN_AND_THIRTEEN = aFood({
     id: 'eleven-and-thirteen',
@@ -33,21 +31,24 @@ const SEVEN_TO_THIRTEEN = aFood({
 const CATALOG = [ELEVEN_AND_THIRTEEN, SEVEN_TO_THIRTEEN];
 
 describe('a Cat with a food that is not in the Food catalog', () => {
-    it('is refused, naming the food, when the food left the Food catalog', () => {
+    it('is offered none when the food left the Food catalog', () => {
         const cat = aCat({ pellets: [{ foodId: 'gone-food', dailyGrams: 50 }] });
-        expectRefusalNaming(/gone-food/, () => foodsOfferedToAdd(cat, CATALOG, 'wet'));
+
+        expect(foodsOfferedToAdd(cat, CATALOG, 'wet')).toEqual([]);
     });
 
-    it('is refused, naming the food, when a food is listed under the wrong kind', () => {
-        const wetFood = aFood({ id: 'wet-food', name: 'Wet food', kind: 'wet' });
+    it('is offered none when a Wet food is eaten as Pellets', () => {
+        const wetFood = aFood({ id: 'wet-food', kind: 'wet' });
         const cat = aCat({ pellets: [{ foodId: 'wet-food', dailyGrams: 50 }] });
-        expectRefusalNaming(/Wet food/, () => foodsOfferedToAdd(cat, [wetFood], 'wet'));
+
+        expect(foodsOfferedToAdd(cat, [wetFood, SEVEN_TO_THIRTEEN], 'wet')).toEqual([]);
     });
 
-    it('is refused, naming the food, when Pellets are listed as a Wet food', () => {
-        const pellets = aFood({ id: 'pellets', name: 'Pellets food' });
+    it('is offered none when Pellets are eaten as a Wet food', () => {
+        const pellets = aFood({ id: 'pellets' });
         const cat = aCat({ wetFoods: [aWetFood({ foodId: 'pellets' })] });
-        expectRefusalNaming(/Pellets food/, () => foodsOfferedToAdd(cat, [pellets], 'pellets'));
+
+        expect(foodsOfferedToAdd(cat, [pellets, ELEVEN_AND_THIRTEEN], 'pellets')).toEqual([]);
     });
 });
 
@@ -77,7 +78,7 @@ describe('foodsOfferedToAdd', () => {
     });
 
     it('offers a New Cat with no food every Pellets and every Wet food of the shipped catalog', () => {
-        const shipped = parseFoodCatalog(shippedCatalog);
+        const shipped = theShippedCatalog();
         const idsOfKind = (kind: Food['kind']) => shipped.filter((food) => food.kind === kind).map(({ id }) => id);
 
         expect(foodsOfferedToAdd(aCat(), shipped, 'pellets').map(({ id }) => id)).toEqual(idsOfKind('pellets'));

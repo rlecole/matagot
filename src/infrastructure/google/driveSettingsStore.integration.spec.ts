@@ -26,6 +26,9 @@ const driveHolding = (...files: Parameters<ReturnType<typeof standInDrive>['addF
     return drive;
 };
 
+// The Revision of the one file Drive holds: its identifier with its head revision.
+const revisionIn = (drive: ReturnType<typeof standInDrive>): string => `file-1@${drive.files[0].headRevisionId}`;
+
 afterEach(() => {
     vi.unstubAllGlobals();
 });
@@ -45,10 +48,18 @@ describe('driveSettingsStore', () => {
         });
     });
 
-    it('reports a file holding JSON that is not Settings as unreadable', async () => {
-        driveHolding({ modifiedTime: new Date('2026-12-01'), content: '{ "formatVersion": 2, "cats": [{}] }' });
+    it.each([
+        ['JSON that is not Settings', '{ "formatVersion": 2, "cats": [{}] }'],
+        ['text that is not JSON', '{ "formatVersion": 2, "cats": '],
+    ])('reports a file holding %s as unreadable, with its Revision', async (_case, content) => {
+        const drive = driveHolding({ modifiedTime: new Date('2026-12-01'), content });
 
-        await expect(driveSettingsStore(() => 'token-1').load()).rejects.toBeInstanceOf(UnreadableSettingsFile);
+        const failure: unknown = await driveSettingsStore(() => 'token-1')
+            .load()
+            .catch((error: unknown) => error);
+
+        expect(failure).toBeInstanceOf(UnreadableSettingsFile);
+        expect(failure).toHaveProperty('revision', revisionIn(drive));
     });
 
     it('fails as upstream, not unreadable, when the download of the file breaks off', async () => {
@@ -74,17 +85,21 @@ describe('driveSettingsStore', () => {
 
     it('never asks Drive to put the Settings file in the hidden app folder', async () => {
         const drive = driveHolding();
-        const requests: { url: string; body: string }[] = [];
+        const requests: { method: string; url: string; body: string }[] = [];
         vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
-            requests.push({ url: input, body: typeof init?.body === 'string' ? init.body : '' });
+            requests.push({
+                method: init?.method ?? 'GET',
+                url: input,
+                body: typeof init?.body === 'string' ? init.body : '',
+            });
             return drive.fetch(input, init);
         });
         const store = driveSettingsStore(() => 'token-1');
 
-        const revision = await store.save(CAT_A, undefined);
-        await store.save(CAT_B, revision);
+        await store.save(CAT_A, undefined);
+        await store.save(CAT_B, revisionIn(drive));
 
-        expect(requests.length).toBeGreaterThan(0);
+        expect(requests.map(({ method }) => method)).toEqual(expect.arrayContaining(['POST', 'PATCH']));
         for (const { url, body } of requests) {
             expect(url).not.toContain('appDataFolder');
             expect(body).not.toContain('appDataFolder');
@@ -116,10 +131,10 @@ describe('driveSettingsStore', () => {
     it('keeps the Settings file as readable JSON text through every save', async () => {
         const drive = driveHolding();
         const store = driveSettingsStore(() => 'token-1');
-        const created = await store.save(CAT_A, undefined);
+        await store.save(CAT_A, undefined);
         const createdText = drive.files[0].content;
 
-        await store.save(CAT_B, created);
+        await store.save(CAT_B, revisionIn(drive));
 
         expect(JSON.parse(createdText)).toEqual(CAT_A);
         expect(JSON.parse(drive.files[0].content)).toEqual(CAT_B);
@@ -260,7 +275,10 @@ describe('driveSettingsStore', () => {
     ])('fails as upstream when Drive answers a %s with text that is not JSON', async (_call, method) => {
         const drive = driveHolding();
         const store = driveSettingsStore(() => 'token-1');
-        const revision = method === 'PATCH' ? await store.save(CAT_A, undefined) : undefined;
+        if (method === 'PATCH') {
+            await store.save(CAT_A, undefined);
+        }
+        const revision = method === 'PATCH' ? revisionIn(drive) : undefined;
         vi.stubGlobal('fetch', async (input: string, init?: RequestInit) =>
             (init?.method ?? 'GET') === method && !input.includes('alt=media')
                 ? new Response('<html>Drive</html>', { status: 200 })
