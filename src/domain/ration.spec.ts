@@ -280,13 +280,16 @@ describe('ration', () => {
         expect(rationOf(gone, CATALOG)).toEqual(new FoodLeftCatalog('gone-from-the-catalog'));
     });
 
-    it('names the Wet food when a Wet food and a pellet food both left the Food catalog', () => {
-        const bothGone = workedCatA({
+    it('names the first Wet food, before any pellet food, when several foods left the Food catalog', () => {
+        const allGone = workedCatA({
             pellets: [{ foodId: 'gone-pellets', dailyGrams: 30 }],
-            wetFoods: [aWetFood({ foodId: 'gone-can', dailyQuarterCans: 2 })],
+            wetFoods: [
+                aWetFood({ foodId: 'gone-can', dailyQuarterCans: 2 }),
+                aWetFood({ foodId: 'other-gone-can', dailyQuarterCans: 2 }),
+            ],
         });
 
-        expect(rationOf(bothGone, CATALOG)).toEqual(new FoodLeftCatalog('gone-can'));
+        expect(rationOf(allGone, CATALOG)).toEqual(new FoodLeftCatalog('gone-can'));
     });
 
     it('gives a food the Food catalog holds as another kind instead of a Ration, naming it', () => {
