@@ -219,12 +219,6 @@ describe('parseSettingsFile', () => {
         ]);
     });
 
-    it("reads a file of the format before each food's guide column as such, with each Cat's Activity level", () => {
-        const raw = { formatVersion: 5, cats: [{ ...CAT_A_WITH_ACTIVITY_LEVEL }] };
-
-        expect(parseSettingsFile(raw)).toEqual({ formatVersion: 5, cats: [CAT_A_WITH_ACTIVITY_LEVEL] });
-    });
-
     it.each([
         [5, 'low', CAT_A_WITH_ACTIVITY_LEVEL],
         [4, 'low', CAT_A_WITH_MEAL_CANS],
@@ -245,8 +239,14 @@ describe('parseSettingsFile', () => {
     it.each([
         [5, CAT_A_WITH_ACTIVITY_LEVEL],
         [4, CAT_A_WITH_MEAL_CANS],
-    ])('refuses a file of the format %i with an unknown Activity level, naming the Cat', (format, cat) => {
-        expectUnreadable({ formatVersion: format, cats: [{ ...cat, activityLevel: 'medium' }] }, 'cat-a');
+        [2, FORMER_CAT_A],
+    ])('reads each Activity level in a file of the format %i, and refuses any other, naming the Cat', (format, cat) => {
+        const fileAt = (activityLevel: string) => ({ formatVersion: format, cats: [{ ...cat, activityLevel }] });
+
+        for (const level of ['low', 'normal', 'high']) {
+            expect(parseSettingsFile(fileAt(level))).toEqual(fileAt(level));
+        }
+        expectUnreadable(fileAt('medium'), 'the Activity level of cat-a');
     });
 
     it('reads a file of the format before Serving times as such, with the Cans of each Meal', () => {
