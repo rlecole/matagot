@@ -1,9 +1,4 @@
 {
-    "src/domain/mocks/theValueOf.ts": {
-        "no-restricted-syntax": {
-            "count": 1
-        }
-    },
     "src/domain/orRefusal.ts": {
         "no-restricted-syntax": {
             "count": 2

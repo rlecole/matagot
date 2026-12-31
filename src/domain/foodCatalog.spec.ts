@@ -22,24 +22,26 @@ const expectInvalid = (raw: unknown, message: RegExp): void => {
 };
 
 describe('parseFoodCatalog', () => {
-    it('ships the five foods in use under their identifiers, since Settings refer to a food by it', () => {
-        const ids = theShippedCatalog().map(({ id }) => id);
+    it('ships the five foods in use in their order, each with its Calorie figure and its Feeding guide', () => {
+        const foods = theShippedCatalog().map(({ id, calorieFigure, guide }) => ({
+            id,
+            calorieFigure,
+            columns: guide?.columns,
+            rows: guide?.rows.length,
+        }));
 
-        expect(ids).toEqual(
-            expect.arrayContaining([
-                'appetite-control-care',
-                'digestive-care',
-                'digestive-care-loaf',
-                'satiety-support',
-            ]),
-        );
-    });
-
-    it('ships Satiety Support with its two named columns and 14 rows', () => {
-        const satiety = theShippedCatalog().find(({ id }) => id === 'satiety-support');
-
-        expect(satiety?.guide?.columns).toEqual(['Weight Loss', 'Post Weight-loss Maintenance']);
-        expect(satiety?.guide?.rows).toHaveLength(14);
+        expect(foods).toEqual([
+            { id: 'appetite-control-care', calorieFigure: 3302, columns: 'activity', rows: 3 },
+            { id: 'digestive-care', calorieFigure: 3659, columns: 'activity', rows: 3 },
+            { id: 'dental-care', calorieFigure: 3533, columns: 'activity', rows: 3 },
+            { id: 'digestive-care-loaf', calorieFigure: 806, columns: 'activity', rows: 3 },
+            {
+                id: 'satiety-support',
+                calorieFigure: 590,
+                columns: ['Weight Loss', 'Post Weight-loss Maintenance'],
+                rows: 14,
+            },
+        ]);
     });
 
     it('ships Dental Care as Pellets, its guide by activity as Royal Canin publishes it', () => {
@@ -115,6 +117,22 @@ describe('parseFoodCatalog', () => {
         expectInvalid({ foods: ['Digestive Care'] }, /identifier/);
         expectInvalid({ foods: [aRawFood({ id: 7 })] }, /identifier/);
         expectInvalid({ foods: [aRawFood({ name: 7 })] }, /digestive-care has no name/);
+    });
+
+    it('refuses a catalog with several faults for the first one, in the order of the file', () => {
+        const noIdentifier = aRawFood({ id: undefined });
+        const unknownColumn = { lb: 11, medium: 62 };
+        const notANumber = { lb: 13, low: '57' };
+        const guided = (...rows: unknown[]): Record<string, unknown> =>
+            aRawFood({ guide: { columns: 'activity', rows } });
+        const columnMessage = /Food catalog: digestive-care has a guide column "medium" its guide does not give\.$/;
+        const figureMessage =
+            /Food catalog: digestive-care has a "low" figure at 13 lb that is not a number of grams\.$/;
+
+        expectInvalid({ foods: [noIdentifier, guided(unknownColumn)] }, /Food catalog: a food has no identifier\.$/);
+        expectInvalid({ foods: [guided(unknownColumn), noIdentifier] }, columnMessage);
+        expectInvalid({ foods: [guided(unknownColumn, notANumber)] }, columnMessage);
+        expectInvalid({ foods: [guided(notANumber, unknownColumn)] }, figureMessage);
     });
 
     it('refuses two foods with the same identifier, since Settings refer to a food by it', () => {
