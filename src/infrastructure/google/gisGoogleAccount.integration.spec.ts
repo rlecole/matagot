@@ -39,6 +39,21 @@ describe('gisGoogleAccount', () => {
         expect(account.accessToken()).toBe('token-2');
     });
 
+    it("holds no token that came without access to the page's files, and keeps the one it held before", async () => {
+        const withoutTheFiles = { token: 'token-2', grantedScope: 'https://www.googleapis.com/auth/drive.appdata' };
+        const account = gisGoogleAccount(CLIENT_ID);
+
+        vi.stubGlobal('google', standInGoogle(withoutTheFiles).google);
+        await expect(account.requestAccess()).rejects.toThrow(DomainError);
+        expect(account.accessToken()).toBeUndefined();
+
+        vi.stubGlobal('google', standInGoogle({ token: 'token-1' }).google);
+        await account.requestAccess();
+        vi.stubGlobal('google', standInGoogle(withoutTheFiles).google);
+        await expect(account.requestAccess()).rejects.toThrow(DomainError);
+        expect(account.accessToken()).toBe('token-1');
+    });
+
     it.each([
         { error: 'access_denied' },
         { token: '' },
