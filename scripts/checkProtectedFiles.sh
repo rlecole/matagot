@@ -25,6 +25,8 @@ defines_checks() {
     .claude/standards-check | .claude/settings.json | .claude/settings.local.json | .claude/rules/*) return 0 ;;
     */.claude/standards-check | */.claude/settings.json | */.claude/settings.local.json | */.claude/rules/*) return 0 ;;
     scripts/check* | */scripts/check*) return 0 ;;
+    # The saved results of the mutation tests, which git ignores: a killed mutant is not tested again.
+    reports/mutation/* | */reports/mutation/*) return 0 ;;
   esac
   case "${1##*/}" in
     CLAUDE.md | CLAUDE.local.md | AGENTS.md | CODEOWNERS) return 0 ;;

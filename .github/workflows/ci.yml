@@ -13,6 +13,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The whole history: the lint compares the size of a folder with what it was before the branch.
+          fetch-depth: 0
       # Reads the pnpm version from the `packageManager` field of package.json.
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -25,6 +28,9 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm build
       - run: pnpm lint
+        env:
+          # The branch that the size of a folder is compared with: the one of the pull request, else the default one.
+          STANDARDS_BASE: origin/${{ github.base_ref || github.event.repository.default_branch }}
       - run: pnpm test
       # Contract, integration and functional tests. Start the local engines they need before this step.
       - run: pnpm test:integration
@@ -36,6 +42,10 @@ jobs:
 
   # A pull request runs the mutation tests on the files of domain/ and use-cases/ and the hooks and display
   # logic of ui/ it changes, which keeps it fast; a merge runs them on every file.
+  # Both reuse the saved results of an earlier run, and test again only what a change since then can alter.
+  # mutation-weekly.yml tests everything again. The key of saved results names the branch or the pull request
+  # they come from, and GitHub lets no other branch read those of a pull request: the main branch only ever
+  # reuses its own, and a pull request its own or those of its base.
   mutation:
     runs-on: ubuntu-latest
     steps:
@@ -49,12 +59,27 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - uses: actions/cache/restore@v4
+        with:
+          path: reports/mutation
+          # The key of this run is new, so the newest results under the first prefix that has some are restored.
+          key: mutation-results-${{ github.ref }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            mutation-results-${{ github.ref }}-
+            mutation-results-refs/heads/${{ github.base_ref }}-
       - if: github.event_name == 'pull_request'
         run: pnpm test:mutation:changed "origin/${{ github.base_ref }}"
       - if: github.event_name == 'push'
         run: pnpm test:mutation
+      # A score under the threshold is saved too: the next run then tests only what the fix changes.
+      - if: ${{ !cancelled() && hashFiles('reports/mutation/results.json') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: reports/mutation
+          key: mutation-results-${{ github.ref }}-${{ github.run_id }}-${{ github.run_attempt }}
 
-  # End-to-end and stack tests run on every merge. A project without one of the scripts skips that step.
+  # End-to-end and stack tests run on every merge. A project without a `test:e2e` or a `test:stack` script skips
+  # that step. With neither, the job stays green and warns that it tested nothing.
   journeys:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
@@ -66,6 +91,14 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Warn when there is no journey to test
+        run: |
+          node -e '
+            const { scripts = {} } = require("./package.json");
+            if (!scripts["test:e2e"] && !scripts["test:stack"]) {
+              console.log("::warning::No end-to-end and no stack test ran: package.json has no test:e2e and no test:stack script.");
+            }
+          '
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm run --if-present test:e2e
       - run: pnpm run --if-present test:stack

@@ -1,0 +1,28 @@
+name: Weekly mutation tests
+
+# Tests every mutant again, with no saved result: a merge reuses the results that no change it can see alters,
+# and this run catches what that misses. It saves its own results for the next merges.
+on:
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+jobs:
+  mutation-weekly:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:mutation --fresh
+      # The key is the one of the mutation job of ci.yml. A score under the threshold is saved too, so that the
+      # next merge fails on it as well.
+      - if: ${{ !cancelled() && hashFiles('reports/mutation/results.json') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: reports/mutation
+          key: mutation-results-${{ github.ref }}-${{ github.run_id }}-${{ github.run_attempt }}
