@@ -235,8 +235,8 @@ importers:
         specifier: ~9.39.5
         version: 9.39.5(jiti@2.7.0)(supports-color@7.2.0)
       eunomia-standards:
-        specifier: file:vendor/eunomia-standards-0.20.0.tgz
-        version: file:vendor/eunomia-standards-0.20.0.tgz(@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/parser@8.77.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(prettier@3.10.3)(supports-color@7.2.0)(typescript@6.0.3)(vitest@3.2.7(@types/node@26.6.12)(happy-dom@21.0.4)(jiti@2.7.0)(lightningcss@1.33.0)(supports-color@7.2.0)(yaml@2.9.1))
+        specifier: file:vendor/eunomia-standards-0.22.0.tgz
+        version: file:vendor/eunomia-standards-0.22.0.tgz(@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/parser@8.77.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(prettier@3.10.3)(supports-color@7.2.0)(typescript@6.0.3)(vitest@3.2.7(@types/node@26.6.12)(happy-dom@21.0.4)(jiti@2.7.0)(lightningcss@1.33.0)(supports-color@7.2.0)(yaml@2.9.1))
       happy-dom:
         specifier: ~21.0.4
         version: 21.0.4
@@ -2316,9 +2316,9 @@ packages:
     resolution: {integrity: sha512-kVscqXk4OCp68SZ0dkgEKVi6/8ij300KBWTJq32P/dYeWTSwK41WyTxalN1eRmA5Z9UU/LX9D7FWSmV9SAYx6g==}
     engines: {node: '>=0.10.0'}
 
-  eunomia-standards@file:vendor/eunomia-standards-0.20.0.tgz:
-    resolution: {integrity: sha512-99vnOvazVZrTmjWVvbLXVujTSKrOoktDXLgbTGktU9vF4Vu/HMwmB1Qh7EgEBYkhU8hW0Ll5Xs/0K/4lhi8btA==, tarball: file:vendor/eunomia-standards-0.20.0.tgz}
-    version: 0.20.0
+  eunomia-standards@file:vendor/eunomia-standards-0.22.0.tgz:
+    resolution: {integrity: sha512-8Uje8NNRLAjdWthbHp8ThEbLgzVJh3YWDcIPC6DJg0FH6WiFzolJXeEcw+6gvjTnbVSjfNWwqqZibT/WLrLy9w==, tarball: file:vendor/eunomia-standards-0.22.0.tgz}
+    version: 0.22.0
     hasBin: true
     peerDependencies:
       eslint: ^9.35.0
@@ -5923,7 +5923,7 @@ snapshots:
 
   esutils@2.0.3: {}
 
-  eunomia-standards@file:vendor/eunomia-standards-0.20.0.tgz(@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/parser@8.77.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(prettier@3.10.3)(supports-color@7.2.0)(typescript@6.0.3)(vitest@3.2.7(@types/node@26.6.12)(happy-dom@21.0.4)(jiti@2.7.0)(lightningcss@1.33.0)(supports-color@7.2.0)(yaml@2.9.1)):
+  eunomia-standards@file:vendor/eunomia-standards-0.22.0.tgz(@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/parser@8.77.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(prettier@3.10.3)(supports-color@7.2.0)(typescript@6.0.3)(vitest@3.2.7(@types/node@26.6.12)(happy-dom@21.0.4)(jiti@2.7.0)(lightningcss@1.33.0)(supports-color@7.2.0)(yaml@2.9.1)):
     dependencies:
       '@eslint/js': 9.39.5
       '@vitest/eslint-plugin': 1.6.29(@typescript-eslint/eslint-plugin@8.77.0(@typescript-eslint/parser@8.77.0(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@9.39.5(jiti@2.7.0)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)(vitest@3.2.7(@types/node@26.6.12)(happy-dom@21.0.4)(jiti@2.7.0)(lightningcss@1.33.0)(supports-color@7.2.0)(yaml@2.9.1))
