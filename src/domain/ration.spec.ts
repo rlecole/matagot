@@ -292,6 +292,29 @@ describe('ration', () => {
         expect(rationOf(allGone, CATALOG)).toEqual(new FoodLeftCatalog('gone-can'));
     });
 
+    it('names the first Wet food, before any pellet food, when several are held as the other kind', () => {
+        const allOfTheOtherKind = workedCatA({
+            pellets: [{ foodId: 'digestive-care-loaf', dailyGrams: 30 }],
+            wetFoods: [
+                aWetFood({ foodId: 'digestive-care', dailyQuarterCans: 2 }),
+                aWetFood({ foodId: 'dental-care', dailyQuarterCans: 2 }),
+            ],
+        });
+
+        expect(rationOf(allOfTheOtherKind, CATALOG)).toEqual(new FoodLeftCatalog('Digestive Care'));
+    });
+
+    it('names the first pellet food when several left the Food catalog', () => {
+        const pelletsGone = workedCatA({
+            pellets: [
+                { foodId: 'gone-pellets', dailyGrams: 30 },
+                { foodId: 'other-gone-pellets', dailyGrams: 30 },
+            ],
+        });
+
+        expect(rationOf(pelletsGone, CATALOG)).toEqual(new FoodLeftCatalog('gone-pellets'));
+    });
+
     it('gives a food the Food catalog holds as another kind instead of a Ration, naming it', () => {
         const pelletsAsWet = workedCatA({
             wetFoods: [aWetFood({ foodId: 'digestive-care', dailyQuarterCans: 2 })],
