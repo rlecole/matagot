@@ -1,7 +1,7 @@
 {
     "src/domain/orRefusal.ts": {
         "no-restricted-syntax": {
-            "count": 2
+            "count": 1
         }
     },
     "src/ui/page/useTryOut/useTryOut.ts": {

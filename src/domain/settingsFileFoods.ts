@@ -2,7 +2,7 @@ import type { Cat } from './cat';
 import type { CatWithMealCans } from './catWithMealCans';
 import { DomainError } from './domainError';
 import type { FormerCat } from './formerCat';
-import { eachOrRefusal, fieldsOrRefusal } from './orRefusal';
+import { fieldsOrRefusal } from './orRefusal';
 import { AT_BOTH_MEALS, SERVING_TIMES, servingTimeIn, type ServingTime } from './servingTime';
 import type { CatBeforePelletsServingTimes } from './settingsFile';
 import { type Fields, fieldsOf, invalid, listOf, textOf, wholeOf } from './settingsFileFields';
@@ -19,14 +19,23 @@ const foodsOf = <Food>(
     if (listed instanceof DomainError) {
         return listed;
     }
-    return eachOrRefusal(listed, (raw) => {
-        const food = fieldsOf(raw, `one of ${cat}'s ${kind}`);
+    const foods: Food[] = [];
+    for (const raw of listed) {
+        const fields = fieldsOf(raw, `one of ${cat}'s ${kind}`);
+        if (fields instanceof DomainError) {
+            return fields;
+        }
+        const foodId = textOf(fields.foodId, `a food identifier of ${cat}`);
+        if (foodId instanceof DomainError) {
+            return foodId;
+        }
+        const food = foodOf(fields, foodId);
         if (food instanceof DomainError) {
             return food;
         }
-        const foodId = textOf(food.foodId, `a food identifier of ${cat}`);
-        return foodId instanceof DomainError ? foodId : foodOf(food, foodId);
-    });
+        foods.push(food);
+    }
+    return foods;
 };
 
 // A food's guide column, the same in every format that holds one.
@@ -46,14 +55,21 @@ const pelletsWith = <Time extends ServingTime>(
     cat: string,
     servingTimeOfFood: (food: Fields, foodId: string) => Time | DomainError,
 ) =>
-    foodsOf(value, 'Pellets', cat, (food, foodId) =>
-        fieldsOrRefusal({
-            foodId,
-            dailyGrams: dailyGramsOf(food, cat),
-            ...columnIn(food, foodId, cat),
-            servingTime: servingTimeOfFood(food, foodId),
-        }),
-    );
+    foodsOf(value, 'Pellets', cat, (food, foodId) => {
+        const dailyGrams = dailyGramsOf(food, cat);
+        if (dailyGrams instanceof DomainError) {
+            return dailyGrams;
+        }
+        const { column } = columnIn(food, foodId, cat);
+        if (column instanceof DomainError) {
+            return column;
+        }
+        const servingTime = servingTimeOfFood(food, foodId);
+        if (servingTime instanceof DomainError) {
+            return servingTime;
+        }
+        return { foodId, dailyGrams, ...(column === undefined ? {} : { column }), servingTime };
+    });
 
 export const parsePellets = (value: unknown, cat: string): Cat['pellets'] | DomainError =>
     pelletsWith(value, cat, (food, foodId) => servingTimeOf(food, foodId, cat));
@@ -66,14 +82,16 @@ export const parsePelletsAtBothMeals = (
 
 // Before format 6 the Pellets held no guide column: a field of that name is not read.
 export const parsePelletsWithNoColumn = (value: unknown, cat: string): Cat['pellets'] | DomainError =>
-    foodsOf(value, 'Pellets', cat, (food, foodId) =>
-        fieldsOrRefusal({ foodId, dailyGrams: dailyGramsOf(food, cat), servingTime: AT_BOTH_MEALS }),
-    );
+    foodsOf(value, 'Pellets', cat, (food, foodId) => {
+        const dailyGrams = dailyGramsOf(food, cat);
+        return dailyGrams instanceof DomainError ? dailyGrams : { foodId, dailyGrams, servingTime: AT_BOTH_MEALS };
+    });
 
 export const parseSharedPellets = (value: unknown, cat: string): FormerCat['pellets'] | DomainError => {
-    const pellets = foodsOf(value, 'Pellets', cat, (food, foodId) =>
-        fieldsOrRefusal({ foodId, share: wholeOf(food.share, `a Share of ${cat}`, 0) }),
-    );
+    const pellets = foodsOf(value, 'Pellets', cat, (food, foodId) => {
+        const share = wholeOf(food.share, `a Share of ${cat}`, 0);
+        return share instanceof DomainError ? share : { foodId, share };
+    });
     if (pellets instanceof DomainError) {
         return pellets;
     }
