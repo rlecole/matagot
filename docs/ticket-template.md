@@ -40,6 +40,8 @@ Each choice the builder would otherwise make alone, already made:
 - A name or a text the user sees.
 - Where a value comes from, and which source wins when two disagree.
 - An exception to a rule of the standards, named in words. A rule wins over a ticket that names none.
+For a choice that is hard to reverse and picked over a real alternative, add why, and what was turned down:
+the builder puts it in a decision record, with no private data.
 Write "none" when the criteria leave nothing to choose.
 -->
 
