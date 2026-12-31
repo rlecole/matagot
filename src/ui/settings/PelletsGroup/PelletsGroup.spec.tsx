@@ -146,4 +146,10 @@ describe('PelletsGroup', () => {
         expect(screen.getByText(/wet food only/)).toBeDefined();
         expect(screen.getByRole('combobox', { name: 'Add pellets' })).toBeDefined();
     });
+
+    it('does not say wet food only to a Cat that eats a pellet food', () => {
+        renderGroup(ONE);
+
+        expect(screen.queryByText(/wet food only/)).toBeNull();
+    });
 });
