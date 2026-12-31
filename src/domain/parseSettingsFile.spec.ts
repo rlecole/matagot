@@ -83,6 +83,17 @@ describe('parseSettingsFile', () => {
             fileWithCat({ pellets: ['digestive-care'] }),
             "one of cat-a's Pellets is not an object",
         ],
+        [
+            'a Share below 0%, even when the Shares add up to 100%',
+            fileWithFormerCat({
+                pellets: [
+                    { foodId: 'digestive-care', share: -10 },
+                    { foodId: 'dental-care', share: 60 },
+                    { foodId: 'appetite-control-care', share: 50 },
+                ],
+            }),
+            'a Share of cat-a is not a whole number',
+        ],
     ])('refuses %s, naming that fault and not one that follows from it', (_case, raw, fault) => {
         expectUnreadable(raw, fault);
     });
@@ -333,16 +344,6 @@ describe('parseSettingsFile', () => {
         ['a Portion size that is not a whole percent', fileWithFormerCat({ portionSize: 90.5 })],
         ['a Share that is not a number', fileWithFormerCat({ pellets: [{ ...RAW_SHARE, share: '100' }] })],
         ['a Share that is not a whole percent', fileWithFormerCat({ pellets: [{ ...RAW_SHARE, share: 99.5 }] })],
-        [
-            'a Share below 0%, even when the Shares add up to 100%',
-            fileWithFormerCat({
-                pellets: [
-                    { foodId: 'digestive-care', share: -10 },
-                    { foodId: 'dental-care', share: 60 },
-                    { foodId: 'appetite-control-care', share: 50 },
-                ],
-            }),
-        ],
         [
             'a Cat of the format before Calorie targets that is',
             { formatVersion: 1, cats: [{ ...FORMER_CAT_A, morningShare: 105 }] },
