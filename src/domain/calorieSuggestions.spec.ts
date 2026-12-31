@@ -214,8 +214,11 @@ describe('calorieSuggestionsOf', () => {
         expect(calorieSuggestionsOf(cat, CATALOG).target).toEqual({ status: 'unavailable' });
     });
 
-    it('leaves out a food missing from the Food catalog', () => {
-        const cat = workedCatB({ measuredWeightLb: 13, pellets: [{ foodId: 'a-missing-food', dailyGrams: 52 }] });
+    it('leaves out a food gone from the Food catalog that still holds a Guide column', () => {
+        const cat = workedCatB({
+            measuredWeightLb: 13,
+            pellets: [{ foodId: 'a-missing-food', column: 'normal', dailyGrams: 52 }],
+        });
 
         expect(calorieSuggestionsOf(cat, CATALOG).guideCalories).toEqual([
             { foodId: 'satiety-support', kcal: 177, isEstimate: false },
