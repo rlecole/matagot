@@ -2,7 +2,6 @@ import type { Cat } from './cat';
 import type { CatWithMealCans } from './catWithMealCans';
 import { DomainError } from './domainError';
 import type { FormerCat } from './formerCat';
-import { fieldsOrRefusal } from './orRefusal';
 import { AT_BOTH_MEALS, SERVING_TIMES, servingTimeIn, type ServingTime } from './servingTime';
 import type { CatBeforePelletsServingTimes } from './settingsFile';
 import { type Fields, fieldsOf, invalid, listOf, textOf, wholeOf } from './settingsFileFields';
@@ -101,22 +100,42 @@ export const parseSharedPellets = (value: unknown, cat: string): FormerCat['pell
         : pellets;
 };
 
+// The Wet foods of a Cat, each with its Cans as its format holds them.
+const wetFoodsWith = <Cans extends object>(
+    value: unknown,
+    cat: string,
+    cansOf: (food: Fields, foodId: string) => Cans | DomainError,
+) =>
+    foodsOf(value, 'Wet foods', cat, (food, foodId) => {
+        const { column } = columnIn(food, foodId, cat);
+        if (column instanceof DomainError) {
+            return column;
+        }
+        const cans = cansOf(food, foodId);
+        if (cans instanceof DomainError) {
+            return cans;
+        }
+        return { foodId, ...(column === undefined ? {} : { column }), ...cans };
+    });
+
 export const parseWetFoods = (value: unknown, cat: string): Cat['wetFoods'] | DomainError =>
-    foodsOf(value, 'Wet foods', cat, (food, foodId) =>
-        fieldsOrRefusal({
-            foodId,
-            ...columnIn(food, foodId, cat),
-            dailyQuarterCans: wholeOf(food.dailyQuarterCans, `the daily Cans of ${foodId} for ${cat}`, 0),
-            servingTime: servingTimeOf(food, foodId, cat),
-        }),
-    );
+    wetFoodsWith(value, cat, (food, foodId) => {
+        const dailyQuarterCans = wholeOf(food.dailyQuarterCans, `the daily Cans of ${foodId} for ${cat}`, 0);
+        if (dailyQuarterCans instanceof DomainError) {
+            return dailyQuarterCans;
+        }
+        const servingTime = servingTimeOf(food, foodId, cat);
+        return servingTime instanceof DomainError ? servingTime : { dailyQuarterCans, servingTime };
+    });
 
 export const parseMealCans = (value: unknown, cat: string): CatWithMealCans['wetFoods'] | DomainError =>
-    foodsOf(value, 'Wet foods', cat, (food, foodId) =>
-        fieldsOrRefusal({
-            foodId,
-            ...columnIn(food, foodId, cat),
-            morningQuarterCans: wholeOf(food.morningQuarterCans, `the morning Cans of ${foodId} for ${cat}`, 0),
-            eveningQuarterCans: wholeOf(food.eveningQuarterCans, `the evening Cans of ${foodId} for ${cat}`, 0),
-        }),
-    );
+    wetFoodsWith(value, cat, (food, foodId) => {
+        const morningQuarterCans = wholeOf(food.morningQuarterCans, `the morning Cans of ${foodId} for ${cat}`, 0);
+        if (morningQuarterCans instanceof DomainError) {
+            return morningQuarterCans;
+        }
+        const eveningQuarterCans = wholeOf(food.eveningQuarterCans, `the evening Cans of ${foodId} for ${cat}`, 0);
+        return eveningQuarterCans instanceof DomainError
+            ? eveningQuarterCans
+            : { morningQuarterCans, eveningQuarterCans };
+    });

@@ -1,11 +1,8 @@
-import type { CatWithMealCans } from './catWithMealCans';
 import { DomainError } from './domainError';
 import { ACTIVITY_LEVELS, type ActivityLevel } from './food';
 import type { FormerCat } from './formerCat';
-import type { CatWithActivityLevel } from './catWithActivityLevel';
 import { isCalorieTarget } from './calorieTarget';
 import { isMeasuredWeight } from './measuredWeight';
-import { fieldsOrRefusal } from './orRefusal';
 import {
     FILE_FORMAT,
     FORMAT_BEFORE_GRAMS,
@@ -31,14 +28,22 @@ import { WHOLE_PERCENT } from './wholePercent';
 
 type Format = ReadSettingsFile['formatVersion'];
 
-const measuredWeightOf = (value: unknown, what: string): number | DomainError => {
+// None when the file holds none.
+const measuredWeightOf = (value: unknown, what: string): number | undefined | DomainError => {
+    if (value === undefined) {
+        return undefined;
+    }
     const lb = numberOf(value, what);
     return lb instanceof DomainError || isMeasuredWeight(lb)
         ? lb
         : invalid(`${what} is not above 0 lb with at most one decimal.`);
 };
 
-const calorieTargetOf = (value: unknown, what: string): number | DomainError => {
+// None when the file holds none. Format 1 holds no Calorie target: a field of that name is not read.
+const calorieTargetOf = (value: unknown, format: Format, what: string): number | undefined | DomainError => {
+    if (format === FORMAT_BEFORE_TARGETS || value === undefined) {
+        return undefined;
+    }
     const kcal = numberOf(value, what);
     return kcal instanceof DomainError || isCalorieTarget(kcal)
         ? kcal
@@ -49,12 +54,11 @@ const activityLevelOf = (fields: Fields, cat: string): ActivityLevel | DomainErr
     ACTIVITY_LEVELS.find((known) => known === fields.activityLevel) ??
     invalid(`the Activity level of ${cat} is not low, normal or high.`);
 
-// Every field the formats share, with those only the Cat's format holds. Format 1 holds no Calorie target: a field of
-// that name is not read. Only a Former Cat's Reference weight is read.
+// Every field the formats share, with those only the Cat's format holds. Only a Former Cat's Reference weight is read.
 const parseCatWith = <FormatFields extends object>(
     raw: unknown,
     format: Format,
-    formatFieldsOf: (fields: Fields, cat: string) => FormatFields,
+    formatFieldsOf: (fields: Fields, cat: string) => FormatFields | DomainError,
 ) => {
     const fields = fieldsOf(raw, 'a Cat');
     if (fields instanceof DomainError) {
@@ -64,19 +68,34 @@ const parseCatWith = <FormatFields extends object>(
     if (id instanceof DomainError) {
         return id;
     }
-    const { measuredWeightLb, calorieTarget } = fields;
-    return fieldsOrRefusal({
+    const name = textOf(fields.name, `the name of ${id}`);
+    if (name instanceof DomainError) {
+        return name;
+    }
+    const morningShare = wholeOf(fields.morningShare, `the Morning share of ${id}`, 0, WHOLE_PERCENT);
+    if (morningShare instanceof DomainError) {
+        return morningShare;
+    }
+    const measuredWeightLb = measuredWeightOf(fields.measuredWeightLb, `the Measured weight of ${id}`);
+    if (measuredWeightLb instanceof DomainError) {
+        return measuredWeightLb;
+    }
+    const calorieTarget = calorieTargetOf(fields.calorieTarget, format, `the Calorie target of ${id}`);
+    if (calorieTarget instanceof DomainError) {
+        return calorieTarget;
+    }
+    const formatFields = formatFieldsOf(fields, id);
+    if (formatFields instanceof DomainError) {
+        return formatFields;
+    }
+    return {
         id,
-        name: textOf(fields.name, `the name of ${id}`),
-        morningShare: wholeOf(fields.morningShare, `the Morning share of ${id}`, 0, WHOLE_PERCENT),
-        ...(measuredWeightLb === undefined
-            ? {}
-            : { measuredWeightLb: measuredWeightOf(measuredWeightLb, `the Measured weight of ${id}`) }),
-        ...(format === FORMAT_BEFORE_TARGETS || calorieTarget === undefined
-            ? {}
-            : { calorieTarget: calorieTargetOf(calorieTarget, `the Calorie target of ${id}`) }),
-        ...formatFieldsOf(fields, id),
-    });
+        name,
+        morningShare,
+        ...(measuredWeightLb === undefined ? {} : { measuredWeightLb }),
+        ...(calorieTarget === undefined ? {} : { calorieTarget }),
+        ...formatFields,
+    };
 };
 
 const parseCat = <Pellets>(
@@ -84,33 +103,56 @@ const parseCat = <Pellets>(
     format: Format,
     pelletsOf: (value: unknown, cat: string) => Pellets | DomainError,
 ) =>
-    parseCatWith(raw, format, (fields, cat) => ({
-        pellets: pelletsOf(fields.pellets, cat),
-        wetFoods: parseWetFoods(fields.wetFoods, cat),
-    }));
+    parseCatWith(raw, format, (fields, cat) => {
+        const pellets = pelletsOf(fields.pellets, cat);
+        if (pellets instanceof DomainError) {
+            return pellets;
+        }
+        const wetFoods = parseWetFoods(fields.wetFoods, cat);
+        return wetFoods instanceof DomainError ? wetFoods : { pellets, wetFoods };
+    });
 
-const parseCatWithActivityLevel = (raw: unknown): CatWithActivityLevel | DomainError =>
-    parseCatWith(raw, FORMAT_WITH_ACTIVITY_LEVELS, (fields, cat) => ({
-        activityLevel: activityLevelOf(fields, cat),
-        pellets: parsePelletsWithNoColumn(fields.pellets, cat),
-        wetFoods: parseWetFoods(fields.wetFoods, cat),
-    }));
-
-const parseCatWithMealCans = (raw: unknown, format: Format): CatWithMealCans | DomainError =>
-    parseCatWith(raw, format, (fields, cat) => ({
-        activityLevel: activityLevelOf(fields, cat),
-        pellets: parsePelletsWithNoColumn(fields.pellets, cat),
-        wetFoods: parseMealCans(fields.wetFoods, cat),
-    }));
+const parseCatWithActivityLevel = <WetFoods>(
+    raw: unknown,
+    format: Format,
+    wetFoodsOf: (value: unknown, cat: string) => WetFoods | DomainError,
+) =>
+    parseCatWith(raw, format, (fields, cat) => {
+        const activityLevel = activityLevelOf(fields, cat);
+        if (activityLevel instanceof DomainError) {
+            return activityLevel;
+        }
+        const pellets = parsePelletsWithNoColumn(fields.pellets, cat);
+        if (pellets instanceof DomainError) {
+            return pellets;
+        }
+        const wetFoods = wetFoodsOf(fields.wetFoods, cat);
+        return wetFoods instanceof DomainError ? wetFoods : { activityLevel, pellets, wetFoods };
+    });
 
 const parseFormerCat = (raw: unknown, format: Format): FormerCat | DomainError =>
-    parseCatWith(raw, format, (fields, cat) => ({
-        activityLevel: activityLevelOf(fields, cat),
-        referenceWeightLb: numberOf(fields.referenceWeightLb, `the Reference weight of ${cat}`),
-        portionSize: wholeOf(fields.portionSize, `the Portion size of ${cat}`),
-        pellets: parseSharedPellets(fields.pellets, cat),
-        wetFoods: parseMealCans(fields.wetFoods, cat),
-    }));
+    parseCatWith(raw, format, (fields, cat) => {
+        const activityLevel = activityLevelOf(fields, cat);
+        if (activityLevel instanceof DomainError) {
+            return activityLevel;
+        }
+        const referenceWeightLb = numberOf(fields.referenceWeightLb, `the Reference weight of ${cat}`);
+        if (referenceWeightLb instanceof DomainError) {
+            return referenceWeightLb;
+        }
+        const portionSize = wholeOf(fields.portionSize, `the Portion size of ${cat}`);
+        if (portionSize instanceof DomainError) {
+            return portionSize;
+        }
+        const pellets = parseSharedPellets(fields.pellets, cat);
+        if (pellets instanceof DomainError) {
+            return pellets;
+        }
+        const wetFoods = parseMealCans(fields.wetFoods, cat);
+        return wetFoods instanceof DomainError
+            ? wetFoods
+            : { activityLevel, referenceWeightLb, portionSize, pellets, wetFoods };
+    });
 
 const FORMATS: readonly Format[] = [
     ...FORMER_FORMATS,
@@ -147,10 +189,10 @@ const parseCats = (format: Format, listed: readonly unknown[]): ReadSettingsFile
         case FORMAT_BEFORE_PELLETS_SERVING_TIMES:
             return catsOf(format, listed, (cat) => parseCat(cat, format, parsePelletsAtBothMeals));
         case FORMAT_WITH_ACTIVITY_LEVELS:
-            return catsOf(format, listed, parseCatWithActivityLevel);
+            return catsOf(format, listed, (cat) => parseCatWithActivityLevel(cat, format, parseWetFoods));
         case FORMAT_WITH_REFERENCE_WEIGHTS:
         case FORMAT_BEFORE_SERVING_TIMES:
-            return catsOf(format, listed, parseCatWithMealCans);
+            return catsOf(format, listed, (cat) => parseCatWithActivityLevel(cat, format, parseMealCans));
         case FORMAT_BEFORE_TARGETS:
         case FORMAT_BEFORE_GRAMS:
             return catsOf(format, listed, parseFormerCat);
