@@ -10,8 +10,12 @@ import {
     CAT_A_WITH_ACTIVITY_LEVEL,
     CAT_A_WITH_MEAL_CANS,
     CAT_B,
+    FORMATS_WITH_NO_PELLETS_COLUMN,
     FORMER_CAT_A,
     RAW_MEAL_CANS,
+    fileWithCat,
+    fileWithFormerCat,
+    fileWithMealCans,
 } from './mocks/catsOfEachFormat';
 import { theSettingsFileRead } from './mocks/theSettingsFileRead';
 import { parseSettingsFile } from './parseSettingsFile';
@@ -19,22 +23,7 @@ import { parseSettingsFile } from './parseSettingsFile';
 const RAW_PELLETS = { foodId: 'digestive-care', dailyGrams: 30, servingTime: 'both' };
 const RAW_WET_FOOD = { foodId: 'digestive-care-loaf', dailyQuarterCans: 3, servingTime: 'both' };
 
-const fileWithCat = (fields: Record<string, unknown>): unknown => ({
-    formatVersion: 7,
-    cats: [{ ...CAT_A, ...fields }],
-});
-
-const fileWithMealCans = (fields: Record<string, unknown>): unknown => ({
-    formatVersion: 4,
-    cats: [{ ...CAT_A_WITH_MEAL_CANS, ...fields }],
-});
-
 const RAW_SHARE = { foodId: 'digestive-care', share: 100 };
-
-const fileWithFormerCat = (fields: Record<string, unknown>): unknown => ({
-    formatVersion: 2,
-    cats: [{ ...FORMER_CAT_A, ...fields }],
-});
 
 const expectUnreadable = (raw: unknown, message = ''): void => {
     const refusal = parseSettingsFile(raw);
@@ -171,7 +160,7 @@ describe('parseSettingsFile', () => {
         ],
         [
             'the daily grams of a pellet food',
-            fileWithCat({ pellets: [{ ...RAW_PELLETS, dailyGrams: -1, servingTime: 'noon' }] }),
+            fileWithCat({ pellets: [{ ...RAW_PELLETS, dailyGrams: -1, column: 2, servingTime: 'noon' }] }),
             'the daily grams of a pellet food of cat-a',
         ],
         [
@@ -234,19 +223,29 @@ describe('parseSettingsFile', () => {
     });
 
     it.each([
-        [5, 'low', CAT_A_WITH_ACTIVITY_LEVEL],
-        [4, 'low', CAT_A_WITH_MEAL_CANS],
-        [3, 'low', CAT_A_WITH_MEAL_CANS],
-        [5, 7, CAT_A_WITH_ACTIVITY_LEVEL],
-        [4, 7, CAT_A_WITH_MEAL_CANS],
-        [3, 7, CAT_A_WITH_MEAL_CANS],
-    ])(
-        'reads no guide column on the Pellets of a file of the format %i, whatever it holds: %s',
-        (format, column, cat) => {
-            const pellets = [{ foodId: 'digestive-care', column, dailyGrams: 21 }];
-            const raw = { formatVersion: format, cats: [{ ...cat, pellets }] };
+        ...FORMATS_WITH_NO_PELLETS_COLUMN,
+        [2, FORMER_CAT_A] as const,
+        [1, aFormerCat({ pellets: FORMER_CAT_A.pellets })] as const,
+    ])('reads no guide column on the Pellets of a file of the format %i, whatever it holds', (format, cat) => {
+        for (const column of ['low', 7]) {
+            const pellets = cat.pellets.map((food) => ({ ...food, column }));
 
-            expect(parseSettingsFile(raw)).toEqual({ formatVersion: format, cats: [cat] });
+            expect(parseSettingsFile({ formatVersion: format, cats: [{ ...cat, pellets }] })).toEqual({
+                formatVersion: format,
+                cats: [cat],
+            });
+        }
+    });
+
+    it.each(FORMATS_WITH_NO_PELLETS_COLUMN)(
+        'refuses wrong daily grams in a file of the format %i, naming the Cat',
+        (format, cat) => {
+            const pellets = [{ foodId: 'digestive-care', dailyGrams: -1 }];
+
+            expectUnreadable(
+                { formatVersion: format, cats: [{ ...cat, pellets }] },
+                'the daily grams of a pellet food of cat-a',
+            );
         },
     );
 

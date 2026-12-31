@@ -34,6 +34,13 @@ export const CAT_A_WITH_ACTIVITY_LEVEL = aCatWithActivityLevel({
 // Cat A as the formats before Serving times hold it, its Cans given at each Meal.
 export const CAT_A_WITH_MEAL_CANS = aCatWithMealCans({ ...CAT_A_WITH_ACTIVITY_LEVEL, wetFoods: [RAW_MEAL_CANS] });
 
+// Each format whose Pellets hold daily grams and no guide column, with Cat A as it holds it.
+export const FORMATS_WITH_NO_PELLETS_COLUMN = [
+    [5, CAT_A_WITH_ACTIVITY_LEVEL],
+    [4, CAT_A_WITH_MEAL_CANS],
+    [3, CAT_A_WITH_MEAL_CANS],
+] as const;
+
 // A Cat of the format before daily grams, its Pellets set by a Portion size and Shares.
 export const FORMER_CAT_A = aFormerCat({
     ...CAT_A_WITH_MEAL_CANS,
@@ -43,4 +50,20 @@ export const FORMER_CAT_A = aFormerCat({
         { foodId: 'digestive-care', share: 70 },
         { foodId: 'appetite-control-care', share: 30 },
     ],
+});
+
+// A raw file of one Cat A, with the fields given in place of its own.
+export const fileWithCat = (fields: Record<string, unknown>): unknown => ({
+    formatVersion: 7,
+    cats: [{ ...CAT_A, ...fields }],
+});
+
+export const fileWithMealCans = (fields: Record<string, unknown>): unknown => ({
+    formatVersion: 4,
+    cats: [{ ...CAT_A_WITH_MEAL_CANS, ...fields }],
+});
+
+export const fileWithFormerCat = (fields: Record<string, unknown>): unknown => ({
+    formatVersion: 2,
+    cats: [{ ...FORMER_CAT_A, ...fields }],
 });
