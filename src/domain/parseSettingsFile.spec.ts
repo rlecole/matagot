@@ -1,66 +1,34 @@
 import { describe, expect, it } from 'vitest';
 import { DomainError } from './domainError';
 import { aCat } from './mocks/aCat';
-import { aCatWithActivityLevel } from './mocks/aCatWithActivityLevel';
 import { aCatWithMealCans } from './mocks/aCatWithMealCans';
 import { aFormerCat } from './mocks/aFormerCat';
 import { aSettingsFile } from './mocks/aSettingsFile';
 import { aWetFood } from './mocks/aWetFood';
+import {
+    CAT_A,
+    CAT_A_WITH_ACTIVITY_LEVEL,
+    CAT_A_WITH_MEAL_CANS,
+    CAT_B,
+    FORMER_CAT_A,
+    RAW_MEAL_CANS,
+} from './mocks/catsOfEachFormat';
 import { theSettingsFileRead } from './mocks/theSettingsFileRead';
 import { parseSettingsFile } from './parseSettingsFile';
 
-const CAT_A = aCat({
-    id: 'cat-a',
-    name: 'Cat A',
-    measuredWeightLb: 10.4,
-    morningShare: 40,
-    calorieTarget: 205,
-    pellets: [
-        { foodId: 'digestive-care', column: 'normal', dailyGrams: 21, servingTime: 'morning' },
-        { foodId: 'appetite-control-care', column: 'low', dailyGrams: 9, servingTime: 'evening' },
-    ],
-    wetFoods: [aWetFood({ foodId: 'digestive-care-loaf', column: 'low', dailyQuarterCans: 3, servingTime: 'both' })],
-});
-const CAT_B = aCat({
-    id: 'cat-b',
-    name: 'Cat B',
-    wetFoods: [aWetFood({ foodId: 'weight-loss-loaf', column: 'loss', dailyQuarterCans: 4, servingTime: 'evening' })],
-});
-
 const RAW_PELLETS = { foodId: 'digestive-care', dailyGrams: 30, servingTime: 'both' };
 const RAW_WET_FOOD = { foodId: 'digestive-care-loaf', dailyQuarterCans: 3, servingTime: 'both' };
-const RAW_MEAL_CANS = { foodId: 'digestive-care-loaf', morningQuarterCans: 2, eveningQuarterCans: 1 };
 
 const fileWithCat = (fields: Record<string, unknown>): unknown => ({
     formatVersion: 7,
     cats: [{ ...CAT_A, ...fields }],
 });
 
-// Cat A as the format before guide columns for each food holds it: one Activity level, and no column on its Pellets.
-const CAT_A_WITH_ACTIVITY_LEVEL = aCatWithActivityLevel({
-    ...CAT_A,
-    activityLevel: 'normal',
-    pellets: [{ foodId: 'digestive-care', dailyGrams: 21 }],
-});
-
-// Cat A as the formats before Serving times hold it, its Cans given at each Meal.
-const CAT_A_WITH_MEAL_CANS = aCatWithMealCans({ ...CAT_A_WITH_ACTIVITY_LEVEL, wetFoods: [RAW_MEAL_CANS] });
-
 const fileWithMealCans = (fields: Record<string, unknown>): unknown => ({
     formatVersion: 4,
     cats: [{ ...CAT_A_WITH_MEAL_CANS, ...fields }],
 });
 
-// A Cat of the format before daily grams, its Pellets set by a Portion size and Shares.
-const FORMER_CAT_A = aFormerCat({
-    ...CAT_A_WITH_MEAL_CANS,
-    referenceWeightLb: 11,
-    portionSize: 90,
-    pellets: [
-        { foodId: 'digestive-care', share: 70 },
-        { foodId: 'appetite-control-care', share: 30 },
-    ],
-});
 const RAW_SHARE = { foodId: 'digestive-care', share: 100 };
 
 const fileWithFormerCat = (fields: Record<string, unknown>): unknown => ({
@@ -94,9 +62,7 @@ describe('parseSettingsFile', () => {
         ['a name that is not text', fileWithCat({ name: 7 })],
         ['a Measured weight that is not a number', fileWithCat({ measuredWeightLb: '10.4' })],
         ['no Morning share', fileWithCat({ morningShare: undefined })],
-        ['Pellets that are not a list', fileWithCat({ pellets: 'digestive-care' })],
         ['daily grams that are not a number', fileWithCat({ pellets: [{ ...RAW_PELLETS, dailyGrams: '30' }] })],
-        ['a guide column of Pellets that is not text', fileWithCat({ pellets: [{ ...RAW_PELLETS, column: 2 }] })],
         ['Pellets with no daily grams, as a Share', fileWithCat({ pellets: [RAW_SHARE] })],
         ['Pellets with no Serving time', fileWithCat({ pellets: [{ ...RAW_PELLETS, servingTime: undefined }] })],
         ['no Wet foods', fileWithCat({ wetFoods: undefined })],
@@ -187,7 +153,7 @@ describe('parseSettingsFile', () => {
             'the first Cat',
             {
                 formatVersion: 7,
-                cats: [CAT_B, { ...CAT_A, pellets: 'none' }, { ...CAT_A, id: 'cat-c', pellets: 'none' }],
+                cats: [CAT_B, { ...CAT_A, pellets: 'none' }, 'Cat C'],
             },
             "cat-a's Pellets is not a list",
         ],

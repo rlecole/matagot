@@ -125,19 +125,19 @@ const formatOf = (value: unknown): Format | DomainError =>
 
 // The Cats of a file, in its order, each read as its format holds it.
 const catsOf = <FileFormat extends Format, FileCat>(
-    formatVersion: FileFormat,
+    format: FileFormat,
     listed: readonly unknown[],
     catOf: (raw: unknown, format: FileFormat) => FileCat | DomainError,
 ): { readonly formatVersion: FileFormat; readonly cats: readonly FileCat[] } | DomainError => {
     const cats: FileCat[] = [];
     for (const raw of listed) {
-        const cat = catOf(raw, formatVersion);
+        const cat = catOf(raw, format);
         if (cat instanceof DomainError) {
             return cat;
         }
         cats.push(cat);
     }
-    return { formatVersion, cats };
+    return { formatVersion: format, cats };
 };
 
 const parseCats = (format: Format, listed: readonly unknown[]): ReadSettingsFile | DomainError => {
