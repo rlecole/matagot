@@ -1,7 +1,6 @@
 import { DomainError } from './domainError';
 import { isRecord } from './isRecord';
 import { ACTIVITY_LEVELS, type FeedingGuide, type Food, type GuideRow } from './food';
-import { eachOrRefusal } from './orRefusal';
 import { isPositiveWholeNumber } from './positiveWholeNumber';
 
 export type FoodCatalog = readonly Food[];
@@ -51,8 +50,15 @@ const parseGuide = (id: string, guide: unknown): FeedingGuide | DomainError => {
         return invalid(`${id} has a Feeding guide with no list of rows.`);
     }
     const allowed: readonly string[] = columns === 'activity' ? ACTIVITY_LEVELS : columns;
-    const rows = eachOrRefusal(guide.rows, (row) => parseRow(id, allowed, row));
-    return rows instanceof DomainError ? rows : { columns, rows };
+    const rows: GuideRow[] = [];
+    for (const item of guide.rows) {
+        const row = parseRow(id, allowed, item);
+        if (row instanceof DomainError) {
+            return row;
+        }
+        rows.push(row);
+    }
+    return { columns, rows };
 };
 
 const parseFood = (food: unknown): Food | DomainError => {
@@ -88,9 +94,13 @@ export const parseFoodCatalog = (raw: unknown): FoodCatalog | DomainError => {
     if (!isRecord(raw) || !Array.isArray(raw.foods)) {
         return invalid('the file holds no list of foods.');
     }
-    const foods = eachOrRefusal(raw.foods, parseFood);
-    if (foods instanceof DomainError) {
-        return foods;
+    const foods: Food[] = [];
+    for (const item of raw.foods) {
+        const food = parseFood(item);
+        if (food instanceof DomainError) {
+            return food;
+        }
+        foods.push(food);
     }
     const ids = foods.map(({ id }) => id);
     const repeated = ids.find((id, index) => ids.indexOf(id) !== index);
