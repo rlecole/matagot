@@ -78,4 +78,8 @@ describe('guideGramsAt', () => {
         expect(guideGramsAt(aGuide(rows), 'first', 11)).toBeUndefined();
         expect(guideGramsAt(aGuide(rows), 'first', 15)).toBeUndefined();
     });
+
+    it.each([4.4, 11, 19])('reads no grams for a food with no Feeding guide, at %d lb', (lb) => {
+        expect(guideGramsAt(aFood({ guide: undefined }), 'low', lb)).toBeUndefined();
+    });
 });
