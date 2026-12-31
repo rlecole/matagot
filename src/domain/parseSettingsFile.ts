@@ -5,7 +5,7 @@ import type { FormerCat } from './formerCat';
 import type { CatWithActivityLevel } from './catWithActivityLevel';
 import { isCalorieTarget } from './calorieTarget';
 import { isMeasuredWeight } from './measuredWeight';
-import { eachOrRefusal, fieldsOrRefusal } from './orRefusal';
+import { fieldsOrRefusal } from './orRefusal';
 import {
     FILE_FORMAT,
     FORMAT_BEFORE_GRAMS,
@@ -123,32 +123,37 @@ const FORMATS: readonly Format[] = [
 const formatOf = (value: unknown): Format | DomainError =>
     FORMATS.find((known) => known === value) ?? invalid(`the format version is not one of ${FORMATS.join(', ')}.`);
 
+// The Cats of a file, in its order, each read as its format holds it.
+const catsOf = <FileFormat extends Format, FileCat>(
+    format: FileFormat,
+    listed: readonly unknown[],
+    catOf: (raw: unknown, format: FileFormat) => FileCat | DomainError,
+): { readonly formatVersion: FileFormat; readonly cats: readonly FileCat[] } | DomainError => {
+    const cats: FileCat[] = [];
+    for (const raw of listed) {
+        const cat = catOf(raw, format);
+        if (cat instanceof DomainError) {
+            return cat;
+        }
+        cats.push(cat);
+    }
+    return { formatVersion: format, cats };
+};
+
 const parseCats = (format: Format, listed: readonly unknown[]): ReadSettingsFile | DomainError => {
     switch (format) {
         case FILE_FORMAT:
-            return fieldsOrRefusal({
-                formatVersion: format,
-                cats: eachOrRefusal(listed, (cat) => parseCat(cat, format, parsePellets)),
-            });
+            return catsOf(format, listed, (cat) => parseCat(cat, format, parsePellets));
         case FORMAT_BEFORE_PELLETS_SERVING_TIMES:
-            return fieldsOrRefusal({
-                formatVersion: format,
-                cats: eachOrRefusal(listed, (cat) => parseCat(cat, format, parsePelletsAtBothMeals)),
-            });
+            return catsOf(format, listed, (cat) => parseCat(cat, format, parsePelletsAtBothMeals));
         case FORMAT_WITH_ACTIVITY_LEVELS:
-            return fieldsOrRefusal({ formatVersion: format, cats: eachOrRefusal(listed, parseCatWithActivityLevel) });
+            return catsOf(format, listed, parseCatWithActivityLevel);
         case FORMAT_WITH_REFERENCE_WEIGHTS:
         case FORMAT_BEFORE_SERVING_TIMES:
-            return fieldsOrRefusal({
-                formatVersion: format,
-                cats: eachOrRefusal(listed, (cat) => parseCatWithMealCans(cat, format)),
-            });
+            return catsOf(format, listed, parseCatWithMealCans);
         case FORMAT_BEFORE_TARGETS:
         case FORMAT_BEFORE_GRAMS:
-            return fieldsOrRefusal({
-                formatVersion: format,
-                cats: eachOrRefusal(listed, (cat) => parseFormerCat(cat, format)),
-            });
+            return catsOf(format, listed, parseFormerCat);
     }
 };
 
