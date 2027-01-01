@@ -112,7 +112,7 @@ const parseCat = <Pellets>(
         return wetFoods instanceof DomainError ? wetFoods : { pellets, wetFoods };
     });
 
-const parseCatWithActivityLevel = <WetFoods>(
+const parseCatWithOneActivityLevel = <WetFoods>(
     raw: unknown,
     format: Format,
     wetFoodsOf: (value: unknown, cat: string) => WetFoods | DomainError,
@@ -189,10 +189,10 @@ const parseCats = (format: Format, listed: readonly unknown[]): ReadSettingsFile
         case FORMAT_BEFORE_PELLETS_SERVING_TIMES:
             return catsOf(format, listed, (cat) => parseCat(cat, format, parsePelletsAtBothMeals));
         case FORMAT_WITH_ACTIVITY_LEVELS:
-            return catsOf(format, listed, (cat) => parseCatWithActivityLevel(cat, format, parseWetFoods));
+            return catsOf(format, listed, (cat) => parseCatWithOneActivityLevel(cat, format, parseWetFoods));
         case FORMAT_WITH_REFERENCE_WEIGHTS:
         case FORMAT_BEFORE_SERVING_TIMES:
-            return catsOf(format, listed, (cat) => parseCatWithActivityLevel(cat, format, parseMealCans));
+            return catsOf(format, listed, (cat) => parseCatWithOneActivityLevel(cat, format, parseMealCans));
         case FORMAT_BEFORE_TARGETS:
         case FORMAT_BEFORE_GRAMS:
             return catsOf(format, listed, parseFormerCat);
