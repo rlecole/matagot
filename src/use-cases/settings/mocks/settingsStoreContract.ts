@@ -36,10 +36,11 @@ const expectFailure = async (call: Promise<unknown>, kind: string): Promise<void
     expect(failure).toHaveProperty('kind', kind);
 };
 
-const expectRefused = async (save: Promise<unknown>): Promise<void> => {
+const expectRefused = async (save: Promise<unknown>): Promise<unknown> => {
     const refusal = await save;
     expect(refusal).toBeInstanceOf(DomainError);
     expect(refusal).toHaveProperty('kind', 'conflict');
+    return refusal;
 };
 
 const loaded = async (store: SettingsStore): Promise<Extract<StoredSettings, { kind: 'found' }>> => {
@@ -140,8 +141,7 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
                 }
 
                 await expectRefused(store.save(CAT_A, undefined));
-                const refusal = await store.save(CAT_A, failure.revision);
-                expect(refusal).toHaveProperty('kind', 'conflict');
+                const refusal = await expectRefused(store.save(CAT_A, failure.revision));
                 expect(refusal).toHaveProperty('cause', expect.any(UnreadableSettingsFile));
                 await expectFailure(store.load(), 'invalid');
             },
