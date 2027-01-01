@@ -33,10 +33,10 @@ const renderScreens = (
             opened={{ settingsFile: aSettingsFile({ cats: CATS }), revision }}
             signInAgain={signInAgain}
             catalog={[aFood()]}
-            home={({ cats, openSettings, stepCans, addCat }) => (
+            home={({ cats, onEdit, onStepCans, onAddCat }) => (
                 <main aria-label="Home">
                     {cats.map((cat) => (
-                        <button key={cat.id} type="button" onClick={() => openSettings(cat.id)}>
+                        <button key={cat.id} type="button" onClick={() => onEdit(cat.id)}>
                             Edit {cat.name} at {cat.morningShare}%
                         </button>
                     ))}
@@ -45,18 +45,18 @@ const renderScreens = (
                             <button
                                 key={`${cat.id}-${wetFood.foodId}`}
                                 type="button"
-                                onClick={() => stepCans(cat.id, { foodId: wetFood.foodId, direction: 'up' })}
+                                onClick={() => onStepCans(cat.id, { foodId: wetFood.foodId, direction: 'up' })}
                             >
                                 {cat.name} eats {wetFood.dailyQuarterCans} quarter-Cans a day
                             </button>
                         )),
                     )}
-                    <button type="button" onClick={addCat}>
+                    <button type="button" onClick={onAddCat}>
                         + Add a cat
                     </button>
                 </main>
             )}
-            settings={({ cat, change, stepCans, back, remove }) => (
+            settings={({ cat, onChange, onStepCans, onBack, onRemove }) => (
                 <main aria-label={`Settings of ${cat.name}`}>
                     <p>
                         {cat.morningShare}% in the morning, {cat.pellets.length + cat.wetFoods.length} foods
@@ -65,18 +65,18 @@ const renderScreens = (
                         <button
                             key={wetFood.foodId}
                             type="button"
-                            onClick={() => stepCans({ foodId: wetFood.foodId, direction: 'up' })}
+                            onClick={() => onStepCans({ foodId: wetFood.foodId, direction: 'up' })}
                         >
                             {wetFood.dailyQuarterCans} quarter-Cans a day
                         </button>
                     ))}
-                    <button type="button" onClick={() => change({ ...cat, morningShare: cat.morningShare + 1 })}>
+                    <button type="button" onClick={() => onChange({ ...cat, morningShare: cat.morningShare + 1 })}>
                         Raise
                     </button>
-                    <button type="button" onClick={back}>
+                    <button type="button" onClick={onBack}>
                         Back
                     </button>
-                    <button type="button" onClick={remove}>
+                    <button type="button" onClick={onRemove}>
                         Remove
                     </button>
                 </main>
@@ -93,11 +93,13 @@ const raiseCatA = async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Raise' }));
 };
 
+const stepCatA = () => userEvent.click(screen.getByRole('button', { name: 'Cat A eats 1 quarter-Cans a day' }));
+
 describe('Screens', () => {
     it("redraws the home screen with a Cat's Cans stepped", async () => {
         renderScreens();
 
-        await userEvent.click(screen.getByRole('button', { name: 'Cat A eats 1 quarter-Cans a day' }));
+        await stepCatA();
 
         expect(screen.getByRole('button', { name: 'Cat A eats 2 quarter-Cans a day' })).toBeDefined();
     });
@@ -113,7 +115,7 @@ describe('Screens', () => {
 
     it('opens the settings on the Cans stepped on the home screen', async () => {
         renderScreens();
-        await userEvent.click(screen.getByRole('button', { name: 'Cat A eats 1 quarter-Cans a day' }));
+        await stepCatA();
 
         await userEvent.click(screen.getByRole('button', { name: /Edit Cat A/ }));
 
@@ -221,7 +223,7 @@ describe('Screens', () => {
         await waitFor(() => expect(bar()).toBeNull());
     });
 
-    it('says to redo the change when Save is refused as changed elsewhere, with no try-out left', async () => {
+    it('says on either screen to redo a change refused as changed elsewhere, with no try-out left', async () => {
         const store = memorySettingsStore();
         const opened = await theRevisionSaved(store, aSettingsFile({ cats: CATS }));
         await store.save(aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A', morningShare: 90 })] }), opened);
@@ -232,19 +234,27 @@ describe('Screens', () => {
 
         expect(await screen.findByRole('alert', { name: 'Settings changed elsewhere' })).toBeDefined();
         expect(bar()).toBeNull();
+        await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+        expect(screen.getByRole('alert', { name: 'Settings changed elsewhere' })).toBeDefined();
     });
 
-    it('shows only that the Settings file cannot be read when a refused Save finds it so', async () => {
-        const store = memorySettingsStore();
-        const opened = await theRevisionSaved(store, aSettingsFile({ cats: CATS }));
-        store.addFile({ modifiedAt: new Date('2026-12-20'), content: 'unreadable' });
-        renderScreens(store, opened);
-        await raiseCatA();
+    it.each([
+        { shown: 'home', changeSomething: stepCatA },
+        { shown: 'settings', changeSomething: raiseCatA },
+    ])(
+        'shows no $shown screen, only that the file cannot be read, when a refused Save finds it so',
+        async ({ changeSomething }) => {
+            const store = memorySettingsStore();
+            const opened = await theRevisionSaved(store, aSettingsFile({ cats: CATS }));
+            store.addFile({ modifiedAt: new Date('2026-12-20'), content: 'unreadable' });
+            renderScreens(store, opened);
+            await changeSomething();
 
-        await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+            await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-        expect(await screen.findByRole('alert', { name: 'Settings file unreadable' })).toBeDefined();
-        expect(screen.queryByRole('main')).toBeNull();
-        expect(screen.queryByRole('button')).toBeNull();
-    });
+            expect(await screen.findByRole('alert', { name: 'Settings file unreadable' })).toBeDefined();
+            expect(screen.queryByRole('main')).toBeNull();
+            expect(screen.queryByRole('button')).toBeNull();
+        },
+    );
 });

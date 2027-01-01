@@ -11,17 +11,17 @@ import { useScreens } from '../useScreens/useScreens';
 
 interface HomeProps {
     cats: readonly Cat[];
-    openSettings: (catId: string) => void;
-    stepCans: (catId: string, step: CanStep) => void;
-    addCat: () => void;
+    onEdit: (catId: string) => void;
+    onStepCans: (catId: string, step: CanStep) => void;
+    onAddCat: () => void;
 }
 
 interface SettingsProps {
     cat: Cat;
-    change: (cat: Cat) => void;
-    stepCans: (step: CanStep) => void;
-    back: () => void;
-    remove: () => void;
+    onChange: (cat: Cat) => void;
+    onStepCans: (step: CanStep) => void;
+    onBack: () => void;
+    onRemove: () => void;
 }
 
 interface Props {
@@ -34,20 +34,12 @@ interface Props {
 }
 
 export function Screens({ store, opened, signInAgain, catalog, home, settings }: Props) {
-    const {
-        settingsFile,
-        isTryOut,
-        isChangedElsewhere,
-        isUnreadable,
-        openedCat,
-        handleStepCans,
-        handleChange,
-        handleOpen,
-        handleBack,
-        handleAddAndOpenCat,
-        handleRemoveAndShowHome,
-        unsavedBar,
-    } = useScreens(store, opened, catalog, signInAgain);
+    const { isTryOut, isChangedElsewhere, isUnreadable, unsavedBar, homeScreen, settingsScreen } = useScreens(
+        store,
+        opened,
+        catalog,
+        signInAgain,
+    );
 
     if (isUnreadable) {
         return <UnreadableNotice />;
@@ -63,20 +55,7 @@ export function Screens({ store, opened, signInAgain, catalog, home, settings }:
                     </p>
                 </Notice>
             )}
-            {openedCat === undefined
-                ? home({
-                      cats: settingsFile.cats,
-                      openSettings: handleOpen,
-                      stepCans: handleStepCans,
-                      addCat: handleAddAndOpenCat,
-                  })
-                : settings({
-                      cat: openedCat,
-                      change: handleChange,
-                      stepCans: (step) => handleStepCans(openedCat.id, step),
-                      back: handleBack,
-                      remove: () => handleRemoveAndShowHome(openedCat.id),
-                  })}
+            {settingsScreen === undefined ? home(homeScreen) : settings(settingsScreen)}
             {isTryOut && <UnsavedBar {...unsavedBar} />}
         </>
     );

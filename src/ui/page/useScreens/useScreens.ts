@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { CanStep } from '@/domain/cat/cans';
 import type { FoodCatalog } from '@/domain/food/foodCatalog';
 import type { SavedSettings } from '@/domain/settingsFile/settingsFile';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
@@ -11,21 +12,34 @@ export const useScreens = (
     catalog: FoodCatalog,
     signInAgain: () => Promise<void>,
 ) => {
-    // Adding or removing a Cat also changes the screen shown, so the screens get both only through this hook.
-    const { handleAddCat, handleRemoveCat, ...tryOut } = useTryOut(store, opened, catalog, signInAgain);
+    const tryOut = useTryOut(store, opened, catalog, signInAgain);
     const [openedId, setOpenedId] = useState<string>();
+    const { cats } = tryOut.settingsFile;
+    const openedCat = cats.find(({ id }) => id === openedId);
 
     return {
-        ...tryOut,
+        isTryOut: tryOut.isTryOut,
+        isChangedElsewhere: tryOut.isChangedElsewhere,
+        isUnreadable: tryOut.isUnreadable,
+        unsavedBar: tryOut.unsavedBar,
+        // What each screen takes, under the names of its props.
+        homeScreen: {
+            cats,
+            onEdit: (catId: string) => setOpenedId(catId),
+            onStepCans: tryOut.handleStepCans,
+            onAddCat: () => setOpenedId(tryOut.handleAddCat().id),
+        },
         // None while the home screen is shown, and when the opened Cat is gone.
-        openedCat: tryOut.settingsFile.cats.find(({ id }) => id === openedId),
-        handleOpen: (catId: string) => setOpenedId(catId),
-        handleBack: () => setOpenedId(undefined),
-        handleAddAndOpenCat: () => setOpenedId(handleAddCat().id),
-        // Home is shown once the Cat is gone, and stays shown if Cancel brings the Cat back.
-        handleRemoveAndShowHome: (catId: string) => {
-            handleRemoveCat(catId);
-            setOpenedId(undefined);
+        settingsScreen: openedCat && {
+            cat: openedCat,
+            onChange: tryOut.handleChange,
+            onStepCans: (step: CanStep) => tryOut.handleStepCans(openedCat.id, step),
+            onBack: () => setOpenedId(undefined),
+            // Home is shown once the Cat is gone, and stays shown if Cancel brings the Cat back.
+            onRemove: () => {
+                tryOut.handleRemoveCat(openedCat.id);
+                setOpenedId(undefined);
+            },
         },
     };
 };
