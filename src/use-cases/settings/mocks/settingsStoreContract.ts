@@ -131,7 +131,7 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
         );
 
         it.each(UNREADABLE)(
-            'never writes over a settings file holding $holding, even at the revision it reports',
+            'never writes over a settings file holding $holding, which is then the cause of the refusal',
             async ({ content }) => {
                 const store = storeWith({ files: [{ modifiedAt: new Date('2026-12-01'), content }] });
                 const failure: unknown = await store.load().catch((error: unknown) => error);
@@ -140,7 +140,9 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
                 }
 
                 await expectRefused(store.save(CAT_A, undefined));
-                await expectRefused(store.save(CAT_A, failure.revision));
+                const refusal = await store.save(CAT_A, failure.revision);
+                expect(refusal).toHaveProperty('kind', 'conflict');
+                expect(refusal).toHaveProperty('cause', expect.any(UnreadableSettingsFile));
                 await expectFailure(store.load(), 'invalid');
             },
         );

@@ -11,6 +11,8 @@ interface StoredFile {
     readonly content: ReadSettingsFile | 'unreadable';
 }
 
+const CHANGED = 'The settings file changed since it was loaded';
+
 type HeldFile = StoredFile & { readonly revision: string };
 
 // What any store under the contract suite can be set up with: the page starts with no file and nothing failing.
@@ -99,9 +101,12 @@ export const memorySettingsStore = ({
             await savesWaitFor;
             checkReachable('save');
             const file = latest();
-            const isUnreadable = file !== undefined && readFile(file) instanceof UnreadableSettingsFile;
-            if (isUnreadable || file?.revision !== loadedRevision) {
-                return new DomainError('conflict', 'The settings file changed since it was loaded');
+            if (file?.revision !== loadedRevision) {
+                return new DomainError('conflict', CHANGED);
+            }
+            const settingsHeld = file && readFile(file);
+            if (settingsHeld instanceof UnreadableSettingsFile) {
+                return new DomainError('conflict', CHANGED, { cause: settingsHeld });
             }
             const revision = nextRevision();
             // Stands in for the time of the save without a clock: later than every file held.

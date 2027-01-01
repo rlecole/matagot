@@ -224,8 +224,9 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
                 return revisionOf(await answerOf(await create(settingsFile)));
             }
             // A file that cannot be read is reported to the Owner, never written over.
-            if ((await download(file)) instanceof UnreadableSettingsFile) {
-                return new DomainError('conflict', CHANGED_ELSEWHERE);
+            const held = await download(file);
+            if (held instanceof UnreadableSettingsFile) {
+                return new DomainError('conflict', CHANGED_ELSEWHERE, { cause: held });
             }
             return revisionOf(await answerOf(await replace(file, settingsFile)));
         },
