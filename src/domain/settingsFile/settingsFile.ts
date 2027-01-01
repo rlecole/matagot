@@ -108,12 +108,13 @@ export const unusedCatId = (...settingsFiles: readonly SettingsFile[]): string =
     return `cat-${number}`;
 };
 
-// Reported to the Owner, never written over: the revision names the file in the store.
+// Reported to the Owner, never written over: the revision names the file in the store, and the message says what
+// is wrong in it.
 export class UnreadableSettingsFile extends DomainError {
     readonly revision: string;
 
-    constructor(revision: string) {
-        super('invalid', 'The settings file cannot be read');
+    constructor(revision: string, refusal: DomainError) {
+        super('invalid', refusal.message);
         this.revision = revision;
     }
 }

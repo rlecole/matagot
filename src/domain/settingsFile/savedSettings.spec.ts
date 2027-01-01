@@ -53,15 +53,31 @@ describe('savedSettingsOf', () => {
     it.each([
         [
             'a column its guide by activity does not give',
+            'digestive-care',
             [{ foodId: 'digestive-care', column: 'high', dailyGrams: 30 }],
             [],
         ],
-        ['a column its guide does not name', [], [aWetFood({ foodId: 'satiety-support', column: 'Senior Care' })]],
-        ['a column on a food with no Feeding guide', [{ foodId: 'no-guide', column: 'low', dailyGrams: 30 }], []],
-        ['no column on a food with a Feeding guide', [{ foodId: 'digestive-care', dailyGrams: 30 }], []],
+        [
+            'a column its guide does not name',
+            'satiety-support',
+            [{ foodId: 'digestive-care', column: 'low', dailyGrams: 30 }],
+            [aWetFood({ foodId: 'satiety-support', column: 'high' })],
+        ],
+        [
+            'a column on a food with no Feeding guide',
+            'no-guide',
+            [{ foodId: 'no-guide', column: 'low', dailyGrams: 30 }],
+            [],
+        ],
+        [
+            'no column on a food with a Feeding guide',
+            'digestive-care',
+            [{ foodId: 'digestive-care', dailyGrams: 30 }],
+            [],
+        ],
     ])(
-        'refuses a file of the current format with %s as unreadable, naming its revision',
-        (_case, pellets, wetFoods) => {
+        'refuses a file of the current format with %s as unreadable, naming its revision, the food and the Cat',
+        (_case, foodId, pellets, wetFoods) => {
             const stored = aFoundSettings(
                 aSettingsFile({ cats: [workedCatA(), aCat({ id: 'cat-b', pellets, wetFoods })] }),
             );
@@ -69,13 +85,23 @@ describe('savedSettingsOf', () => {
             const refusal = savedSettingsOf(stored, WITH_NO_GUIDE);
 
             expect(refusal).toBeInstanceOf(UnreadableSettingsFile);
-            expect(refusal).toHaveProperty('revision', 'revision-1');
+            expect(refusal).toMatchObject({
+                revision: 'revision-1',
+                message: `Settings file: the guide column of ${foodId} for cat-b is not one its Feeding guide gives.`,
+            });
         },
     );
 
-    it('reads any column on a food gone from the Food catalog, whose card shows the error', () => {
+    it('reads any column, or none, on a food gone from the Food catalog, whose card shows the error', () => {
         const settingsFile = aSettingsFile({
-            cats: [aCat({ pellets: [{ foodId: 'gone', column: 'high', dailyGrams: 30 }] })],
+            cats: [
+                aCat({
+                    pellets: [
+                        { foodId: 'gone', column: 'high', dailyGrams: 30 },
+                        { foodId: 'gone-too', dailyGrams: 30 },
+                    ],
+                }),
+            ],
         });
 
         expect(theSavedSettings(aFoundSettings(settingsFile), CATALOG).settingsFile).toEqual(settingsFile);

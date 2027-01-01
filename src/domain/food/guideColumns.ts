@@ -25,16 +25,16 @@ export const columnField = (column: string | undefined): Pick<FoodEaten, 'column
 // A food added to a Cat starts on the first column offered; one with none, as with no Feeding guide, holds no column.
 export const startingColumn = (food: Food): Pick<FoodEaten, 'column'> => columnField(columnsOffered(food)[0]);
 
-// Each food holds a column its guide gives on every row, and a food with none offered holds none. A food gone from
-// the Food catalog has no guide to hold a column against.
-export const holdsColumnsOffered = ({ pellets, wetFoods }: Cat, catalog: FoodCatalog): boolean =>
-    [...pellets, ...wetFoods].every(({ foodId, column }) => {
+// The first food that holds a column its guide does not give on every row, or none though some are offered. A food
+// gone from the Food catalog has no guide to hold a column against.
+export const foodOffItsColumns = ({ pellets, wetFoods }: Cat, catalog: FoodCatalog): FoodEaten | undefined =>
+    [...pellets, ...wetFoods].find(({ foodId, column }) => {
         const food = foodOrNoneIn(catalog, foodId);
         if (food === undefined) {
-            return true;
+            return false;
         }
         const offered = columnsOffered(food);
-        return column === undefined ? offered.length === 0 : offered.includes(column);
+        return column === undefined ? offered.length > 0 : !offered.includes(column);
     });
 
 // A column the food's guide does not offer, or a food gone from the Food catalog, changes nothing.

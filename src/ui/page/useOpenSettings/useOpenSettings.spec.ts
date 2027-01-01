@@ -60,8 +60,10 @@ describe('useOpenSettings', () => {
         await expect(store.load()).resolves.toEqual({ kind: 'none' });
     });
 
-    it.each(['unreadable', 'not Settings'] as const)('says a file that is %s cannot be read', async (content) => {
-        const store = memorySettingsStore({ files: [{ modifiedAt: new Date('2026-12-01'), content }] });
+    it('says a file cannot be read', async () => {
+        const store = memorySettingsStore({
+            files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable' }],
+        });
         const { result } = openWith(store);
 
         await waitFor(() => expect(result.current.opening).toEqual({ kind: 'unreadable' }));

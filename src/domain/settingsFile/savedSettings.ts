@@ -1,7 +1,7 @@
 import { isCalorieTarget } from '@/domain/calories/calorieTarget';
 import { daysCaloriesServed } from '@/domain/calories/daysCalories';
 import type { FoodCatalog } from '@/domain/food/foodCatalog';
-import { holdsColumnsOffered } from '@/domain/food/guideColumns';
+import { foodOffItsColumns } from '@/domain/food/guideColumns';
 import { AT_BOTH_MEALS } from '@/domain/ration/servingTime';
 import { formerDailyGrams } from './formerCat';
 import { type CatWithActivityLevel, withGuideColumns } from './catWithActivityLevel';
@@ -18,6 +18,7 @@ import {
     type StoredSettings,
     UnreadableSettingsFile,
 } from './settingsFile';
+import { invalid } from './settingsFileFields';
 
 // Each Cat's Reference weight is dropped. Each pellet food gets the daily grams its former Ration gave, and each Wet
 // food its Cans by the day with a Serving time, the Morning share becoming the whole-day share its Meals gave, so the
@@ -80,7 +81,14 @@ export const savedSettingsOf = (
         return { settingsFile: { formatVersion: FILE_FORMAT, cats: [] }, revision: undefined };
     }
     const settingsFile = inCurrentFormat(stored.settingsFile, catalog);
-    return settingsFile.cats.every((cat) => holdsColumnsOffered(cat, catalog))
-        ? { settingsFile, revision: stored.revision }
-        : new UnreadableSettingsFile(stored.revision);
+    for (const cat of settingsFile.cats) {
+        const food = foodOffItsColumns(cat, catalog);
+        if (food !== undefined) {
+            return new UnreadableSettingsFile(
+                stored.revision,
+                invalid(`the guide column of ${food.foodId} for ${cat.id} is not one its Feeding guide gives.`),
+            );
+        }
+    }
+    return { settingsFile, revision: stored.revision };
 };
