@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import type { CanStep } from '@/domain/cans';
-import type { Cat } from '@/domain/cat';
+import type { CanStep } from '@/domain/cat/cans';
+import type { Cat } from '@/domain/cat/cat';
 import type { FoodCatalog } from '@/domain/food/foodCatalog';
 import { problemToShow } from '@/ui/common/problemToShow';
-import { catToAdd, changeCatInTryOut, stepCansInTryOut } from '@/domain/newCat';
+import { catToAdd, changeCatInTryOut, stepCansInTryOut } from '@/domain/cat/newCat';
 import { addCat, removeCat, type SavedSettings, UnreadableSettingsFile } from '@/domain/settingsFile/settingsFile';
 import { isTryOut } from '@/domain/settingsFile/tryOut';
 import { SettingsConflict, saveSettings } from '@/use-cases/settings/saveSettings';

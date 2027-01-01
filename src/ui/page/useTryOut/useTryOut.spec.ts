@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { CanStep } from '@/domain/cans';
-import type { Cat } from '@/domain/cat';
+import type { CanStep } from '@/domain/cat/cans';
+import type { Cat } from '@/domain/cat/cat';
 import { DomainError } from '@/domain/domainError';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';

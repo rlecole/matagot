@@ -1,4 +1,4 @@
-import type { CanStep } from '@/domain/cans';
+import type { CanStep } from '@/domain/cat/cans';
 import type { GuideCalories } from '@/domain/calories/calorieSuggestions';
 import type { FoodCaloriesShown } from '@/domain/calories/foodCalories';
 import type { Food } from '@/domain/food/food';

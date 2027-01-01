@@ -1,4 +1,4 @@
-import type { Cat } from '@/domain/cat';
+import type { Cat } from '@/domain/cat/cat';
 import { DomainError } from '@/domain/domainError';
 import type { CatWithMealCans } from './catWithMealCans';
 import type { FormerCat } from './formerCat';

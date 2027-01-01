@@ -1,4 +1,4 @@
-import type { Cat } from '@/domain/cat';
+import type { Cat } from '@/domain/cat/cat';
 import { isAtBothMeals } from './servingTime';
 
 // With no food at both Meals, the Serving times set the split and the Morning share has nothing to split. A Cat with

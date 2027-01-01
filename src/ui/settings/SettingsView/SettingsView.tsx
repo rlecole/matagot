@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import type { Cat } from '@/domain/cat';
+import type { Cat } from '@/domain/cat/cat';
 import { DaysCaloriesText } from '@/ui/common/DaysCaloriesText/DaysCaloriesText';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
 import { MeasuredWeightField } from '../MeasuredWeightField/MeasuredWeightField';

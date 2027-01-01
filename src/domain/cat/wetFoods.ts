@@ -1,7 +1,7 @@
+import type { FoodCatalog } from '@/domain/food/foodCatalog';
+import { startingColumn } from '@/domain/food/guideColumns';
 import type { Cat } from './cat';
 import { foodsOfferedToAdd } from './choicesOffered';
-import type { FoodCatalog } from './food/foodCatalog';
-import { startingColumn } from './food/guideColumns';
 
 type WetFood = Cat['wetFoods'][number];
 

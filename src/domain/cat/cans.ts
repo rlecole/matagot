@@ -1,9 +1,9 @@
-import { allOrNone } from './allOrNone';
-import type { Cat } from './cat';
-import { caloriesOf, caloriesOfCans } from './calories/foodCalories';
-import { foodOrNoneOf, type FoodCatalog } from './food/foodCatalog';
+import { allOrNone } from '@/domain/allOrNone';
+import { caloriesOf, caloriesOfCans } from '@/domain/calories/foodCalories';
+import { foodOrNoneOf, type FoodCatalog } from '@/domain/food/foodCatalog';
+import { sum } from '@/domain/sum';
 import type { StepDirection } from './stepDirection';
-import { sum } from './sum';
+import type { Cat } from './cat';
 
 export interface CanStep {
     readonly foodId: string;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { aCat } from '@/domain/mocks/aCat';
 import { withMeasuredWeight } from './measuredWeight';
-import { aCat } from './mocks/aCat';
 
 describe('withMeasuredWeight', () => {
     it('gives the Cat the Measured weight, in place of the one it had', () => {

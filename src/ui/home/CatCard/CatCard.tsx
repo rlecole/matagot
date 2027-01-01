@@ -1,6 +1,6 @@
 import { useId } from 'react';
-import type { CanStep } from '@/domain/cans';
-import type { Cat } from '@/domain/cat';
+import type { CanStep } from '@/domain/cat/cans';
+import type { Cat } from '@/domain/cat/cat';
 import { daysCaloriesAgainstTarget } from '@/domain/calories/calorieTarget';
 import type { FoodCatalog } from '@/domain/food/foodCatalog';
 import { mealsServed, type MealsServed } from '@/domain/ration/mealsServed';

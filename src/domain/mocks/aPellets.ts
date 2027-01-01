@@ -1,4 +1,4 @@
-import type { Cat } from '../cat';
+import type { Cat } from '@/domain/cat/cat';
 
 type PelletsFields = Partial<Cat['pellets'][number]>;
 
