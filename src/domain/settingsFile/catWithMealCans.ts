@@ -1,6 +1,6 @@
 import { allOrNone } from '@/domain/allOrNone';
 import type { FoodEaten } from '@/domain/cat';
-import { caloriesOf, caloriesOfCans } from '@/domain/foodCalories';
+import { caloriesOf, caloriesOfCans } from '@/domain/calories/foodCalories';
 import { foodOrNoneOf, type FoodCatalog } from '@/domain/foodCatalog';
 import { MORNING_SHARE_STEP } from '@/domain/morningShare';
 import type { ServingTime } from '@/domain/servingTime';

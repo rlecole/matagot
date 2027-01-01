@@ -5,7 +5,7 @@ import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { aCat } from './mocks/aCat';
 import { aFood } from './mocks/aFood';
 import { aPellets } from './mocks/aPellets';
-import { daysCaloriesServed } from './daysCalories';
+import { daysCaloriesServed } from './calories/daysCalories';
 import { aWetFood } from './mocks/aWetFood';
 import { MAINTENANCE, workedCatA, CAT_A_WET_FOOD, workedCatB } from './mocks/workedCats';
 import { rationOf } from './ration';

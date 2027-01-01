@@ -1,5 +1,5 @@
-import { isCalorieTarget } from '@/domain/calorieTarget';
-import { daysCaloriesServed } from '@/domain/daysCalories';
+import { isCalorieTarget } from '@/domain/calories/calorieTarget';
+import { daysCaloriesServed } from '@/domain/calories/daysCalories';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { holdsColumnsOffered } from '@/domain/guideColumns';
 import { AT_BOTH_MEALS } from '@/domain/servingTime';

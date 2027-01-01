@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { aCat } from '@/domain/mocks/aCat';
+import { aFood } from '@/domain/mocks/aFood';
+import { aRationPellets, aRationWetFood, aServedRation } from '@/domain/mocks/aServedRation';
 import { daysCalories, daysCaloriesServed } from './daysCalories';
-import { aCat } from './mocks/aCat';
-import { aFood } from './mocks/aFood';
-import { aRationPellets, aRationWetFood, aServedRation } from './mocks/aServedRation';
 
 const pelletsOf = (calorieFigure: number, dailyGrams: number) =>
     aRationPellets({ food: aFood({ calorieFigure }), dailyGrams, morningGrams: dailyGrams, eveningGrams: 0 });

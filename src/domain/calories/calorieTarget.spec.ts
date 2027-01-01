@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { FoodLeftCatalog } from '@/domain/foodLeftCatalog';
+import { aCat } from '@/domain/mocks/aCat';
+import { aFood } from '@/domain/mocks/aFood';
+import { aRationPellets, aRationWetFood, aServedRation } from '@/domain/mocks/aServedRation';
 import { daysCaloriesAgainstTarget, withCalorieTarget } from './calorieTarget';
-import { FoodLeftCatalog } from './foodLeftCatalog';
-import { aCat } from './mocks/aCat';
-import { aFood } from './mocks/aFood';
-import { aRationPellets, aRationWetFood, aServedRation } from './mocks/aServedRation';
 
 describe('withCalorieTarget', () => {
     it('gives the Cat the Calorie target, in place of the one it had', () => {

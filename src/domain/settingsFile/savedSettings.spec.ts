@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';
-import { calorieSuggestionsOf } from '@/domain/calorieSuggestions';
+import { calorieSuggestionsOf } from '@/domain/calories/calorieSuggestions';
 import { aCat } from '@/domain/mocks/aCat';
 import { aCatBeforePelletsServingTimes } from '@/domain/mocks/aCatBeforePelletsServingTimes';
 import { aCatWithActivityLevel } from '@/domain/mocks/aCatWithActivityLevel';

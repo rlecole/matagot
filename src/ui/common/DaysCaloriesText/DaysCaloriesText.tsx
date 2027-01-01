@@ -1,4 +1,4 @@
-import type { DaysCaloriesShown } from '@/domain/calorieTarget';
+import type { DaysCaloriesShown } from '@/domain/calories/calorieTarget';
 
 interface Props {
     day: DaysCaloriesShown | undefined;

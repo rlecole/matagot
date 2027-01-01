@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';
+import { aFood } from '@/domain/mocks/aFood';
+import { aWetFood } from '@/domain/mocks/aWetFood';
+import { MAINTENANCE, workedCatA, CAT_A_WET_FOOD, workedCatB } from '@/domain/mocks/workedCats';
 import { calorieSuggestionsOf } from './calorieSuggestions';
-import { theShippedCatalog } from './mocks/theShippedCatalog';
-import { aFood } from './mocks/aFood';
-import { aWetFood } from './mocks/aWetFood';
-import { MAINTENANCE, workedCatA, CAT_A_WET_FOOD, workedCatB } from './mocks/workedCats';
 
 const CATALOG = theShippedCatalog();
 

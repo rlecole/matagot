@@ -51,7 +51,7 @@ food of another brand can come with its Calorie figure alone.
 Removing a food that a Cat still eats makes that Cat's card show an error and no Ration until the food is removed from
 its Settings. Removing a column, or a figure from a row, that a Cat's food is read in makes the Settings file
 unreadable: put the column back. Several tests use the shipped foods and their figures (`src/domain/foodCatalog.spec.ts`,
-`src/domain/cans.spec.ts`, `src/domain/calorieSuggestions.spec.ts`, `src/ui/home/CatCard/CatCard.spec.tsx`, among
+`src/domain/cans.spec.ts`, `src/domain/calories/calorieSuggestions.spec.ts`, `src/ui/home/CatCard/CatCard.spec.tsx`, among
 others): removing or changing a food they use means updating them too.
 
 ## Keep the page signed in

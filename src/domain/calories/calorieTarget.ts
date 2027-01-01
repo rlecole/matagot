@@ -1,9 +1,9 @@
-import type { Cat } from './cat';
-import { daysCalories, servedOnly } from './daysCalories';
-import type { FoodLeftCatalog } from './foodLeftCatalog';
+import type { Cat } from '@/domain/cat';
+import type { FoodLeftCatalog } from '@/domain/foodLeftCatalog';
+import { isPositiveWholeNumber } from '@/domain/positiveWholeNumber';
+import type { Ration } from '@/domain/ration';
 import { caloriesAgainstTarget, type CaloriesShown } from './percentOfCalorieTarget';
-import { isPositiveWholeNumber } from './positiveWholeNumber';
-import type { Ration } from './ration';
+import { daysCalories, servedOnly } from './daysCalories';
 
 export const isCalorieTarget = (kcal: number): boolean => isPositiveWholeNumber(kcal);
 

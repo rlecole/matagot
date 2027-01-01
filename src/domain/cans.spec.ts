@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { type CanStep, doesCatEatWetFoodAndPellets, stepCans } from './cans';
 import type { Cat } from './cat';
-import { daysCaloriesServed } from './daysCalories';
+import { daysCaloriesServed } from './calories/daysCalories';
 import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { mealsServed } from './mealsServed';
 import { aCat } from './mocks/aCat';

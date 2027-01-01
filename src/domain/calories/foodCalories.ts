@@ -1,8 +1,8 @@
-import type { Cat } from './cat';
-import { type Food, QUARTERS_PER_CAN } from './food';
-import { foodOrNoneIn, type FoodCatalog } from './foodCatalog';
+import type { Cat } from '@/domain/cat';
+import { type Food, QUARTERS_PER_CAN } from '@/domain/food';
+import { foodOrNoneIn, type FoodCatalog } from '@/domain/foodCatalog';
+import { WHOLE_PERCENT } from '@/domain/wholePercent';
 import { caloriesAgainstTarget, type CaloriesShown } from './percentOfCalorieTarget';
-import { WHOLE_PERCENT } from './wholePercent';
 
 export const GRAMS_PER_KG = 1000;
 

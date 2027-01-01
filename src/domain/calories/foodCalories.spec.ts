@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { aWetFood } from './mocks/aWetFood';
+import { aWetFood } from '@/domain/mocks/aWetFood';
+import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';
+import { aFood } from '@/domain/mocks/aFood';
+import { workedCatA, workedCatB, CAT_B_WET_FOOD } from '@/domain/mocks/workedCats';
 import { daysCaloriesServed } from './daysCalories';
-import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { caloriesOf, caloriesOfCans, caloriesOfEachFood, gramsForPercentOfTarget } from './foodCalories';
 import { percentOfCalorieTarget } from './percentOfCalorieTarget';
-import { aFood } from './mocks/aFood';
-import { workedCatA, workedCatB, CAT_B_WET_FOOD } from './mocks/workedCats';
 
 describe('caloriesOf', () => {
     it("gives a food's daily grams times its Calorie figure per kg, unrounded", () => {

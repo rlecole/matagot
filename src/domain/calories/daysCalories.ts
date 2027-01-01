@@ -1,9 +1,9 @@
-import type { Cat } from './cat';
+import type { Cat } from '@/domain/cat';
+import type { FoodCatalog } from '@/domain/foodCatalog';
+import { FoodLeftCatalog } from '@/domain/foodLeftCatalog';
+import { rationOf, type Ration, type ServedRation } from '@/domain/ration';
+import { sum } from '@/domain/sum';
 import { caloriesOfFoods } from './foodCalories';
-import type { FoodCatalog } from './foodCatalog';
-import { FoodLeftCatalog } from './foodLeftCatalog';
-import { rationOf, type Ration, type ServedRation } from './ration';
-import { sum } from './sum';
 
 // Counted on the grams served, so the figure is the day as it is on the tiles.
 export const unroundedDaysCalories = (ration: ServedRation): number =>

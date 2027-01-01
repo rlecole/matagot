@@ -1,11 +1,11 @@
-import type { Cat, FoodEaten } from './cat';
-import { servedOnly, unroundedDaysCalories } from './daysCalories';
+import type { Cat, FoodEaten } from '@/domain/cat';
+import type { Food } from '@/domain/food';
+import { foodOrNoneIn, type FoodCatalog } from '@/domain/foodCatalog';
+import { guideGramsAt } from '@/domain/guideGrams';
+import { rationOf } from '@/domain/ration';
+import { sum } from '@/domain/sum';
 import { caloriesOf, caloriesOfFoods } from './foodCalories';
-import type { Food } from './food';
-import { foodOrNoneIn, type FoodCatalog } from './foodCatalog';
-import { guideGramsAt } from './guideGrams';
-import { rationOf } from './ration';
-import { sum } from './sum';
+import { servedOnly, unroundedDaysCalories } from './daysCalories';
 
 // In whole kcal.
 export interface GuideCalories {

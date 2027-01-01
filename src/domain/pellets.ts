@@ -1,6 +1,6 @@
 import type { Cat } from './cat';
 import { foodsOfferedToAdd } from './choicesOffered';
-import { gramsForPercentOfTarget } from './foodCalories';
+import { gramsForPercentOfTarget } from './calories/foodCalories';
 import { foodOrNoneOf, type FoodCatalog } from './foodCatalog';
 import { startingColumn } from './guideColumns';
 import { AT_BOTH_MEALS } from './servingTime';

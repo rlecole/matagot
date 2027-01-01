@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
-import { type CalorieSuggestions, calorieSuggestionsOf } from '@/domain/calorieSuggestions';
-import { type DaysCaloriesShown, daysCaloriesAgainstTarget, withCalorieTarget } from '@/domain/calorieTarget';
+import { type CalorieSuggestions, calorieSuggestionsOf } from '@/domain/calories/calorieSuggestions';
+import { type DaysCaloriesShown, daysCaloriesAgainstTarget, withCalorieTarget } from '@/domain/calories/calorieTarget';
 import { type CanStep, doesCatEatWetFoodAndPellets } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import { foodsOfferedToAdd } from '@/domain/choicesOffered';
 import type { Food } from '@/domain/food';
-import { caloriesOfEachFood, type FoodCaloriesShown } from '@/domain/foodCalories';
+import { caloriesOfEachFood, type FoodCaloriesShown } from '@/domain/calories/foodCalories';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { chooseColumn } from '@/domain/guideColumns';
 import { chooseServingTime } from '@/domain/chooseServingTime';

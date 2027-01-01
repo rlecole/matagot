@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { aFood } from '@/domain/mocks/aFood';
-import type { FoodCaloriesShown } from '@/domain/foodCalories';
+import type { FoodCaloriesShown } from '@/domain/calories/foodCalories';
 import type { PelletsShown } from '../foodsShown';
 import { aPelletsShown } from '../mocks/aPelletsShown';
 import { PelletsGroup } from './PelletsGroup';
