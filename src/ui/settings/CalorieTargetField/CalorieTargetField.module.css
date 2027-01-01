@@ -1,0 +1,22 @@
+.target {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Wide enough for the "Set a target" an empty field reads. */
+.input {
+  composes: field from '../SettingsView/SettingsView.module.css';
+  width: 8.5em;
+}
+
+.suggestion {
+  margin: 0;
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.use {
+  padding: 6px 14px;
+  font-size: 13px;
+}

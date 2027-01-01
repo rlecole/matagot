@@ -12,5 +12,5 @@
 }
 
 .canStepLine {
-  composes: suggestion from '../SettingsView/SettingsView.module.css';
+  composes: suggestion from '../CalorieTargetField/CalorieTargetField.module.css';
 }

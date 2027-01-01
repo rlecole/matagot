@@ -78,26 +78,26 @@ describe('useSettingsScreen, the Day’s calories', () => {
         {
             case: 'a Calorie target typed',
             saved: workedCatB(),
-            change: (shown: SettingsScreenValues) => shown.handleSetCalorieTarget('205'),
+            change: (shown: SettingsScreenValues) => shown.calorieTargetField.onChange('205'),
             day: { kcal: 222, percentOfTarget: 108, calorieTarget: 205 },
         },
         {
             // Cat A's Day: 30 g of Digestive Care and half a Can of Digestive Care Loaf in Sauce.
             case: 'a Calorie target typed that the Day meets',
             saved: workedCatA(),
-            change: (shown: SettingsScreenValues) => shown.handleSetCalorieTarget('144'),
+            change: (shown: SettingsScreenValues) => shown.calorieTargetField.onChange('144'),
             day: { kcal: 144, percentOfTarget: 100, calorieTarget: 144 },
         },
         {
             case: 'the Calorie target changed',
             saved: CAT_B_AT_205,
-            change: (shown: SettingsScreenValues) => shown.handleSetCalorieTarget('225'),
+            change: (shown: SettingsScreenValues) => shown.calorieTargetField.onChange('225'),
             day: { kcal: 222, percentOfTarget: 99, calorieTarget: 225 },
         },
         {
             case: 'the Calorie target cleared',
             saved: CAT_B_AT_205,
-            change: (shown: SettingsScreenValues) => shown.handleSetCalorieTarget(''),
+            change: (shown: SettingsScreenValues) => shown.calorieTargetField.onChange(''),
             day: { kcal: 222 },
         },
     ])("follows $case at once with the Day's calories, before Save", ({ saved, change, day }) => {
@@ -184,7 +184,7 @@ describe('useSettingsScreen, each food’s percent of the Calorie target', () =>
         {
             case: 'a Calorie target typed',
             saved: workedCatB(),
-            change: (shown: SettingsScreenValues) => shown.handleSetCalorieTarget('205'),
+            change: (shown: SettingsScreenValues) => shown.calorieTargetField.onChange('205'),
             foods: [
                 { foodId: 'appetite-control-care', kcal: 172, percentOfTarget: 84 },
                 { foodId: 'satiety-support', kcal: 50, percentOfTarget: 24 },
@@ -193,7 +193,7 @@ describe('useSettingsScreen, each food’s percent of the Calorie target', () =>
         {
             case: 'the Calorie target changed',
             saved: CAT_B_AT_205,
-            change: (shown: SettingsScreenValues) => shown.handleSetCalorieTarget('225'),
+            change: (shown: SettingsScreenValues) => shown.calorieTargetField.onChange('225'),
             foods: [
                 { foodId: 'appetite-control-care', kcal: 172, percentOfTarget: 76 },
                 { foodId: 'satiety-support', kcal: 50, percentOfTarget: 22 },
@@ -202,7 +202,7 @@ describe('useSettingsScreen, each food’s percent of the Calorie target', () =>
         {
             case: 'the Calorie target cleared',
             saved: CAT_B_AT_205,
-            change: (shown: SettingsScreenValues) => shown.handleSetCalorieTarget(''),
+            change: (shown: SettingsScreenValues) => shown.calorieTargetField.onChange(''),
             foods: [
                 { foodId: 'appetite-control-care', kcal: 172 },
                 { foodId: 'satiety-support', kcal: 50 },

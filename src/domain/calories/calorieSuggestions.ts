@@ -20,7 +20,7 @@ interface GuideReading {
     readonly isEstimate: boolean;
 }
 
-type SuggestedCalorieTarget =
+export type SuggestedCalorieTarget =
     // An estimate when one of its foods' Guide calories is.
     | { readonly status: 'suggested'; readonly kcal: number; readonly isEstimate: boolean }
     // The Cat has a food and no Measured weight is recorded.
