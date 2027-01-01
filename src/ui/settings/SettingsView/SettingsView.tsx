@@ -24,7 +24,6 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
         meals,
         day,
         calorieSuggestions,
-        foodsCalories,
         handleUseCalorieSuggestion,
         handleSetMeasuredWeight,
         handleSetCalorieTarget,
@@ -33,14 +32,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
         morningShareEnds,
         isSplitByMorningShare,
         handleSetMorningShare,
-        wetFoods,
-        wetFoodsToAdd,
-        isCanStepLineShown,
-        handleAddWetFood,
-        handleRemoveWetFood,
-        handleChooseColumn,
-        handleChooseServingTime,
-        handleStepCans,
+        wetFoodGroup,
     } = settings;
     const nameId = useId();
     const targetId = useId();
@@ -118,18 +110,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                     onChange={handleSetMorningShare}
                 />
             </SettingsGroup>
-            <WetFoodGroup
-                wetFoods={wetFoods}
-                isCanStepLineShown={isCanStepLineShown}
-                foodsCalories={foodsCalories}
-                guideCalories={calorieSuggestions.guideCalories}
-                wetFoodsToAdd={wetFoodsToAdd}
-                onAddWetFood={handleAddWetFood}
-                onRemoveWetFood={handleRemoveWetFood}
-                onChooseColumn={handleChooseColumn}
-                onChooseServingTime={handleChooseServingTime}
-                onStepCans={handleStepCans}
-            />
+            <WetFoodGroup {...wetFoodGroup} />
             <PelletsGroup {...pelletsGroup} />
             <SettingsGroup title="The cat">
                 <div>

@@ -22,6 +22,22 @@ export const aPelletsGroup = (
     ...fields,
 });
 
+export const aWetFoodGroup = (
+    fields: Partial<SettingsScreenValues['wetFoodGroup']> = {},
+): SettingsScreenValues['wetFoodGroup'] => ({
+    wetFoods: [],
+    isCanStepLineShown: false,
+    foodsCalories: [],
+    guideCalories: [],
+    wetFoodsToAdd: [],
+    onAddWetFood: vi.fn(),
+    onRemoveWetFood: vi.fn(),
+    onChooseColumn: vi.fn(),
+    onChooseServingTime: vi.fn(),
+    onStepCans: vi.fn(),
+    ...fields,
+});
+
 // The settings the view is given, every handler a spy.
 
 export const aSettingsScreenValues = (fields: Partial<SettingsScreenValues> = {}): SettingsScreenValues => ({
@@ -29,7 +45,6 @@ export const aSettingsScreenValues = (fields: Partial<SettingsScreenValues> = {}
     meals: { kind: 'served', ration: { kind: 'no-food' }, morning: NOTHING_SERVED, evening: NOTHING_SERVED },
     day: undefined,
     calorieSuggestions: { guideCalories: [], target: { status: 'unavailable' } },
-    foodsCalories: [],
     handleUseCalorieSuggestion: vi.fn(),
     handleSetMeasuredWeight: vi.fn(),
     handleSetCalorieTarget: vi.fn(),
@@ -38,14 +53,7 @@ export const aSettingsScreenValues = (fields: Partial<SettingsScreenValues> = {}
     morningShareEnds: { morning: '50%', evening: '50%' },
     isSplitByMorningShare: true,
     handleSetMorningShare: vi.fn(),
-    wetFoods: [],
-    wetFoodsToAdd: [],
-    isCanStepLineShown: false,
-    handleAddWetFood: vi.fn(),
-    handleRemoveWetFood: vi.fn(),
-    handleChooseColumn: vi.fn(),
-    handleChooseServingTime: vi.fn(),
-    handleStepCans: vi.fn(),
+    wetFoodGroup: aWetFoodGroup(),
     ...fields,
 });
 
