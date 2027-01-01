@@ -1,5 +1,5 @@
-import { DomainError } from './domainError';
-import { isRecord } from './isRecord';
+import { DomainError } from '@/domain/domainError';
+import { isRecord } from '@/domain/isRecord';
 
 // The values of a Settings file as JSON gives them, each checked for the type its field holds.
 export type Fields = Record<string, unknown>;

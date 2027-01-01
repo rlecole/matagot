@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { aCat } from './mocks/aCat';
-import { aSettingsFile } from './mocks/aSettingsFile';
+import { aCat } from '@/domain/mocks/aCat';
+import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { addCat, changeCat, removeCat, unusedCatId } from './settingsFile';
 
 describe('changeCat', () => {

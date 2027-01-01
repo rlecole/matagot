@@ -12,8 +12,8 @@ import {
     fileWithCat,
     fileWithFormerCat,
     fileWithMealCans,
-} from './mocks/catsOfEachFormat';
-import { expectUnreadable } from './mocks/expectUnreadable';
+} from '@/domain/mocks/catsOfEachFormat';
+import { expectUnreadable } from '@/domain/mocks/expectUnreadable';
 
 // The fields of a Cat in the order they are read, each with a wrong value and what its refusal says.
 const FIRST_FAULTS = [

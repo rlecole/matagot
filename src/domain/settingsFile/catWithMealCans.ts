@@ -1,12 +1,12 @@
-import { allOrNone } from './allOrNone';
-import type { FoodEaten } from './cat';
-import { caloriesOf, caloriesOfCans } from './foodCalories';
-import { foodOrNoneOf, type FoodCatalog } from './foodCatalog';
+import { allOrNone } from '@/domain/allOrNone';
+import type { FoodEaten } from '@/domain/cat';
+import { caloriesOf, caloriesOfCans } from '@/domain/foodCalories';
+import { foodOrNoneOf, type FoodCatalog } from '@/domain/foodCatalog';
+import { MORNING_SHARE_STEP } from '@/domain/morningShare';
+import type { ServingTime } from '@/domain/servingTime';
+import { sum } from '@/domain/sum';
+import { WHOLE_PERCENT } from '@/domain/wholePercent';
 import type { CatWithActivityLevel } from './catWithActivityLevel';
-import { MORNING_SHARE_STEP } from './morningShare';
-import type { ServingTime } from './servingTime';
-import { sum } from './sum';
-import { WHOLE_PERCENT } from './wholePercent';
 
 interface WetFoodAtMeals extends FoodEaten {
     // Whole quarter-Cans.

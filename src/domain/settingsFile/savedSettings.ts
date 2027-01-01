@@ -1,11 +1,11 @@
-import { isCalorieTarget } from './calorieTarget';
-import { withDailyCans } from './catWithMealCans';
-import { daysCaloriesServed } from './daysCalories';
-import type { FoodCatalog } from './foodCatalog';
+import { isCalorieTarget } from '@/domain/calorieTarget';
+import { daysCaloriesServed } from '@/domain/daysCalories';
+import type { FoodCatalog } from '@/domain/foodCatalog';
+import { holdsColumnsOffered } from '@/domain/guideColumns';
+import { AT_BOTH_MEALS } from '@/domain/servingTime';
 import { formerDailyGrams } from './formerCat';
 import { type CatWithActivityLevel, withGuideColumns } from './catWithActivityLevel';
-import { holdsColumnsOffered } from './guideColumns';
-import { AT_BOTH_MEALS } from './servingTime';
+import { withDailyCans } from './catWithMealCans';
 import {
     FILE_FORMAT,
     FORMAT_BEFORE_PELLETS_SERVING_TIMES,

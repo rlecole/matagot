@@ -4,8 +4,8 @@ import type { Cat } from '@/domain/cat';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { problemToShow } from '@/ui/common/problemToShow';
 import { catToAdd, changeCatInTryOut, stepCansInTryOut } from '@/domain/newCat';
-import { addCat, removeCat, type SavedSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
-import { isTryOut } from '@/domain/tryOut';
+import { addCat, removeCat, type SavedSettings, UnreadableSettingsFile } from '@/domain/settingsFile/settingsFile';
+import { isTryOut } from '@/domain/settingsFile/tryOut';
 import { SettingsConflict, saveSettings } from '@/use-cases/settings/saveSettings';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 

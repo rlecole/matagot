@@ -3,7 +3,7 @@ import { withCalorieTarget } from './calorieTarget';
 import { type CanStep, stepCans } from './cans';
 import type { Cat } from './cat';
 import type { FoodCatalog } from './foodCatalog';
-import { changeCat, type SettingsFile, unusedCatId } from './settingsFile';
+import { changeCat, type SettingsFile, unusedCatId } from './settingsFile/settingsFile';
 
 interface NewCatFields {
     readonly id: string;

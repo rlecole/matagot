@@ -1,12 +1,12 @@
-import { allOrNone } from './allOrNone';
-import type { Cat } from './cat';
-import { columnHeld } from './catWithActivityLevel';
+import { allOrNone } from '@/domain/allOrNone';
+import type { Cat } from '@/domain/cat';
+import { type ActivityLevel, type Food, QUARTERS_PER_CAN } from '@/domain/food';
+import { foodOrNoneOf, type FoodCatalog } from '@/domain/foodCatalog';
+import { AT_BOTH_MEALS } from '@/domain/servingTime';
+import { sum } from '@/domain/sum';
+import { WHOLE_PERCENT } from '@/domain/wholePercent';
 import type { CatWithMealCans } from './catWithMealCans';
-import { type ActivityLevel, type Food, QUARTERS_PER_CAN } from './food';
-import { foodOrNoneOf, type FoodCatalog } from './foodCatalog';
-import { AT_BOTH_MEALS } from './servingTime';
-import { sum } from './sum';
-import { WHOLE_PERCENT } from './wholePercent';
+import { columnHeld } from './catWithActivityLevel';
 
 // A Cat as Settings files of formats 1 and 2 hold it: its Pellets came from a Portion size, a whole percent of the
 // figure its guides gave for the whole day, and Shares, whole percents of the Pellets adding up to 100.

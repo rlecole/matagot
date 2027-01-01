@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { theShippedCatalog } from './mocks/theShippedCatalog';
+import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';
+import { aFood } from '@/domain/mocks/aFood';
+import { workedFormerCatA, workedFormerCatB } from '@/domain/mocks/workedCats';
+import { aPellets } from '@/domain/mocks/aPellets';
 import { formerDailyGrams } from './formerCat';
-import { aFood } from './mocks/aFood';
-import { workedFormerCatA, workedFormerCatB } from './mocks/workedCats';
-import { aPellets } from './mocks/aPellets';
 
 const CATALOG = theShippedCatalog();
 const FIGURE_60 = aFood({ id: 'figure-60', guide: { columns: 'activity', rows: [{ lb: 13, grams: { low: 60 } }] } });

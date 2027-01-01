@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { aCat } from './mocks/aCat';
-import { aCatWithMealCans } from './mocks/aCatWithMealCans';
-import { aFormerCat } from './mocks/aFormerCat';
-import { aSettingsFile } from './mocks/aSettingsFile';
-import { aWetFood } from './mocks/aWetFood';
+import { aCat } from '@/domain/mocks/aCat';
+import { aCatWithMealCans } from '@/domain/mocks/aCatWithMealCans';
+import { aFormerCat } from '@/domain/mocks/aFormerCat';
+import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
+import { aWetFood } from '@/domain/mocks/aWetFood';
 import {
     CAT_A,
     CAT_A_WITH_ACTIVITY_LEVEL,
@@ -18,9 +18,9 @@ import {
     fileWithCat,
     fileWithFormerCat,
     fileWithMealCans,
-} from './mocks/catsOfEachFormat';
-import { expectUnreadable } from './mocks/expectUnreadable';
-import { theSettingsFileRead } from './mocks/theSettingsFileRead';
+} from '@/domain/mocks/catsOfEachFormat';
+import { expectUnreadable } from '@/domain/mocks/expectUnreadable';
+import { theSettingsFileRead } from '@/domain/mocks/theSettingsFileRead';
 import { parseSettingsFile } from './parseSettingsFile';
 
 describe('parseSettingsFile', () => {

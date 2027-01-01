@@ -1,11 +1,11 @@
-import type { Cat } from './cat';
+import type { Cat } from '@/domain/cat';
+import { DomainError } from '@/domain/domainError';
+import { AT_BOTH_MEALS, SERVING_TIMES, servingTimeIn, type ServingTime } from '@/domain/servingTime';
+import { WHOLE_PERCENT } from '@/domain/wholePercent';
 import type { CatWithMealCans } from './catWithMealCans';
-import { DomainError } from './domainError';
 import type { FormerCat } from './formerCat';
-import { AT_BOTH_MEALS, SERVING_TIMES, servingTimeIn, type ServingTime } from './servingTime';
 import type { CatBeforePelletsServingTimes } from './settingsFile';
 import { type Fields, fieldsOf, invalid, listOf, textOf, wholeOf } from './settingsFileFields';
-import { WHOLE_PERCENT } from './wholePercent';
 
 // The foods of a Cat, each with its identifier, which every format holds, and the fields its format holds.
 const foodsOf = <Food>(

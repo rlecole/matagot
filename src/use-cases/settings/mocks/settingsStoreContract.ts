@@ -4,7 +4,7 @@ import { aCat } from '@/domain/mocks/aCat';
 import { aFormerCat } from '@/domain/mocks/aFormerCat';
 import { aPellets } from '@/domain/mocks/aPellets';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
-import { type StoredSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
+import { type StoredSettings, UnreadableSettingsFile } from '@/domain/settingsFile/settingsFile';
 import type { SettingsStore } from '../settingsStore';
 import type { AddFile, StoreSetup } from './memorySettingsStore';
 import { theRevisionSaved } from './theRevisionSaved';

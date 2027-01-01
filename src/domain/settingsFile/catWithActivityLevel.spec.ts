@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';
+import { aCat } from '@/domain/mocks/aCat';
+import { aCatWithActivityLevel } from '@/domain/mocks/aCatWithActivityLevel';
+import { aFood } from '@/domain/mocks/aFood';
+import { aWetFood } from '@/domain/mocks/aWetFood';
+import { MAINTENANCE } from '@/domain/mocks/workedCats';
+import { aPellets } from '@/domain/mocks/aPellets';
 import { withGuideColumns } from './catWithActivityLevel';
-import { theShippedCatalog } from './mocks/theShippedCatalog';
-import { aCat } from './mocks/aCat';
-import { aCatWithActivityLevel } from './mocks/aCatWithActivityLevel';
-import { aFood } from './mocks/aFood';
-import { aWetFood } from './mocks/aWetFood';
-import { MAINTENANCE } from './mocks/workedCats';
-import { aPellets } from './mocks/aPellets';
 
 const CATALOG = [
     ...theShippedCatalog(),

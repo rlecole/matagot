@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 import { formatLongDate } from '@/ui/common/formatLongDate';
-import type { SavedSettings } from '@/domain/settingsFile';
+import type { SavedSettings } from '@/domain/settingsFile/settingsFile';
 import { Notice } from '../Notice/Notice';
 import { UnreadableNotice } from '../UnreadableNotice/UnreadableNotice';
 import { useOpenSettings } from '../useOpenSettings/useOpenSettings';

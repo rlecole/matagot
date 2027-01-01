@@ -1,4 +1,4 @@
-import { isRecord } from './isRecord';
+import { isRecord } from '@/domain/isRecord';
 import type { SettingsFile } from './settingsFile';
 
 // The same value whatever order its fields were set in, so that equal Settings compare as the same text.

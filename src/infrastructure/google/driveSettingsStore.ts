@@ -1,13 +1,13 @@
 import { DomainError } from '@/domain/domainError';
 import { isRecord } from '@/domain/isRecord';
-import { settingsFileInUse } from '@/domain/settingsFileInUse';
-import { parseSettingsFile } from '@/domain/parseSettingsFile';
+import { settingsFileInUse } from '@/domain/settingsFile/settingsFileInUse';
+import { parseSettingsFile } from '@/domain/settingsFile/parseSettingsFile';
 import {
     type ReadSettingsFile,
     type SettingsFile,
     type StoredSettings,
     UnreadableSettingsFile,
-} from '@/domain/settingsFile';
+} from '@/domain/settingsFile/settingsFile';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 
 // The Settings file is found by this name, so the Owner can see it in Drive and keep it if the page goes.

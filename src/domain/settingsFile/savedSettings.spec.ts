@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { theShippedCatalog } from './mocks/theShippedCatalog';
-import { calorieSuggestionsOf } from './calorieSuggestions';
-import { aCat } from './mocks/aCat';
-import { aCatBeforePelletsServingTimes } from './mocks/aCatBeforePelletsServingTimes';
-import { aCatWithActivityLevel } from './mocks/aCatWithActivityLevel';
-import { aFood } from './mocks/aFood';
-import { aFormerCat } from './mocks/aFormerCat';
-import { aFoundSettings } from './mocks/aFoundSettings';
-import { aSettingsFile } from './mocks/aSettingsFile';
-import { aWetFood } from './mocks/aWetFood';
-import { theSavedSettings } from './mocks/theSavedSettings';
+import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';
+import { calorieSuggestionsOf } from '@/domain/calorieSuggestions';
+import { aCat } from '@/domain/mocks/aCat';
+import { aCatBeforePelletsServingTimes } from '@/domain/mocks/aCatBeforePelletsServingTimes';
+import { aCatWithActivityLevel } from '@/domain/mocks/aCatWithActivityLevel';
+import { aFood } from '@/domain/mocks/aFood';
+import { aFormerCat } from '@/domain/mocks/aFormerCat';
+import { aFoundSettings } from '@/domain/mocks/aFoundSettings';
+import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
+import { aWetFood } from '@/domain/mocks/aWetFood';
+import { theSavedSettings } from '@/domain/mocks/theSavedSettings';
 import {
     workedCatA,
     CAT_A_WET_FOOD,
@@ -19,12 +19,12 @@ import {
     workedFormerCatB,
     workedMealCansCatA,
     workedMealCansCatB,
-} from './mocks/workedCats';
-import { addOfferedPellets } from './pellets';
-import { rationOf } from './ration';
+} from '@/domain/mocks/workedCats';
+import { addOfferedPellets } from '@/domain/pellets';
+import { rationOf } from '@/domain/ration';
+import { aPellets } from '@/domain/mocks/aPellets';
 import { savedSettingsOf } from './savedSettings';
 import { UnreadableSettingsFile } from './settingsFile';
-import { aPellets } from './mocks/aPellets';
 
 const CAT_A = aCat({
     id: 'cat-a',

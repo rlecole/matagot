@@ -1,8 +1,9 @@
-import { DomainError } from './domainError';
-import { ACTIVITY_LEVELS, type ActivityLevel } from './food';
+import { DomainError } from '@/domain/domainError';
+import { ACTIVITY_LEVELS, type ActivityLevel } from '@/domain/food';
+import { isCalorieTarget } from '@/domain/calorieTarget';
+import { isMeasuredWeight } from '@/domain/measuredWeight';
+import { WHOLE_PERCENT } from '@/domain/wholePercent';
 import type { FormerCat } from './formerCat';
-import { isCalorieTarget } from './calorieTarget';
-import { isMeasuredWeight } from './measuredWeight';
 import {
     FILE_FORMAT,
     FORMAT_BEFORE_GRAMS,
@@ -24,7 +25,6 @@ import {
     parseSharedPellets,
     parseWetFoods,
 } from './settingsFileFoods';
-import { WHOLE_PERCENT } from './wholePercent';
 
 type Format = ReadSettingsFile['formatVersion'];
 

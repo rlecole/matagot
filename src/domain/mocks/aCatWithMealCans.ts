@@ -1,4 +1,4 @@
-import type { CatWithMealCans } from '../catWithMealCans';
+import type { CatWithMealCans } from '@/domain/settingsFile/catWithMealCans';
 import { pelletsOf, type WithPelletsFields } from './aPellets';
 
 export const aCatWithMealCans = ({ pellets, ...fields }: WithPelletsFields<CatWithMealCans> = {}): CatWithMealCans => ({

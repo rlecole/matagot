@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DomainError } from './domainError';
+import { DomainError } from '@/domain/domainError';
 import { fieldsOf, invalid, listOf, numberOf, textOf, wholeOf } from './settingsFileFields';
 
 const expectRefused = (read: unknown, what: string): void => {

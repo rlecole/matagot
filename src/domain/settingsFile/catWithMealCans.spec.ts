@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';
+import { aCatWithMealCans } from '@/domain/mocks/aCatWithMealCans';
+import { aFood } from '@/domain/mocks/aFood';
+import { aWetFood } from '@/domain/mocks/aWetFood';
+import { MAINTENANCE, workedMealCansCatA, workedMealCansCatB } from '@/domain/mocks/workedCats';
 import { withDailyCans } from './catWithMealCans';
-import { theShippedCatalog } from './mocks/theShippedCatalog';
-import { aCatWithMealCans } from './mocks/aCatWithMealCans';
-import { aFood } from './mocks/aFood';
-import { aWetFood } from './mocks/aWetFood';
-import { MAINTENANCE, workedMealCansCatA, workedMealCansCatB } from './mocks/workedCats';
 
 const CATALOG = theShippedCatalog();
 // One quarter-Can of it is one gram, and one kcal.

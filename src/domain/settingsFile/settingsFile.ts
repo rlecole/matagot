@@ -1,6 +1,6 @@
-import type { Cat } from './cat';
+import type { Cat } from '@/domain/cat';
+import { DomainError } from '@/domain/domainError';
 import type { CatWithMealCans } from './catWithMealCans';
-import { DomainError } from './domainError';
 import type { FormerCat } from './formerCat';
 import type { CatWithActivityLevel } from './catWithActivityLevel';
 
