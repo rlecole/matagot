@@ -2,21 +2,17 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { aCat } from '@/domain/mocks/aCat';
-import { useSettingsScreen } from '../useSettingsScreen/useSettingsScreen';
+import { dailyGramsIn } from '../typedText';
 import { DailyGramsField } from './DailyGramsField';
 
-// Records what is typed through the settings screen's own hook, so the field gets each new figure back.
+// Records what is typed as the settings screen does, so the field gets each new figure back.
 function Recording({ initial }: { initial: number }) {
-    const [cat, setCat] = useState(aCat({ pellets: [{ foodId: 'pellets', dailyGrams: initial }] }));
-    const { pelletsGroup } = useSettingsScreen(cat, [], setCat, vi.fn());
-    return (
-        <DailyGramsField
-            name="Some Pellets"
-            grams={cat.pellets[0]?.dailyGrams ?? 0}
-            onChange={(text) => pelletsGroup.onSetDailyGrams('pellets', text)}
-        />
-    );
+    const [grams, setGrams] = useState(initial);
+    const handleChange = (text: string) => {
+        const typed = dailyGramsIn(text);
+        setGrams((current) => (typed === 'refused' ? current : typed));
+    };
+    return <DailyGramsField name="Some Pellets" grams={grams} onChange={handleChange} />;
 }
 
 const field = () => screen.getByRole('textbox', { name: 'Daily grams of Some Pellets' });
