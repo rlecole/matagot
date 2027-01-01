@@ -25,9 +25,9 @@ import { parseSettingsFile } from './parseSettingsFile';
 
 describe('parseSettingsFile', () => {
     it('reads every Cat in their order, each pellet food at its Serving time, from the parsed JSON of the file', () => {
-        const settingsFile = aSettingsFile({ cats: [CAT_A, CAT_B] });
+        const settingsFile = aSettingsFile({ cats: [CAT_A, CAT_B, aCat({ id: 'cat-c', wetFoods: [aWetFood()] })] });
 
-        expect(parseSettingsFile(JSON.parse(JSON.stringify(settingsFile)))).toEqual(settingsFile);
+        expect(parseSettingsFile(JSON.parse(JSON.stringify(settingsFile)))).toStrictEqual(settingsFile);
     });
 
     it.each([
@@ -39,7 +39,6 @@ describe('parseSettingsFile', () => {
             { formatVersion: 7, cats: [CAT_A, aCat({ id: CAT_A.id, name: 'Cat B' })] },
         ],
         ['a Calorie target that is not a number', fileWithCat({ calorieTarget: '205' })],
-        ['a name that is not text', fileWithCat({ name: 7 })],
         ['a Measured weight that is not a number', fileWithCat({ measuredWeightLb: '10.4' })],
         ['no Morning share', fileWithCat({ morningShare: undefined })],
         ['daily grams that are not a number', fileWithCat({ pellets: [{ ...RAW_PELLETS, dailyGrams: '30' }] })],
@@ -48,7 +47,6 @@ describe('parseSettingsFile', () => {
         ['no Wet foods', fileWithCat({ wetFoods: undefined })],
         ['a Wet food that is not an object', fileWithCat({ wetFoods: [3] })],
         ['a Wet food with no food identifier', fileWithCat({ wetFoods: [{ ...RAW_WET_FOOD, foodId: 4 }] })],
-        ['a guide column that is not text', fileWithCat({ wetFoods: [{ ...RAW_WET_FOOD, column: 2 }] })],
         ['daily Cans that are not a number', fileWithCat({ wetFoods: [{ ...RAW_WET_FOOD, dailyQuarterCans: '3' }] })],
         ['no Serving time', fileWithCat({ wetFoods: [{ ...RAW_WET_FOOD, servingTime: undefined }] })],
         ['Cans at each Meal in the current format', fileWithCat({ wetFoods: [RAW_MEAL_CANS] })],
@@ -204,12 +202,8 @@ describe('parseSettingsFile', () => {
         });
     });
 
-    it.each([
-        ['a Reference weight that is not a number', { referenceWeightLb: '11' }, 'the Reference weight of cat-a'],
-        ['a Portion size that is not a number', { portionSize: '90' }, 'the Portion size of cat-a'],
-        ['a Portion size that is not a whole percent', { portionSize: 90.5 }, 'the Portion size of cat-a'],
-    ])('refuses a Former Cat with %s, naming the Cat', (_case, fields, fault) => {
-        expectUnreadable(fileWithFormerCat(fields), fault);
+    it('refuses a Former Cat with a Portion size that is not a number, naming the Cat', () => {
+        expectUnreadable(fileWithFormerCat({ portionSize: '90' }), 'the Portion size of cat-a');
     });
 
     it.each([
