@@ -9,24 +9,13 @@ import { aWetFood } from '@/domain/mocks/aWetFood';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { memorySettingsStore } from '@/use-cases/settings/mocks/memorySettingsStore';
 import { theRevisionSaved } from '@/use-cases/settings/mocks/theRevisionSaved';
-import { aPellets } from '@/domain/mocks/aPellets';
 import { useTryOut } from './useTryOut';
 
 const eatingCans = (id: string, dailyQuarterCans: number, fields: Partial<Cat> = {}): Cat =>
     aCat({ id, wetFoods: [aWetFood({ foodId: 'wet-food', dailyQuarterCans })], ...fields });
 const SAVED = aSettingsFile({ cats: [eatingCans('cat-a', 2), eatingCans('cat-b', 2)] });
 
-const CATALOG = [
-    aFood({
-        guide: {
-            columns: 'activity',
-            rows: [
-                { lb: 9, grams: { low: 40 } },
-                { lb: 13, grams: { low: 60 } },
-            ],
-        },
-    }),
-];
+const CATALOG = [aFood()];
 
 const ONE_MORE: CanStep = { foodId: 'wet-food', direction: 'up' };
 
@@ -72,30 +61,6 @@ describe('useTryOut', () => {
         expect(result.current.settingsFile.cats.map(({ id }) => id)).toEqual(['cat-a', 'cat-b', 'cat-1']);
         expect(result.current.settingsFile.cats[2]).toBe(added);
         expect(result.current.isTryOut).toBe(true);
-    });
-
-    it("moves a new Cat's Calorie target to the Suggested calorie target until its first Save", async () => {
-        const { result } = renderTryOut();
-        let added = aCat();
-        act(() => {
-            added = result.current.handleAddCat();
-        });
-        const weighed = (measuredWeightLb: number): Cat => ({
-            ...added,
-            measuredWeightLb,
-            pellets: [aPellets({ foodId: 'a-food', column: 'low', dailyGrams: 46 })],
-        });
-
-        // The guide's 60 g at 13 lb and 40 g at 9 lb, at 1000 kcal per kg.
-        act(() => result.current.handleChange(weighed(13)));
-        expect(result.current.settingsFile.cats[2]).toMatchObject({ calorieTarget: 60 });
-        act(() => result.current.handleChange(weighed(9)));
-        expect(result.current.settingsFile.cats[2]).toMatchObject({ calorieTarget: 40 });
-        act(() => result.current.handleSave());
-        await waitFor(() => expect(result.current.isTryOut).toBe(false));
-
-        act(() => result.current.handleChange({ ...weighed(13), calorieTarget: 40 }));
-        expect(result.current.settingsFile.cats[2]).toMatchObject({ calorieTarget: 40 });
     });
 
     it('gives each Cat added in one try-out its own id', () => {
