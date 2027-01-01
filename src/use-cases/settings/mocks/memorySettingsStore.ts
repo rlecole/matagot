@@ -11,6 +11,8 @@ interface StoredFile {
     readonly content: ReadSettingsFile | 'unreadable';
 }
 
+const CHANGED = 'The settings file changed since it was loaded';
+
 type HeldFile = StoredFile & { readonly revision: string };
 
 // What any store under the contract suite can be set up with: the page starts with no file and nothing failing.
@@ -31,8 +33,13 @@ interface MemorySetup extends StoreSetup {
     readonly savesWaitFor?: Promise<void>;
 }
 
-const readContent = (content: StoredFile['content']): ReadSettingsFile | DomainError =>
-    content === 'unreadable' ? notJson() : parseSettingsFile(content);
+const readFile = ({ content, revision }: HeldFile): ReadSettingsFile | UnreadableSettingsFile => {
+    if (content === 'unreadable') {
+        return new UnreadableSettingsFile(revision, notJson(), new SyntaxError('The text is not JSON'));
+    }
+    const settingsFile = parseSettingsFile(content);
+    return settingsFile instanceof DomainError ? new UnreadableSettingsFile(revision, settingsFile) : settingsFile;
+};
 
 // Stands for a settings file created elsewhere, by another device.
 export type AddFile = (file: StoredFile) => void;
@@ -78,9 +85,9 @@ export const memorySettingsStore = ({
             if (file === undefined) {
                 return { kind: 'none' };
             }
-            const settingsFile = readContent(file.content);
-            if (settingsFile instanceof DomainError) {
-                throw new UnreadableSettingsFile(file.revision, settingsFile);
+            const settingsFile = readFile(file);
+            if (settingsFile instanceof UnreadableSettingsFile) {
+                throw settingsFile;
             }
             return {
                 kind: 'found',
@@ -94,9 +101,12 @@ export const memorySettingsStore = ({
             await savesWaitFor;
             checkReachable('save');
             const file = latest();
-            const isUnreadable = file !== undefined && readContent(file.content) instanceof DomainError;
-            if (isUnreadable || file?.revision !== loadedRevision) {
-                return new DomainError('conflict', 'The settings file changed since it was loaded');
+            if (file?.revision !== loadedRevision) {
+                return new DomainError('conflict', CHANGED);
+            }
+            const settingsHeld = file && readFile(file);
+            if (settingsHeld instanceof UnreadableSettingsFile) {
+                return new DomainError('conflict', CHANGED, { cause: settingsHeld });
             }
             const revision = nextRevision();
             // Stands in for the time of the save without a clock: later than every file held.

@@ -9,8 +9,8 @@ export class SettingsConflict extends DomainError {
     // Empty Settings with no Revision when the file was deleted elsewhere.
     readonly latest: SavedSettings;
 
-    constructor(latest: SavedSettings) {
-        super('conflict', 'The Settings changed elsewhere since they were loaded');
+    constructor(latest: SavedSettings, refusal: DomainError<'conflict'>) {
+        super('conflict', 'The Settings changed elsewhere since they were loaded', { cause: refusal });
         this.latest = latest;
     }
 }
@@ -27,5 +27,5 @@ export const saveSettings = async (
         return revision;
     }
     const latest = savedSettingsOf(await store.load(), catalog);
-    throw latest instanceof UnreadableSettingsFile ? latest : new SettingsConflict(latest);
+    throw latest instanceof UnreadableSettingsFile ? latest : new SettingsConflict(latest, revision);
 };

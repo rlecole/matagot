@@ -3,13 +3,13 @@ import { DomainError } from '@/domain/domainError';
 import { problemOnceReported } from './problemOnceReported';
 
 describe('problemOnceReported', () => {
-    it("gives an expected failure's own message, and reports nothing", () => {
+    it("gives an expected failure's own message, without its cause, and reports nothing", () => {
         const reported = vi.fn();
         vi.stubGlobal('reportError', reported);
 
-        expect(problemOnceReported(new DomainError('upstream', 'Drive cannot be reached.'), 'Try again.')).toBe(
-            'Drive cannot be reached.',
-        );
+        const failure = new DomainError('upstream', 'Drive cannot be reached.', { cause: new TypeError('dropped') });
+
+        expect(problemOnceReported(failure, 'Try again.')).toBe('Drive cannot be reached.');
         expect(reported).not.toHaveBeenCalled();
     });
 

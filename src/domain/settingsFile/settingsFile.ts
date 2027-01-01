@@ -113,8 +113,9 @@ export const unusedCatId = (...settingsFiles: readonly SettingsFile[]): string =
 export class UnreadableSettingsFile extends DomainError {
     readonly revision: string;
 
-    constructor(revision: string, refusal: DomainError) {
-        super('invalid', refusal.message);
+    // The refusal is the cause, unless it stands for an earlier error, such as the parsing error of a file not JSON.
+    constructor(revision: string, refusal: DomainError, cause: Error = refusal) {
+        super('invalid', refusal.message, { cause });
         this.revision = revision;
     }
 }

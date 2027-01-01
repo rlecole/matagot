@@ -85,9 +85,11 @@ describe('savedSettingsOf', () => {
             const refusal = savedSettingsOf(stored, WITH_NO_GUIDE);
 
             expect(refusal).toBeInstanceOf(UnreadableSettingsFile);
+            const reason = `Settings file: the guide column of ${foodId} for cat-b is not one its Feeding guide gives.`;
             expect(refusal).toMatchObject({
                 revision: 'revision-1',
-                message: `Settings file: the guide column of ${foodId} for cat-b is not one its Feeding guide gives.`,
+                message: reason,
+                cause: { kind: 'invalid', message: reason },
             });
         },
     );
