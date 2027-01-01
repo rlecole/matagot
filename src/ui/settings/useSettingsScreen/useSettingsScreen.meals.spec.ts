@@ -1,10 +1,10 @@
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { Cat } from '@/domain/cat';
+import type { Cat } from '@/domain/cat/cat';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { aPellets } from '@/domain/mocks/aPellets';
-import type { Meal } from '@/domain/servingTime';
+import type { Meal } from '@/domain/ration/servingTime';
 import { useSettingsScreen } from './useSettingsScreen';
 
 const CATALOG = [aFood({ id: 'pellets' })];
@@ -21,7 +21,7 @@ describe('useSettingsScreen, the Meal tiles', () => {
             return meals.kind === 'served' ? meals[meal].pellets.map(({ food, grams }) => [food.id, grams]) : [];
         };
 
-        result.current.handleChooseServingTime('pellets', 'evening');
+        result.current.pelletsGroup.onChooseServingTime('pellets', 'evening');
         const [[picked]] = onChange.mock.calls;
         rerender({ cat: picked });
 

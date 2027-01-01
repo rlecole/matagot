@@ -1,4 +1,4 @@
-import type { FormerCat } from '../formerCat';
+import type { FormerCat } from '@/domain/settingsFile/formerCat';
 
 export const aFormerCat = (fields: Partial<FormerCat> = {}): FormerCat => ({
     id: 'cat-a',

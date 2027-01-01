@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { Cat } from '@/domain/cat';
+import type { Cat } from '@/domain/cat/cat';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { aWetFood } from '@/domain/mocks/aWetFood';
@@ -15,16 +15,16 @@ describe('useSettingsScreen, the line saying a Can step moves the Pellets', () =
             ({ cat }: { cat: Cat }) => useSettingsScreen(cat, CATALOG, onChange, vi.fn()),
             { initialProps: { cat: aCat({ wetFoods: [aWetFood({ foodId: 'wet' })] }) } },
         );
-        expect(result.current.isCanStepLineShown).toBe(false);
+        expect(result.current.wetFoodGroup.isCanStepLineShown).toBe(false);
 
-        result.current.handleAddPellets('pellets');
+        result.current.pelletsGroup.onAddPellets('pellets');
         const [[added]] = onChange.mock.calls;
         rerender({ cat: added });
-        expect(result.current.isCanStepLineShown).toBe(true);
+        expect(result.current.wetFoodGroup.isCanStepLineShown).toBe(true);
 
-        result.current.handleRemoveWetFood('wet');
+        result.current.wetFoodGroup.onRemoveWetFood('wet');
         const [, [removed]] = onChange.mock.calls;
         rerender({ cat: removed });
-        expect(result.current.isCanStepLineShown).toBe(false);
+        expect(result.current.wetFoodGroup.isCanStepLineShown).toBe(false);
     });
 });

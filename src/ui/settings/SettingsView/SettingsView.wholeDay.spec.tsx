@@ -1,85 +1,33 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { aCalorieTargetField } from '../mocks/aCalorieTargetField';
 import { aPelletsShown } from '../mocks/aPelletsShown';
-import { aSettingsScreenValues, renderSettingsView } from './mocks/renderSettingsView';
+import {
+    aMorningShareSlider,
+    aPelletsGroup,
+    aSettingsScreenValues,
+    renderSettingsView,
+} from './mocks/renderSettingsView';
 
 // The hook's spec owns what it computes; this spec checks only that the Whole day group draws it and reports the
 // Owner's taps.
 
 describe('SettingsView, its Whole day group', () => {
-    it('draws the Suggested calorie target in the Whole day group, with a Use button it reports', async () => {
-        const target = { status: 'suggested', kcal: 205, isEstimate: false } as const;
-        const settings = aSettingsScreenValues({ calorieSuggestions: { guideCalories: [], target } });
-        renderSettingsView(settings);
+    it('passes the Calorie target field its target, its suggestion and its handlers', async () => {
+        const calorieTargetField = aCalorieTargetField({
+            calorieTarget: 222,
+            suggestion: { status: 'suggested', kcal: 205, isEstimate: false },
+        });
+        renderSettingsView(aSettingsScreenValues({ calorieTargetField }));
         const wholeDay = within(screen.getByRole('group', { name: 'Whole day' }));
 
+        await userEvent.type(wholeDay.getByRole('textbox', { name: 'Calorie target' }), '5');
         await userEvent.click(wholeDay.getByRole('button', { name: /Suggested calorie target/ }));
 
         expect(wholeDay.getByRole('note').textContent).toContain('205 kcal');
-        expect(wholeDay.getByRole('note').textContent).not.toMatch(/estimate/);
-        expect(settings.handleUseCalorieSuggestion).toHaveBeenCalledOnce();
-    });
-
-    it('marks the Suggested calorie target as an estimate, and not the Calorie target field', () => {
-        const target = { status: 'suggested', kcal: 152, isEstimate: true } as const;
-        renderSettingsView(aSettingsScreenValues({ calorieSuggestions: { guideCalories: [], target } }), {
-            calorieTarget: 152,
-        });
-        const wholeDay = screen.getByRole('group', { name: 'Whole day' });
-
-        expect(within(wholeDay).getByRole('note').textContent).toMatch(/152 kcal\W+an estimate\b/);
-        // A count of 1 means the note holds the mark, so the Calorie target field carries none.
-        expect(wholeDay.textContent?.match(/estimate/g)).toHaveLength(1);
-        expect(within(wholeDay).getByRole('textbox', { name: 'Calorie target' })).toHaveProperty('value', '152');
-    });
-
-    it('asks for a Measured weight in place of a Suggested calorie target', () => {
-        renderSettingsView(
-            aSettingsScreenValues({ calorieSuggestions: { guideCalories: [], target: { status: 'unweighed' } } }),
-        );
-
-        expect(screen.getByRole('note').textContent).toMatch(/measured weight/);
-        expect(screen.queryByRole('button', { name: /Use/ })).toBeNull();
-    });
-
-    it('says in the Whole day group that there is no suggestion, naming the food that has no Feeding guide', () => {
-        const target = { status: 'no-guide', foodName: 'Other brand' } as const;
-        renderSettingsView(aSettingsScreenValues({ calorieSuggestions: { guideCalories: [], target } }));
-
-        const wholeDay = within(screen.getByRole('group', { name: 'Whole day' }));
-        expect(wholeDay.getByRole('note').textContent).toContain('Other brand');
-        expect(screen.queryByRole('button', { name: /Use/ })).toBeNull();
-    });
-
-    it('draws no suggestion line in the Whole day group when no suggestion is available', () => {
-        renderSettingsView(
-            aSettingsScreenValues({ calorieSuggestions: { guideCalories: [], target: { status: 'unavailable' } } }),
-        );
-
-        expect(within(screen.getByRole('group', { name: 'Whole day' })).queryByRole('note')).toBeNull();
-        expect(screen.queryByRole('button', { name: /Use/ })).toBeNull();
-    });
-
-    it("shows the Cat's Calorie target in the Whole day group and reports what is typed in it", async () => {
-        const settings = aSettingsScreenValues();
-        renderSettingsView(settings, { calorieTarget: 222 });
-        const wholeDay = screen.getByRole('group', { name: 'Whole day' });
-        const field = within(wholeDay).getByRole('textbox', { name: 'Calorie target' });
-        expect(field).toHaveProperty('value', '222');
-
-        await userEvent.type(field, '5');
-
-        expect(settings.handleSetCalorieTarget).toHaveBeenCalledWith('2225');
-    });
-
-    it('shows an empty Calorie target field reading "Set a target" for a Cat with none', () => {
-        renderSettingsView(aSettingsScreenValues());
-
-        expect(screen.getByRole('textbox', { name: 'Calorie target' })).toMatchObject({
-            value: '',
-            placeholder: 'Set a target',
-        });
+        expect(calorieTargetField.onChange).toHaveBeenCalledWith('2225');
+        expect(calorieTargetField.onUseSuggestion).toHaveBeenCalledOnce();
     });
 
     it.each([
@@ -90,8 +38,10 @@ describe('SettingsView, its Whole day group', () => {
         ({ pellets }) => {
             renderSettingsView(
                 aSettingsScreenValues({
-                    pellets,
-                    morningShareEnds: { morning: 'morning end', evening: 'evening end' },
+                    pelletsGroup: aPelletsGroup({ pellets }),
+                    morningShareSlider: aMorningShareSlider({
+                        ends: { morning: 'morning end', evening: 'evening end' },
+                    }),
                 }),
             );
 
@@ -105,7 +55,7 @@ describe('SettingsView, its Whole day group', () => {
     );
 
     it('greys the Morning share slider out when the Serving times set the split', () => {
-        renderSettingsView(aSettingsScreenValues({ isSplitByMorningShare: false }));
+        renderSettingsView(aSettingsScreenValues({ morningShareSlider: aMorningShareSlider({ isDisabled: true }) }));
 
         expect(screen.getByRole('slider', { name: 'Morning share' })).toMatchObject({ value: '35', disabled: true });
     });

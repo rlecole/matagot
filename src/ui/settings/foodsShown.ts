@@ -1,5 +1,5 @@
-import type { Cat, FoodEaten } from '@/domain/cat';
-import { foodNameIn, type FoodCatalog } from '@/domain/foodCatalog';
+import type { Cat, FoodEaten } from '@/domain/cat/cat';
+import { foodNameIn, type FoodCatalog } from '@/domain/food/foodCatalog';
 import { type ColumnChoice, columnChoicesOf } from './columnChoices';
 
 interface FoodShown {

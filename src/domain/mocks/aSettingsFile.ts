@@ -1,4 +1,4 @@
-import type { SettingsFile } from '../settingsFile';
+import type { SettingsFile } from '@/domain/settingsFile/settingsFile';
 
 export const aSettingsFile = (fields: Partial<SettingsFile> = {}): SettingsFile => ({
     formatVersion: 7,

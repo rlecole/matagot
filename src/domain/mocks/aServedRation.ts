@@ -1,4 +1,4 @@
-import type { RationPellets, RationWetFood, ServedRation } from '../ration';
+import type { RationPellets, RationWetFood, ServedRation } from '@/domain/ration/ration';
 import { aFood } from './aFood';
 
 export const aRationPellets = (fields: Partial<RationPellets> = {}): RationPellets => ({

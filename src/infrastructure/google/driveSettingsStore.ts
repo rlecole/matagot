@@ -1,13 +1,14 @@
 import { DomainError } from '@/domain/domainError';
 import { isRecord } from '@/domain/isRecord';
-import { settingsFileInUse } from '@/domain/settingsFileInUse';
-import { parseSettingsFile } from '@/domain/parseSettingsFile';
+import { settingsFileInUse } from '@/domain/settingsFile/settingsFileInUse';
+import { parseSettingsFile } from '@/domain/settingsFile/parseSettingsFile';
 import {
     type ReadSettingsFile,
     type SettingsFile,
     type StoredSettings,
     UnreadableSettingsFile,
-} from '@/domain/settingsFile';
+} from '@/domain/settingsFile/settingsFile';
+import { notJson } from '@/domain/settingsFile/settingsFileFields';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 
 // The Settings file is found by this name, so the Owner can see it in Drive and keep it if the page goes.
@@ -42,7 +43,8 @@ interface DriveFile {
     readonly modifiedAt: Date;
 }
 
-const unexpectedAnswer = (): DomainError => new DomainError('upstream', 'Drive gave an answer the page cannot read.');
+const unexpectedAnswer = (options?: ErrorOptions): DomainError =>
+    new DomainError('upstream', 'Drive gave an answer the page cannot read.', options);
 
 // Drive answers a write with the file's identifier and new head revision, as `fields` asks.
 const revisionOf = (raw: unknown): string => {
@@ -79,7 +81,7 @@ const answerOf = async (response: Response): Promise<unknown> => {
         return answer;
     } catch (error: unknown) {
         if (error instanceof SyntaxError) {
-            throw unexpectedAnswer();
+            throw unexpectedAnswer({ cause: error });
         }
         throw error;
     }
@@ -103,12 +105,12 @@ const readable = async (revision: string, download: Response): Promise<ReadSetti
         raw = JSON.parse(content);
     } catch (error: unknown) {
         if (error instanceof SyntaxError) {
-            return new UnreadableSettingsFile(revision);
+            return new UnreadableSettingsFile(revision, notJson(), error);
         }
         throw error;
     }
     const settingsFile = parseSettingsFile(raw);
-    return settingsFile instanceof DomainError ? new UnreadableSettingsFile(revision) : settingsFile;
+    return settingsFile instanceof DomainError ? new UnreadableSettingsFile(revision, settingsFile) : settingsFile;
 };
 
 // The reasons of a 403 that a new Sign-in can fix: the page's access was withdrawn or no longer holds.
@@ -222,8 +224,9 @@ export const driveSettingsStore = (accessToken: () => string | undefined): Setti
                 return revisionOf(await answerOf(await create(settingsFile)));
             }
             // A file that cannot be read is reported to the Owner, never written over.
-            if ((await download(file)) instanceof UnreadableSettingsFile) {
-                return new DomainError('conflict', CHANGED_ELSEWHERE);
+            const held = await download(file);
+            if (held instanceof UnreadableSettingsFile) {
+                return new DomainError('conflict', CHANGED_ELSEWHERE, { cause: held });
             }
             return revisionOf(await answerOf(await replace(file, settingsFile)));
         },

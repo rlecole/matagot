@@ -1,4 +1,4 @@
-import type { CatWithActivityLevel } from '../catWithActivityLevel';
+import type { CatWithActivityLevel } from '@/domain/settingsFile/catWithActivityLevel';
 import { pelletsOf, type WithPelletsFields } from './aPellets';
 
 export const aCatWithActivityLevel = ({

@@ -1,4 +1,4 @@
-import type { Food } from '@/domain/food';
+import type { Food } from '@/domain/food/food';
 import styles from './AddFood.module.css';
 
 interface Props {

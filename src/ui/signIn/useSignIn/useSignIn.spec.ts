@@ -40,12 +40,17 @@ describe('useSignIn', () => {
         expect(problem).toBe('The window was closed.');
     });
 
-    it('still gives a problem to show when the sign-in fails in an unexpected way', async () => {
-        const { current, problem } = await signInWith(fakeGoogleAccount({ fails: new TypeError('bug') }));
+    it('says the sign-in failed when it fails in an unexpected way, and reports that error once', async () => {
+        const reported = vi.fn();
+        vi.stubGlobal('reportError', reported);
+        const bug = new TypeError('bug');
+
+        const { current, problem } = await signInWith(fakeGoogleAccount({ fails: bug }));
 
         expect(current).toBeUndefined();
-        expect(problem).toBeTypeOf('string');
-        expect(problem).not.toBe('bug');
+        expect(problem).toBe('The sign-in failed. Try again.');
+        expect(reported).toHaveBeenCalledOnce();
+        expect(reported.mock.calls[0][0]).toBe(bug);
     });
 
     it("asks Google within the tap's handler, before any await, so Google may open its window", async () => {

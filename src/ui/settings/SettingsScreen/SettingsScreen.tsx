@@ -1,6 +1,6 @@
-import type { CanStep } from '@/domain/cans';
-import type { Cat } from '@/domain/cat';
-import type { FoodCatalog } from '@/domain/foodCatalog';
+import type { CanStep } from '@/domain/cat/cans';
+import type { Cat } from '@/domain/cat/cat';
+import type { FoodCatalog } from '@/domain/food/foodCatalog';
 import { SettingsView } from '../SettingsView/SettingsView';
 import { useSettingsScreen } from '../useSettingsScreen/useSettingsScreen';
 
@@ -17,7 +17,7 @@ export function SettingsScreen({ cat, catalog, onChange, onStepCans, onBack, onR
     return (
         <SettingsView
             cat={cat}
-            settings={useSettingsScreen(cat, catalog, onChange, onStepCans)}
+            {...useSettingsScreen(cat, catalog, onChange, onStepCans)}
             onBack={onBack}
             onRemove={onRemove}
         />

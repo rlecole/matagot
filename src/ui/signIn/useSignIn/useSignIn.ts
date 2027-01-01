@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { problemToShow } from '@/ui/common/problemToShow';
+import { problemOnceReported } from '@/ui/common/problemOnceReported';
 import type { GoogleAccount } from '@/use-cases/signIn/googleAccount';
-import type { SignIn } from '@/domain/signIn';
+import type { SignIn } from '@/domain/signIn/signIn';
 import { signIn } from '@/use-cases/signIn/signIn';
 
 const UNEXPECTED = 'The sign-in failed. Try again.';
@@ -15,7 +15,7 @@ export const useSignIn = (account: GoogleAccount) => {
     const handleSignIn = () => {
         setProblem(undefined);
         signIn(account, new Date()).then(setCurrent, (error: unknown) => {
-            setProblem(problemToShow(error, UNEXPECTED));
+            setProblem(problemOnceReported(error, UNEXPECTED));
         });
     };
 

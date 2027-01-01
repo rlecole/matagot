@@ -1,13 +1,13 @@
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import type { Cat } from '@/domain/cat';
+import type { Cat } from '@/domain/cat/cat';
 import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { aPellets } from '@/domain/mocks/aPellets';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { workedCatA, workedCatB } from '@/domain/mocks/workedCats';
-import { changeCatInTryOut, stepCansInTryOut } from '@/domain/newCat';
+import { changeCatInTryOut, stepCansInTryOut } from '@/domain/cat/newCat';
 import { type SettingsScreenValues, useSettingsScreen } from './useSettingsScreen';
 
 const SHIPPED_CATALOG = theShippedCatalog();
@@ -51,7 +51,7 @@ describe('useSettingsScreen, the Day’s calories', () => {
         {
             case: 'grams typed',
             saved: CAT_B_AT_205,
-            change: (shown: SettingsScreenValues) => shown.handleSetDailyGrams('appetite-control-care', '40'),
+            change: (shown: SettingsScreenValues) => shown.pelletsGroup.onSetDailyGrams('appetite-control-care', '40'),
             // 132.1 kcal of Pellets and 50.2 kcal of Wet food.
             day: { kcal: 182, percentOfTarget: 89, calorieTarget: 205 },
         },
@@ -59,45 +59,45 @@ describe('useSettingsScreen, the Day’s calories', () => {
             case: 'a Can step',
             saved: CAT_B_AT_205,
             change: (shown: SettingsScreenValues) =>
-                shown.handleStepCans({ foodId: 'satiety-support', direction: 'up' }),
+                shown.wetFoodGroup.onStepCans({ foodId: 'satiety-support', direction: 'up' }),
             // 48 g of Pellets, 158.5 kcal, and one and a quarter Cans, 62.7 kcal.
             day: { kcal: 221, percentOfTarget: 108, calorieTarget: 205 },
         },
         {
             case: 'a food added',
             saved: aCat({ calorieTarget: 205 }),
-            change: (shown: SettingsScreenValues) => shown.handleAddPellets('appetite-control-care'),
+            change: (shown: SettingsScreenValues) => shown.pelletsGroup.onAddPellets('appetite-control-care'),
             day: { kcal: 0, percentOfTarget: 0, calorieTarget: 205 },
         },
         {
             case: 'a Wet food removed',
             saved: CAT_B_AT_205,
-            change: (shown: SettingsScreenValues) => shown.handleRemoveWetFood('satiety-support'),
+            change: (shown: SettingsScreenValues) => shown.wetFoodGroup.onRemoveWetFood('satiety-support'),
             day: { kcal: 172, percentOfTarget: 84, calorieTarget: 205 },
         },
         {
             case: 'a Calorie target typed',
             saved: workedCatB(),
-            change: (shown: SettingsScreenValues) => shown.handleSetCalorieTarget('205'),
+            change: (shown: SettingsScreenValues) => shown.calorieTargetField.onChange('205'),
             day: { kcal: 222, percentOfTarget: 108, calorieTarget: 205 },
         },
         {
             // Cat A's Day: 30 g of Digestive Care and half a Can of Digestive Care Loaf in Sauce.
             case: 'a Calorie target typed that the Day meets',
             saved: workedCatA(),
-            change: (shown: SettingsScreenValues) => shown.handleSetCalorieTarget('144'),
+            change: (shown: SettingsScreenValues) => shown.calorieTargetField.onChange('144'),
             day: { kcal: 144, percentOfTarget: 100, calorieTarget: 144 },
         },
         {
             case: 'the Calorie target changed',
             saved: CAT_B_AT_205,
-            change: (shown: SettingsScreenValues) => shown.handleSetCalorieTarget('225'),
+            change: (shown: SettingsScreenValues) => shown.calorieTargetField.onChange('225'),
             day: { kcal: 222, percentOfTarget: 99, calorieTarget: 225 },
         },
         {
             case: 'the Calorie target cleared',
             saved: CAT_B_AT_205,
-            change: (shown: SettingsScreenValues) => shown.handleSetCalorieTarget(''),
+            change: (shown: SettingsScreenValues) => shown.calorieTargetField.onChange(''),
             day: { kcal: 222 },
         },
     ])("follows $case at once with the Day's calories, before Save", ({ saved, change, day }) => {
@@ -114,11 +114,11 @@ describe('useSettingsScreen, the Day’s calories', () => {
         );
         expect(result.current.day).toEqual({ kcal: 50 });
 
-        result.current.handleRemovePellets('pellets');
+        result.current.pelletsGroup.onRemovePellets('pellets');
         rerender({ cat: onChange.mock.lastCall![0] });
         expect(result.current.day).toEqual({ kcal: 24 });
 
-        result.current.handleRemovePellets('other-pellets');
+        result.current.pelletsGroup.onRemovePellets('other-pellets');
         rerender({ cat: onChange.mock.lastCall![0] });
         expect(result.current.day).toBeUndefined();
     });
@@ -129,7 +129,7 @@ describe('useSettingsScreen, each food’s percent of the Calorie target', () =>
         {
             case: 'grams typed',
             saved: CAT_B_AT_205,
-            change: (shown: SettingsScreenValues) => shown.handleSetDailyGrams('appetite-control-care', '40'),
+            change: (shown: SettingsScreenValues) => shown.pelletsGroup.onSetDailyGrams('appetite-control-care', '40'),
             // 40 g: 132.08 kcal.
             foods: [
                 { foodId: 'appetite-control-care', kcal: 132, percentOfTarget: 64 },
@@ -140,7 +140,7 @@ describe('useSettingsScreen, each food’s percent of the Calorie target', () =>
             case: 'a Can step',
             saved: CAT_B_AT_205,
             change: (shown: SettingsScreenValues) =>
-                shown.handleStepCans({ foodId: 'satiety-support', direction: 'up' }),
+                shown.wetFoodGroup.onStepCans({ foodId: 'satiety-support', direction: 'up' }),
             // 48 g: 158.5 kcal; one and a quarter Cans: 62.7 kcal.
             foods: [
                 { foodId: 'appetite-control-care', kcal: 158, percentOfTarget: 77 },
@@ -150,7 +150,8 @@ describe('useSettingsScreen, each food’s percent of the Calorie target', () =>
         {
             case: 'a percent typed',
             saved: workedCatB({ calorieTarget: 225 }),
-            change: (shown: SettingsScreenValues) => shown.handleSetPercentOfTarget('appetite-control-care', '30'),
+            change: (shown: SettingsScreenValues) =>
+                shown.pelletsGroup.onSetPercentOfTarget('appetite-control-care', '30'),
             // 20 g: 66.04 kcal.
             foods: [
                 { foodId: 'appetite-control-care', kcal: 66, percentOfTarget: 29 },
@@ -160,7 +161,8 @@ describe('useSettingsScreen, each food’s percent of the Calorie target', () =>
         {
             case: 'a percent of 40 typed',
             saved: workedCatB({ calorieTarget: 225 }),
-            change: (shown: SettingsScreenValues) => shown.handleSetPercentOfTarget('appetite-control-care', '40'),
+            change: (shown: SettingsScreenValues) =>
+                shown.pelletsGroup.onSetPercentOfTarget('appetite-control-care', '40'),
             // 27 g: 89.15 kcal.
             foods: [
                 { foodId: 'appetite-control-care', kcal: 89, percentOfTarget: 40 },
@@ -170,19 +172,19 @@ describe('useSettingsScreen, each food’s percent of the Calorie target', () =>
         {
             case: 'a food added',
             saved: aCat({ calorieTarget: 205 }),
-            change: (shown: SettingsScreenValues) => shown.handleAddPellets('appetite-control-care'),
+            change: (shown: SettingsScreenValues) => shown.pelletsGroup.onAddPellets('appetite-control-care'),
             foods: [{ foodId: 'appetite-control-care', kcal: 0, percentOfTarget: 0 }],
         },
         {
             case: 'a food removed',
             saved: CAT_B_AT_205,
-            change: (shown: SettingsScreenValues) => shown.handleRemovePellets('appetite-control-care'),
+            change: (shown: SettingsScreenValues) => shown.pelletsGroup.onRemovePellets('appetite-control-care'),
             foods: [{ foodId: 'satiety-support', kcal: 50, percentOfTarget: 24 }],
         },
         {
             case: 'a Calorie target typed',
             saved: workedCatB(),
-            change: (shown: SettingsScreenValues) => shown.handleSetCalorieTarget('205'),
+            change: (shown: SettingsScreenValues) => shown.calorieTargetField.onChange('205'),
             foods: [
                 { foodId: 'appetite-control-care', kcal: 172, percentOfTarget: 84 },
                 { foodId: 'satiety-support', kcal: 50, percentOfTarget: 24 },
@@ -191,7 +193,7 @@ describe('useSettingsScreen, each food’s percent of the Calorie target', () =>
         {
             case: 'the Calorie target changed',
             saved: CAT_B_AT_205,
-            change: (shown: SettingsScreenValues) => shown.handleSetCalorieTarget('225'),
+            change: (shown: SettingsScreenValues) => shown.calorieTargetField.onChange('225'),
             foods: [
                 { foodId: 'appetite-control-care', kcal: 172, percentOfTarget: 76 },
                 { foodId: 'satiety-support', kcal: 50, percentOfTarget: 22 },
@@ -200,7 +202,7 @@ describe('useSettingsScreen, each food’s percent of the Calorie target', () =>
         {
             case: 'the Calorie target cleared',
             saved: CAT_B_AT_205,
-            change: (shown: SettingsScreenValues) => shown.handleSetCalorieTarget(''),
+            change: (shown: SettingsScreenValues) => shown.calorieTargetField.onChange(''),
             foods: [
                 { foodId: 'appetite-control-care', kcal: 172 },
                 { foodId: 'satiety-support', kcal: 50 },
@@ -209,6 +211,6 @@ describe('useSettingsScreen, each food’s percent of the Calorie target', () =>
     ])('follows $case at once with each food’s percent, before Save', ({ saved, change, foods }) => {
         const changeTryOut = renderTryOut(saved);
 
-        expect(changeTryOut(change).foodsCalories).toStrictEqual(foods);
+        expect(changeTryOut(change).pelletsGroup.foodsCalories).toStrictEqual(foods);
     });
 });

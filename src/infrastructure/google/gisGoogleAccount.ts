@@ -55,7 +55,7 @@ export const gisGoogleAccount = (
                     return;
                 }
                 const reportWindowProblem = (error: unknown): void => {
-                    reject(new DomainError('upstream', windowProblemIn(error)));
+                    reject(new DomainError('upstream', windowProblemIn(error), { cause: error }));
                 };
                 const client = oauth2.initTokenClient({
                     'client_id': clientId,

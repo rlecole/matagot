@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import type { CanStep } from '@/domain/cans';
-import type { Cat } from '@/domain/cat';
-import type { FoodCatalog } from '@/domain/foodCatalog';
-import { problemToShow } from '@/ui/common/problemToShow';
-import { catToAdd, changeCatInTryOut, stepCansInTryOut } from '@/domain/newCat';
-import { addCat, removeCat, type SavedSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
-import { isTryOut } from '@/domain/tryOut';
+import type { CanStep } from '@/domain/cat/cans';
+import type { Cat } from '@/domain/cat/cat';
+import type { FoodCatalog } from '@/domain/food/foodCatalog';
+import { problemOnceReported } from '@/ui/common/problemOnceReported';
+import { catToAdd, changeCatInTryOut, stepCansInTryOut } from '@/domain/cat/newCat';
+import { addCat, removeCat, type SavedSettings, UnreadableSettingsFile } from '@/domain/settingsFile/settingsFile';
+import { isTryOut } from '@/domain/settingsFile/tryOut';
 import { SettingsConflict, saveSettings } from '@/use-cases/settings/saveSettings';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 
@@ -23,7 +23,7 @@ export const useTryOut = (
     const [isSaving, setIsSaving] = useState(false);
     const [problem, setProblem] = useState<string>();
     const [isChangedElsewhere, setIsChangedElsewhere] = useState(false);
-    const [isUnreadable, setIsUnreadable] = useState(false);
+    const [unreadableReason, setUnreadableReason] = useState<string>();
 
     const handleStepCans = (catId: string, step: CanStep) => {
         setTryOut((shown) => stepCansInTryOut(shown, saved.settingsFile, catId, step, catalog));
@@ -53,13 +53,13 @@ export const useTryOut = (
     // for the Owner to sign in again and save it.
     const handleFailure = (error: unknown) => {
         if (error instanceof UnreadableSettingsFile) {
-            setIsUnreadable(true);
+            setUnreadableReason(error.message);
         } else if (error instanceof SettingsConflict) {
             setSaved(error.latest);
             setTryOut(error.latest.settingsFile);
             setIsChangedElsewhere(true);
         } else {
-            setProblem(problemToShow(error, UNEXPECTED));
+            setProblem(problemOnceReported(error, UNEXPECTED));
         }
     };
 
@@ -85,16 +85,20 @@ export const useTryOut = (
     return {
         settingsFile: tryOut,
         isTryOut: isTryOut(tryOut, saved.settingsFile),
-        isSaving,
-        problem,
         isChangedElsewhere,
-        isUnreadable,
+        // What is wrong in the Settings file a refused Save found; none while nothing is.
+        unreadableReason,
         handleStepCans,
         handleChange,
         handleAddCat,
         handleRemoveCat,
-        handleCancel,
-        handleSave,
-        handleSignInAndSave,
+        // What the bar takes, under the names of its props.
+        unsavedBar: {
+            isSaving,
+            problem,
+            onCancel: handleCancel,
+            onSave: handleSave,
+            onSignInAndSave: handleSignInAndSave,
+        },
     };
 };

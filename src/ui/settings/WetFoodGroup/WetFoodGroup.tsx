@@ -1,7 +1,7 @@
-import type { CanStep } from '@/domain/cans';
-import type { GuideCalories } from '@/domain/calorieSuggestions';
-import type { FoodCaloriesShown } from '@/domain/foodCalories';
-import type { Food } from '@/domain/food';
+import type { CanStep } from '@/domain/cat/cans';
+import type { GuideCalories } from '@/domain/calories/calorieSuggestions';
+import type { FoodCaloriesShown } from '@/domain/calories/foodCalories';
+import type { Food } from '@/domain/food/food';
 import { CanStepper } from '@/ui/common/CanStepper/CanStepper';
 import type { WetFoodShown } from '../foodsShown';
 import { AddFood } from '../AddFood/AddFood';

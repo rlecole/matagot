@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { aCat } from '@/domain/mocks/aCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
-import { UnreadableSettingsFile } from '@/domain/settingsFile';
+import { UnreadableSettingsFile } from '@/domain/settingsFile/settingsFile';
 import { driveSettingsStore } from './driveSettingsStore';
 import { standInDrive } from './mocks/standInDrive';
 
@@ -272,23 +272,29 @@ describe('driveSettingsStore', () => {
         ['search', 'GET'],
         ['first save', 'POST'],
         ['later save', 'PATCH'],
-    ])('fails as upstream when Drive answers a %s with text that is not JSON', async (_call, method) => {
-        const drive = driveHolding();
-        const store = driveSettingsStore(() => 'token-1');
-        if (method === 'PATCH') {
-            await store.save(CAT_A, undefined);
-        }
-        const revision = method === 'PATCH' ? revisionIn(drive) : undefined;
-        vi.stubGlobal('fetch', async (input: string, init?: RequestInit) =>
-            (init?.method ?? 'GET') === method && !input.includes('alt=media')
-                ? new Response('<html>Drive</html>', { status: 200 })
-                : drive.fetch(input, init),
-        );
+    ])(
+        'fails as upstream, with the parsing error as its cause, when Drive answers a %s with text that is not JSON',
+        async (_call, method) => {
+            const drive = driveHolding();
+            const store = driveSettingsStore(() => 'token-1');
+            if (method === 'PATCH') {
+                await store.save(CAT_A, undefined);
+            }
+            const revision = method === 'PATCH' ? revisionIn(drive) : undefined;
+            vi.stubGlobal('fetch', async (input: string, init?: RequestInit) =>
+                (init?.method ?? 'GET') === method && !input.includes('alt=media')
+                    ? new Response('<html>Drive</html>', { status: 200 })
+                    : drive.fetch(input, init),
+            );
 
-        await expect(method === 'GET' ? store.load() : store.save(CAT_B, revision)).rejects.toMatchObject({
-            kind: 'upstream',
-        });
-    });
+            const failure: unknown = await (method === 'GET' ? store.load() : store.save(CAT_B, revision)).catch(
+                (error: unknown) => error,
+            );
+
+            expect(failure).toHaveProperty('kind', 'upstream');
+            expect(failure).toHaveProperty('cause', expect.any(SyntaxError));
+        },
+    );
 
     it('fails as upstream when an answer from Drive breaks off', async () => {
         const failure = new TypeError('The connection dropped');

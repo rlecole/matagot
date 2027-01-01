@@ -1,4 +1,4 @@
-import type { Cat } from '../cat';
+import type { Cat } from '@/domain/cat/cat';
 import { pelletsOf, type WithPelletsFields } from './aPellets';
 
 export const aCat = ({ pellets, ...fields }: WithPelletsFields<Cat> = {}): Cat => ({

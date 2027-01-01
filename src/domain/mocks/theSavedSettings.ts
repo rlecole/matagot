@@ -1,7 +1,7 @@
-import type { FoodCatalog } from '../foodCatalog';
-import { savedSettingsOf } from '../savedSettings';
-import type { SavedSettings, StoredSettings } from '../settingsFile';
+import { savedSettingsOf } from '@/domain/settingsFile/savedSettings';
+import type { SavedSettings, StoredSettings } from '@/domain/settingsFile/settingsFile';
+import type { FoodCatalog } from '@/domain/food/foodCatalog';
 import { theValueOf } from './theValueOf';
 
 export const theSavedSettings = (stored: StoredSettings, catalog: FoodCatalog): SavedSettings =>
-    theValueOf(savedSettingsOf(stored, catalog));
+    theValueOf<SavedSettings>(savedSettingsOf(stored, catalog));

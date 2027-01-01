@@ -1,4 +1,4 @@
-import type { Food } from '../food';
+import type { Food } from '@/domain/food/food';
 
 type WetFood = Extract<Food, { kind: 'wet' }>;
 

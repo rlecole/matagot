@@ -1,4 +1,4 @@
-import { SERVING_TIMES, type ServingTime } from '@/domain/servingTime';
+import { SERVING_TIMES, type ServingTime } from '@/domain/ration/servingTime';
 import { FoodSelect } from '../FoodSelect/FoodSelect';
 
 interface Props {

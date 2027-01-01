@@ -1,15 +1,16 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { aCat } from '@/domain/mocks/aCat';
-import { aFood } from '@/domain/mocks/aFood';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
+import { aWetFood } from '@/domain/mocks/aWetFood';
+import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';
 import { memorySettingsStore } from '@/use-cases/settings/mocks/memorySettingsStore';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
-import type { SavedSettings } from '@/domain/settingsFile';
+import type { SavedSettings } from '@/domain/settingsFile/settingsFile';
 import { OpenedSettings } from './OpenedSettings';
 
-const CATALOG = [aFood()];
+const CATALOG = theShippedCatalog();
 const CATS = aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A' }), aCat({ id: 'cat-b', name: 'Cat B' })] });
 
 // Stands in for the two screens: it lists the Cats of the Settings it is given.
@@ -71,13 +72,36 @@ describe('OpenedSettings', () => {
         );
     });
 
-    it('reports a Settings file that cannot be read, with no screen and no button', async () => {
-        renderOpened(memorySettingsStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable' }] }));
+    it.each([
+        {
+            holding: 'a Calorie target of 0',
+            content: aSettingsFile({ cats: [aCat({ id: 'cat-a', calorieTarget: 0 })] }),
+            reason: 'Settings file: the Calorie target of cat-a is not a whole number in its range.',
+        },
+        {
+            holding: 'text that is not JSON',
+            content: 'unreadable' as const,
+            reason: 'Settings file: the file is not JSON.',
+        },
+        {
+            holding: 'a column its guide does not give',
+            content: aSettingsFile({
+                cats: [aCat({ id: 'cat-b', wetFoods: [aWetFood({ foodId: 'satiety-support', column: 'high' })] })],
+            }),
+            reason: 'Settings file: the guide column of satiety-support for cat-b is not one its Feeding guide gives.',
+        },
+    ])(
+        'says what is wrong in a Settings file holding $holding, with no screen and no button',
+        async ({ content, reason }) => {
+            renderOpened(memorySettingsStore({ files: [{ modifiedAt: new Date('2026-12-01'), content }] }));
 
-        expect(await screen.findByRole('alert', { name: 'Settings file unreadable' })).toBeDefined();
-        expect(screen.queryByRole('main', { name: 'Home' })).toBeNull();
-        expect(screen.queryByRole('button')).toBeNull();
-    });
+            const notice = await screen.findByRole('alert', { name: 'Settings file unreadable' });
+            expect(notice.textContent).toContain('The Settings file in your Drive cannot be read.');
+            expect(within(notice).getByText(reason)).toBeDefined();
+            expect(screen.queryByRole('main', { name: 'Home' })).toBeNull();
+            expect(screen.queryByRole('button')).toBeNull();
+        },
+    );
 
     it("gives the store's problem, and draws the screens once the Owner signs in again", async () => {
         renderOpened(

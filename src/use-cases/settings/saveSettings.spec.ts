@@ -4,7 +4,7 @@ import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { aFormerCat } from '@/domain/mocks/aFormerCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
-import { UnreadableSettingsFile } from '@/domain/settingsFile';
+import { UnreadableSettingsFile } from '@/domain/settingsFile/settingsFile';
 import { memorySettingsStore } from './mocks/memorySettingsStore';
 import { theRevisionSaved } from './mocks/theRevisionSaved';
 import { SettingsConflict, saveSettings } from './saveSettings';
@@ -23,7 +23,7 @@ describe('saveSettings', () => {
         await expect(store.load()).resolves.toMatchObject({ settingsFile: CAT_A, revision });
     });
 
-    it('refuses a save over Settings changed elsewhere, with the latest Settings', async () => {
+    it("refuses a save over Settings changed elsewhere, with the latest Settings and the store's refusal", async () => {
         const store = memorySettingsStore();
         const loadedRevision = await theRevisionSaved(store, CAT_A);
         const latestRevision = await theRevisionSaved(store, CAT_B, loadedRevision);
@@ -38,6 +38,9 @@ describe('saveSettings', () => {
             'latest',
             expect.objectContaining({ settingsFile: CAT_B, revision: latestRevision }),
         );
+        expect(failure).toHaveProperty('cause', expect.any(DomainError));
+        expect(failure).toHaveProperty('cause.kind', 'conflict');
+        expect(failure).not.toHaveProperty('cause', expect.any(SettingsConflict));
     });
 
     it('gives the latest Settings of a former format converted', async () => {
@@ -57,13 +60,14 @@ describe('saveSettings', () => {
         );
     });
 
-    it('fails as the reload does when the latest Settings cannot be loaded', async () => {
+    it('fails as the reload does, with the same cause, when the latest Settings cannot be loaded', async () => {
         const store = memorySettingsStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable' }] });
 
         const failure: unknown = await saveSettings(store, CATALOG, CAT_A, undefined).catch((error: unknown) => error);
 
         expect(failure).not.toBeInstanceOf(SettingsConflict);
         expect(failure).toHaveProperty('kind', 'invalid');
+        expect(failure).toHaveProperty('cause', expect.any(SyntaxError));
     });
 
     it('fails as unreadable when the latest Settings hold a column their guide does not give', async () => {

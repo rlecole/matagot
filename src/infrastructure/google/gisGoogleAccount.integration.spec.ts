@@ -39,6 +39,21 @@ describe('gisGoogleAccount', () => {
         expect(account.accessToken()).toBe('token-2');
     });
 
+    it("holds no token that came without access to the page's files, and keeps the one it held before", async () => {
+        const withoutTheFiles = { token: 'token-2', grantedScope: 'https://www.googleapis.com/auth/drive.appdata' };
+        const account = gisGoogleAccount(CLIENT_ID);
+
+        vi.stubGlobal('google', standInGoogle(withoutTheFiles).google);
+        await expect(account.requestAccess()).rejects.toThrow(DomainError);
+        expect(account.accessToken()).toBeUndefined();
+
+        vi.stubGlobal('google', standInGoogle({ token: 'token-1' }).google);
+        await account.requestAccess();
+        vi.stubGlobal('google', standInGoogle(withoutTheFiles).google);
+        await expect(account.requestAccess()).rejects.toThrow(DomainError);
+        expect(account.accessToken()).toBe('token-1');
+    });
+
     it.each([
         { error: 'access_denied' },
         { token: '' },
@@ -61,22 +76,20 @@ describe('gisGoogleAccount', () => {
         await expect(access).rejects.toMatchObject({ kind: 'upstream' });
     });
 
-    it('tells a blocked, a closed and any other window problem apart, so the Owner knows what to do', async () => {
-        const problemWhen = async (windowProblem: string) => {
+    it("tells a blocked, a closed and any other window problem apart, and keeps Google's report of each", async () => {
+        const messages = new Set<string>();
+        for (const windowProblem of ['popup_closed', 'popup_failed_to_open', 'unknown']) {
             vi.stubGlobal('google', standInGoogle({ windowProblem }).google);
+
             const problem: unknown = await gisGoogleAccount(CLIENT_ID)
                 .requestAccess()
                 .catch((error: unknown) => error);
-            return problem instanceof DomainError ? problem.message : undefined;
-        };
 
-        const closed = await problemWhen('popup_closed');
-        const blocked = await problemWhen('popup_failed_to_open');
-        const other = await problemWhen('unknown');
+            expect(problem).toBeInstanceOf(DomainError);
+            expect(problem).toMatchObject({ kind: 'upstream', cause: { type: windowProblem } });
+            messages.add(problem instanceof DomainError ? problem.message : '');
+        }
 
-        expect(closed).toBeTypeOf('string');
-        expect(blocked).toBeTypeOf('string');
-        expect(other).toBeTypeOf('string');
-        expect(new Set([closed, blocked, other]).size).toBe(3);
+        expect(messages.size).toBe(3);
     });
 });

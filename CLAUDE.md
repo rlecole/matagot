@@ -6,7 +6,7 @@
 
 ## A change that raises the Settings file format
 
-`src/domain/olderSettingsFiles/` keeps one Settings file of each older format, saved by the page's own code of that format with Cat A and Cat B, and beside it what that code showed: each Cat's daily amounts and Meals. `src/domain/olderSettingsFiles.spec.ts` opens each in the current format, checks those amounts and Meals, allowing only the moves a spec gives, then saves it and opens it again.
+`src/domain/settingsFile/olderSettingsFiles/` keeps one Settings file of each older format, saved by the page's own code of that format with Cat A and Cat B, and beside it what that code showed: each Cat's daily amounts and Meals. `src/domain/settingsFile/olderSettingsFiles.spec.ts` opens each in the current format, checks those amounts and Meals, allowing only the moves a spec gives, then saves it and opens it again.
 
 A change that raises the format from n-1 to n adds the file of format n-1 and its test:
 

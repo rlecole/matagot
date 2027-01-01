@@ -1,63 +1,82 @@
 import { render } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import { vi } from 'vitest';
 import { aCat } from '@/domain/mocks/aCat';
-import type { SettingsScreenValues } from '../../useSettingsScreen/useSettingsScreen';
+import { aCalorieTargetField } from '../../mocks/aCalorieTargetField';
 import { SettingsView } from '../SettingsView';
+
+type SettingsViewProps = ComponentProps<typeof SettingsView>;
+// What the view takes of the settings screen's values.
+type SettingsShown = Omit<SettingsViewProps, 'cat' | 'onBack' | 'onRemove'>;
 
 const NOTHING_SERVED = { pellets: [], wetFoods: [] };
 
-// The settings the view is given, every handler a spy.
+export const aPelletsGroup = (fields: Partial<SettingsShown['pelletsGroup']> = {}): SettingsShown['pelletsGroup'] => ({
+    pellets: [],
+    foodsCalories: [],
+    guideCalories: [],
+    pelletsToAdd: [],
+    onAddPellets: vi.fn(),
+    onRemovePellets: vi.fn(),
+    onSetDailyGrams: vi.fn(),
+    onSetPercentOfTarget: vi.fn(),
+    onChooseColumn: vi.fn(),
+    onChooseServingTime: vi.fn(),
+    ...fields,
+});
 
-export const aSettingsScreenValues = (fields: Partial<SettingsScreenValues> = {}): SettingsScreenValues => ({
+export const aWetFoodGroup = (fields: Partial<SettingsShown['wetFoodGroup']> = {}): SettingsShown['wetFoodGroup'] => ({
+    wetFoods: [],
+    isCanStepLineShown: false,
+    foodsCalories: [],
+    guideCalories: [],
+    wetFoodsToAdd: [],
+    onAddWetFood: vi.fn(),
+    onRemoveWetFood: vi.fn(),
+    onChooseColumn: vi.fn(),
+    onChooseServingTime: vi.fn(),
+    onStepCans: vi.fn(),
+    ...fields,
+});
+
+export const aMorningShareSlider = (
+    fields: Partial<SettingsShown['morningShareSlider']> = {},
+): SettingsShown['morningShareSlider'] => ({
+    morningShare: 35,
+    ends: { morning: '35%', evening: '65%' },
+    isDisabled: false,
+    onChange: vi.fn(),
+    ...fields,
+});
+
+// The settings the view is given, every handler a spy.
+export const aSettingsScreenValues = (fields: Partial<SettingsShown> = {}): SettingsShown => ({
     heading: 'Cat A',
     meals: { kind: 'served', ration: { kind: 'no-food' }, morning: NOTHING_SERVED, evening: NOTHING_SERVED },
     day: undefined,
-    calorieSuggestions: { guideCalories: [], target: { status: 'unavailable' } },
-    foodsCalories: [],
-    handleUseCalorieSuggestion: vi.fn(),
-    handleSetMeasuredWeight: vi.fn(),
-    handleSetCalorieTarget: vi.fn(),
-    handleRename: vi.fn(),
-    pellets: [],
-    pelletsToAdd: [],
-    morningShareEnds: { morning: '50%', evening: '50%' },
-    isSplitByMorningShare: true,
-    handleAddPellets: vi.fn(),
-    handleRemovePellets: vi.fn(),
-    handleSetDailyGrams: vi.fn(),
-    handleSetPercentOfTarget: vi.fn(),
-    handleSetMorningShare: vi.fn(),
-    wetFoods: [],
-    wetFoodsToAdd: [],
-    isCanStepLineShown: false,
-    handleAddWetFood: vi.fn(),
-    handleRemoveWetFood: vi.fn(),
-    handleChooseColumn: vi.fn(),
-    handleChooseServingTime: vi.fn(),
-    handleStepCans: vi.fn(),
+    calorieTargetField: aCalorieTargetField(),
+    onSetMeasuredWeight: vi.fn(),
+    onRename: vi.fn(),
+    pelletsGroup: aPelletsGroup(),
+    morningShareSlider: aMorningShareSlider(),
+    wetFoodGroup: aWetFoodGroup(),
     ...fields,
 });
 
 interface RenderOptions {
     onBack?: () => void;
     onRemove?: () => void;
-    calorieTarget?: number;
 }
 
-// The view drawn with the settings given for Cat A: 12.4 lb, a Morning share of 35%.
+// The view drawn with the settings given for Cat A, at 12.4 lb.
 export const renderSettingsView = (
-    settings: SettingsScreenValues,
-    { onBack = vi.fn(), onRemove = vi.fn(), calorieTarget }: RenderOptions = {},
+    settings: SettingsShown,
+    { onBack = vi.fn(), onRemove = vi.fn() }: RenderOptions = {},
 ) =>
     render(
         <SettingsView
-            cat={aCat({
-                name: 'Cat A',
-                morningShare: 35,
-                measuredWeightLb: 12.4,
-                calorieTarget,
-            })}
-            settings={settings}
+            cat={aCat({ name: 'Cat A', measuredWeightLb: 12.4 })}
+            {...settings}
             onBack={onBack}
             onRemove={onRemove}
         />,

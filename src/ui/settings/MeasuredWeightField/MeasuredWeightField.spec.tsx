@@ -1,17 +1,15 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { aCat } from '@/domain/mocks/aCat';
-import { useSettingsScreen } from '../useSettingsScreen/useSettingsScreen';
+import { RecordingScreen } from '../mocks/RecordingScreen';
+import { measuredWeightIn } from '../typedText';
 import { MeasuredWeightField } from './MeasuredWeightField';
 
-// Records what is typed through the settings screen's own hook, so the field gets each new weight back.
-function Recording({ initial }: { initial?: number }) {
-    const [cat, setCat] = useState(aCat({ measuredWeightLb: initial }));
-    const { handleSetMeasuredWeight } = useSettingsScreen(cat, [], setCat, vi.fn());
-    return <MeasuredWeightField lb={cat.measuredWeightLb} inputClassName="field" onChange={handleSetMeasuredWeight} />;
-}
+const Recording = ({ initial }: { initial?: number }) => (
+    <RecordingScreen initial={initial} read={measuredWeightIn}>
+        {(lb, onChange) => <MeasuredWeightField lb={lb} inputClassName="field" onChange={onChange} />}
+    </RecordingScreen>
+);
 
 const field = () => screen.getByRole('textbox', { name: 'Measured weight' });
 

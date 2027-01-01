@@ -11,6 +11,7 @@ const CAT_A = aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A' })] });
 const CAT_B = aSettingsFile({ cats: [aCat({ id: 'cat-b', name: 'Cat B' })] });
 const signedIn = () => Promise.resolve();
 const CATALOG = [aFood()];
+const NOT_OPENED = { kind: 'failed', problem: 'The Settings file could not be opened. Try again.' };
 
 const openWith = (store: ReturnType<typeof memorySettingsStore>, signInAgain = signedIn) =>
     renderHook(() => useOpenSettings(store, CATALOG, signInAgain));
@@ -59,18 +60,25 @@ describe('useOpenSettings', () => {
         await expect(store.load()).resolves.toEqual({ kind: 'none' });
     });
 
-    it.each(['unreadable', 'not Settings'] as const)('says a file that is %s cannot be read', async (content) => {
-        const store = memorySettingsStore({ files: [{ modifiedAt: new Date('2026-12-01'), content }] });
+    it('says a file cannot be read, and why', async () => {
+        const store = memorySettingsStore({
+            files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable' }],
+        });
         const { result } = openWith(store);
 
-        await waitFor(() => expect(result.current.opening).toEqual({ kind: 'unreadable' }));
+        await waitFor(() =>
+            expect(result.current.opening).toEqual({
+                kind: 'unreadable',
+                reason: 'Settings file: the file is not JSON.',
+            }),
+        );
     });
 
-    it("gives the store's problem when it cannot be reached", async () => {
-        const { result } = openWith(memorySettingsStore({ failure: 'upstream' }));
+    it.each(['upstream', 'unauthenticated'] as const)("gives the store's problem when it is %s", async (failure) => {
+        const { result } = openWith(memorySettingsStore({ failure }));
 
         await waitFor(() =>
-            expect(result.current.opening).toEqual({ kind: 'failed', problem: 'The store fails as upstream' }),
+            expect(result.current.opening).toEqual({ kind: 'failed', problem: `The store fails as ${failure}` }),
         );
     });
 
@@ -104,18 +112,29 @@ describe('useOpenSettings', () => {
         );
     });
 
-    it('still gives a problem to show when opening fails in an unexpected way', async () => {
-        const { result } = openWith(memorySettingsStore({ failure: 'upstream' }), () =>
-            Promise.reject(new TypeError('bug')),
-        );
+    it('says the Settings file could not be opened when a bug stops it, and reports that error once', async () => {
+        const reported = vi.fn();
+        vi.stubGlobal('reportError', reported);
+        const bug = new TypeError('bug');
+
+        const { result } = openWith(memorySettingsStore({ bug }));
+
+        await waitFor(() => expect(result.current.opening).toEqual(NOT_OPENED));
+        expect(reported).toHaveBeenCalledOnce();
+        expect(reported.mock.calls[0][0]).toBe(bug);
+    });
+
+    it('says the same when a bug stops signing in again, and reports that error once', async () => {
+        const reported = vi.fn();
+        vi.stubGlobal('reportError', reported);
+        const bug = new TypeError('bug');
+        const { result } = openWith(memorySettingsStore({ failure: 'unauthenticated' }), () => Promise.reject(bug));
         await waitFor(() => expect(result.current.opening.kind).toBe('failed'));
 
         act(() => result.current.handleSignInAndRetry());
 
-        await waitFor(() => expect(result.current.opening).not.toEqual({ kind: 'opening' }));
-        const { opening } = result.current;
-        const problem = opening.kind === 'failed' ? opening.problem : undefined;
-        expect(problem).toMatch(/\S/);
-        expect(problem).not.toContain('bug');
+        await waitFor(() => expect(result.current.opening).toEqual(NOT_OPENED));
+        expect(reported).toHaveBeenCalledOnce();
+        expect(reported.mock.calls[0][0]).toBe(bug);
     });
 });

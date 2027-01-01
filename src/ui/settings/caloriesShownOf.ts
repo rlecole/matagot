@@ -1,4 +1,4 @@
-import type { FoodCaloriesShown } from '@/domain/foodCalories';
+import type { FoodCaloriesShown } from '@/domain/calories/foodCalories';
 
 export const caloriesShownOf = (
     foodsCalories: readonly FoodCaloriesShown[],

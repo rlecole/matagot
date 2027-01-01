@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import type { FoodCatalog } from '@/domain/foodCatalog';
+import type { FoodCatalog } from '@/domain/food/foodCatalog';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 import { formatLongDate } from '@/ui/common/formatLongDate';
-import type { SavedSettings } from '@/domain/settingsFile';
+import type { SavedSettings } from '@/domain/settingsFile/settingsFile';
 import { Notice } from '../Notice/Notice';
 import { UnreadableNotice } from '../UnreadableNotice/UnreadableNotice';
 import { useOpenSettings } from '../useOpenSettings/useOpenSettings';
@@ -30,7 +30,7 @@ export function OpenedSettings({ store, catalog, signInAgain, screens }: Props) 
                 </Notice>
             );
         case 'unreadable':
-            return <UnreadableNotice />;
+            return <UnreadableNotice reason={opening.reason} />;
         case 'failed':
             return (
                 <Notice label="Settings file not opened">
