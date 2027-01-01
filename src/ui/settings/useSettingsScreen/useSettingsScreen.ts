@@ -5,7 +5,7 @@ import {
     type SuggestedCalorieTarget,
 } from '@/domain/calories/calorieSuggestions';
 import { type DaysCaloriesShown, daysCaloriesAgainstTarget, withCalorieTarget } from '@/domain/calories/calorieTarget';
-import { type CanStep, doesCatEatWetFoodAndPellets } from '@/domain/cat/cans';
+import type { CanStep } from '@/domain/cat/cans';
 import type { Cat } from '@/domain/cat/cat';
 import { foodsOfferedToAdd } from '@/domain/cat/choicesOffered';
 import type { Food } from '@/domain/food/food';
@@ -19,6 +19,7 @@ import { withMeasuredWeight } from '@/domain/cat/measuredWeight';
 import { isSplitByMorningShare } from '@/domain/ration/morningShare';
 import { addOfferedPellets, removePellets, withDailyGrams, withPercentOfTarget } from '@/domain/cat/pellets';
 import { addOfferedWetFood, removeWetFood } from '@/domain/cat/wetFoods';
+import { isCanStepLineShown } from '../canStepLine';
 import { type PelletsShown, pelletsShown, type WetFoodShown, wetFoodsShown } from '../foodsShown';
 import { type MorningShareEnds, morningShareEnds } from '../morningShareEnds';
 import { calorieTargetIn, dailyGramsIn, measuredWeightIn, morningShareIn, percentOfTargetIn } from '../typedText';
@@ -169,7 +170,7 @@ export function useSettingsScreen(
         wetFoodGroup: {
             ...forEachFoodGroup,
             wetFoods: wetFoodsShown(cat, catalog),
-            isCanStepLineShown: doesCatEatWetFoodAndPellets(cat),
+            isCanStepLineShown: isCanStepLineShown(cat),
             wetFoodsToAdd: foodsOfferedToAdd(cat, catalog, 'wet'),
             onAddWetFood: (value) => changeUnlessRefused(onChange, addOfferedWetFood(cat, catalog, value)),
             onRemoveWetFood: (foodId) => onChange(removeWetFood(cat, foodId)),
