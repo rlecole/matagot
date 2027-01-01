@@ -51,6 +51,3 @@ export const stepCans = (cat: Cat, { foodId, direction }: CanStep, catalog: Food
     };
     return { ...stepped, pellets: pelletsKeepingTheDay(cat, stepped, foodId, catalog) };
 };
-
-export const doesCatEatWetFoodAndPellets = ({ pellets, wetFoods }: Cat): boolean =>
-    pellets.length > 0 && wetFoods.length > 0;

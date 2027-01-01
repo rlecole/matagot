@@ -7,7 +7,7 @@ import { aPellets } from '@/domain/mocks/aPellets';
 import { aWetFood } from '@/domain/mocks/aWetFood';
 import { workedCatA, CAT_A_WET_FOOD, workedCatB, CAT_B_WET_FOOD } from '@/domain/mocks/workedCats';
 import type { Cat } from './cat';
-import { type CanStep, doesCatEatWetFoodAndPellets, stepCans } from './cans';
+import { type CanStep, stepCans } from './cans';
 
 const CATALOG = theShippedCatalog();
 
@@ -163,19 +163,5 @@ describe('stepCans, for the Pellets', () => {
             pellets: [{ foodId: 'appetite-control-care', dailyGrams: 52 }],
             wetFoods: [{ dailyQuarterCans: 5 }],
         });
-    });
-});
-
-describe('doesCatEatWetFoodAndPellets', () => {
-    it('holds for a Cat that eats a Wet food and a pellet food', () => {
-        expect(doesCatEatWetFoodAndPellets(aCat({ pellets: [{}], wetFoods: [aWetFood()] }))).toBe(true);
-    });
-
-    it.each([
-        ['Wet food only', aCat({ wetFoods: [aWetFood()] })],
-        ['pellet foods only', aCat({ pellets: [{}, { foodId: 'other-pellets' }] })],
-        ['no food', aCat()],
-    ])('does not hold for a Cat that eats %s', (_case, cat) => {
-        expect(doesCatEatWetFoodAndPellets(cat)).toBe(false);
     });
 });
