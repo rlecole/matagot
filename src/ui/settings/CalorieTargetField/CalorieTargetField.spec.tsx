@@ -2,20 +2,13 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { aCalorieTargetField } from '../mocks/aCalorieTargetField';
 import { CalorieTargetField } from './CalorieTargetField';
 
 // The hook's spec owns what a typed target and Use change; this spec checks that the field draws and reports them.
 
 const renderField = (fields: Partial<ComponentProps<typeof CalorieTargetField>> = {}) =>
-    render(
-        <CalorieTargetField
-            calorieTarget={undefined}
-            suggestion={{ status: 'unavailable' }}
-            onChange={vi.fn()}
-            onUseSuggestion={vi.fn()}
-            {...fields}
-        />,
-    );
+    render(<CalorieTargetField {...aCalorieTargetField(fields)} />);
 
 const field = () => screen.getByRole('textbox', { name: 'Calorie target' });
 

@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { vi } from 'vitest';
 import { aCat } from '@/domain/mocks/aCat';
+import { aCalorieTargetField } from '../../mocks/aCalorieTargetField';
 import { SettingsView } from '../SettingsView';
 
 type SettingsViewProps = ComponentProps<typeof SettingsView>;
@@ -35,16 +36,6 @@ export const aWetFoodGroup = (fields: Partial<SettingsShown['wetFoodGroup']> = {
     onChooseColumn: vi.fn(),
     onChooseServingTime: vi.fn(),
     onStepCans: vi.fn(),
-    ...fields,
-});
-
-export const aCalorieTargetField = (
-    fields: Partial<SettingsShown['calorieTargetField']> = {},
-): SettingsShown['calorieTargetField'] => ({
-    calorieTarget: undefined,
-    suggestion: { status: 'unavailable' },
-    onChange: vi.fn(),
-    onUseSuggestion: vi.fn(),
     ...fields,
 });
 
