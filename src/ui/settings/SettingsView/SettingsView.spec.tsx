@@ -5,7 +5,7 @@ import { aFood } from '@/domain/mocks/aFood';
 import { FoodLeftCatalog } from '@/domain/food/foodLeftCatalog';
 import { aPelletsShown } from '../mocks/aPelletsShown';
 import { aWetFoodShown } from '../mocks/aWetFoodShown';
-import { aSettingsScreenValues, renderSettingsView } from './mocks/renderSettingsView';
+import { aPelletsGroup, aSettingsScreenValues, renderSettingsView } from './mocks/renderSettingsView';
 
 // The hook's spec owns what it computes; this spec checks only that the view draws it and reports the Owner's taps.
 
@@ -50,19 +50,16 @@ describe('SettingsView', () => {
     it("draws each food's calories for the day before its Guide calories, and none for a food not given", () => {
         renderSettingsView(
             aSettingsScreenValues({
-                pellets: [
-                    aPelletsShown({ foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 52 }),
-                    aPelletsShown({ foodId: 'gone', name: 'gone', dailyGrams: 20 }),
-                ],
-                wetFoods: [aWetFoodShown({ foodId: 'wet-1', name: 'Wet 1' })],
-                foodsCalories: [
-                    { foodId: 'pellets-1', kcal: 172 },
-                    { foodId: 'wet-1', kcal: 50 },
-                ],
-                calorieSuggestions: {
+                pelletsGroup: aPelletsGroup({
+                    pellets: [
+                        aPelletsShown({ foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 52 }),
+                        aPelletsShown({ foodId: 'gone', name: 'gone', dailyGrams: 20 }),
+                    ],
+                    foodsCalories: [{ foodId: 'pellets-1', kcal: 172 }],
                     guideCalories: [{ foodId: 'pellets-1', kcal: 201, isEstimate: false }],
-                    target: { status: 'unavailable' },
-                },
+                }),
+                wetFoods: [aWetFoodShown({ foodId: 'wet-1', name: 'Wet 1' })],
+                foodsCalories: [{ foodId: 'wet-1', kcal: 50 }],
             }),
         );
 
@@ -78,7 +75,10 @@ describe('SettingsView', () => {
         ];
         renderSettingsView(
             aSettingsScreenValues({
-                pellets: [aPelletsShown({ foodId: 'pellets', name: 'Some Pellets', dailyGrams: 30 })],
+                pelletsGroup: aPelletsGroup({
+                    pellets: [aPelletsShown({ foodId: 'pellets', name: 'Some Pellets', dailyGrams: 30 })],
+                    guideCalories,
+                }),
                 wetFoods: [aWetFoodShown({ foodId: 'wet-1', name: 'Wet 1' })],
                 calorieSuggestions: { guideCalories, target: { status: 'unavailable' } },
             }),
@@ -96,10 +96,13 @@ describe('SettingsView', () => {
         const guideCalories = [{ foodId: 'pellets-1', kcal: 201, isEstimate: false }];
         renderSettingsView(
             aSettingsScreenValues({
-                pellets: [
-                    aPelletsShown({ foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 30 }),
-                    aPelletsShown({ foodId: 'pellets-2', name: 'Pellets 2', dailyGrams: 20 }),
-                ],
+                pelletsGroup: aPelletsGroup({
+                    pellets: [
+                        aPelletsShown({ foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 30 }),
+                        aPelletsShown({ foodId: 'pellets-2', name: 'Pellets 2', dailyGrams: 20 }),
+                    ],
+                    guideCalories,
+                }),
                 wetFoods: [aWetFoodShown({ foodId: 'wet-1', name: 'Wet 1' })],
                 calorieSuggestions: { guideCalories, target: { status: 'unavailable' } },
             }),
@@ -133,7 +136,7 @@ describe('SettingsView', () => {
     });
 
     it('passes the Pellets group the pellet foods and foods to add given, and the matching handlers', async () => {
-        const settings = aSettingsScreenValues({
+        const pelletsGroup = aPelletsGroup({
             pellets: [
                 aPelletsShown({ foodId: 'pellets-1', name: 'Pellets 1', dailyGrams: 26 }),
                 aPelletsShown({
@@ -150,7 +153,7 @@ describe('SettingsView', () => {
             pelletsToAdd: [aFood({ id: 'other', name: 'Other Pellets' })],
             foodsCalories: [{ foodId: 'pellets-2', kcal: 79, percentOfTarget: 40 }],
         });
-        renderSettingsView(settings);
+        renderSettingsView(aSettingsScreenValues({ pelletsGroup }));
 
         await userEvent.type(screen.getByRole('textbox', { name: 'Percent of target of Pellets 2' }), '1');
         await userEvent.click(screen.getByRole('button', { name: 'Remove Pellets 2' }));
@@ -162,12 +165,12 @@ describe('SettingsView', () => {
         });
         await userEvent.selectOptions(servingTimeOfPellets1, 'Evening only');
 
-        expect(settings.handleRemovePellets).toHaveBeenCalledWith('pellets-2');
-        expect(settings.handleChooseServingTime).toHaveBeenCalledWith('pellets-1', 'evening');
-        expect(settings.handleChooseColumn).toHaveBeenCalledWith('pellets-2', 'normal');
-        expect(settings.handleSetDailyGrams).toHaveBeenCalledWith('pellets-1', '265');
-        expect(settings.handleSetPercentOfTarget).toHaveBeenCalledWith('pellets-2', '401');
-        expect(settings.handleAddPellets).toHaveBeenCalledWith('other');
+        expect(pelletsGroup.onRemovePellets).toHaveBeenCalledWith('pellets-2');
+        expect(pelletsGroup.onChooseServingTime).toHaveBeenCalledWith('pellets-1', 'evening');
+        expect(pelletsGroup.onChooseColumn).toHaveBeenCalledWith('pellets-2', 'normal');
+        expect(pelletsGroup.onSetDailyGrams).toHaveBeenCalledWith('pellets-1', '265');
+        expect(pelletsGroup.onSetPercentOfTarget).toHaveBeenCalledWith('pellets-2', '401');
+        expect(pelletsGroup.onAddPellets).toHaveBeenCalledWith('other');
     });
 
     it('passes the Wet food group the Wet foods, foods to add and Can step line given, and its handlers', async () => {

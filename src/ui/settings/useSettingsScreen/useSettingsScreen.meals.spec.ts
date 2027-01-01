@@ -21,7 +21,7 @@ describe('useSettingsScreen, the Meal tiles', () => {
             return meals.kind === 'served' ? meals[meal].pellets.map(({ food, grams }) => [food.id, grams]) : [];
         };
 
-        result.current.handleChooseServingTime('pellets', 'evening');
+        result.current.pelletsGroup.onChooseServingTime('pellets', 'evening');
         const [[picked]] = onChange.mock.calls;
         rerender({ cat: picked });
 

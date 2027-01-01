@@ -6,6 +6,22 @@ import { SettingsView } from '../SettingsView';
 
 const NOTHING_SERVED = { pellets: [], wetFoods: [] };
 
+export const aPelletsGroup = (
+    fields: Partial<SettingsScreenValues['pelletsGroup']> = {},
+): SettingsScreenValues['pelletsGroup'] => ({
+    pellets: [],
+    foodsCalories: [],
+    guideCalories: [],
+    pelletsToAdd: [],
+    onAddPellets: vi.fn(),
+    onRemovePellets: vi.fn(),
+    onSetDailyGrams: vi.fn(),
+    onSetPercentOfTarget: vi.fn(),
+    onChooseColumn: vi.fn(),
+    onChooseServingTime: vi.fn(),
+    ...fields,
+});
+
 // The settings the view is given, every handler a spy.
 
 export const aSettingsScreenValues = (fields: Partial<SettingsScreenValues> = {}): SettingsScreenValues => ({
@@ -18,14 +34,9 @@ export const aSettingsScreenValues = (fields: Partial<SettingsScreenValues> = {}
     handleSetMeasuredWeight: vi.fn(),
     handleSetCalorieTarget: vi.fn(),
     handleRename: vi.fn(),
-    pellets: [],
-    pelletsToAdd: [],
+    pelletsGroup: aPelletsGroup(),
     morningShareEnds: { morning: '50%', evening: '50%' },
     isSplitByMorningShare: true,
-    handleAddPellets: vi.fn(),
-    handleRemovePellets: vi.fn(),
-    handleSetDailyGrams: vi.fn(),
-    handleSetPercentOfTarget: vi.fn(),
     handleSetMorningShare: vi.fn(),
     wetFoods: [],
     wetFoodsToAdd: [],

@@ -29,14 +29,9 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
         handleSetMeasuredWeight,
         handleSetCalorieTarget,
         handleRename,
-        pellets,
-        pelletsToAdd,
+        pelletsGroup,
         morningShareEnds,
         isSplitByMorningShare,
-        handleAddPellets,
-        handleRemovePellets,
-        handleSetDailyGrams,
-        handleSetPercentOfTarget,
         handleSetMorningShare,
         wetFoods,
         wetFoodsToAdd,
@@ -135,18 +130,7 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                 onChooseServingTime={handleChooseServingTime}
                 onStepCans={handleStepCans}
             />
-            <PelletsGroup
-                pellets={pellets}
-                foodsCalories={foodsCalories}
-                guideCalories={calorieSuggestions.guideCalories}
-                pelletsToAdd={pelletsToAdd}
-                onAddPellets={handleAddPellets}
-                onRemovePellets={handleRemovePellets}
-                onSetDailyGrams={handleSetDailyGrams}
-                onSetPercentOfTarget={handleSetPercentOfTarget}
-                onChooseColumn={handleChooseColumn}
-                onChooseServingTime={handleChooseServingTime}
-            />
+            <PelletsGroup {...pelletsGroup} />
             <SettingsGroup title="The cat">
                 <div>
                     <label htmlFor={nameId}>Name</label>

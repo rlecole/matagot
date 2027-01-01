@@ -1,5 +1,9 @@
 import { useEffect } from 'react';
-import { type CalorieSuggestions, calorieSuggestionsOf } from '@/domain/calories/calorieSuggestions';
+import {
+    type CalorieSuggestions,
+    calorieSuggestionsOf,
+    type GuideCalories,
+} from '@/domain/calories/calorieSuggestions';
 import { type DaysCaloriesShown, daysCaloriesAgainstTarget, withCalorieTarget } from '@/domain/calories/calorieTarget';
 import { type CanStep, doesCatEatWetFoodAndPellets } from '@/domain/cat/cans';
 import type { Cat } from '@/domain/cat/cat';
@@ -19,6 +23,21 @@ import { type PelletsShown, pelletsShown, type WetFoodShown, wetFoodsShown } fro
 import { type MorningShareEnds, morningShareEnds } from '../morningShareEnds';
 import { calorieTargetIn, dailyGramsIn, measuredWeightIn, morningShareIn, percentOfTargetIn } from '../typedText';
 
+// What the Pellets group takes, under the names of its props.
+interface PelletsGroupValues {
+    pellets: readonly PelletsShown[];
+    foodsCalories: readonly FoodCaloriesShown[];
+    guideCalories: readonly GuideCalories[];
+    pelletsToAdd: readonly Food[];
+    // Each takes the value of the list it comes from.
+    onAddPellets: (value: string) => void;
+    onRemovePellets: (foodId: string) => void;
+    onSetDailyGrams: (foodId: string, text: string) => void;
+    onSetPercentOfTarget: (foodId: string, text: string) => void;
+    onChooseColumn: (foodId: string, value: string) => void;
+    onChooseServingTime: (foodId: string, value: string) => void;
+}
+
 export interface SettingsScreenValues {
     // Never empty, so the screen always has a title.
     heading: string;
@@ -27,8 +46,7 @@ export interface SettingsScreenValues {
     day: DaysCaloriesShown | undefined;
     calorieSuggestions: CalorieSuggestions;
     foodsCalories: readonly FoodCaloriesShown[];
-    pellets: readonly PelletsShown[];
-    pelletsToAdd: readonly Food[];
+    pelletsGroup: PelletsGroupValues;
     morningShareEnds: MorningShareEnds;
     // False when no food is served at both Meals: the Serving times set the split, and the slider is greyed out.
     isSplitByMorningShare: boolean;
@@ -42,10 +60,6 @@ export interface SettingsScreenValues {
     handleSetCalorieTarget: (text: string) => void;
     handleRename: (name: string) => void;
     // Each takes the value of the list it comes from.
-    handleAddPellets: (value: string) => void;
-    handleRemovePellets: (foodId: string) => void;
-    handleSetDailyGrams: (foodId: string, text: string) => void;
-    handleSetPercentOfTarget: (foodId: string, text: string) => void;
     handleSetMorningShare: (value: string) => void;
     handleAddWetFood: (value: string) => void;
     handleRemoveWetFood: (foodId: string) => void;
@@ -87,15 +101,40 @@ export function useSettingsScreen(
 
     const calorieSuggestions = calorieSuggestionsOf(cat, catalog);
     const meals = mealsServed(cat, catalog);
+    const foodsCalories = caloriesOfEachFood(cat, catalog);
+    const handleChooseColumn = (foodId: string, value: string) =>
+        changeUnlessRefused(onChange, chooseColumn(cat, catalog, foodId, value));
+    const handleChooseServingTime = (foodId: string, value: string) => {
+        const servingTime = servingTimeIn(value);
+        if (servingTime !== undefined) {
+            onChange(chooseServingTime(cat, foodId, servingTime));
+        }
+    };
 
     return {
         heading: cat.name.trim() === '' ? 'Unnamed' : cat.name,
         meals,
         day: daysCaloriesAgainstTarget(meals.ration, cat.calorieTarget),
         calorieSuggestions,
-        foodsCalories: caloriesOfEachFood(cat, catalog),
-        pellets: pelletsShown(cat, catalog),
-        pelletsToAdd: foodsOfferedToAdd(cat, catalog, 'pellets'),
+        foodsCalories,
+        pelletsGroup: {
+            pellets: pelletsShown(cat, catalog),
+            foodsCalories,
+            guideCalories: calorieSuggestions.guideCalories,
+            pelletsToAdd: foodsOfferedToAdd(cat, catalog, 'pellets'),
+            onAddPellets: (value) => changeUnlessRefused(onChange, addOfferedPellets(cat, catalog, value)),
+            onRemovePellets: (foodId) => onChange(removePellets(cat, foodId)),
+            onSetDailyGrams: (foodId, text) =>
+                changeUnlessTextRefused(onChange, dailyGramsIn(text), (dailyGrams) =>
+                    withDailyGrams(cat, foodId, dailyGrams),
+                ),
+            onSetPercentOfTarget: (foodId, text) =>
+                changeUnlessTextRefused(onChange, percentOfTargetIn(text), (percent) =>
+                    withPercentOfTarget(cat, catalog, foodId, percent),
+                ),
+            onChooseColumn: handleChooseColumn,
+            onChooseServingTime: handleChooseServingTime,
+        },
         morningShareEnds: morningShareEnds(cat),
         isSplitByMorningShare: isSplitByMorningShare(cat),
         wetFoods: wetFoodsShown(cat, catalog),
@@ -112,27 +151,12 @@ export function useSettingsScreen(
         handleSetCalorieTarget: (text) =>
             changeUnlessTextRefused(onChange, calorieTargetIn(text), (kcal) => withCalorieTarget(cat, kcal)),
         handleRename: (name) => onChange({ ...cat, name }),
-        handleAddPellets: (value) => changeUnlessRefused(onChange, addOfferedPellets(cat, catalog, value)),
-        handleRemovePellets: (foodId) => onChange(removePellets(cat, foodId)),
-        handleSetDailyGrams: (foodId, text) =>
-            changeUnlessTextRefused(onChange, dailyGramsIn(text), (dailyGrams) =>
-                withDailyGrams(cat, foodId, dailyGrams),
-            ),
-        handleSetPercentOfTarget: (foodId, text) =>
-            changeUnlessTextRefused(onChange, percentOfTargetIn(text), (percent) =>
-                withPercentOfTarget(cat, catalog, foodId, percent),
-            ),
         handleSetMorningShare: (value) =>
             changeUnlessTextRefused(onChange, morningShareIn(value), (morningShare) => ({ ...cat, morningShare })),
         handleAddWetFood: (value) => changeUnlessRefused(onChange, addOfferedWetFood(cat, catalog, value)),
         handleRemoveWetFood: (foodId) => onChange(removeWetFood(cat, foodId)),
-        handleChooseColumn: (foodId, value) => changeUnlessRefused(onChange, chooseColumn(cat, catalog, foodId, value)),
-        handleChooseServingTime: (foodId, value) => {
-            const servingTime = servingTimeIn(value);
-            if (servingTime !== undefined) {
-                onChange(chooseServingTime(cat, foodId, servingTime));
-            }
-        },
+        handleChooseColumn,
+        handleChooseServingTime,
         handleStepCans: onStepCans,
     };
 }
