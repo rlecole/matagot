@@ -22,6 +22,9 @@ export const CAT_B = aCat({
     wetFoods: [aWetFood({ foodId: 'weight-loss-loaf', column: 'loss', dailyQuarterCans: 4, servingTime: 'evening' })],
 });
 
+export const RAW_PELLETS = { foodId: 'digestive-care', dailyGrams: 30, servingTime: 'both' };
+export const RAW_WET_FOOD = { foodId: 'digestive-care-loaf', dailyQuarterCans: 3, servingTime: 'both' };
+export const RAW_SHARE = { foodId: 'digestive-care', share: 100 };
 export const RAW_MEAL_CANS = { foodId: 'digestive-care-loaf', morningQuarterCans: 2, eveningQuarterCans: 1 };
 
 // Cat A as the format before guide columns for each food holds it: one Activity level, and no column on its Pellets.
