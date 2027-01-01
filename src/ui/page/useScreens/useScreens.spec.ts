@@ -34,7 +34,7 @@ describe('useScreens', () => {
         expect(result.current.openedCat?.id).toBe('cat-1');
         expect(catIds(result.current.settingsFile.cats)).toEqual(['cat-a', 'cat-b', 'cat-1']);
 
-        act(() => result.current.handleCancel());
+        act(() => result.current.unsavedBar.onCancel());
         expect(result.current.openedCat).toBeUndefined();
     });
 
@@ -46,7 +46,7 @@ describe('useScreens', () => {
         expect(result.current.openedCat).toBeUndefined();
         expect(catIds(result.current.settingsFile.cats)).toEqual(['cat-b']);
 
-        act(() => result.current.handleCancel());
+        act(() => result.current.unsavedBar.onCancel());
         expect(result.current.openedCat).toBeUndefined();
         expect(catIds(result.current.settingsFile.cats)).toEqual(['cat-a', 'cat-b']);
     });

@@ -85,16 +85,19 @@ export const useTryOut = (
     return {
         settingsFile: tryOut,
         isTryOut: isTryOut(tryOut, saved.settingsFile),
-        isSaving,
-        problem,
         isChangedElsewhere,
         isUnreadable,
         handleStepCans,
         handleChange,
         handleAddCat,
         handleRemoveCat,
-        handleCancel,
-        handleSave,
-        handleSignInAndSave,
+        // What the bar takes, under the names of its props.
+        unsavedBar: {
+            isSaving,
+            problem,
+            onCancel: handleCancel,
+            onSave: handleSave,
+            onSignInAndSave: handleSignInAndSave,
+        },
     };
 };

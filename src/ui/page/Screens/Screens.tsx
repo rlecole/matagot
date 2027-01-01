@@ -37,8 +37,6 @@ export function Screens({ store, opened, signInAgain, catalog, home, settings }:
     const {
         settingsFile,
         isTryOut,
-        isSaving,
-        problem,
         isChangedElsewhere,
         isUnreadable,
         openedCat,
@@ -48,9 +46,7 @@ export function Screens({ store, opened, signInAgain, catalog, home, settings }:
         handleBack,
         handleAddAndOpenCat,
         handleRemoveAndShowHome,
-        handleCancel,
-        handleSave,
-        handleSignInAndSave,
+        unsavedBar,
     } = useScreens(store, opened, catalog, signInAgain);
 
     if (isUnreadable) {
@@ -81,15 +77,7 @@ export function Screens({ store, opened, signInAgain, catalog, home, settings }:
                       back: handleBack,
                       remove: () => handleRemoveAndShowHome(openedCat.id),
                   })}
-            {isTryOut && (
-                <UnsavedBar
-                    isSaving={isSaving}
-                    problem={problem}
-                    onCancel={handleCancel}
-                    onSave={handleSave}
-                    onSignInAndSave={handleSignInAndSave}
-                />
-            )}
+            {isTryOut && <UnsavedBar {...unsavedBar} />}
         </>
     );
 }

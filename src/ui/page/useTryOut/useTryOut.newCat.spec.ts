@@ -71,7 +71,7 @@ describe('useTryOut, for a new Cat', () => {
         expect(result.current.settingsFile.cats[0]).toMatchObject({ calorieTarget: 60 });
         act(() => result.current.handleChange(weighed(9)));
         expect(result.current.settingsFile.cats[0]).toMatchObject({ calorieTarget: 40 });
-        act(() => result.current.handleSave());
+        act(() => result.current.unsavedBar.onSave());
         await waitFor(() => expect(result.current.isTryOut).toBe(false));
 
         act(() => result.current.handleChange({ ...weighed(13), calorieTarget: 40 }));
