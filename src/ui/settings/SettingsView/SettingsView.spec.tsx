@@ -5,7 +5,7 @@ import { aFood } from '@/domain/mocks/aFood';
 import { FoodLeftCatalog } from '@/domain/food/foodLeftCatalog';
 import { aPelletsShown } from '../mocks/aPelletsShown';
 import { aWetFoodShown } from '../mocks/aWetFoodShown';
-import { aPelletsGroup, aSettingsScreenValues, renderSettingsView } from './mocks/renderSettingsView';
+import { aPelletsGroup, aSettingsScreenValues, aWetFoodGroup, renderSettingsView } from './mocks/renderSettingsView';
 
 // The hook's spec owns what it computes; this spec checks only that the view draws it and reports the Owner's taps.
 
@@ -58,8 +58,10 @@ describe('SettingsView', () => {
                     foodsCalories: [{ foodId: 'pellets-1', kcal: 172 }],
                     guideCalories: [{ foodId: 'pellets-1', kcal: 201, isEstimate: false }],
                 }),
-                wetFoods: [aWetFoodShown({ foodId: 'wet-1', name: 'Wet 1' })],
-                foodsCalories: [{ foodId: 'wet-1', kcal: 50 }],
+                wetFoodGroup: aWetFoodGroup({
+                    wetFoods: [aWetFoodShown({ foodId: 'wet-1', name: 'Wet 1' })],
+                    foodsCalories: [{ foodId: 'wet-1', kcal: 50 }],
+                }),
             }),
         );
 
@@ -79,8 +81,10 @@ describe('SettingsView', () => {
                     pellets: [aPelletsShown({ foodId: 'pellets', name: 'Some Pellets', dailyGrams: 30 })],
                     guideCalories,
                 }),
-                wetFoods: [aWetFoodShown({ foodId: 'wet-1', name: 'Wet 1' })],
-                calorieSuggestions: { guideCalories, target: { status: 'unavailable' } },
+                wetFoodGroup: aWetFoodGroup({
+                    wetFoods: [aWetFoodShown({ foodId: 'wet-1', name: 'Wet 1' })],
+                    guideCalories,
+                }),
             }),
         );
         const pellets = screen.getByRole('group', { name: 'Some Pellets' }).textContent;
@@ -103,8 +107,10 @@ describe('SettingsView', () => {
                     ],
                     guideCalories,
                 }),
-                wetFoods: [aWetFoodShown({ foodId: 'wet-1', name: 'Wet 1' })],
-                calorieSuggestions: { guideCalories, target: { status: 'unavailable' } },
+                wetFoodGroup: aWetFoodGroup({
+                    wetFoods: [aWetFoodShown({ foodId: 'wet-1', name: 'Wet 1' })],
+                    guideCalories,
+                }),
             }),
         );
 
@@ -174,7 +180,7 @@ describe('SettingsView', () => {
     });
 
     it('passes the Wet food group the Wet foods, foods to add and Can step line given, and its handlers', async () => {
-        const settings = aSettingsScreenValues({
+        const wetFoodGroup = aWetFoodGroup({
             wetFoods: [
                 aWetFoodShown({
                     foodId: 'wet-1',
@@ -189,7 +195,7 @@ describe('SettingsView', () => {
             wetFoodsToAdd: [aFood({ id: 'other-wet', name: 'Other Wet' })],
             isCanStepLineShown: true,
         });
-        renderSettingsView(settings);
+        renderSettingsView(aSettingsScreenValues({ wetFoodGroup }));
 
         await userEvent.click(screen.getByRole('button', { name: 'Remove Wet 1' }));
         await userEvent.click(screen.getByRole('button', { name: 'More a day' }));
@@ -197,11 +203,11 @@ describe('SettingsView', () => {
         await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Guide column' }), 'Kept');
         await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Add wet food' }), 'Other Wet');
 
-        expect(settings.handleRemoveWetFood).toHaveBeenCalledWith('wet-1');
-        expect(settings.handleStepCans).toHaveBeenCalledWith({ foodId: 'wet-1', direction: 'up' });
-        expect(settings.handleChooseServingTime).toHaveBeenCalledWith('wet-1', 'both');
-        expect(settings.handleChooseColumn).toHaveBeenCalledWith('wet-1', 'Kept');
-        expect(settings.handleAddWetFood).toHaveBeenCalledWith('other-wet');
+        expect(wetFoodGroup.onRemoveWetFood).toHaveBeenCalledWith('wet-1');
+        expect(wetFoodGroup.onStepCans).toHaveBeenCalledWith({ foodId: 'wet-1', direction: 'up' });
+        expect(wetFoodGroup.onChooseServingTime).toHaveBeenCalledWith('wet-1', 'both');
+        expect(wetFoodGroup.onChooseColumn).toHaveBeenCalledWith('wet-1', 'Kept');
+        expect(wetFoodGroup.onAddWetFood).toHaveBeenCalledWith('other-wet');
         expect(within(screen.getByRole('group', { name: 'Wet food' })).getByRole('note')).toBeDefined();
     });
 

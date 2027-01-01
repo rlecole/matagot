@@ -59,7 +59,7 @@ describe('useSettingsScreen, the Day’s calories', () => {
             case: 'a Can step',
             saved: CAT_B_AT_205,
             change: (shown: SettingsScreenValues) =>
-                shown.handleStepCans({ foodId: 'satiety-support', direction: 'up' }),
+                shown.wetFoodGroup.onStepCans({ foodId: 'satiety-support', direction: 'up' }),
             // 48 g of Pellets, 158.5 kcal, and one and a quarter Cans, 62.7 kcal.
             day: { kcal: 221, percentOfTarget: 108, calorieTarget: 205 },
         },
@@ -72,7 +72,7 @@ describe('useSettingsScreen, the Day’s calories', () => {
         {
             case: 'a Wet food removed',
             saved: CAT_B_AT_205,
-            change: (shown: SettingsScreenValues) => shown.handleRemoveWetFood('satiety-support'),
+            change: (shown: SettingsScreenValues) => shown.wetFoodGroup.onRemoveWetFood('satiety-support'),
             day: { kcal: 172, percentOfTarget: 84, calorieTarget: 205 },
         },
         {
@@ -140,7 +140,7 @@ describe('useSettingsScreen, each food’s percent of the Calorie target', () =>
             case: 'a Can step',
             saved: CAT_B_AT_205,
             change: (shown: SettingsScreenValues) =>
-                shown.handleStepCans({ foodId: 'satiety-support', direction: 'up' }),
+                shown.wetFoodGroup.onStepCans({ foodId: 'satiety-support', direction: 'up' }),
             // 48 g: 158.5 kcal; one and a quarter Cans: 62.7 kcal.
             foods: [
                 { foodId: 'appetite-control-care', kcal: 158, percentOfTarget: 77 },
@@ -211,6 +211,6 @@ describe('useSettingsScreen, each food’s percent of the Calorie target', () =>
     ])('follows $case at once with each food’s percent, before Save', ({ saved, change, foods }) => {
         const changeTryOut = renderTryOut(saved);
 
-        expect(changeTryOut(change).foodsCalories).toStrictEqual(foods);
+        expect(changeTryOut(change).pelletsGroup.foodsCalories).toStrictEqual(foods);
     });
 });
