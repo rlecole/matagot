@@ -76,22 +76,23 @@ describe('gisGoogleAccount', () => {
         await expect(access).rejects.toMatchObject({ kind: 'upstream' });
     });
 
-    it('tells a blocked, a closed and any other window problem apart, so the Owner knows what to do', async () => {
-        const problemWhen = async (windowProblem: string) => {
+    it.each([
+        { windowProblem: 'popup_closed', message: "Google's window was closed before the sign-in finished." },
+        {
+            windowProblem: 'popup_failed_to_open',
+            message: "Google's window could not open. Allow pop-ups for this page, then try again.",
+        },
+        { windowProblem: 'unknown', message: "Google's sign-in did not finish. Try again." },
+    ])(
+        'tells the Owner what to do about the window problem $windowProblem, with what Google reported as the cause',
+        async ({ windowProblem, message }) => {
             vi.stubGlobal('google', standInGoogle({ windowProblem }).google);
-            const problem: unknown = await gisGoogleAccount(CLIENT_ID)
-                .requestAccess()
-                .catch((error: unknown) => error);
-            return problem instanceof DomainError ? problem.message : undefined;
-        };
 
-        const closed = await problemWhen('popup_closed');
-        const blocked = await problemWhen('popup_failed_to_open');
-        const other = await problemWhen('unknown');
-
-        expect(closed).toBeTypeOf('string');
-        expect(blocked).toBeTypeOf('string');
-        expect(other).toBeTypeOf('string');
-        expect(new Set([closed, blocked, other]).size).toBe(3);
-    });
+            await expect(gisGoogleAccount(CLIENT_ID).requestAccess()).rejects.toMatchObject({
+                kind: 'upstream',
+                message,
+                cause: { type: windowProblem },
+            });
+        },
+    );
 });
