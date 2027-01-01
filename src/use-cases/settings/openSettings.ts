@@ -1,4 +1,4 @@
-import type { FoodCatalog } from '@/domain/foodCatalog';
+import type { FoodCatalog } from '@/domain/food/foodCatalog';
 import { savedSettingsOf } from '@/domain/settingsFile/savedSettings';
 import { type SavedSettings, type StoredSettings, UnreadableSettingsFile } from '@/domain/settingsFile/settingsFile';
 import type { SettingsStore } from './settingsStore';

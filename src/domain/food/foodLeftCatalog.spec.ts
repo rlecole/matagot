@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DomainError } from './domainError';
+import { DomainError } from '@/domain/domainError';
 import { FoodLeftCatalog } from './foodLeftCatalog';
 
 describe('FoodLeftCatalog', () => {

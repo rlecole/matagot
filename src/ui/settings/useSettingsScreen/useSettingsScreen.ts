@@ -4,10 +4,10 @@ import { type DaysCaloriesShown, daysCaloriesAgainstTarget, withCalorieTarget } 
 import { type CanStep, doesCatEatWetFoodAndPellets } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import { foodsOfferedToAdd } from '@/domain/choicesOffered';
-import type { Food } from '@/domain/food';
+import type { Food } from '@/domain/food/food';
 import { caloriesOfEachFood, type FoodCaloriesShown } from '@/domain/calories/foodCalories';
-import type { FoodCatalog } from '@/domain/foodCatalog';
-import { chooseColumn } from '@/domain/guideColumns';
+import type { FoodCatalog } from '@/domain/food/foodCatalog';
+import { chooseColumn } from '@/domain/food/guideColumns';
 import { chooseServingTime } from '@/domain/chooseServingTime';
 import { servingTimeIn } from '@/domain/ration/servingTime';
 import { mealsServed, type MealsServed } from '@/domain/ration/mealsServed';

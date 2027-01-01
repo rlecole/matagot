@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { aFood } from '@/domain/mocks/aFood';
-import { FoodLeftCatalog } from '@/domain/foodLeftCatalog';
+import { FoodLeftCatalog } from '@/domain/food/foodLeftCatalog';
 import { aPelletsShown } from '../mocks/aPelletsShown';
 import { aWetFoodShown } from '../mocks/aWetFoodShown';
 import { aSettingsScreenValues, renderSettingsView } from './mocks/renderSettingsView';

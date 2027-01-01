@@ -1,7 +1,7 @@
 import { allOrNone } from './allOrNone';
 import type { Cat } from './cat';
 import { caloriesOf, caloriesOfCans } from './calories/foodCalories';
-import { foodOrNoneOf, type FoodCatalog } from './foodCatalog';
+import { foodOrNoneOf, type FoodCatalog } from './food/foodCatalog';
 import type { StepDirection } from './stepDirection';
 import { sum } from './sum';
 

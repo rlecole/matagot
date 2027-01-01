@@ -1,8 +1,8 @@
 import type { Cat } from './cat';
 import { foodsOfferedToAdd } from './choicesOffered';
 import { gramsForPercentOfTarget } from './calories/foodCalories';
-import { foodOrNoneOf, type FoodCatalog } from './foodCatalog';
-import { startingColumn } from './guideColumns';
+import { foodOrNoneOf, type FoodCatalog } from './food/foodCatalog';
+import { startingColumn } from './food/guideColumns';
 import { AT_BOTH_MEALS } from './ration/servingTime';
 
 // The other foods keep their grams.

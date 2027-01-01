@@ -1,4 +1,4 @@
-import { QUARTERS_PER_CAN } from '@/domain/food';
+import { QUARTERS_PER_CAN } from '@/domain/food/food';
 
 const FRACTIONS = ['', 'a quarter', 'a half', 'three quarters'] as const;
 

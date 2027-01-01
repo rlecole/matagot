@@ -1,7 +1,7 @@
-import { DomainError } from './domainError';
-import { isRecord } from './isRecord';
+import { DomainError } from '@/domain/domainError';
+import { isRecord } from '@/domain/isRecord';
+import { isPositiveWholeNumber } from '@/domain/positiveWholeNumber';
 import { ACTIVITY_LEVELS, type FeedingGuide, type Food, type GuideRow } from './food';
-import { isPositiveWholeNumber } from './positiveWholeNumber';
 
 export type FoodCatalog = readonly Food[];
 

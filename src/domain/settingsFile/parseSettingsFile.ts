@@ -1,5 +1,5 @@
 import { DomainError } from '@/domain/domainError';
-import { ACTIVITY_LEVELS, type ActivityLevel } from '@/domain/food';
+import { ACTIVITY_LEVELS, type ActivityLevel } from '@/domain/food/food';
 import { isCalorieTarget } from '@/domain/calories/calorieTarget';
 import { isMeasuredWeight } from '@/domain/measuredWeight';
 import { WHOLE_PERCENT } from '@/domain/wholePercent';

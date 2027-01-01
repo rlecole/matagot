@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FoodLeftCatalog } from '@/domain/foodLeftCatalog';
+import { FoodLeftCatalog } from '@/domain/food/foodLeftCatalog';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { aRationPellets, aRationWetFood, aServedRation } from '@/domain/mocks/aServedRation';

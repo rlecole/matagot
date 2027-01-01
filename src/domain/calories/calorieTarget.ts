@@ -1,5 +1,5 @@
 import type { Cat } from '@/domain/cat';
-import type { FoodLeftCatalog } from '@/domain/foodLeftCatalog';
+import type { FoodLeftCatalog } from '@/domain/food/foodLeftCatalog';
 import { isPositiveWholeNumber } from '@/domain/positiveWholeNumber';
 import type { Ration } from '@/domain/ration/ration';
 import { caloriesAgainstTarget, type CaloriesShown } from './percentOfCalorieTarget';

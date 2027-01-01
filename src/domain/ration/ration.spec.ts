@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Cat } from '@/domain/cat';
-import { FoodLeftCatalog } from '@/domain/foodLeftCatalog';
+import { FoodLeftCatalog } from '@/domain/food/foodLeftCatalog';
 import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';
 import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';

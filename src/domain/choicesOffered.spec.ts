@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Food } from './food';
+import type { Food } from './food/food';
 import { foodsOfferedToAdd } from './choicesOffered';
 import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { aCat } from './mocks/aCat';

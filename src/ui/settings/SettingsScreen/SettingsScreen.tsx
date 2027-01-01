@@ -1,6 +1,6 @@
 import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
-import type { FoodCatalog } from '@/domain/foodCatalog';
+import type { FoodCatalog } from '@/domain/food/foodCatalog';
 import { SettingsView } from '../SettingsView/SettingsView';
 import { useSettingsScreen } from '../useSettingsScreen/useSettingsScreen';
 
