@@ -8,6 +8,7 @@ import {
     type StoredSettings,
     UnreadableSettingsFile,
 } from '@/domain/settingsFile/settingsFile';
+import { notJson } from '@/domain/settingsFile/settingsFileFields';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 
 // The Settings file is found by this name, so the Owner can see it in Drive and keep it if the page goes.
@@ -103,12 +104,12 @@ const readable = async (revision: string, download: Response): Promise<ReadSetti
         raw = JSON.parse(content);
     } catch (error: unknown) {
         if (error instanceof SyntaxError) {
-            return new UnreadableSettingsFile(revision);
+            return new UnreadableSettingsFile(revision, notJson());
         }
         throw error;
     }
     const settingsFile = parseSettingsFile(raw);
-    return settingsFile instanceof DomainError ? new UnreadableSettingsFile(revision) : settingsFile;
+    return settingsFile instanceof DomainError ? new UnreadableSettingsFile(revision, settingsFile) : settingsFile;
 };
 
 // The reasons of a 403 that a new Sign-in can fix: the page's access was withdrawn or no longer holds.

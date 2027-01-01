@@ -242,7 +242,7 @@ describe('Screens', () => {
         { shown: 'home', changeSomething: stepCatA },
         { shown: 'settings', changeSomething: raiseCatA },
     ])(
-        'shows no $shown screen, only that the file cannot be read, when a refused Save finds it so',
+        'shows no $shown screen, only that the file cannot be read and why, when a refused Save finds it so',
         async ({ changeSomething }) => {
             const store = memorySettingsStore();
             const opened = await theRevisionSaved(store, aSettingsFile({ cats: CATS }));
@@ -253,6 +253,7 @@ describe('Screens', () => {
             await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
             expect(await screen.findByRole('alert', { name: 'Settings file unreadable' })).toBeDefined();
+            expect(screen.getByText('Settings file: the file is not JSON.')).toBeDefined();
             expect(screen.queryByRole('main')).toBeNull();
             expect(screen.queryByRole('button')).toBeNull();
         },

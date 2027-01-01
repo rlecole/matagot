@@ -1,14 +1,14 @@
 import { DomainError } from '@/domain/domainError';
 import { settingsFileInUse } from '@/domain/settingsFile/settingsFileInUse';
+import { parseSettingsFile } from '@/domain/settingsFile/parseSettingsFile';
+import { notJson } from '@/domain/settingsFile/settingsFileFields';
 import { type ReadSettingsFile, type StoredSettings, UnreadableSettingsFile } from '@/domain/settingsFile/settingsFile';
 import type { SettingsStore } from '../settingsStore';
 
-// A file another program wrote: text that is not JSON, or JSON that is not Settings.
-type UnreadableContent = 'unreadable' | 'not Settings';
-
 interface StoredFile {
     readonly modifiedAt: Date;
-    readonly content: ReadSettingsFile | UnreadableContent;
+    // 'unreadable' stands for text that is not JSON. Settings are checked at each call, as the text of a real file is.
+    readonly content: ReadSettingsFile | 'unreadable';
 }
 
 type HeldFile = StoredFile & { readonly revision: string };
@@ -30,6 +30,9 @@ interface MemorySetup extends StoreSetup {
     // Each save waits for it, as on a slow connection.
     readonly savesWaitFor?: Promise<void>;
 }
+
+const readContent = (content: StoredFile['content']): ReadSettingsFile | DomainError =>
+    content === 'unreadable' ? notJson() : parseSettingsFile(content);
 
 // Stands for a settings file created elsewhere, by another device.
 export type AddFile = (file: StoredFile) => void;
@@ -75,12 +78,13 @@ export const memorySettingsStore = ({
             if (file === undefined) {
                 return { kind: 'none' };
             }
-            if (typeof file.content === 'string') {
-                throw new UnreadableSettingsFile(file.revision);
+            const settingsFile = readContent(file.content);
+            if (settingsFile instanceof DomainError) {
+                throw new UnreadableSettingsFile(file.revision, settingsFile);
             }
             return {
                 kind: 'found',
-                settingsFile: file.content,
+                settingsFile,
                 revision: file.revision,
                 isOneOfSeveral: held.length > 1,
                 modifiedAt: file.modifiedAt,
@@ -90,7 +94,8 @@ export const memorySettingsStore = ({
             await savesWaitFor;
             checkReachable('save');
             const file = latest();
-            if (typeof file?.content === 'string' || file?.revision !== loadedRevision) {
+            const isUnreadable = file !== undefined && readContent(file.content) instanceof DomainError;
+            if (isUnreadable || file?.revision !== loadedRevision) {
                 return new DomainError('conflict', 'The settings file changed since it was loaded');
             }
             const revision = nextRevision();

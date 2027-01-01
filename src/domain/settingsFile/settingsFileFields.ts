@@ -6,6 +6,9 @@ export type Fields = Record<string, unknown>;
 
 export const invalid = (message: string): DomainError => new DomainError('invalid', `Settings file: ${message}`);
 
+// The refusal of a file whose text cannot be parsed: a store finds it before there is a value to check.
+export const notJson = (): DomainError => invalid('the file is not JSON.');
+
 export const fieldsOf = (value: unknown, what: string): Fields | DomainError => {
     if (!isRecord(value)) {
         return invalid(`${what} is not an object.`);

@@ -12,7 +12,7 @@ type Opening =
     // No file yet: the Owner may start from the empty Settings file given.
     | { readonly kind: 'none'; readonly empty: SavedSettings }
     // Reported to the Owner, and never written over: nothing is drawn that could save.
-    | { readonly kind: 'unreadable' }
+    | { readonly kind: 'unreadable'; readonly reason: string }
     | { readonly kind: 'failed'; readonly problem: string }
     | { readonly kind: 'opened'; readonly saved: SavedSettings }
     // Several Settings files exist: the one used was last changed at modifiedAt.
@@ -20,7 +20,7 @@ type Opening =
 
 const problemOf = (error: unknown): Opening => {
     if (error instanceof UnreadableSettingsFile) {
-        return { kind: 'unreadable' };
+        return { kind: 'unreadable', reason: error.message };
     }
     return { kind: 'failed', problem: problemOnceReported(error, UNEXPECTED) };
 };

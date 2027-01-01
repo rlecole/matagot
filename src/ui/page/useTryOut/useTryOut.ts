@@ -23,7 +23,7 @@ export const useTryOut = (
     const [isSaving, setIsSaving] = useState(false);
     const [problem, setProblem] = useState<string>();
     const [isChangedElsewhere, setIsChangedElsewhere] = useState(false);
-    const [isUnreadable, setIsUnreadable] = useState(false);
+    const [unreadableReason, setUnreadableReason] = useState<string>();
 
     const handleStepCans = (catId: string, step: CanStep) => {
         setTryOut((shown) => stepCansInTryOut(shown, saved.settingsFile, catId, step, catalog));
@@ -53,7 +53,7 @@ export const useTryOut = (
     // for the Owner to sign in again and save it.
     const handleFailure = (error: unknown) => {
         if (error instanceof UnreadableSettingsFile) {
-            setIsUnreadable(true);
+            setUnreadableReason(error.message);
         } else if (error instanceof SettingsConflict) {
             setSaved(error.latest);
             setTryOut(error.latest.settingsFile);
@@ -86,7 +86,8 @@ export const useTryOut = (
         settingsFile: tryOut,
         isTryOut: isTryOut(tryOut, saved.settingsFile),
         isChangedElsewhere,
-        isUnreadable,
+        // What is wrong in the Settings file a refused Save found; none while nothing is.
+        unreadableReason,
         handleStepCans,
         handleChange,
         handleAddCat,

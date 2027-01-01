@@ -30,7 +30,7 @@ export function OpenedSettings({ store, catalog, signInAgain, screens }: Props) 
                 </Notice>
             );
         case 'unreadable':
-            return <UnreadableNotice />;
+            return <UnreadableNotice reason={opening.reason} />;
         case 'failed':
             return (
                 <Notice label="Settings file not opened">

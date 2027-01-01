@@ -284,16 +284,16 @@ describe('useTryOut', () => {
         await expect(store.load()).resolves.toHaveProperty('kind', 'found');
     });
 
-    it('says the Settings file cannot be read, with no problem to retry, when a refused Save finds it so', async () => {
+    it('says why the file cannot be read, with no problem to retry, when a refused Save finds it so', async () => {
         const store = memorySettingsStore({ files: [{ modifiedAt: new Date('2026-12-01'), content: SAVED }] });
         const opened = await store.load();
         store.addFile({ modifiedAt: new Date('2026-12-20'), content: 'unreadable' });
         const { result } = renderTryOut(store, opened.kind === 'found' ? opened.revision : undefined);
         act(() => result.current.handleStepCans('cat-a', ONE_MORE));
-        expect(result.current.isUnreadable).toBe(false);
+        expect(result.current.unreadableReason).toBeUndefined();
 
         act(() => result.current.unsavedBar.onSave());
-        await waitFor(() => expect(result.current.isUnreadable).toBe(true));
+        await waitFor(() => expect(result.current.unreadableReason).toBe('Settings file: the file is not JSON.'));
 
         expect(result.current.unsavedBar.problem).toBeUndefined();
         expect(result.current.isChangedElsewhere).toBe(false);

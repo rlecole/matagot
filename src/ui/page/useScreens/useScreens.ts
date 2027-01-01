@@ -20,7 +20,7 @@ export const useScreens = (
     return {
         isTryOut: tryOut.isTryOut,
         isChangedElsewhere: tryOut.isChangedElsewhere,
-        isUnreadable: tryOut.isUnreadable,
+        unreadableReason: tryOut.unreadableReason,
         unsavedBar: tryOut.unsavedBar,
         // What each screen takes, under the names of its props.
         homeScreen: {
