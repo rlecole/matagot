@@ -17,7 +17,7 @@ describe('useSettingsScreen, the line saying a Can step moves the Pellets', () =
         );
         expect(result.current.isCanStepLineShown).toBe(false);
 
-        result.current.handleAddPellets('pellets');
+        result.current.pelletsGroup.onAddPellets('pellets');
         const [[added]] = onChange.mock.calls;
         rerender({ cat: added });
         expect(result.current.isCanStepLineShown).toBe(true);

@@ -51,7 +51,7 @@ describe('useSettingsScreen, the Day’s calories', () => {
         {
             case: 'grams typed',
             saved: CAT_B_AT_205,
-            change: (shown: SettingsScreenValues) => shown.handleSetDailyGrams('appetite-control-care', '40'),
+            change: (shown: SettingsScreenValues) => shown.pelletsGroup.onSetDailyGrams('appetite-control-care', '40'),
             // 132.1 kcal of Pellets and 50.2 kcal of Wet food.
             day: { kcal: 182, percentOfTarget: 89, calorieTarget: 205 },
         },
@@ -66,7 +66,7 @@ describe('useSettingsScreen, the Day’s calories', () => {
         {
             case: 'a food added',
             saved: aCat({ calorieTarget: 205 }),
-            change: (shown: SettingsScreenValues) => shown.handleAddPellets('appetite-control-care'),
+            change: (shown: SettingsScreenValues) => shown.pelletsGroup.onAddPellets('appetite-control-care'),
             day: { kcal: 0, percentOfTarget: 0, calorieTarget: 205 },
         },
         {
@@ -114,11 +114,11 @@ describe('useSettingsScreen, the Day’s calories', () => {
         );
         expect(result.current.day).toEqual({ kcal: 50 });
 
-        result.current.handleRemovePellets('pellets');
+        result.current.pelletsGroup.onRemovePellets('pellets');
         rerender({ cat: onChange.mock.lastCall![0] });
         expect(result.current.day).toEqual({ kcal: 24 });
 
-        result.current.handleRemovePellets('other-pellets');
+        result.current.pelletsGroup.onRemovePellets('other-pellets');
         rerender({ cat: onChange.mock.lastCall![0] });
         expect(result.current.day).toBeUndefined();
     });
@@ -129,7 +129,7 @@ describe('useSettingsScreen, each food’s percent of the Calorie target', () =>
         {
             case: 'grams typed',
             saved: CAT_B_AT_205,
-            change: (shown: SettingsScreenValues) => shown.handleSetDailyGrams('appetite-control-care', '40'),
+            change: (shown: SettingsScreenValues) => shown.pelletsGroup.onSetDailyGrams('appetite-control-care', '40'),
             // 40 g: 132.08 kcal.
             foods: [
                 { foodId: 'appetite-control-care', kcal: 132, percentOfTarget: 64 },
@@ -150,7 +150,8 @@ describe('useSettingsScreen, each food’s percent of the Calorie target', () =>
         {
             case: 'a percent typed',
             saved: workedCatB({ calorieTarget: 225 }),
-            change: (shown: SettingsScreenValues) => shown.handleSetPercentOfTarget('appetite-control-care', '30'),
+            change: (shown: SettingsScreenValues) =>
+                shown.pelletsGroup.onSetPercentOfTarget('appetite-control-care', '30'),
             // 20 g: 66.04 kcal.
             foods: [
                 { foodId: 'appetite-control-care', kcal: 66, percentOfTarget: 29 },
@@ -160,7 +161,8 @@ describe('useSettingsScreen, each food’s percent of the Calorie target', () =>
         {
             case: 'a percent of 40 typed',
             saved: workedCatB({ calorieTarget: 225 }),
-            change: (shown: SettingsScreenValues) => shown.handleSetPercentOfTarget('appetite-control-care', '40'),
+            change: (shown: SettingsScreenValues) =>
+                shown.pelletsGroup.onSetPercentOfTarget('appetite-control-care', '40'),
             // 27 g: 89.15 kcal.
             foods: [
                 { foodId: 'appetite-control-care', kcal: 89, percentOfTarget: 40 },
@@ -170,13 +172,13 @@ describe('useSettingsScreen, each food’s percent of the Calorie target', () =>
         {
             case: 'a food added',
             saved: aCat({ calorieTarget: 205 }),
-            change: (shown: SettingsScreenValues) => shown.handleAddPellets('appetite-control-care'),
+            change: (shown: SettingsScreenValues) => shown.pelletsGroup.onAddPellets('appetite-control-care'),
             foods: [{ foodId: 'appetite-control-care', kcal: 0, percentOfTarget: 0 }],
         },
         {
             case: 'a food removed',
             saved: CAT_B_AT_205,
-            change: (shown: SettingsScreenValues) => shown.handleRemovePellets('appetite-control-care'),
+            change: (shown: SettingsScreenValues) => shown.pelletsGroup.onRemovePellets('appetite-control-care'),
             foods: [{ foodId: 'satiety-support', kcal: 50, percentOfTarget: 24 }],
         },
         {
