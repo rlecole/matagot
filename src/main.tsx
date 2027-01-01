@@ -41,26 +41,16 @@ createRoot(root).render(
                                     signInAgain={signInAgain}
                                     opened={opened}
                                     catalog={catalog}
-                                    home={({ cats, openSettings, stepCans, addCat }) => (
+                                    home={(homeScreen) => (
                                         <HomeScreen
+                                            {...homeScreen}
                                             today={new Date()}
                                             signInBy={signInBy}
-                                            cats={cats}
                                             catalog={catalog}
-                                            onEdit={openSettings}
-                                            onStepCans={stepCans}
-                                            onAddCat={addCat}
                                         />
                                     )}
-                                    settings={({ cat, change, stepCans, back, remove }) => (
-                                        <SettingsScreen
-                                            cat={cat}
-                                            catalog={catalog}
-                                            onChange={change}
-                                            onStepCans={stepCans}
-                                            onBack={back}
-                                            onRemove={remove}
-                                        />
+                                    settings={(settingsScreen) => (
+                                        <SettingsScreen {...settingsScreen} catalog={catalog} />
                                     )}
                                 />
                             )}
