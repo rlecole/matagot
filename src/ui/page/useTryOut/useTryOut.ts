@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { CanStep } from '@/domain/cat/cans';
 import type { Cat } from '@/domain/cat/cat';
 import type { FoodCatalog } from '@/domain/food/foodCatalog';
-import { problemToShow } from '@/ui/common/problemToShow';
+import { problemOnceReported } from '@/ui/common/problemOnceReported';
 import { catToAdd, changeCatInTryOut, stepCansInTryOut } from '@/domain/cat/newCat';
 import { addCat, removeCat, type SavedSettings, UnreadableSettingsFile } from '@/domain/settingsFile/settingsFile';
 import { isTryOut } from '@/domain/settingsFile/tryOut';
@@ -59,7 +59,7 @@ export const useTryOut = (
             setTryOut(error.latest.settingsFile);
             setIsChangedElsewhere(true);
         } else {
-            setProblem(problemToShow(error, UNEXPECTED));
+            setProblem(problemOnceReported(error, UNEXPECTED));
         }
     };
 

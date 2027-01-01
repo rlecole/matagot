@@ -20,6 +20,7 @@ const CATALOG = [aFood()];
 const ONE_MORE: CanStep = { foodId: 'wet-food', direction: 'up' };
 
 const signedIn = () => Promise.resolve();
+const BUG = new TypeError('bug');
 
 const renderTryOut = (store = memorySettingsStore(), revision?: string, signInAgain = signedIn) =>
     renderHook(() => useTryOut(store, { settingsFile: SAVED, revision }, CATALOG, signInAgain));
@@ -164,18 +165,21 @@ describe('useTryOut', () => {
         });
     });
 
-    it("keeps the try-out on screen when the Save fails, with the store's problem", async () => {
-        const store = memorySettingsStore({ failure: 'upstream', failingCall: 'save' });
-        const { result } = renderTryOut(store);
-        act(() => result.current.handleStepCans('cat-a', ONE_MORE));
+    it.each(['upstream', 'unauthenticated'] as const)(
+        'keeps the try-out when the Save fails as %s',
+        async (failure) => {
+            const store = memorySettingsStore({ failure, failingCall: 'save' });
+            const { result } = renderTryOut(store);
+            act(() => result.current.handleStepCans('cat-a', ONE_MORE));
 
-        act(() => result.current.unsavedBar.onSave());
-        await settle();
+            act(() => result.current.unsavedBar.onSave());
+            await settle();
 
-        expect(result.current.isTryOut).toBe(true);
-        expect(result.current.unsavedBar.problem).toBe('The store fails as upstream');
-        await expect(store.load()).resolves.toEqual({ kind: 'none' });
-    });
+            expect(result.current.isTryOut).toBe(true);
+            expect(result.current.unsavedBar.problem).toBe(`The store fails as ${failure}`);
+            await expect(store.load()).resolves.toEqual({ kind: 'none' });
+        },
+    );
 
     it("drops the failed Save's problem with the try-out on Cancel", async () => {
         const { result } = renderTryOut(memorySettingsStore({ failure: 'upstream', failingCall: 'save' }));
@@ -220,15 +224,26 @@ describe('useTryOut', () => {
         expect(result.current.unsavedBar.problem).toBe('The window was closed.');
     });
 
-    it('still gives a problem to show when the Save fails in an unexpected way', async () => {
-        const { result } = renderTryOut(memorySettingsStore(), undefined, () => Promise.reject(new TypeError('bug')));
+    it.each([
+        { during: 'the Save', button: 'onSave', setup: { bug: BUG }, signInAgain: signedIn },
+        { during: 'signing in again', button: 'onSignInAndSave', setup: {}, signInAgain: () => Promise.reject(BUG) },
+    ] as const)(
+        'keeps the try-out and reports an unexpected error of $during once',
+        async ({ button, setup, signInAgain }) => {
+            const reported = vi.fn();
+            vi.stubGlobal('reportError', reported);
+            const { result } = renderTryOut(memorySettingsStore(setup), undefined, signInAgain);
+            act(() => result.current.handleStepCans('cat-a', ONE_MORE));
 
-        act(() => result.current.unsavedBar.onSignInAndSave());
-        await settle();
+            act(() => result.current.unsavedBar[button]());
+            await settle();
 
-        expect(result.current.unsavedBar.problem).toMatch(/\S/);
-        expect(result.current.unsavedBar.problem).not.toContain('bug');
-    });
+            expect(result.current.isTryOut).toBe(true);
+            expect(result.current.unsavedBar.problem).toBe('The Save failed. Try again.');
+            expect(reported).toHaveBeenCalledOnce();
+            expect(reported.mock.calls[0][0]).toBe(BUG);
+        },
+    );
 
     it('loads the latest Settings when a Save is refused as changed elsewhere, and saves over them next', async () => {
         const store = memorySettingsStore();
