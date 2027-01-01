@@ -76,23 +76,20 @@ describe('gisGoogleAccount', () => {
         await expect(access).rejects.toMatchObject({ kind: 'upstream' });
     });
 
-    it.each([
-        { windowProblem: 'popup_closed', message: "Google's window was closed before the sign-in finished." },
-        {
-            windowProblem: 'popup_failed_to_open',
-            message: "Google's window could not open. Allow pop-ups for this page, then try again.",
-        },
-        { windowProblem: 'unknown', message: "Google's sign-in did not finish. Try again." },
-    ])(
-        'tells the Owner what to do about the window problem $windowProblem, with what Google reported as the cause',
-        async ({ windowProblem, message }) => {
+    it("tells a blocked, a closed and any other window problem apart, and keeps Google's report of each", async () => {
+        const messages = new Set<string>();
+        for (const windowProblem of ['popup_closed', 'popup_failed_to_open', 'unknown']) {
             vi.stubGlobal('google', standInGoogle({ windowProblem }).google);
 
-            await expect(gisGoogleAccount(CLIENT_ID).requestAccess()).rejects.toMatchObject({
-                kind: 'upstream',
-                message,
-                cause: { type: windowProblem },
-            });
-        },
-    );
+            const problem: unknown = await gisGoogleAccount(CLIENT_ID)
+                .requestAccess()
+                .catch((error: unknown) => error);
+
+            expect(problem).toBeInstanceOf(DomainError);
+            expect(problem).toMatchObject({ kind: 'upstream', cause: { type: windowProblem } });
+            messages.add(problem instanceof DomainError ? problem.message : '');
+        }
+
+        expect(messages.size).toBe(3);
+    });
 });

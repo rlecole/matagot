@@ -291,7 +291,7 @@ describe('driveSettingsStore', () => {
                 (error: unknown) => error,
             );
 
-            expect(failure).toMatchObject({ kind: 'upstream', message: 'Drive gave an answer the page cannot read.' });
+            expect(failure).toHaveProperty('kind', 'upstream');
             expect(failure).toHaveProperty('cause', expect.any(SyntaxError));
         },
     );

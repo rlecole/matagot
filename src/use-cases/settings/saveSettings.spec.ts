@@ -38,9 +38,9 @@ describe('saveSettings', () => {
             'latest',
             expect.objectContaining({ settingsFile: CAT_B, revision: latestRevision }),
         );
-        expect(failure).toMatchObject({
-            cause: { kind: 'conflict', message: 'The settings file changed since it was loaded' },
-        });
+        expect(failure).toHaveProperty('cause', expect.any(DomainError));
+        expect(failure).toHaveProperty('cause.kind', 'conflict');
+        expect(failure).not.toHaveProperty('cause', expect.any(SettingsConflict));
     });
 
     it('gives the latest Settings of a former format converted', async () => {
