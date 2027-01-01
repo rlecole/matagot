@@ -1,6 +1,6 @@
 import { expect } from 'vitest';
+import { parseSettingsFile } from '@/domain/settingsFile/parseSettingsFile';
 import { DomainError } from '../domainError';
-import { parseSettingsFile } from '../parseSettingsFile';
 
 // The file is refused, with a message that holds the text given.
 export const expectUnreadable = (raw: unknown, message = ''): void => {

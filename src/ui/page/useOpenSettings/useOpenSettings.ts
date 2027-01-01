@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { problemToShow } from '@/ui/common/problemToShow';
 import type { FoodCatalog } from '@/domain/foodCatalog';
-import { type SavedSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
+import { type SavedSettings, UnreadableSettingsFile } from '@/domain/settingsFile/settingsFile';
 import { openSettings } from '@/use-cases/settings/openSettings';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 

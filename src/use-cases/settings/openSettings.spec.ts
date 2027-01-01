@@ -8,7 +8,7 @@ import { aFormerCat } from '@/domain/mocks/aFormerCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { aWetFood } from '@/domain/mocks/aWetFood';
 import { aPellets } from '@/domain/mocks/aPellets';
-import { UnreadableSettingsFile } from '@/domain/settingsFile';
+import { UnreadableSettingsFile } from '@/domain/settingsFile/settingsFile';
 import { memorySettingsStore } from './mocks/memorySettingsStore';
 import { theRevisionSaved } from './mocks/theRevisionSaved';
 import { openSettings } from './openSettings';

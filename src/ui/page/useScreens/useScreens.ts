@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FoodCatalog } from '@/domain/foodCatalog';
-import type { SavedSettings } from '@/domain/settingsFile';
+import type { SavedSettings } from '@/domain/settingsFile/settingsFile';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 import { useTryOut } from '../useTryOut/useTryOut';
 

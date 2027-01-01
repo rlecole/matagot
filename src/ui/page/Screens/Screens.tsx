@@ -3,7 +3,7 @@ import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
-import type { SavedSettings } from '@/domain/settingsFile';
+import type { SavedSettings } from '@/domain/settingsFile/settingsFile';
 import { Notice } from '../Notice/Notice';
 import { UnreadableNotice } from '../UnreadableNotice/UnreadableNotice';
 import { UnsavedBar } from '../UnsavedBar/UnsavedBar';

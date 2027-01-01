@@ -4,7 +4,7 @@ import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { aFormerCat } from '@/domain/mocks/aFormerCat';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
-import { UnreadableSettingsFile } from '@/domain/settingsFile';
+import { UnreadableSettingsFile } from '@/domain/settingsFile/settingsFile';
 import { memorySettingsStore } from './mocks/memorySettingsStore';
 import { theRevisionSaved } from './mocks/theRevisionSaved';
 import { SettingsConflict, saveSettings } from './saveSettings';

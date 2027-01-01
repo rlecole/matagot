@@ -6,7 +6,7 @@ import { aFood } from '@/domain/mocks/aFood';
 import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
 import { memorySettingsStore } from '@/use-cases/settings/mocks/memorySettingsStore';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
-import type { SavedSettings } from '@/domain/settingsFile';
+import type { SavedSettings } from '@/domain/settingsFile/settingsFile';
 import { OpenedSettings } from './OpenedSettings';
 
 const CATALOG = [aFood()];

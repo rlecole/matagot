@@ -1,5 +1,5 @@
 import type { DomainError } from '@/domain/domainError';
-import type { SettingsFile, StoredSettings } from '@/domain/settingsFile';
+import type { SettingsFile, StoredSettings } from '@/domain/settingsFile/settingsFile';
 
 // Every call fails with a DomainError: 'unauthenticated' when a new Sign-in is needed, 'upstream' when the store cannot
 // be reached.

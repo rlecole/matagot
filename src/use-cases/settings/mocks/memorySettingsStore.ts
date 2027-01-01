@@ -1,6 +1,6 @@
 import { DomainError } from '@/domain/domainError';
-import { settingsFileInUse } from '@/domain/settingsFileInUse';
-import { type ReadSettingsFile, type StoredSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
+import { settingsFileInUse } from '@/domain/settingsFile/settingsFileInUse';
+import { type ReadSettingsFile, type StoredSettings, UnreadableSettingsFile } from '@/domain/settingsFile/settingsFile';
 import type { SettingsStore } from '../settingsStore';
 
 // A file another program wrote: text that is not JSON, or JSON that is not Settings.

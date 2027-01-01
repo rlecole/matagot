@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import type { FoodCaloriesShown } from '@/domain/foodCalories';
+import type { FoodCaloriesShown } from '@/domain/calories/foodCalories';
 import { FoodCaloriesLines } from './FoodCaloriesLines';
 
 const renderLines = (foodsCalories: readonly FoodCaloriesShown[]) =>

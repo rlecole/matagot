@@ -1,6 +1,6 @@
 import type { FoodCatalog } from '@/domain/foodCatalog';
-import { savedSettingsOf } from '@/domain/savedSettings';
-import { type SavedSettings, type StoredSettings, UnreadableSettingsFile } from '@/domain/settingsFile';
+import { savedSettingsOf } from '@/domain/settingsFile/savedSettings';
+import { type SavedSettings, type StoredSettings, UnreadableSettingsFile } from '@/domain/settingsFile/settingsFile';
 import type { SettingsStore } from './settingsStore';
 
 interface SettingsOpened {

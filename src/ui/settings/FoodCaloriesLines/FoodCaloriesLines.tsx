@@ -1,5 +1,5 @@
-import type { GuideCalories } from '@/domain/calorieSuggestions';
-import type { FoodCaloriesShown } from '@/domain/foodCalories';
+import type { GuideCalories } from '@/domain/calories/calorieSuggestions';
+import type { FoodCaloriesShown } from '@/domain/calories/foodCalories';
 import { caloriesShownOf } from '../caloriesShownOf';
 import styles from './FoodCaloriesLines.module.css';
 

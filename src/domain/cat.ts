@@ -1,4 +1,4 @@
-import type { ServingTime } from './servingTime';
+import type { ServingTime } from './ration/servingTime';
 
 // A food a Cat eats, by its identifier in the Food catalog.
 export interface FoodEaten {

@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import { FoodLeftCatalog } from '@/domain/foodLeftCatalog';
+import { aCat } from '@/domain/mocks/aCat';
+import { aFood } from '@/domain/mocks/aFood';
+import { aRationPellets, aRationWetFood, aServedRation } from '@/domain/mocks/aServedRation';
+import { daysCaloriesAgainstTarget, withCalorieTarget } from './calorieTarget';
+
+describe('withCalorieTarget', () => {
+    it('gives the Cat the Calorie target, in place of the one it had', () => {
+        expect(withCalorieTarget(aCat({ calorieTarget: 222 }), 205)).toEqual(aCat({ calorieTarget: 205 }));
+    });
+
+    it('takes the Calorie target away when given none', () => {
+        expect(withCalorieTarget(aCat({ calorieTarget: 222 }), undefined)).toStrictEqual(aCat());
+    });
+});
+
+describe('daysCaloriesAgainstTarget', () => {
+    // 52 g at 3302 kcal/kg and one Can of 85 g at 590 kcal/kg: Cat B's 222 kcal.
+    const CAT_B_RATION = aServedRation({
+        pellets: [
+            aRationPellets({
+                food: aFood({ calorieFigure: 3302 }),
+                dailyGrams: 52,
+                morningGrams: 30,
+                eveningGrams: 22,
+            }),
+        ],
+        wetFoods: [
+            aRationWetFood({
+                food: aFood({ kind: 'wet', calorieFigure: 590, canGrams: 85 }),
+                dailyQuarterCans: 4,
+                morningQuarterCans: 0,
+            }),
+        ],
+    });
+
+    it("gives the Day's calories and their percent of the Calorie target", () => {
+        expect(daysCaloriesAgainstTarget(CAT_B_RATION, 205)).toEqual({
+            kcal: 222,
+            percentOfTarget: 108,
+            calorieTarget: 205,
+        });
+    });
+
+    it("gives the Day's calories alone with no Calorie target", () => {
+        expect(daysCaloriesAgainstTarget(CAT_B_RATION, undefined)).toEqual({ kcal: 222 });
+    });
+
+    it('gives nothing for a Cat with no food, though it has a Calorie target', () => {
+        expect(daysCaloriesAgainstTarget({ kind: 'no-food' }, 205)).toBeUndefined();
+    });
+
+    it('gives nothing for a Cat with a food that has left the Food catalog', () => {
+        expect(daysCaloriesAgainstTarget(new FoodLeftCatalog('Some Pellets'), 205)).toBeUndefined();
+    });
+});

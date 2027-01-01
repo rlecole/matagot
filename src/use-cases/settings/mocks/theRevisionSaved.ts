@@ -1,5 +1,5 @@
 import { theValueOf } from '@/domain/mocks/theValueOf';
-import type { SettingsFile } from '@/domain/settingsFile';
+import type { SettingsFile } from '@/domain/settingsFile/settingsFile';
 import type { SettingsStore } from '../settingsStore';
 
 // The new revision of a Save the store accepts: a refused one fails the test.
