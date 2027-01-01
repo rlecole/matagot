@@ -29,6 +29,23 @@ describe('App', () => {
         expect(screen.getByText(/June 26, 2027/)).toBeDefined();
     });
 
+    it('takes a new Sign-in when the Owner tries again after the Settings file did not open', async () => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date(2026, 11, 26));
+        const account = fakeGoogleAccount({ agrees: true, token: 'token-1' }, { agrees: true, token: 'token-2' });
+        const files = [{ modifiedAt: new Date(2026, 11, 1), content: aSettingsFile() }];
+        const store = memorySettingsStore({ files, failure: 'upstream', failures: 1 });
+        render(<App account={account} store={store} catalog={[aFood()]} />);
+        await userEvent.click(screen.getByRole('button', { name: 'Sign in with Google' }));
+        const retry = await screen.findByRole('button', { name: 'Sign in and try again' });
+        vi.setSystemTime(new Date(2027, 0, 26));
+
+        await userEvent.click(retry);
+
+        // Only a new Sign-in moves the date to sign in by.
+        expect(await screen.findByText(/July 26, 2027/)).toBeDefined();
+    });
+
     it('shows the problem of an invalid Food catalog alone, with no screen', () => {
         const problem = new DomainError('invalid', 'Food catalog: digestive-care has no name.');
 
