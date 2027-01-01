@@ -60,13 +60,18 @@ describe('useOpenSettings', () => {
         await expect(store.load()).resolves.toEqual({ kind: 'none' });
     });
 
-    it('says a file cannot be read', async () => {
+    it('says a file cannot be read, and why', async () => {
         const store = memorySettingsStore({
             files: [{ modifiedAt: new Date('2026-12-01'), content: 'unreadable' }],
         });
         const { result } = openWith(store);
 
-        await waitFor(() => expect(result.current.opening).toEqual({ kind: 'unreadable' }));
+        await waitFor(() =>
+            expect(result.current.opening).toEqual({
+                kind: 'unreadable',
+                reason: 'Settings file: the file is not JSON.',
+            }),
+        );
     });
 
     it.each(['upstream', 'unauthenticated'] as const)("gives the store's problem when it is %s", async (failure) => {

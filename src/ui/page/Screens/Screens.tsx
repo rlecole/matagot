@@ -34,15 +34,15 @@ interface Props {
 }
 
 export function Screens({ store, opened, signInAgain, catalog, home, settings }: Props) {
-    const { isTryOut, isChangedElsewhere, isUnreadable, unsavedBar, homeScreen, settingsScreen } = useScreens(
+    const { isTryOut, isChangedElsewhere, unreadableReason, unsavedBar, homeScreen, settingsScreen } = useScreens(
         store,
         opened,
         catalog,
         signInAgain,
     );
 
-    if (isUnreadable) {
-        return <UnreadableNotice />;
+    if (unreadableReason !== undefined) {
+        return <UnreadableNotice reason={unreadableReason} />;
     }
 
     return (
