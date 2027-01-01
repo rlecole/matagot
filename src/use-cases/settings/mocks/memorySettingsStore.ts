@@ -25,7 +25,7 @@ export interface StoreSetup {
 interface MemorySetup extends StoreSetup {
     // Limits the failure to saves or to loads, as when the network drops during a save and is back for the next load.
     readonly failingCall?: 'load' | 'save';
-    // Every call, or only the failing one, fails with this error, which the page does not expect.
+    // Every call fails with this error, which the page does not expect.
     readonly bug?: Error;
     // Each save waits for it, as on a slow connection.
     readonly savesWaitFor?: Promise<void>;
@@ -58,7 +58,7 @@ export const memorySettingsStore = ({
     files.forEach(addFile);
     const latest = (): HeldFile | undefined => settingsFileInUse(held);
     const checkReachable = (call: 'load' | 'save'): void => {
-        if (bug !== undefined && (failingCall === undefined || failingCall === call)) {
+        if (bug !== undefined) {
             throw bug;
         }
         if (failure !== undefined && (failingCall === undefined || failingCall === call) && failed < failures) {
