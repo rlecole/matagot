@@ -13,13 +13,13 @@ GitHub Pages. The words used here are defined in [GLOSSARY.md](GLOSSARY.md).
   file, `Matagot settings.json`, read and written by the page after signing in with Google. Nothing about the cats is
   committed here, and nothing is kept on the device.
 - **The Food catalog lives in this repo**: one data file shipped with the page,
-  [`src/domain/foodCatalogFile.json`](src/domain/foodCatalogFile.json). It cannot be edited on the page.
+  [`src/domain/food/foodCatalogFile.json`](src/domain/food/foodCatalogFile.json). It cannot be edited on the page.
 - The Google client ID is public configuration in this repo: the `GOOGLE_CLIENT_ID` constant in
   [`src/main.tsx`](src/main.tsx). It is not a secret.
 
 ## Add a food
 
-A food is added by editing the Food catalog file, `src/domain/foodCatalogFile.json`, never the code: the ration rule
+A food is added by editing the Food catalog file, `src/domain/food/foodCatalogFile.json`, never the code: the ration rule
 stays the same when the food changes. A food needs only its Calorie figure, and its Feeding guide when it has one: a
 food of another brand can come with its Calorie figure alone.
 
@@ -44,13 +44,13 @@ food of another brand can come with its Calorie figure alone.
 3. Read every figure again against the label: the checks catch a mistake in the file's shape (a field name, a kind, a
    column, a value that is not a number, a Calorie figure missing or not a whole number above zero, a Can size not a
    whole number of grams above zero), not a wrong number of grams or kcal.
-4. Run `pnpm verify`. A test, `src/domain/foodCatalog.spec.ts`, reads the shipped catalog, so a file of the wrong shape
+4. Run `pnpm verify`. A test, `src/domain/food/foodCatalog.spec.ts`, reads the shipped catalog, so a file of the wrong shape
    fails the checks instead of reaching the page.
 5. Merge to `main` to publish. The new food is then offered when adding Pellets or Wet food to any Cat.
 
 Removing a food that a Cat still eats makes that Cat's card show an error and no Ration until the food is removed from
 its Settings. Removing a column, or a figure from a row, that a Cat's food is read in makes the Settings file
-unreadable: put the column back. Several tests use the shipped foods and their figures (`src/domain/foodCatalog.spec.ts`,
+unreadable: put the column back. Several tests use the shipped foods and their figures (`src/domain/food/foodCatalog.spec.ts`,
 `src/domain/cans.spec.ts`, `src/domain/calories/calorieSuggestions.spec.ts`, `src/ui/home/CatCard/CatCard.spec.tsx`, among
 others): removing or changing a food they use means updating them too.
 

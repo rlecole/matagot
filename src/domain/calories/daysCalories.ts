@@ -1,6 +1,6 @@
 import type { Cat } from '@/domain/cat';
-import type { FoodCatalog } from '@/domain/foodCatalog';
-import { FoodLeftCatalog } from '@/domain/foodLeftCatalog';
+import type { FoodCatalog } from '@/domain/food/foodCatalog';
+import { FoodLeftCatalog } from '@/domain/food/foodLeftCatalog';
 import { rationOf, type Ration, type ServedRation } from '@/domain/ration/ration';
 import { sum } from '@/domain/sum';
 import { caloriesOfFoods } from './foodCalories';

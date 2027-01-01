@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { DomainError } from '@/domain/domainError';
-import type { FoodCatalog } from '@/domain/foodCatalog';
+import type { FoodCatalog } from '@/domain/food/foodCatalog';
 import { aFood } from '@/domain/mocks/aFood';
 import { Page } from './Page';
 

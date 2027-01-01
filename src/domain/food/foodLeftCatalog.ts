@@ -1,4 +1,4 @@
-import { DomainError } from './domainError';
+import { DomainError } from '@/domain/domainError';
 
 // One food the Food catalog no longer holds, or holds as the other kind, leaves no Ration to trust, so the whole
 // Ration is refused and the food is named.

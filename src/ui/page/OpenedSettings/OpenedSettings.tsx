@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { FoodCatalog } from '@/domain/foodCatalog';
+import type { FoodCatalog } from '@/domain/food/foodCatalog';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 import { formatLongDate } from '@/ui/common/formatLongDate';
 import type { SavedSettings } from '@/domain/settingsFile/settingsFile';

@@ -1,7 +1,7 @@
 import type { Cat, FoodEaten } from '@/domain/cat';
-import type { ActivityLevel, Food } from '@/domain/food';
-import { foodOrNoneIn, type FoodCatalog } from '@/domain/foodCatalog';
-import { columnField, columnsOffered, startingColumn } from '@/domain/guideColumns';
+import type { ActivityLevel, Food } from '@/domain/food/food';
+import { foodOrNoneIn, type FoodCatalog } from '@/domain/food/foodCatalog';
+import { columnField, columnsOffered, startingColumn } from '@/domain/food/guideColumns';
 
 // A Cat as the Settings files before format 6 hold it: one Activity level for all its foods whose guide is by
 // activity. Its Pellets are read with no Guide column.

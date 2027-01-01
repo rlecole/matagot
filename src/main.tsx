@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { parseFoodCatalog } from '@/domain/foodCatalog';
-import foodCatalogFile from '@/domain/foodCatalogFile.json';
+import { parseFoodCatalog } from '@/domain/food/foodCatalog';
+import foodCatalogFile from '@/domain/food/foodCatalogFile.json';
 import { gisGoogleAccount } from '@/infrastructure/google/gisGoogleAccount';
 import { driveSettingsStore } from '@/infrastructure/google/driveSettingsStore';
 import '@/ui/common/theme.css';

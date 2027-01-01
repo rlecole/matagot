@@ -1,6 +1,6 @@
 import type { Cat } from '@/domain/cat';
-import { type Food, QUARTERS_PER_CAN } from '@/domain/food';
-import { foodOrNoneIn, type FoodCatalog } from '@/domain/foodCatalog';
+import { type Food, QUARTERS_PER_CAN } from '@/domain/food/food';
+import { foodOrNoneIn, type FoodCatalog } from '@/domain/food/foodCatalog';
 import { WHOLE_PERCENT } from '@/domain/wholePercent';
 import { caloriesAgainstTarget, type CaloriesShown } from './percentOfCalorieTarget';
 

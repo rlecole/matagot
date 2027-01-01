@@ -1,6 +1,6 @@
 import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
-import type { FoodCatalog } from '@/domain/foodCatalog';
+import type { FoodCatalog } from '@/domain/food/foodCatalog';
 import markUrl from '@/ui/common/mark.svg';
 import { formatLongDate } from '@/ui/common/formatLongDate';
 import { CatCard } from '../CatCard/CatCard';

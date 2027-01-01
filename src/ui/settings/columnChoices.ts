@@ -1,5 +1,5 @@
-import { foodOrNoneIn, type FoodCatalog } from '@/domain/foodCatalog';
-import { columnsToChooseFrom } from '@/domain/guideColumns';
+import { foodOrNoneIn, type FoodCatalog } from '@/domain/food/foodCatalog';
+import { columnsToChooseFrom } from '@/domain/food/guideColumns';
 
 export interface ColumnChoice {
     readonly column: string;

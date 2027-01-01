@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { aRationWetFood, aServedRation } from '@/domain/mocks/aServedRation';
-import { FoodLeftCatalog } from '@/domain/foodLeftCatalog';
+import { FoodLeftCatalog } from '@/domain/food/foodLeftCatalog';
 import { rationNotice } from './rationNotice';
 
 describe('rationNotice', () => {

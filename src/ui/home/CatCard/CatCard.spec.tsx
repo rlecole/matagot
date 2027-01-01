@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
 import { aCat } from '@/domain/mocks/aCat';
-import type { FoodCatalog } from '@/domain/foodCatalog';
+import type { FoodCatalog } from '@/domain/food/foodCatalog';
 import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';
 import { aFood } from '@/domain/mocks/aFood';
 import { aWetFood } from '@/domain/mocks/aWetFood';

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { CanStep } from '@/domain/cans';
 import type { Cat } from '@/domain/cat';
-import type { FoodCatalog } from '@/domain/foodCatalog';
+import type { FoodCatalog } from '@/domain/food/foodCatalog';
 import { problemToShow } from '@/ui/common/problemToShow';
 import { catToAdd, changeCatInTryOut, stepCansInTryOut } from '@/domain/newCat';
 import { addCat, removeCat, type SavedSettings, UnreadableSettingsFile } from '@/domain/settingsFile/settingsFile';

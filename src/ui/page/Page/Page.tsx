@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { DomainError } from '@/domain/domainError';
-import type { FoodCatalog } from '@/domain/foodCatalog';
+import type { FoodCatalog } from '@/domain/food/foodCatalog';
 
 interface Props {
     catalog: FoodCatalog | DomainError;

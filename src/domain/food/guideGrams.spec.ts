@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';
+import { aFood } from '@/domain/mocks/aFood';
+import { aGuideRow } from '@/domain/mocks/aGuideRow';
 import type { GuideRow } from './food';
 import { foodOrNoneIn } from './foodCatalog';
-import { theShippedCatalog } from './mocks/theShippedCatalog';
 import { guideGramsAt } from './guideGrams';
-import { aFood } from './mocks/aFood';
-import { aGuideRow } from './mocks/aGuideRow';
 
 const CATALOG = theShippedCatalog();
 const shippedFood = (id: string) => foodOrNoneIn(CATALOG, id) ?? expect.unreachable(`${id} is not shipped.`);

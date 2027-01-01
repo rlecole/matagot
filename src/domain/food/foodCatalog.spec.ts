@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { DomainError } from './domainError';
+import { DomainError } from '@/domain/domainError';
+import { aFood } from '@/domain/mocks/aFood';
+import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';
 import { foodNameIn, foodOrNoneOf, parseFoodCatalog } from './foodCatalog';
-import { aFood } from './mocks/aFood';
-import { theShippedCatalog } from './mocks/theShippedCatalog';
 
 const aRawFood = (fields: Record<string, unknown> = {}): Record<string, unknown> => ({
     id: 'digestive-care',
