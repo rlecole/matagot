@@ -3,10 +3,5 @@
         "no-restricted-syntax": {
             "count": 1
         }
-    },
-    "src/ui/settings/useSettingsScreen/useSettingsScreen.ts": {
-        "no-restricted-syntax": {
-            "count": 1
-        }
     }
 }

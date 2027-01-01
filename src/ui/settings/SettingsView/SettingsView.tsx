@@ -1,41 +1,49 @@
-import { useId } from 'react';
+import { type ComponentProps, useId } from 'react';
+import type { DaysCaloriesShown } from '@/domain/calories/calorieTarget';
 import type { Cat } from '@/domain/cat/cat';
+import type { MealsServed } from '@/domain/ration/mealsServed';
 import { DaysCaloriesText } from '@/ui/common/DaysCaloriesText/DaysCaloriesText';
 import { MealTile } from '@/ui/common/MealTile/MealTile';
+import { CalorieTargetField } from '../CalorieTargetField/CalorieTargetField';
 import { MeasuredWeightField } from '../MeasuredWeightField/MeasuredWeightField';
 import { MorningShareSlider } from '../MorningShareSlider/MorningShareSlider';
 import { PelletsGroup } from '../PelletsGroup/PelletsGroup';
 import { RemoveCat } from '../RemoveCat/RemoveCat';
 import { SettingsGroup } from '../SettingsGroup/SettingsGroup';
-import type { SettingsScreenValues } from '../useSettingsScreen/useSettingsScreen';
 import { WetFoodGroup } from '../WetFoodGroup/WetFoodGroup';
 import styles from './SettingsView.module.css';
 
 interface Props {
     cat: Cat;
-    settings: SettingsScreenValues;
+    heading: string;
+    meals: MealsServed;
+    // Undefined for a Cat served nothing.
+    day: DaysCaloriesShown | undefined;
+    calorieTargetField: ComponentProps<typeof CalorieTargetField>;
+    morningShareSlider: ComponentProps<typeof MorningShareSlider>;
+    wetFoodGroup: ComponentProps<typeof WetFoodGroup>;
+    pelletsGroup: ComponentProps<typeof PelletsGroup>;
+    onRename: (name: string) => void;
+    onSetMeasuredWeight: (text: string) => void;
     onBack: () => void;
     onRemove: () => void;
 }
 
-export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
-    const {
-        heading,
-        meals,
-        day,
-        calorieSuggestions,
-        handleUseCalorieSuggestion,
-        handleSetMeasuredWeight,
-        handleSetCalorieTarget,
-        handleRename,
-        pelletsGroup,
-        morningShareEnds,
-        isSplitByMorningShare,
-        handleSetMorningShare,
-        wetFoodGroup,
-    } = settings;
+export function SettingsView({
+    cat,
+    heading,
+    meals,
+    day,
+    calorieTargetField,
+    morningShareSlider,
+    wetFoodGroup,
+    pelletsGroup,
+    onRename,
+    onSetMeasuredWeight,
+    onBack,
+    onRemove,
+}: Props) {
     const nameId = useId();
-    const targetId = useId();
 
     return (
         <main className={styles.screen}>
@@ -61,54 +69,8 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                 <DaysCaloriesText day={day} />
             </p>
             <SettingsGroup title="Whole day">
-                <div>
-                    <label htmlFor={targetId}>Calorie target</label>
-                    <span className={styles.target}>
-                        <input
-                            id={targetId}
-                            className={`${styles.field} ${styles.kcal}`}
-                            type="text"
-                            inputMode="numeric"
-                            value={cat.calorieTarget ?? ''}
-                            placeholder="Set a target"
-                            onChange={(event) => handleSetCalorieTarget(event.target.value)}
-                        />
-                        kcal
-                    </span>
-                </div>
-                {calorieSuggestions.target.status === 'suggested' && (
-                    <p role="note" className={styles.suggestion}>
-                        <span>
-                            Royal Canin suggests {calorieSuggestions.target.kcal} kcal
-                            {calorieSuggestions.target.isEstimate && ", an estimate beyond a guide's weights,"} for the
-                            Measured weight
-                        </span>
-                        <button
-                            type="button"
-                            className={styles.use}
-                            aria-label="Use the Suggested calorie target"
-                            onClick={handleUseCalorieSuggestion}
-                        >
-                            Use
-                        </button>
-                    </p>
-                )}
-                {calorieSuggestions.target.status === 'unweighed' && (
-                    <p role="note" className={styles.suggestion}>
-                        Add a measured weight for a suggestion
-                    </p>
-                )}
-                {calorieSuggestions.target.status === 'no-guide' && (
-                    <p role="note" className={styles.suggestion}>
-                        No suggestion: {calorieSuggestions.target.foodName} has no feeding guide
-                    </p>
-                )}
-                <MorningShareSlider
-                    morningShare={cat.morningShare}
-                    ends={morningShareEnds}
-                    isDisabled={!isSplitByMorningShare}
-                    onChange={handleSetMorningShare}
-                />
+                <CalorieTargetField {...calorieTargetField} />
+                <MorningShareSlider {...morningShareSlider} />
             </SettingsGroup>
             <WetFoodGroup {...wetFoodGroup} />
             <PelletsGroup {...pelletsGroup} />
@@ -120,13 +82,13 @@ export function SettingsView({ cat, settings, onBack, onRemove }: Props) {
                         className={styles.field}
                         type="text"
                         value={cat.name}
-                        onChange={(event) => handleRename(event.target.value)}
+                        onChange={(event) => onRename(event.target.value)}
                     />
                 </div>
                 <MeasuredWeightField
                     lb={cat.measuredWeightLb}
                     inputClassName={styles.field}
-                    onChange={handleSetMeasuredWeight}
+                    onChange={onSetMeasuredWeight}
                 />
             </SettingsGroup>
             <RemoveCat name={heading} onRemove={onRemove} />

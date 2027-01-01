@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import {
-    type CalorieSuggestions,
     calorieSuggestionsOf,
     type GuideCalories,
+    type SuggestedCalorieTarget,
 } from '@/domain/calories/calorieSuggestions';
 import { type DaysCaloriesShown, daysCaloriesAgainstTarget, withCalorieTarget } from '@/domain/calories/calorieTarget';
 import { type CanStep, doesCatEatWetFoodAndPellets } from '@/domain/cat/cans';
@@ -53,24 +53,35 @@ interface WetFoodGroupValues extends FoodGroupValues {
     onStepCans: (step: CanStep) => void;
 }
 
+interface CalorieTargetFieldValues {
+    calorieTarget: number | undefined;
+    suggestion: SuggestedCalorieTarget;
+    onChange: (text: string) => void;
+    // Copies the Suggested calorie target into the Calorie target as a Try-out.
+    onUseSuggestion: () => void;
+}
+
+interface MorningShareSliderValues {
+    morningShare: number;
+    ends: MorningShareEnds;
+    // True when no food is served at both Meals: the Serving times set the split.
+    isDisabled: boolean;
+    onChange: (value: string) => void;
+}
+
+// What the settings view takes, under the names of its props.
 export interface SettingsScreenValues {
     // Never empty, so the screen always has a title.
     heading: string;
     meals: MealsServed;
     // Undefined for a Cat served nothing.
     day: DaysCaloriesShown | undefined;
-    calorieSuggestions: CalorieSuggestions;
-    pelletsGroup: PelletsGroupValues;
-    morningShareEnds: MorningShareEnds;
-    // False when no food is served at both Meals: the Serving times set the split, and the slider is greyed out.
-    isSplitByMorningShare: boolean;
+    calorieTargetField: CalorieTargetFieldValues;
+    morningShareSlider: MorningShareSliderValues;
     wetFoodGroup: WetFoodGroupValues;
-    // Copies the Suggested calorie target into the Calorie target as a Try-out.
-    handleUseCalorieSuggestion: () => void;
-    handleSetMeasuredWeight: (text: string) => void;
-    handleSetCalorieTarget: (text: string) => void;
-    handleRename: (name: string) => void;
-    handleSetMorningShare: (value: string) => void;
+    pelletsGroup: PelletsGroupValues;
+    onRename: (name: string) => void;
+    onSetMeasuredWeight: (text: string) => void;
 }
 
 // A change the rule refuses (a food not offered, a column the guide does not offer, a percent with no Calorie target)
@@ -104,11 +115,11 @@ export function useSettingsScreen(
         window.scrollTo(0, 0);
     }, [cat.id]);
 
-    const calorieSuggestions = calorieSuggestionsOf(cat, catalog);
+    const { guideCalories, target } = calorieSuggestionsOf(cat, catalog);
     const meals = mealsServed(cat, catalog);
     const forEachFoodGroup: FoodGroupValues = {
         foodsCalories: caloriesOfEachFood(cat, catalog),
-        guideCalories: calorieSuggestions.guideCalories,
+        guideCalories,
         onChooseColumn: (foodId, value) => changeUnlessRefused(onChange, chooseColumn(cat, catalog, foodId, value)),
         onChooseServingTime: (foodId, value) => {
             const servingTime = servingTimeIn(value);
@@ -122,7 +133,24 @@ export function useSettingsScreen(
         heading: cat.name.trim() === '' ? 'Unnamed' : cat.name,
         meals,
         day: daysCaloriesAgainstTarget(meals.ration, cat.calorieTarget),
-        calorieSuggestions,
+        calorieTargetField: {
+            calorieTarget: cat.calorieTarget,
+            suggestion: target,
+            onChange: (text) =>
+                changeUnlessTextRefused(onChange, calorieTargetIn(text), (kcal) => withCalorieTarget(cat, kcal)),
+            onUseSuggestion: () => {
+                if (target.status === 'suggested') {
+                    onChange(withCalorieTarget(cat, target.kcal));
+                }
+            },
+        },
+        morningShareSlider: {
+            morningShare: cat.morningShare,
+            ends: morningShareEnds(cat),
+            isDisabled: !isSplitByMorningShare(cat),
+            onChange: (value) =>
+                changeUnlessTextRefused(onChange, morningShareIn(value), (morningShare) => ({ ...cat, morningShare })),
+        },
         pelletsGroup: {
             ...forEachFoodGroup,
             pellets: pelletsShown(cat, catalog),
@@ -138,8 +166,6 @@ export function useSettingsScreen(
                     withPercentOfTarget(cat, catalog, foodId, percent),
                 ),
         },
-        morningShareEnds: morningShareEnds(cat),
-        isSplitByMorningShare: isSplitByMorningShare(cat),
         wetFoodGroup: {
             ...forEachFoodGroup,
             wetFoods: wetFoodsShown(cat, catalog),
@@ -149,18 +175,8 @@ export function useSettingsScreen(
             onRemoveWetFood: (foodId) => onChange(removeWetFood(cat, foodId)),
             onStepCans,
         },
-        handleUseCalorieSuggestion: () => {
-            const { target } = calorieSuggestions;
-            if (target.status === 'suggested') {
-                onChange(withCalorieTarget(cat, target.kcal));
-            }
-        },
-        handleSetMeasuredWeight: (text) =>
+        onRename: (name) => onChange({ ...cat, name }),
+        onSetMeasuredWeight: (text) =>
             changeUnlessTextRefused(onChange, measuredWeightIn(text), (lb) => withMeasuredWeight(cat, lb)),
-        handleSetCalorieTarget: (text) =>
-            changeUnlessTextRefused(onChange, calorieTargetIn(text), (kcal) => withCalorieTarget(cat, kcal)),
-        handleRename: (name) => onChange({ ...cat, name }),
-        handleSetMorningShare: (value) =>
-            changeUnlessTextRefused(onChange, morningShareIn(value), (morningShare) => ({ ...cat, morningShare })),
     };
 }

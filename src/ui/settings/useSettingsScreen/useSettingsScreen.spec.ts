@@ -58,7 +58,7 @@ describe('useSettingsScreen', () => {
         const cat = aCat({ name: 'Cat A', pellets: PELLETS });
         const onChange = vi.fn();
 
-        settingsOf(cat, onChange).handleRename('Renamed');
+        settingsOf(cat, onChange).onRename('Renamed');
 
         expect(onChange.mock.calls).toEqual([[{ ...cat, name: 'Renamed' }]]);
     });
@@ -68,9 +68,9 @@ describe('useSettingsScreen', () => {
         const onChange = vi.fn();
         const settings = settingsOf(cat, onChange);
 
-        settings.handleSetMeasuredWeight('12.5');
-        settings.handleSetMeasuredWeight('');
-        settings.handleSetMeasuredWeight('12.55');
+        settings.onSetMeasuredWeight('12.5');
+        settings.onSetMeasuredWeight('');
+        settings.onSetMeasuredWeight('12.55');
 
         expect(onChange.mock.calls).toStrictEqual([[{ ...cat, measuredWeightLb: 12.5 }], [aCat({ pellets: PELLETS })]]);
     });
@@ -80,9 +80,11 @@ describe('useSettingsScreen', () => {
         const onChange = vi.fn();
         const settings = settingsOf(cat, onChange);
 
-        settings.handleSetCalorieTarget('205');
-        settings.handleSetCalorieTarget('');
-        settings.handleSetCalorieTarget('20.5');
+        expect(settings.calorieTargetField.calorieTarget).toBe(222);
+
+        settings.calorieTargetField.onChange('205');
+        settings.calorieTargetField.onChange('');
+        settings.calorieTargetField.onChange('20.5');
 
         expect(onChange.mock.calls).toEqual([[{ ...cat, calorieTarget: 205 }], [aCat({ pellets: PELLETS })]]);
     });
@@ -91,7 +93,7 @@ describe('useSettingsScreen', () => {
         const cat = aCat({ measuredWeightLb: 11, pellets: PELLETS, calorieTarget: 60 });
         const onChange = vi.fn();
 
-        settingsOf(cat, onChange).handleUseCalorieSuggestion();
+        settingsOf(cat, onChange).calorieTargetField.onUseSuggestion();
 
         expect(onChange.mock.calls).toEqual([[{ ...cat, calorieTarget: 50 }]]);
     });
@@ -100,18 +102,18 @@ describe('useSettingsScreen', () => {
         // At 8 lb, beyond the guide's rows at 11 and 13 lb: 42.5 g at 1000 kcal per kg, so 43 kcal.
         const cat = aCat({ measuredWeightLb: 8, pellets: PELLETS, calorieTarget: 60 });
         const onChange = vi.fn();
-        const { calorieSuggestions, handleUseCalorieSuggestion } = settingsOf(cat, onChange);
+        const { calorieTargetField } = settingsOf(cat, onChange);
 
-        handleUseCalorieSuggestion();
+        calorieTargetField.onUseSuggestion();
 
-        expect(calorieSuggestions.target).toEqual({ status: 'suggested', kcal: 43, isEstimate: true });
+        expect(calorieTargetField.suggestion).toEqual({ status: 'suggested', kcal: 43, isEstimate: true });
         expect(onChange.mock.calls).toEqual([[{ ...cat, calorieTarget: 43 }]]);
     });
 
     it('changes nothing on Use with no Suggested calorie target', () => {
         const onChange = vi.fn();
 
-        settingsOf(aCat({ pellets: PELLETS }), onChange).handleUseCalorieSuggestion();
+        settingsOf(aCat({ pellets: PELLETS }), onChange).calorieTargetField.onUseSuggestion();
 
         expect(onChange).not.toHaveBeenCalled();
     });
@@ -159,27 +161,30 @@ describe('useSettingsScreen', () => {
         const cat = aCat({ morningShare: 60, pellets: PELLETS });
         const onChange = vi.fn();
 
-        settingsOf(cat, onChange).handleSetMorningShare('25');
+        settingsOf(cat, onChange).morningShareSlider.onChange('25');
 
         expect(onChange.mock.calls).toEqual([[{ ...cat, morningShare: 25 }]]);
     });
 
-    it("labels the slider's ends from the Cat's Morning share", () => {
-        expect(settingsOf(aCat({ morningShare: 0 })).morningShareEnds).toEqual({ morning: 'none', evening: 'all' });
+    it("gives the slider the Cat's Morning share, and labels its ends from it", () => {
+        expect(settingsOf(aCat({ morningShare: 0 })).morningShareSlider).toMatchObject({
+            morningShare: 0,
+            ends: { morning: 'none', evening: 'all' },
+        });
     });
 
-    it('leaves the Morning share to set the split only while a food is served at both Meals', () => {
+    it('greys the slider out unless a food is served at both Meals', () => {
         const pellets = [aPellets({ foodId: 'pellets', dailyGrams: 30, servingTime: 'evening' })];
         const wetFoodAt = (servingTime: ServingTime) => [aWetFood({ foodId: 'wet', servingTime })];
 
-        expect(settingsOf(aCat({ pellets, wetFoods: wetFoodAt('morning') })).isSplitByMorningShare).toBe(false);
-        expect(settingsOf(aCat({ pellets, wetFoods: wetFoodAt('both') })).isSplitByMorningShare).toBe(true);
+        expect(settingsOf(aCat({ pellets, wetFoods: wetFoodAt('morning') })).morningShareSlider.isDisabled).toBe(true);
+        expect(settingsOf(aCat({ pellets, wetFoods: wetFoodAt('both') })).morningShareSlider.isDisabled).toBe(false);
     });
 
     it('leaves the Cat as it is when the slider gives a value that is not a Morning share', () => {
         const onChange = vi.fn();
 
-        settingsOf(aCat({ pellets: PELLETS }), onChange).handleSetMorningShare('33');
+        settingsOf(aCat({ pellets: PELLETS }), onChange).morningShareSlider.onChange('33');
 
         expect(onChange).not.toHaveBeenCalled();
     });
@@ -193,16 +198,18 @@ describe('useSettingsScreen', () => {
         const { result, rerender } = renderHook(({ cat }) => useSettingsScreen(cat, CATALOG, onChange, vi.fn()), {
             initialProps: { cat: low },
         });
-        const { guideCalories, target } = result.current.calorieSuggestions;
+        const { pelletsGroup, calorieTargetField } = result.current;
 
-        result.current.pelletsGroup.onChooseColumn('pellets', 'normal');
+        pelletsGroup.onChooseColumn('pellets', 'normal');
         rerender({ cat: picked });
 
-        expect(guideCalories).toEqual([{ foodId: 'pellets', kcal: 50, isEstimate: false }]);
-        expect(target).toEqual({ status: 'suggested', kcal: 50, isEstimate: false });
-        expect(result.current.calorieSuggestions.guideCalories).toEqual([
-            { foodId: 'pellets', kcal: 62, isEstimate: false },
-        ]);
-        expect(result.current.calorieSuggestions.target).toEqual({ status: 'suggested', kcal: 62, isEstimate: false });
+        expect(pelletsGroup.guideCalories).toEqual([{ foodId: 'pellets', kcal: 50, isEstimate: false }]);
+        expect(calorieTargetField.suggestion).toEqual({ status: 'suggested', kcal: 50, isEstimate: false });
+        expect(result.current.pelletsGroup.guideCalories).toEqual([{ foodId: 'pellets', kcal: 62, isEstimate: false }]);
+        expect(result.current.calorieTargetField.suggestion).toEqual({
+            status: 'suggested',
+            kcal: 62,
+            isEstimate: false,
+        });
     });
 });

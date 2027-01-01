@@ -43,7 +43,7 @@ describe('SettingsView', () => {
             theCat.getByRole('textbox', { name: /Measured weight/ }),
         ]);
         expect(theCat.queryByRole('combobox')).toBeNull();
-        expect(settings.handleRename).toHaveBeenCalledWith('Cat Ax');
+        expect(settings.onRename).toHaveBeenCalledWith('Cat Ax');
         expect(onBack).toHaveBeenCalledOnce();
     });
 
@@ -127,7 +127,7 @@ describe('SettingsView', () => {
 
         await userEvent.clear(field);
 
-        expect(settings.handleSetMeasuredWeight).toHaveBeenCalledWith('');
+        expect(settings.onSetMeasuredWeight).toHaveBeenCalledWith('');
     });
 
     it('draws the Whole day, Wet food, Pellets and The cat groups in that order', () => {

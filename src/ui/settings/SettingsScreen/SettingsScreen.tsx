@@ -17,7 +17,7 @@ export function SettingsScreen({ cat, catalog, onChange, onStepCans, onBack, onR
     return (
         <SettingsView
             cat={cat}
-            settings={useSettingsScreen(cat, catalog, onChange, onStepCans)}
+            {...useSettingsScreen(cat, catalog, onChange, onStepCans)}
             onBack={onBack}
             onRemove={onRemove}
         />
