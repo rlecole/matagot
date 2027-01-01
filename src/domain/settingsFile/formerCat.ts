@@ -2,7 +2,7 @@ import { allOrNone } from '@/domain/allOrNone';
 import type { Cat } from '@/domain/cat';
 import { type ActivityLevel, type Food, QUARTERS_PER_CAN } from '@/domain/food';
 import { foodOrNoneOf, type FoodCatalog } from '@/domain/foodCatalog';
-import { AT_BOTH_MEALS } from '@/domain/servingTime';
+import { AT_BOTH_MEALS } from '@/domain/ration/servingTime';
 import { sum } from '@/domain/sum';
 import { WHOLE_PERCENT } from '@/domain/wholePercent';
 import type { CatWithMealCans } from './catWithMealCans';

@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { MORNING_SHARE_STEP } from '@/domain/morningShare';
+import { MORNING_SHARE_STEP } from '@/domain/ration/morningShare';
 import { WHOLE_PERCENT } from '@/domain/wholePercent';
 import { MEALS } from '@/ui/common/meals';
 import type { MorningShareEnds } from '../morningShareEnds';

@@ -2,7 +2,7 @@ import type { Cat, FoodEaten } from '@/domain/cat';
 import type { Food } from '@/domain/food';
 import { foodOrNoneIn, type FoodCatalog } from '@/domain/foodCatalog';
 import { guideGramsAt } from '@/domain/guideGrams';
-import { rationOf } from '@/domain/ration';
+import { rationOf } from '@/domain/ration/ration';
 import { sum } from '@/domain/sum';
 import { caloriesOf, caloriesOfFoods } from './foodCalories';
 import { servedOnly, unroundedDaysCalories } from './daysCalories';

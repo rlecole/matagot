@@ -1,6 +1,6 @@
 import { isCalorieTarget } from '@/domain/calories/calorieTarget';
 import { isMeasuredWeight } from '@/domain/measuredWeight';
-import { MORNING_SHARE_STEP } from '@/domain/morningShare';
+import { MORNING_SHARE_STEP } from '@/domain/ration/morningShare';
 import { WHOLE_PERCENT } from '@/domain/wholePercent';
 
 const DIGITS = /^\d+$/;

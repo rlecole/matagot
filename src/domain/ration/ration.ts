@@ -1,8 +1,10 @@
-import type { Cat } from './cat';
-import { type Food, QUARTERS_PER_CAN } from './food';
-import { caloriesOf, caloriesOfCans, GRAMS_PER_KG } from './calories/foodCalories';
-import { foodNameIn, foodOrNoneOf, type FoodCatalog } from './foodCatalog';
-import { FoodLeftCatalog } from './foodLeftCatalog';
+import type { Cat } from '@/domain/cat';
+import { type Food, QUARTERS_PER_CAN } from '@/domain/food';
+import { caloriesOf, caloriesOfCans, GRAMS_PER_KG } from '@/domain/calories/foodCalories';
+import { foodNameIn, foodOrNoneOf, type FoodCatalog } from '@/domain/foodCatalog';
+import { FoodLeftCatalog } from '@/domain/foodLeftCatalog';
+import { sum } from '@/domain/sum';
+import { WHOLE_PERCENT } from '@/domain/wholePercent';
 import {
     isAtBothMeals,
     isServedAtMorningOnly,
@@ -10,8 +12,6 @@ import {
     morningQuarterCansOf,
     type ServingTime,
 } from './servingTime';
-import { sum } from './sum';
-import { WHOLE_PERCENT } from './wholePercent';
 
 export interface RationPellets {
     readonly food: Food;

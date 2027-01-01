@@ -1,4 +1,4 @@
-import { FoodLeftCatalog } from './foodLeftCatalog';
+import { FoodLeftCatalog } from '@/domain/foodLeftCatalog';
 import type { Ration } from './ration';
 
 export type RationNotice =

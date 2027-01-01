@@ -1,5 +1,5 @@
 import type { Cat, FoodEaten } from './cat';
-import type { ServingTime } from './servingTime';
+import type { ServingTime } from './ration/servingTime';
 
 export const chooseServingTime = (cat: Cat, foodId: string, servingTime: ServingTime): Cat => {
     const chosen = <Eaten extends FoodEaten>(eaten: Eaten): Eaten =>

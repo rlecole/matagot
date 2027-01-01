@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { aCat } from './mocks/aCat';
-import { aPellets } from './mocks/aPellets';
-import { aWetFood } from './mocks/aWetFood';
+import { aCat } from '@/domain/mocks/aCat';
+import { aPellets } from '@/domain/mocks/aPellets';
+import { aWetFood } from '@/domain/mocks/aWetFood';
 import { isSplitByMorningShare } from './morningShare';
 
 describe('isSplitByMorningShare', () => {

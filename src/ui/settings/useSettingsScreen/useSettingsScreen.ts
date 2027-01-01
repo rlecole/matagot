@@ -9,10 +9,10 @@ import { caloriesOfEachFood, type FoodCaloriesShown } from '@/domain/calories/fo
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { chooseColumn } from '@/domain/guideColumns';
 import { chooseServingTime } from '@/domain/chooseServingTime';
-import { servingTimeIn } from '@/domain/servingTime';
-import { mealsServed, type MealsServed } from '@/domain/mealsServed';
+import { servingTimeIn } from '@/domain/ration/servingTime';
+import { mealsServed, type MealsServed } from '@/domain/ration/mealsServed';
 import { withMeasuredWeight } from '@/domain/measuredWeight';
-import { isSplitByMorningShare } from '@/domain/morningShare';
+import { isSplitByMorningShare } from '@/domain/ration/morningShare';
 import { addOfferedPellets, removePellets, withDailyGrams, withPercentOfTarget } from '@/domain/pellets';
 import { addOfferedWetFood, removeWetFood } from '@/domain/wetFoods';
 import { type PelletsShown, pelletsShown, type WetFoodShown, wetFoodsShown } from '../foodsShown';

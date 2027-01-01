@@ -1,4 +1,4 @@
-import { WHOLE_PERCENT } from './wholePercent';
+import { WHOLE_PERCENT } from '@/domain/wholePercent';
 
 export const SERVING_TIMES = ['both', 'morning', 'evening'] as const;
 

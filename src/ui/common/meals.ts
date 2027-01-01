@@ -1,4 +1,4 @@
-import type { Meal } from '@/domain/servingTime';
+import type { Meal } from '@/domain/ration/servingTime';
 
 export const MEALS = {
     morning: { icon: '☀︎', name: 'Morning' },

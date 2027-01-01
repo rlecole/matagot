@@ -1,4 +1,4 @@
-import type { Food } from './food';
+import type { Food } from '@/domain/food';
 import type { Ration } from './ration';
 import { isServedAt, type Meal } from './servingTime';
 

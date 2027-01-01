@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { aFood } from './mocks/aFood';
-import { aRationPellets, aRationWetFood, aServedRation } from './mocks/aServedRation';
+import { aFood } from '@/domain/mocks/aFood';
+import { aRationPellets, aRationWetFood, aServedRation } from '@/domain/mocks/aServedRation';
 import { servedAt } from './servedAt';
 
 const PELLETS = aFood({ id: 'pellets' });

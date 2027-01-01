@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type { Cat } from './cat';
-import { FoodLeftCatalog } from './foodLeftCatalog';
-import { theShippedCatalog } from './mocks/theShippedCatalog';
-import { aCat } from './mocks/aCat';
-import { aFood } from './mocks/aFood';
-import { aPellets } from './mocks/aPellets';
-import { daysCaloriesServed } from './calories/daysCalories';
-import { aWetFood } from './mocks/aWetFood';
-import { MAINTENANCE, workedCatA, CAT_A_WET_FOOD, workedCatB } from './mocks/workedCats';
+import type { Cat } from '@/domain/cat';
+import { FoodLeftCatalog } from '@/domain/foodLeftCatalog';
+import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';
+import { aCat } from '@/domain/mocks/aCat';
+import { aFood } from '@/domain/mocks/aFood';
+import { aPellets } from '@/domain/mocks/aPellets';
+import { daysCaloriesServed } from '@/domain/calories/daysCalories';
+import { aWetFood } from '@/domain/mocks/aWetFood';
+import { MAINTENANCE, workedCatA, CAT_A_WET_FOOD, workedCatB } from '@/domain/mocks/workedCats';
 import { rationOf } from './ration';
 import { SERVING_TIMES, type ServingTime } from './servingTime';
 

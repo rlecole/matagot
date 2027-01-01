@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { theShippedCatalog } from './mocks/theShippedCatalog';
+import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';
+import { aCat } from '@/domain/mocks/aCat';
+import { aFood } from '@/domain/mocks/aFood';
+import { aPellets } from '@/domain/mocks/aPellets';
+import { aWetFood } from '@/domain/mocks/aWetFood';
+import { CAT_A_WET_FOOD, workedCatA } from '@/domain/mocks/workedCats';
 import { mealsServed } from './mealsServed';
-import { aCat } from './mocks/aCat';
-import { aFood } from './mocks/aFood';
-import { aPellets } from './mocks/aPellets';
-import { aWetFood } from './mocks/aWetFood';
-import { CAT_A_WET_FOOD, workedCatA } from './mocks/workedCats';
 
 const CATALOG = [aFood({ id: 'pellets', name: 'Some Pellets' })];
 const PELLETS = [{ foodId: 'pellets', dailyGrams: 50 }];

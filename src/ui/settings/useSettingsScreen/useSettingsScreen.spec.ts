@@ -6,7 +6,7 @@ import { aCat } from '@/domain/mocks/aCat';
 import { aFood } from '@/domain/mocks/aFood';
 import { aWetFood } from '@/domain/mocks/aWetFood';
 import { aPellets } from '@/domain/mocks/aPellets';
-import type { ServingTime } from '@/domain/servingTime';
+import type { ServingTime } from '@/domain/ration/servingTime';
 import { useSettingsScreen } from './useSettingsScreen';
 
 const CATALOG = [

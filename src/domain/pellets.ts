@@ -3,7 +3,7 @@ import { foodsOfferedToAdd } from './choicesOffered';
 import { gramsForPercentOfTarget } from './calories/foodCalories';
 import { foodOrNoneOf, type FoodCatalog } from './foodCatalog';
 import { startingColumn } from './guideColumns';
-import { AT_BOTH_MEALS } from './servingTime';
+import { AT_BOTH_MEALS } from './ration/servingTime';
 
 // The other foods keep their grams.
 export const withDailyGrams = (cat: Cat, foodId: string, dailyGrams: number): Cat => ({

@@ -1,6 +1,6 @@
 import type { Cat } from '@/domain/cat';
 import { DomainError } from '@/domain/domainError';
-import { AT_BOTH_MEALS, SERVING_TIMES, servingTimeIn, type ServingTime } from '@/domain/servingTime';
+import { AT_BOTH_MEALS, SERVING_TIMES, servingTimeIn, type ServingTime } from '@/domain/ration/servingTime';
 import { WHOLE_PERCENT } from '@/domain/wholePercent';
 import type { CatWithMealCans } from './catWithMealCans';
 import type { FormerCat } from './formerCat';

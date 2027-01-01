@@ -21,7 +21,7 @@ import {
     workedMealCansCatB,
 } from '@/domain/mocks/workedCats';
 import { addOfferedPellets } from '@/domain/pellets';
-import { rationOf } from '@/domain/ration';
+import { rationOf } from '@/domain/ration/ration';
 import { aPellets } from '@/domain/mocks/aPellets';
 import { savedSettingsOf } from './savedSettings';
 import { UnreadableSettingsFile } from './settingsFile';

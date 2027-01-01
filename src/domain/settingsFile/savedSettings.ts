@@ -2,7 +2,7 @@ import { isCalorieTarget } from '@/domain/calories/calorieTarget';
 import { daysCaloriesServed } from '@/domain/calories/daysCalories';
 import type { FoodCatalog } from '@/domain/foodCatalog';
 import { holdsColumnsOffered } from '@/domain/guideColumns';
-import { AT_BOTH_MEALS } from '@/domain/servingTime';
+import { AT_BOTH_MEALS } from '@/domain/ration/servingTime';
 import { formerDailyGrams } from './formerCat';
 import { type CatWithActivityLevel, withGuideColumns } from './catWithActivityLevel';
 import { withDailyCans } from './catWithMealCans';
