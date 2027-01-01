@@ -5,12 +5,7 @@ import foodCatalogFile from '@/domain/food/foodCatalogFile.json';
 import { gisGoogleAccount } from '@/infrastructure/google/gisGoogleAccount';
 import { driveSettingsStore } from '@/infrastructure/google/driveSettingsStore';
 import '@/ui/common/theme.css';
-import { HomeScreen } from '@/ui/home/HomeScreen/HomeScreen';
-import { OpenedSettings } from '@/ui/page/OpenedSettings/OpenedSettings';
-import { Page } from '@/ui/page/Page/Page';
-import { Screens } from '@/ui/page/Screens/Screens';
-import { SettingsScreen } from '@/ui/settings/SettingsScreen/SettingsScreen';
-import { SignInGate } from '@/ui/signIn/SignInGate/SignInGate';
+import { App } from '@/ui/app/App/App';
 
 // Public: Google shows the client ID to every browser that signs in. It is not a secret.
 const GOOGLE_CLIENT_ID = '660629386922-4hgftc2un52i4nnpub7fetdiln02e3ji.apps.googleusercontent.com';
@@ -25,39 +20,6 @@ if (!root) {
 }
 createRoot(root).render(
     <StrictMode>
-        <Page
-            catalog={parseFoodCatalog(foodCatalogFile)}
-            app={(catalog) => (
-                <SignInGate
-                    account={GOOGLE_ACCOUNT}
-                    home={({ signInBy }, signInAgain) => (
-                        <OpenedSettings
-                            store={SETTINGS_STORE}
-                            catalog={catalog}
-                            signInAgain={signInAgain}
-                            screens={(opened) => (
-                                <Screens
-                                    store={SETTINGS_STORE}
-                                    signInAgain={signInAgain}
-                                    opened={opened}
-                                    catalog={catalog}
-                                    home={(homeScreen) => (
-                                        <HomeScreen
-                                            {...homeScreen}
-                                            today={new Date()}
-                                            signInBy={signInBy}
-                                            catalog={catalog}
-                                        />
-                                    )}
-                                    settings={(settingsScreen) => (
-                                        <SettingsScreen {...settingsScreen} catalog={catalog} />
-                                    )}
-                                />
-                            )}
-                        />
-                    )}
-                />
-            )}
-        />
+        <App account={GOOGLE_ACCOUNT} store={SETTINGS_STORE} catalog={parseFoodCatalog(foodCatalogFile)} />
     </StrictMode>,
 );
