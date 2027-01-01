@@ -92,6 +92,21 @@ describe('savedSettingsOf', () => {
         },
     );
 
+    it('names only the first wrong column of a file with several, in one Cat and in the next', () => {
+        const wrongTwice = aCat({
+            id: 'cat-a',
+            pellets: [{ foodId: 'digestive-care', column: 'high', dailyGrams: 30 }],
+            wetFoods: [aWetFood({ foodId: 'satiety-support', column: 'high' })],
+        });
+        const wrongToo = aCat({ id: 'cat-b', pellets: [{ foodId: 'no-guide', column: 'low', dailyGrams: 30 }] });
+
+        expect(
+            savedSettingsOf(aFoundSettings(aSettingsFile({ cats: [wrongTwice, wrongToo] })), WITH_NO_GUIDE),
+        ).toMatchObject({
+            message: 'Settings file: the guide column of digestive-care for cat-a is not one its Feeding guide gives.',
+        });
+    });
+
     it('reads any column, or none, on a food gone from the Food catalog, whose card shows the error', () => {
         const settingsFile = aSettingsFile({
             cats: [
