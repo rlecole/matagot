@@ -43,7 +43,8 @@ interface DriveFile {
     readonly modifiedAt: Date;
 }
 
-const unexpectedAnswer = (): DomainError => new DomainError('upstream', 'Drive gave an answer the page cannot read.');
+const unexpectedAnswer = (options?: ErrorOptions): DomainError =>
+    new DomainError('upstream', 'Drive gave an answer the page cannot read.', options);
 
 // Drive answers a write with the file's identifier and new head revision, as `fields` asks.
 const revisionOf = (raw: unknown): string => {
@@ -80,7 +81,7 @@ const answerOf = async (response: Response): Promise<unknown> => {
         return answer;
     } catch (error: unknown) {
         if (error instanceof SyntaxError) {
-            throw unexpectedAnswer();
+            throw unexpectedAnswer({ cause: error });
         }
         throw error;
     }
