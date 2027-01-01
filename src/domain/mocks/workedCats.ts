@@ -1,6 +1,6 @@
 import type { CatWithMealCans } from '@/domain/settingsFile/catWithMealCans';
 import type { FormerCat } from '@/domain/settingsFile/formerCat';
-import type { Cat } from '../cat';
+import type { Cat } from '@/domain/cat/cat';
 import { aCat } from './aCat';
 import { aCatWithMealCans } from './aCatWithMealCans';
 import { aFormerCat } from './aFormerCat';

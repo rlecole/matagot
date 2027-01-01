@@ -1,4 +1,4 @@
-import type { Cat } from '@/domain/cat';
+import type { Cat } from '@/domain/cat/cat';
 import { WHOLE_PERCENT } from '@/domain/wholePercent';
 
 const partLabel = (part: number): string => {

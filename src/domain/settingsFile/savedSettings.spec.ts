@@ -20,7 +20,7 @@ import {
     workedMealCansCatA,
     workedMealCansCatB,
 } from '@/domain/mocks/workedCats';
-import { addOfferedPellets } from '@/domain/pellets';
+import { addOfferedPellets } from '@/domain/cat/pellets';
 import { rationOf } from '@/domain/ration/ration';
 import { aPellets } from '@/domain/mocks/aPellets';
 import { savedSettingsOf } from './savedSettings';

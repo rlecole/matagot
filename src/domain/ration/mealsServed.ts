@@ -1,4 +1,4 @@
-import type { Cat } from '@/domain/cat';
+import type { Cat } from '@/domain/cat/cat';
 import type { FoodCatalog } from '@/domain/food/foodCatalog';
 import { FoodLeftCatalog } from '@/domain/food/foodLeftCatalog';
 import { rationOf, type Ration } from './ration';

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { aCat } from './mocks/aCat';
-import { aFood } from './mocks/aFood';
-import { aWetFood } from './mocks/aWetFood';
+import { aCat } from '@/domain/mocks/aCat';
+import { aFood } from '@/domain/mocks/aFood';
+import { aWetFood } from '@/domain/mocks/aWetFood';
 import { addOfferedWetFood, removeWetFood } from './wetFoods';
 
 const BY_ACTIVITY = aFood({ id: 'by-activity', name: 'By Activity', kind: 'wet' });

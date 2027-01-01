@@ -1,5 +1,5 @@
-import { dateToSignInBy } from '@/domain/dateToSignInBy';
-import type { SignIn } from '@/domain/signIn';
+import { dateToSignInBy } from '@/domain/signIn/dateToSignInBy';
+import type { SignIn } from '@/domain/signIn/signIn';
 import type { GoogleAccount } from './googleAccount';
 
 // The token Google gives stays with the account, which hands it to the calls that need it.

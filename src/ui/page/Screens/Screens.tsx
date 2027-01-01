@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import type { CanStep } from '@/domain/cans';
-import type { Cat } from '@/domain/cat';
+import type { CanStep } from '@/domain/cat/cans';
+import type { Cat } from '@/domain/cat/cat';
 import type { FoodCatalog } from '@/domain/food/foodCatalog';
 import type { SettingsStore } from '@/use-cases/settings/settingsStore';
 import type { SavedSettings } from '@/domain/settingsFile/settingsFile';

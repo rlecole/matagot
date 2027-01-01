@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { type CanStep, doesCatEatWetFoodAndPellets, stepCans } from './cans';
+import { daysCaloriesServed } from '@/domain/calories/daysCalories';
+import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';
+import { mealsServed } from '@/domain/ration/mealsServed';
+import { aCat } from '@/domain/mocks/aCat';
+import { aPellets } from '@/domain/mocks/aPellets';
+import { aWetFood } from '@/domain/mocks/aWetFood';
+import { workedCatA, CAT_A_WET_FOOD, workedCatB, CAT_B_WET_FOOD } from '@/domain/mocks/workedCats';
 import type { Cat } from './cat';
-import { daysCaloriesServed } from './calories/daysCalories';
-import { theShippedCatalog } from './mocks/theShippedCatalog';
-import { mealsServed } from './ration/mealsServed';
-import { aCat } from './mocks/aCat';
-import { aPellets } from './mocks/aPellets';
-import { aWetFood } from './mocks/aWetFood';
-import { workedCatA, CAT_A_WET_FOOD, workedCatB, CAT_B_WET_FOOD } from './mocks/workedCats';
+import { type CanStep, doesCatEatWetFoodAndPellets, stepCans } from './cans';
 
 const CATALOG = theShippedCatalog();
 

@@ -1,5 +1,5 @@
 import { allOrNone } from '@/domain/allOrNone';
-import type { Cat } from '@/domain/cat';
+import type { Cat } from '@/domain/cat/cat';
 import { type ActivityLevel, type Food, QUARTERS_PER_CAN } from '@/domain/food/food';
 import { foodOrNoneOf, type FoodCatalog } from '@/domain/food/foodCatalog';
 import { AT_BOTH_MEALS } from '@/domain/ration/servingTime';

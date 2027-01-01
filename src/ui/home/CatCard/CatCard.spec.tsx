@@ -1,8 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import type { CanStep } from '@/domain/cans';
-import type { Cat } from '@/domain/cat';
+import type { CanStep } from '@/domain/cat/cans';
+import type { Cat } from '@/domain/cat/cat';
 import { aCat } from '@/domain/mocks/aCat';
 import type { FoodCatalog } from '@/domain/food/foodCatalog';
 import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';

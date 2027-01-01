@@ -1,4 +1,4 @@
-import type { Cat } from '@/domain/cat';
+import type { Cat } from '@/domain/cat/cat';
 import { DomainError } from '@/domain/domainError';
 import { AT_BOTH_MEALS, SERVING_TIMES, servingTimeIn, type ServingTime } from '@/domain/ration/servingTime';
 import { WHOLE_PERCENT } from '@/domain/wholePercent';

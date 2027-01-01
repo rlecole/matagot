@@ -1,4 +1,4 @@
-import type { StepDirection } from '@/domain/stepDirection';
+import type { StepDirection } from '@/domain/cat/stepDirection';
 import { canFigure } from './canFigure';
 import styles from './CanStepper.module.css';
 

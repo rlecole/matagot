@@ -1,4 +1,4 @@
-import type { Cat, FoodEaten } from '@/domain/cat';
+import type { Cat, FoodEaten } from '@/domain/cat/cat';
 import { ACTIVITY_LEVELS, type Food } from './food';
 import { foodOrNoneIn, type FoodCatalog } from './foodCatalog';
 

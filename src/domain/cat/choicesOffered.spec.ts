@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { Food } from './food/food';
+import type { Food } from '@/domain/food/food';
+import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';
+import { aCat } from '@/domain/mocks/aCat';
+import { aFood } from '@/domain/mocks/aFood';
+import { aWetFood } from '@/domain/mocks/aWetFood';
 import { foodsOfferedToAdd } from './choicesOffered';
-import { theShippedCatalog } from './mocks/theShippedCatalog';
-import { aCat } from './mocks/aCat';
-import { aFood } from './mocks/aFood';
-import { aWetFood } from './mocks/aWetFood';
 
 const ELEVEN_AND_THIRTEEN = aFood({
     id: 'eleven-and-thirteen',

@@ -1,9 +1,9 @@
-import type { Cat } from './cat';
+import { gramsForPercentOfTarget } from '@/domain/calories/foodCalories';
+import { foodOrNoneOf, type FoodCatalog } from '@/domain/food/foodCatalog';
+import { startingColumn } from '@/domain/food/guideColumns';
+import { AT_BOTH_MEALS } from '@/domain/ration/servingTime';
 import { foodsOfferedToAdd } from './choicesOffered';
-import { gramsForPercentOfTarget } from './calories/foodCalories';
-import { foodOrNoneOf, type FoodCatalog } from './food/foodCatalog';
-import { startingColumn } from './food/guideColumns';
-import { AT_BOTH_MEALS } from './ration/servingTime';
+import type { Cat } from './cat';
 
 // The other foods keep their grams.
 export const withDailyGrams = (cat: Cat, foodId: string, dailyGrams: number): Cat => ({

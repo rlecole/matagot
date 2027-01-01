@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { aCat } from '@/domain/mocks/aCat';
+import { aFood } from '@/domain/mocks/aFood';
+import { aPellets } from '@/domain/mocks/aPellets';
+import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';
+import { workedCatB } from '@/domain/mocks/workedCats';
 import type { Cat } from './cat';
-import { aCat } from './mocks/aCat';
-import { aFood } from './mocks/aFood';
-import { aPellets } from './mocks/aPellets';
-import { theShippedCatalog } from './mocks/theShippedCatalog';
-import { workedCatB } from './mocks/workedCats';
 import { addOfferedPellets, removePellets, withDailyGrams, withPercentOfTarget } from './pellets';
 
 const eating = (...grams: number[]): Cat =>

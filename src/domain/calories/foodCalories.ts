@@ -1,4 +1,4 @@
-import type { Cat } from '@/domain/cat';
+import type { Cat } from '@/domain/cat/cat';
 import { type Food, QUARTERS_PER_CAN } from '@/domain/food/food';
 import { foodOrNoneIn, type FoodCatalog } from '@/domain/food/foodCatalog';
 import { WHOLE_PERCENT } from '@/domain/wholePercent';

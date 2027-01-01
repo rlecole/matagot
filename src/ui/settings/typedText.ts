@@ -1,5 +1,5 @@
 import { isCalorieTarget } from '@/domain/calories/calorieTarget';
-import { isMeasuredWeight } from '@/domain/measuredWeight';
+import { isMeasuredWeight } from '@/domain/cat/measuredWeight';
 import { MORNING_SHARE_STEP } from '@/domain/ration/morningShare';
 import { WHOLE_PERCENT } from '@/domain/wholePercent';
 

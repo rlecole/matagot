@@ -1,9 +1,9 @@
-import { calorieSuggestionsOf } from './calories/calorieSuggestions';
-import { withCalorieTarget } from './calories/calorieTarget';
+import { calorieSuggestionsOf } from '@/domain/calories/calorieSuggestions';
+import { withCalorieTarget } from '@/domain/calories/calorieTarget';
+import type { FoodCatalog } from '@/domain/food/foodCatalog';
+import { changeCat, type SettingsFile, unusedCatId } from '@/domain/settingsFile/settingsFile';
 import { type CanStep, stepCans } from './cans';
 import type { Cat } from './cat';
-import type { FoodCatalog } from './food/foodCatalog';
-import { changeCat, type SettingsFile, unusedCatId } from './settingsFile/settingsFile';
 
 interface NewCatFields {
     readonly id: string;

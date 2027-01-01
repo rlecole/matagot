@@ -1,4 +1,4 @@
-import type { Cat } from '@/domain/cat';
+import type { Cat } from '@/domain/cat/cat';
 import type { FoodLeftCatalog } from '@/domain/food/foodLeftCatalog';
 import { isPositiveWholeNumber } from '@/domain/positiveWholeNumber';
 import type { Ration } from '@/domain/ration/ration';

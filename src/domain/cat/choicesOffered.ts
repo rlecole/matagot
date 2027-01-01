@@ -1,7 +1,7 @@
-import { allOrNone } from './allOrNone';
+import { allOrNone } from '@/domain/allOrNone';
+import type { Food } from '@/domain/food/food';
+import { foodOrNoneOf, type FoodCatalog } from '@/domain/food/foodCatalog';
 import type { Cat } from './cat';
-import type { Food } from './food/food';
-import { foodOrNoneOf, type FoodCatalog } from './food/foodCatalog';
 
 const foodsEaten = (cat: Cat, catalog: FoodCatalog): readonly Food[] | undefined =>
     allOrNone([

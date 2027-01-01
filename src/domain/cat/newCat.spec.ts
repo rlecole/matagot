@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { aCat } from './mocks/aCat';
-import { aSettingsFile } from './mocks/aSettingsFile';
+import { aCat } from '@/domain/mocks/aCat';
+import { aSettingsFile } from '@/domain/mocks/aSettingsFile';
+import { theShippedCatalog } from '@/domain/mocks/theShippedCatalog';
+import { aWetFood } from '@/domain/mocks/aWetFood';
+import { MAINTENANCE, workedCatB } from '@/domain/mocks/workedCats';
 import type { Cat } from './cat';
-import { theShippedCatalog } from './mocks/theShippedCatalog';
-import { aWetFood } from './mocks/aWetFood';
-import { MAINTENANCE, workedCatB } from './mocks/workedCats';
 import { catToAdd, changeCatInTryOut, newCat, stepCansInTryOut } from './newCat';
 
 describe('newCat', () => {
