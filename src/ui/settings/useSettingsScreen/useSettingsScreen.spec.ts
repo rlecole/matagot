@@ -2,32 +2,11 @@ import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Cat } from '@/domain/cat/cat';
 import { aCat } from '@/domain/mocks/aCat';
-import { aFood } from '@/domain/mocks/aFood';
 import { aWetFood } from '@/domain/mocks/aWetFood';
 import { aPellets } from '@/domain/mocks/aPellets';
 import type { ServingTime } from '@/domain/ration/servingTime';
+import { CATALOG, PELLETS, settingsOf } from './mocks/settingsFixtures';
 import { useSettingsScreen } from './useSettingsScreen';
-
-const CATALOG = [
-    aFood({
-        id: 'pellets',
-        name: 'Some Pellets',
-        guide: {
-            columns: 'activity',
-            rows: [
-                { lb: 11, grams: { low: 50, normal: 62 } },
-                { lb: 13, grams: { low: 55, normal: 68 } },
-            ],
-        },
-    }),
-    aFood({ id: 'other-pellets', name: 'Other Pellets' }),
-    aFood({ id: 'unguided-pellets', guide: undefined }),
-    aFood({ id: 'wet', name: 'Some Wet Food', kind: 'wet' }),
-];
-const PELLETS = [aPellets({ foodId: 'pellets', column: 'low', dailyGrams: 50 })];
-
-const settingsOf = (cat: Cat, onChange: (cat: Cat) => void = vi.fn()) =>
-    renderHook(() => useSettingsScreen(cat, CATALOG, onChange, vi.fn())).result.current;
 
 describe('useSettingsScreen', () => {
     it('opens at the top of the page when a Cat opens, not when the open Cat changes', () => {
