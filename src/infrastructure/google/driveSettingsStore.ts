@@ -105,7 +105,7 @@ const readable = async (revision: string, download: Response): Promise<ReadSetti
         raw = JSON.parse(content);
     } catch (error: unknown) {
         if (error instanceof SyntaxError) {
-            return new UnreadableSettingsFile(revision, notJson());
+            return new UnreadableSettingsFile(revision, notJson(), error);
         }
         throw error;
     }

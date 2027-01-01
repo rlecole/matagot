@@ -12,11 +12,17 @@ import { theRevisionSaved } from './theRevisionSaved';
 const CAT_A = aSettingsFile({ cats: [aCat({ id: 'cat-a', name: 'Cat A' })] });
 const CAT_B = aSettingsFile({ cats: [aCat({ id: 'cat-b', name: 'Cat B' })] });
 const UNREADABLE = [
-    { holding: 'text that is not JSON', content: 'unreadable', reason: 'Settings file: the file is not JSON.' },
+    {
+        holding: 'text that is not JSON',
+        content: 'unreadable',
+        reason: 'Settings file: the file is not JSON.',
+        fault: SyntaxError,
+    },
     {
         holding: 'a wrong value',
         content: aSettingsFile({ cats: [aCat({ id: 'cat-a', calorieTarget: 0 })] }),
         reason: 'Settings file: the Calorie target of cat-a is not a whole number in its range.',
+        fault: DomainError,
     },
 ] as const;
 const CATS_A_AND_B = aSettingsFile({ cats: [aCat({ id: 'cat-a' }), aCat({ id: 'cat-b' })] });
@@ -111,14 +117,18 @@ export const settingsStoreContract = (name: string, makeStore: (setup: StoreSetu
             expect(next.modifiedAt.getTime()).toBeGreaterThan(new Date('2026-12-20').getTime());
         });
 
-        it.each(UNREADABLE)('says what is wrong in a settings file holding $holding', async ({ content, reason }) => {
-            const store = storeWith({ files: [{ modifiedAt: new Date('2026-12-01'), content }] });
+        it.each(UNREADABLE)(
+            'says what is wrong in a settings file holding $holding, with the fault as the cause',
+            async ({ content, reason, fault }) => {
+                const store = storeWith({ files: [{ modifiedAt: new Date('2026-12-01'), content }] });
 
-            const failure: unknown = await store.load().catch((error: unknown) => error);
+                const failure: unknown = await store.load().catch((error: unknown) => error);
 
-            expect(failure).toBeInstanceOf(UnreadableSettingsFile);
-            expect(failure).toMatchObject({ kind: 'invalid', message: reason });
-        });
+                expect(failure).toBeInstanceOf(UnreadableSettingsFile);
+                expect(failure).toMatchObject({ kind: 'invalid', message: reason });
+                expect(failure).toHaveProperty('cause', expect.any(fault));
+            },
+        );
 
         it.each(UNREADABLE)(
             'never writes over a settings file holding $holding, even at the revision it reports',
